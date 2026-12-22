@@ -11,6 +11,9 @@ def put(n,im,pad=3):
     im=im.convert('RGBA');w,h=im.size
     if cur[0]+w+2*pad>2048:cur[0]=0;cur[1]+=cur[2];cur[2]=0
     x,y=cur[0]+pad,cur[1]+pad;assert y+h+pad<=2048,n
+    a=np.asarray(im).astype(float);k=a[...,3:]/255
+    if k.min()<1:   # carry the colour of the edge into the empty part, so that filtering does not darken outlines
+        fl=(a[...,:3]*k).reshape(-1,3).sum(0)/max(1,k.sum());b=np.asarray(Image.fromarray(np.concatenate([a[...,:3]*k,k*255],2).astype('uint8')).filter(ImageFilter.GaussianBlur(4))).astype(float);bk=b[...,3:]/255;c=(b[...,:3]+fl*.02)/(bk+.02);im=Image.fromarray(np.concatenate([a[...,:3]*k+c*(1-k),k*255],2).clip(0,255).astype('uint8'))
     e=np.pad(np.asarray(im),((pad,pad),(pad,pad),(0,0)),'edge');AT.paste(Image.fromarray(e),(x-pad,y-pad));RC[n]=[x/2048,1-(y+h)/2048,w/2048,h/2048];cur[0]+=w+2*pad;cur[2]=max(cur[2],h+2*pad)
 def reset():bpy.ops.wm.read_factory_settings(use_empty=True)
 def mat(c,r=.5,em=0,metal=0,img=None):
@@ -96,7 +99,7 @@ white=Image.new('RGBA',(16,16),(255,255,255,255));put('w',white)
 for n,b,k in(('v1',(.78,.06,.08),'can'),('v2',(.92,.93,.94),'can'),('v3',(.2,.28,.45),'cig')):put(n,vend(n,b,k))
 for n,k,c,s in(('ginkgo','ginkgo',750,.105),('green','green',900,.12),('cedar','cedar',900,.13),('maple','maple',800,.09),('twig','twig',0,0)):put(n,leaves(n,k,c,s))
 # ---------- scans ----------
-SCAN=[('aircon','exterior_aircon_unit',['aircon_unit'],['rusted'],190,256),('phone','korean_public_payphone_01',None,None,520,192),('crate1','plastic_crate_01',None,None,420,160),('crate2','plastic_crate_02',None,None,360,160),('crate3','plastic_crate_03',None,None,420,160),('carton','cardboard_box_01',None,None,110,160),('planter','planter_box_01',None,None,180,192),('pot','planter_pot_clay',None,None,110,96),('bag','trashbag',None,None,260,160),('bin','metal_trash_can',['metal_trash_can','handle','lid'],['rust'],420,224),('barrel','Barrel_01',None,None,320,256),('barrel2','Barrel_02',None,None,320,256),('lpg','propane_tank',None,None,260,160),('ubox','utility_box_01',None,None,240,192),('pinsul','modular_electricity_poles',['connection_large_02'],None,620,192),('tyre','old_tyre',None,None,220,96),('chair','plastic_monobloc_chair_01',None,None,420,96),('truck','hand_truck',None,None,520,160),('wcrate','wooden_crate_02',['crate'],None,260,192),('stool','metal_stool_03',None,None,300,96),('meter','power_box_01',None,None,200,128)]
+SCAN=[('phone','korean_public_payphone_01',None,None,520,192),('crate2','plastic_crate_02',None,None,360,160),('carton','cardboard_box_01',None,None,110,160),('planter','planter_box_01',None,None,180,192),('pot','planter_pot_clay',None,None,110,96),('bag','trashbag',None,None,260,160),('bin','metal_trash_can',['metal_trash_can','handle','lid'],['rust'],420,224),('barrel','Barrel_01',None,None,320,256),('lpg','propane_tank',None,None,260,160),('ubox','utility_box_01',None,None,240,192),('tyre','old_tyre',None,None,220,96),('chair','plastic_monobloc_chair_01',None,None,420,96),('truck','hand_truck',None,None,520,160),('wcrate','wooden_crate_02',['crate'],None,260,192),('stool','metal_stool_03',None,None,300,96),]
 HEAD={};BIN=b''
 for n,src,inc,exc,tri,px in SCAN:
     reset();bpy.ops.import_scene.gltf(filepath=f'ph/{src}/{src}.gltf');ob=[o for o in bpy.data.objects if o.type=='MESH' and (not inc or any(q in o.name for q in inc)) and not(exc and any(q in o.name for q in exc))]
@@ -109,7 +112,7 @@ for n,src,inc,exc,tri,px in SCAN:
             img=nd.image
     im=Image.open(bpy.path.abspath(img.filepath)).convert('RGB').resize((px,px),Image.LANCZOS);put(n,im);tot=sum(sum(len(p.vertices)-2 for p in o.data.polygons) for o in ob);P,N,T,I=[],[],[],[];bpy.context.view_layer.update()
     for o in ob:
-        w=o.modifiers.new('w','WELD');w.merge_threshold=.0004;d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/tot);d.use_collapse_triangulate=True;bpy.context.view_layer.update();e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());me=e.to_mesh();me.calc_loop_triangles();uv=me.uv_layers.active.data;M=o.matrix_world;NM=M.to_3x3().inverted().transposed();cn=me.corner_normals;key={}
+        w=o.modifiers.new('w','WELD');w.merge_threshold=.008 if n in('aircon','crate1','crate3','meter') else .0004;d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,tri/tot);d.use_collapse_triangulate=True;bpy.context.view_layer.update();e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());me=e.to_mesh();me.calc_loop_triangles();uv=me.uv_layers.active.data;M=o.matrix_world;NM=M.to_3x3().inverted().transposed();cn=me.corner_normals;key={}
         for t in me.loop_triangles:
             for li,vi in zip(t.loops,t.vertices):
                 p=M@me.vertices[vi].co;q=(NM@Vector(cn[li].vector)).normalized();u=uv[li].uv;k=(vi,round(u[0],3),round(u[1],3),round(q.x,1),round(q.y,1),round(q.z,1))

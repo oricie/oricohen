@@ -49,7 +49,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game
   function tick(dt){U.time.value+=dt;if(!game||!game.G){const u=S.in;u.thr=ax('KeyW','ArrowUp','KeyS','ArrowDown');u.turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight');u.lift=ax('Space','KeyE','ShiftLeft','KeyQ');u.boost=K.ShiftRight||K.KeyF?1.6:1;}
     city.cull(cam);FL.step(dt);U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);U.heli.value.copy(S.p);
-    if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));if(game)game.update(dt,U.time.value);}
+    if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));C.update(dt,U.time.value);if(game)game.update(dt,U.time.value);}
   window.G3.tick=tick;
   // ---------- loop: motion follows a smoothed clock, so one late frame does not show as a jerk ----------
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;

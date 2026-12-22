@@ -10,7 +10,7 @@ export function createFlight({S,K,H,U,cam,buildings}){
   const cell=(x,z)=>Math.max(0,Math.min(GN-1,Math.floor(x/CELL)+GN/2))*GN+Math.max(0,Math.min(GN-1,Math.floor(z/CELL)+GN/2));
   const index=()=>{gn=buildings.length;grid=Array.from({length:GN*GN},()=>[]);for(const b of buildings)for(let x=Math.floor((b.x0-8)/CELL);x<=Math.floor((b.x1+8)/CELL);x++)for(let z=Math.floor((b.z0-8)/CELL);z<=Math.floor((b.z1+8)/CELL);z++)grid[cell(x*CELL+1,z*CELL+1)].push(b);};
   const near=(x,z)=>{if(gn!==buildings.length)index();return grid[cell(x,z)];};
-  const inside=(b,p,r)=>p.y<b.h+1.6&&p.x>b.x0-r&&p.x<b.x1+r&&p.z>b.z0-r&&p.z<b.z1+r;
+  const inside=(b,p,r)=>p.y<b.h+1.6&&(!b.y0||p.y>b.y0-1.8)&&p.x>b.x0-r&&p.x<b.x1+r&&p.z>b.z0-r&&p.z<b.z1+r;
   const hit=(p,r)=>{if(r>8)return buildings.find(b=>inside(b,p,r));const l=near(p.x,p.z);for(let i=0;i<l.length;i++)if(inside(l[i],p,r))return l[i];return undefined;};
   const floorAt=(x,z,y)=>{const l=near(x,z);let f=0;for(let i=0;i<l.length;i++){const b=l[i];if(b.h<y+1&&b.h>f&&x>b.x0-2&&x<b.x1+2&&z>b.z0-2&&z<b.z1+2)f=b.h+1;}return f;};
   // fraction of the segment a->b that is clear of buildings grown by r
