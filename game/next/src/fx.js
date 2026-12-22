@@ -80,7 +80,7 @@ export function createFX(scene,cam){
     for(let i=0;i<110;i++){const a=rnd(6.28),e=rnd(g?0:-1,1.35),c=Math.cos(e),v=s*rnd(1.8,6.2),q=rnd(.5,1.3);streak(0,x+bx,y+by,z+bz,Math.cos(a)*c*v+nx*v*.5,Math.sin(e)*v,Math.sin(a)*c*v+nz*v*.5,rnd(.5,2.1),rnd(.02,.05),14*q,5.6*q*q,1.2*q*q,.035,11,1.1);}
     const nd=Math.min(16,6+s);for(let i=0;i<nd;i++){const a=rnd(6.28),v=s*rnd(1.1,3),k=rnd(.10,.42)*Math.sqrt(s/6),q=rnd(.03,.14);solid(x+bx,y+by,z+bz,Math.cos(a)*v+nx*v,rnd(.8,2.6)*s,Math.sin(a)*v+nz*v,k*rnd(.5,1.8),k*rnd(.3,1),k,rnd(4,7),q,q*.95,q*.88,0,i<4?1.6:0);}
     for(let i=0;i<9;i++)solid(x+bx+rs(2),y+by+rs(2),z+bz+rs(2),rs(s*1.6),rnd(.6,1.6)*s,rs(s*1.6),.21,.004,.297,rnd(6,10),.6,.58,.5,1);}
-  function smoke(pos,size=2){puff(pos.x,pos.y,pos.z,rs(.4)+.5,rnd(.8,1.6),rs(.4),rnd(4,7),size*.5,size*rnd(1.5,2.2),24,63,.62,rnd(.05,.10),0,O_SMOKE);}
+  function smoke(pos,size=2,c){const p=puff(pos.x,pos.y,pos.z,rs(.4)+.5,rnd(.8,1.6),rs(.4),rnd(4,7),size*.5,size*rnd(1.5,2.2),24,63,.62,rnd(.05,.10),0,O_SMOKE);if(c&&p){p.cr=c[0];p.cg=c[1];p.cb=c[2];}}
   const fd=new T.Vector3();
   function muzzle(pos,dir,k=1){fd.copy(dir).normalize();const{x,y,z}=pos;flash(x+fd.x,y+fd.y,z+fd.z,9*k,5.2*k,2*k,5,.05);streak(1,x+fd.x*.25,y+fd.y*.25,z+fd.z*.25,0,0,0,.045,.95*k,4,2.1,.7);
     for(let i=0;i<5;i++){const l=rnd(.3,i?.6:1.3)*k,w_=i?.8:.1,sx=rs(w_),sy=rs(w_),sz=rs(w_);const s=streak(3,x+(fd.x+sx)*l,y+(fd.y+sy)*l,z+(fd.z+sz)*l,0,0,0,.04,rnd(.06,.12)*k,5,2.4,.6);s.tx=x;s.ty=y;s.tz=z;s.d=-1;}
@@ -88,10 +88,11 @@ export function createFX(scene,cam){
   function tracer(from,to,o){const d=V.copy(to).sub(from).length();if(d<.5)return;V.multiplyScalar(1/d);const v=(o&&o.speed)||820,s=streak(3,from.x,from.y,from.z,V.x*v,V.y*v,V.z*v,d/v,.045,(o&&o.r)||9,(o&&o.g)||2.6,(o&&o.b)||.7,.016,0,0);s.tx=to.x;s.ty=to.y;s.tz=to.z;s.d=d;s.len=Math.min(.016,d/v*.6);s.hit=!(o&&o.miss);}
   const spatter=(x,y,z)=>{const w=wall(x,y,z,1),nx=w.a===1?1:w.a===-1?-1:0,nz=w.a===2?1:w.a===-2?-1:0,ny=w.a?.2:1;for(let i=0;i<6;i++){const v=rnd(3,11);streak(0,x,y,z,(rs(.8)+nx)*v,(rnd(.7)+ny*.4)*v,(rs(.8)+nz)*v,rnd(.15,.5),.012,8,3.6,1,.02,10,2);}puff(x+nx*.2,y+ny*.2,z+nz*.2,nx*2+rs(.6),1+ny,nz*2+rs(.6),rnd(.7,1.3),.15,rnd(.6,1),32,63,.42,.24,0,O_DUST);};
   // ---------- rockets
-  const RK=Array.from({length:32},()=>{const h={pos:new T.Vector3(),vel:new T.Vector3(),alive:false,t:0,o:null,em:0,sp:0,body:null,stop(){if(h.alive){h.alive=false;if(h.body){h.body.on=0;h.body.rk=null;h.body=null;}}},detonate(){if(!h.alive)return;h.stop();explode(h.pos,h.o.size||5);}};return h;});let ri=0;const NO={};
-  function rocket(pos,dir,o=NO){let h=RK[ri],n=0;while(h.alive&&n++<32){ri=(ri+1)%32;h=RK[ri];}if(h.alive)h.stop();ri=(ri+1)%32;h.o=o;h.alive=true;h.t=0;h.em=0;h.sp=o.speed||170;h.pos.copy(pos);h.vel.copy(dir).normalize().multiplyScalar(h.sp);const d=solid(pos.x,pos.y,pos.z,0,0,0,.15,.15,1.7,99,.07,.075,.05);d.rk=h;h.body=d;
+  const RK=Array.from({length:32},()=>{const h={next:new T.Vector3(),set(p,v){h.next.copy(p);if(v)h.vel.copy(v);},end(){h.stop();},pos:new T.Vector3(),vel:new T.Vector3(),alive:false,t:0,o:null,em:0,sp:0,body:null,stop(){if(h.alive){h.alive=false;if(h.body){h.body.on=0;h.body.rk=null;h.body=null;}}},detonate(){if(!h.alive)return;h.stop();explode(h.pos,h.o.size||5);}};return h;});let ri=0;const NO={};
+  function rocket(pos,dir,o=NO){let h=RK[ri],n=0;while(h.alive&&n++<32){ri=(ri+1)%32;h=RK[ri];}if(h.alive)h.stop();ri=(ri+1)%32;h.o=o;h.alive=true;h.t=0;h.em=0;h.sp=o.speed||170;h.pos.copy(pos);h.next.copy(pos);h.vel.copy(dir).normalize().multiplyScalar(h.sp);const d=solid(pos.x,pos.y,pos.z,0,0,0,.15,.15,1.7,99,.07,.075,.05);d.rk=h;h.body=d;
     for(let i=0;i<4;i++)puff(pos.x,pos.y,pos.z,-h.vel.x*.05+rs(1.5),rs(1),-h.vel.z*.05+rs(1.5),rnd(.9,1.6),.25,rnd(1.2,1.9),26,60,.4,.3,0,O_TRAIL);flash(pos.x,pos.y,pos.z,14,7,2.4,6,.14);return h;}
-  const stepRocket=(h,dt)=>{const o=h.o;h.t+=dt;if(h.t>(o.life||3)){h.detonate();return;}
+  const stepRocket=(h,dt)=>{const o=h.o;h.t+=dt;if(o.ext){V.copy(h.next).sub(h.pos);const L=V.length(),n=Math.min(12,Math.ceil(L/1.35));for(let i=1;i<=n;i++)puff(h.pos.x+V.x*i/n,h.pos.y+V.y*i/n,h.pos.z+V.z*i/n,rs(.7)-h.vel.x*.02,rs(.7),rs(.7)-h.vel.z*.02,rnd(1.5,2.6),.22,rnd(1.0,1.5),24,62,.55,.26,0,O_TRAIL);h.pos.copy(h.next);return;}
+    if(h.t>(o.life||3)){h.detonate();return;}
     if(o.target){const q=o.target.position||o.target.pos||o.target;V.copy(q).sub(h.pos);const D=V.length();if(D<2.2){h.pos.copy(q);o.onHit&&o.onHit(h.pos,h);h.detonate();return;}V.multiplyScalar(1/D);V2.copy(h.vel).normalize();V2.lerp(V,Math.min(1,(o.turn||1.8)*dt)).normalize();h.vel.copy(V2).multiplyScalar(h.sp);}
     if(o.accel){h.sp+=o.accel*dt;h.vel.setLength(h.sp);}if(o.drop)h.vel.y-=o.drop*dt;const L=h.vel.length()*dt,n=Math.max(1,Math.ceil(L/1.4));
     for(let i=0;i<n;i++){h.pos.addScaledVector(h.vel,dt/n);h.em+=L/n;if(o.collide!==false){let hit=h.pos.y<.15;if(!hit)for(let b=0;b<buildings.length;b++){const q=buildings[b];if(h.pos.y<q.h&&h.pos.x>q.x0&&h.pos.x<q.x1&&h.pos.z>q.z0&&h.pos.z<q.z1){hit=true;break;}}if(hit){h.pos.addScaledVector(h.vel,-1.5*dt/n);h.pos.y=Math.max(h.pos.y,.1);o.onHit&&o.onHit(h.pos,h);h.detonate();return;}}
@@ -137,4 +138,4 @@ export function createFX(scene,cam){
   const PK=['aP','aQ','aT','aW'],SK=['a0','a1','aC'];
   // compile everything while the loading screen is up
   const all=[puffs,streaks,dm,marks];for(const m of all)m.visible=true;const warm=()=>{for(const m of all)m.visible=false;};setTimeout(warm,1500);
-  return{tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
+  return{spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
