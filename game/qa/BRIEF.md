@@ -17,7 +17,9 @@ Single-file three.js r128 game, `game/index.html` (~11k lines). 1 unit = 1 m. To
 - Work only in your own worktree and your own area. Edit `game/index.html`; never `game/artifact.html` (the coordinator builds it).
 - Commit after EVERY working step (the environment can vanish). Do not push, add remotes, or touch other branches.
 - Keep hunks local: no reformatting, no moving code you don't own. Match the dense style; comments say why.
-- Everything procedural: no downloads, no external assets, no new network hosts.
+- Scanned CC0 textures and models are preferred over painted ones. Put them in `game/assets/`, name them in code as a plain literal
+  through `__asset('assets/x.webp')` (dev: file; bundle: embedded), and list source and licence in `game/assets/CREDITS.md`.
+  Hard limit for the whole published page is 16 MB including base64 overhead, so all assets together stay under 8 MB raw: use WebP.
 - Never add/remove lights at runtime (recompiles every shader). Instance repeated things. Draw calls and program count must not rise overall.
 - GLSL: `smoothstep(a,b,x)` needs a<b. Wide coverage: early-out by distance, filter detail by pixel footprint.
 - End commit messages with:

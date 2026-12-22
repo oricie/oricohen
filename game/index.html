@@ -384,6 +384,11 @@
 <script>
 if(!window.storage){window.storage={_m:{},get(k){return Promise.resolve(this._m[k]?{value:this._m[k]}:null);},set(k,v){this._m[k]=v;return Promise.resolve();}};}
 </script>
+<script>
+// Scanned textures and models live in game/assets/. Served as files in development; the bundle embeds
+// them as data (window.__ASSETS, written by build-artifact.js), so the published page is self-contained.
+window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;
+</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="SkeletonUtils.js"></script>
