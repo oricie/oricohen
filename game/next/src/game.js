@@ -3,6 +3,7 @@
 import * as T from 'three';
 import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
 import {createFX,createGunship} from './link.js';
+import {assist} from './pilot.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,clearRoof,addDeck,addProps} from './actors.js';
 import {createCockpit} from './cockpit.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -199,18 +200,19 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
   const $=i=>document.getElementById(i);
   if($('startBtn')){$('pName').value=name==='PILOT'?'':name;$('startBtn').onclick=()=>start($('pName').value||'PILOT');$('pName').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter')start($('pName').value||'PILOT');});}
   $('pzr').onclick=()=>pause(false);$('pzs').onclick=$('snd').onclick=()=>{au.start();au.cycle();label();};$('pzc').onclick=()=>{S.cockpit=!S.cockpit;pause(false);};$('pzn').onclick=()=>{pause(false);menu(false);};
-  addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.code==='KeyM'){au.start();au.cycle();label();}else if(e.code==='KeyP'||e.code==='Escape')pause(!S.hold);else if(e.code==='KeyC')S.cockpit=!S.cockpit;else if(G.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&G.it>.6)G.it=99;});
+  addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.code==='KeyM'){au.start();au.cycle();label();}else if(e.code==='KeyP'||e.code==='Escape')pause(!S.hold);else if(e.code==='KeyC')S.cockpit=!S.cockpit;else if(e.code==='KeyX')I.stop=!I.stop;else if(/^(Digit|Numpad)[123]$/.test(e.code)){I.wep=+e.code.slice(-1);hud.weapon(I.wep);}else if(G.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&G.it>.6)G.it=99;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});let mouse=0;$('c').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button===0)mouse|=1;else if(e.button===2)mouse|=2;if(G.mode==='intro'&&G.it>.6)G.it=99;}});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouse=0;});$('c').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>{mouse=0;});
-  const input=()=>{const u=S.in,b=I.bot;if(G.mode!=='play'){u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
+  let FDT=1/60;const input=dt=>{FDT=dt||1/60;const u=S.in,b=I.bot;if(G.mode!=='play'){u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
     if(b){u.thr=b.thr||0;u.turn=b.turn||0;u.lift=b.lift||0;u.boost=(b.fast?1.6:1)*fast;I.fire=b.gun;I.rkt=b.rkt;I.hf=b.hf;return;}
-    u.thr=clamp(k('KeyW','KeyS')+k('ArrowUp','ArrowDown')-I.ty,-1,1);u.turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1);u.lift=clamp(k('KeyE','KeyQ')+k('PageUp','PageDown')+(I.up?1:0)-(I.dn?1:0),-1,1);u.boost=(K.ShiftLeft||K.ShiftRight||I.fast?1.6:1)*fast;I.fire=K.Space||mouse&1||I.gun;I.rkt=K.KeyR||mouse&2||I.rktT;I.hf=K.KeyF||I.hfT;if(I.pause){I.pause=0;pause(true);}};
+    const turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1),lift=clamp(k('ArrowUp','ArrowDown')+k('KeyW','KeyS')+k('KeyE','KeyQ')-I.ty+(I.up?1:0)-(I.dn?1:0),-1,1),mk=G.mark;if(mk)mk.moving=!!van&&G.ph>=0&&PH[G.ph].id==='chase';
+    assist(S,{turn,lift,stop:I.stop,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;if(I.pause){I.pause=0;pause(true);}};
   I.press=(k,v)=>{I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
   const deckFloor=()=>{for(const d of decks)if(Math.abs(S.p.x-d.x)<d.s/2+.5&&Math.abs(S.p.z-d.z)<d.s/2+.5&&S.p.y>d.y-2&&S.p.y<d.y+1.95){S.p.y=d.y+1.95;if(S.vy<0)S.vy=0;}if(Math.abs(S.p.x-crew.SPARKS.x)<9&&Math.abs(S.p.z-crew.SPARKS.z)<9&&S.p.y>roofB.h-1&&S.p.y<roofB.h+1.95){S.p.y=roofB.h+1.95;if(S.vy<0)S.vy=0;}};
   // each control is taught once, at the moment it is needed, and goes away when it has been used
   const L1={};let touchy=false;const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?.8:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
     const hv=G.hoistOn&&S.p.y-SC.c.y,up=G.mark&&G.hoistOn&&hv<5;
-    if(!(step('gun',s&&s.k!=='lamp',I.fire,'SPACE','FIRE THE GUN','GUN')||step('hf',s&&s.k==='heli'&&G.lock>=1&&G.hf>0,I.hf,'F','LOCKED. FIRE A MISSILE','HF')||step('rk',L1.gun>=1&&s&&(s.k==='heli'&&G.ph>1||s.k==='truck')&&s.d<130&&G.rk>0&&!van,I.rkt,'R','FIRE ROCKETS','RKT')||step('fly',G.ph===0&&G.run>1&&!G.hoistOn,u.thr>0,'W','FLY FORWARD.  A D TURN','STICK')||step('alt',up||G.hoistOn&&hv>(FOOT.hi),u.lift,up?'E':'Q',up?'GO UP':'GO DOWN',up?'▲':'▼')))hud.prompt('');};
+    if(!(step('gun',s&&s.k!=='lamp',I.fire,'SPACE','FIRE THE GUN','GUN')||step('hf',s&&s.k==='heli'&&G.lock>=1&&G.hf>0,I.hf,'F','LOCKED. FIRE A MISSILE','HF')||step('rk',L1.gun>=1&&s&&(s.k==='heli'&&G.ph>1||s.k==='truck')&&s.d<130&&G.rk>0&&!van,I.rkt,'R','FIRE ROCKETS','RKT')||step('fly',G.ph===0&&G.run>1&&!G.hoistOn,u.turn,'\u25C0 \u25B6','TURN','STICK')||step('alt0',G.ph===0&&G.run>1&&!G.hoistOn&&L1.fly>=1,u.lift,'\u25B2 \u25BC','UP AND DOWN','STICK')||step('alt',up||G.hoistOn&&hv>(FOOT.hi),u.lift,up?'\u25B2':'\u25BC',up?'GO UP':'GO DOWN',up?'▲':'▼')))hud.prompt('');};
   const sm=t=>t*t*(3-2*t);let bumpT=0,flareT=0,snT=0;
   function update(dt){if(!dt||SHOT&&G.mode==='menu'){if(SHOT)S.off=false;fx.update(dt);return;}
     G.t+=dt;deckFloor();H.g.updateMatrixWorld();fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));if(dt>0){a1.subVectors(S.p,lastP).multiplyScalar(1/dt);if(a1.lengthSq()>14000)a1.set(0,0,0);pv.lerp(a1,Math.min(1,dt*9));lastP.copy(S.p);}
@@ -243,7 +245,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
     beams.end();figs.end();vans.end();fx.update(dt);if(M!=='menu'&&M!=='end'||rNow||RQ.length)radioTick();
     G.hitT-=dt;G.flash=Math.max(0,G.flash-dt*1.4);S.shake=Math.max(0,S.shake-dt*1.8);if(play)hud.vitals(G.hp,G.rk,G.hf,G.score);hud.hurt(Math.max(G.flash,G.hp<30&&play?.35+.15*Math.sin(G.t*6):0));
     const s=au.ST;s.menu=M==='menu'||M==='end';s.down=M==='down';s.cockpit=S.cockpit;s.roll=S.roll;s.thr=S.in.thr;s.alt=S.p.y;s.speed=pv.length();s.mood=M==='down'?'':M==='menu'?'menu':!play?'fly':cur==='dragon'?'finale':cur==='chase'?'clock':G.foes.some(e=>e.hp>0&&!e.leave&&e.k!=='lamp'&&e.k!=='van'&&e.d<190)?'fight':cur==='lights'?'quiet':'fly';
-    input();}
+    input(dt);}
   const pose=dt=>{H.g.position.copy(S.p);H.g.rotation.set(S.pitch,S.yaw,S.roll,'YXZ');if(H.rot)H.rot.rotation.y+=31*dt;if(H.tr)H.tr.rotation.x+=60*dt;if(G.mode==='down'&&G.dt>.12)hideShip(true);};
   // ---------- camera extras: descent, homecoming, cockpit, shake; then the HUD on the final camera ----------
   const body=H.g.children.filter(o=>{let l=false;o.traverse(c=>{if(c.isLight)l=true;});return !l&&!(o.isObject3D&&o.type==='Object3D');});let inPit=false,hid=false;const hideShip=on=>{if(hid===on)return;hid=on;for(const o of body)o.visible=!on;};   // meshes only: hiding a lamp would rebuild every shader

@@ -32,6 +32,7 @@ export function createHUD(){
       for(;n<br.length;n++)show(br[n].d,false);for(;k<th.length;k++)show(th[k],false);
       const L=g.lock>0&&g.sel;show(lk,!!L);if(L){proj(cam,L.p.x,L.p.y,L.p.z);if(P.on){const s=26+(1-g.lock)*90;set(lk,'width',s.toFixed(0)+'px');set(lk,'height',s.toFixed(0)+'px');at(lk,P.x-s/2,P.y-s/2);set(lk,'color',g.lock>=1?'#ff4a3c':'');}else show(lk,false);}
       show(ret,!g.noRet);proj(cam,g.aim.x,g.aim.y,g.aim.z);at(ret,P.x,P.y);set(ret,'cls',g.hitT>0?'hit':'');}};
+  api.weapon=n=>{document.querySelectorAll('#wp>div').forEach((d,i)=>d.classList.toggle('on',i===n-1));};api.weapon(1);
   // ---------- the memo ----------
   const B=document.createElement('div');B.id='brief';B.innerHTML=`<div class="bf-folder"><div class="bf-tab"><b>201 FILE · RAVEN 2-1</b></div><div class="bf-sheet">
     <div class="bf-classif">SECRET</div><div class="bf-dept">DEPARTMENT OF THE ARMY<small>HEADQUARTERS, UNITED STATES ARMY JAPAN<br>CAMP ZAMA, JAPAN &nbsp;APO SAN FRANCISCO 96343</small></div>
@@ -41,7 +42,7 @@ export function createHUD(){
     <div class="bf-p"><b>1. SITUATION.</b> UH-60A RAVEN 2-1 went down over central Tokyo at 1550 hours. All five aboard got out. Black Dragon gunmen (黒龍会) are hunting them from the streets and the air. Recovery is on hold until morning. You know these five. You are not waiting. <b class="r">Leave no one behind.</b></div>
     <div class="bf-p"><b>2. EXECUTION.</b><div class="bf-steps"><div class="bf-step"><i>a.</i> Fly to the amber marker. Hold still over your friend for the hoist.</div><div class="bf-step"><i>b.</i> Point the nose at a target. The gun aims itself. Hold <kbd>SPACE</kbd> to fire.</div><div class="bf-step"><i>c.</i> When a gunship lines up on you, turn hard. He shoots straight.</div></div></div>
     <div class="bf-p"><b>3. PERSONNEL MISSING IN ACTION.</b><div class="bf-cards">${CREW.map((c,i)=>`<div class="bf-card" style="--rt:${[-1.5,1,-.5,1.6,-1][i]}deg"><div class="ph"><img src="${crewPhoto(c)}" alt=""><u>MIA</u></div><b>${c.name}</b><span>${c.rank} "${c.id}"</span><em>${c.role}</em></div>`).join('')}</div></div>
-    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>W S</kbd> fly <kbd>A D</kbd> turn <kbd>E Q</kbd> up, down<br><b class="fire">FIRE</b> <kbd class="k">SPACE</kbd> gun <kbd class="k">R</kbd> rockets <kbd class="k">F</kbd> missile</div>
+    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>&#9664; &#9654;</kbd> turn <kbd>&#9650; &#9660;</kbd> up, down. She flies herself.<br><b class="fire">FIRE</b> <kbd class="k">SPACE</kbd> gun <kbd class="k">R</kbd> rockets <kbd class="k">F</kbd> missile</div>
     <div class="bf-sig">FOR THE COMMANDER:<i>R. J. Callahan</i>R. J. CALLAHAN<br>COL, AV, Chief of Staff</div></div>
     <div class="bf-launch"><label class="bf-call"><span>PILOT IN COMMAND (CALLSIGN)</span><input id="pName" maxlength="10" placeholder="PILOT" autocomplete="off" spellcheck="false"></label><button id="startBtn"><span>TAKE OFF</span></button><div class="bf-meta" id="ovStats"></div></div>
     <div class="bf-classif bot">SECRET</div></div></div>`;if(!window.__shot)document.body.appendChild(B);
