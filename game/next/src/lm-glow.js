@@ -8,3 +8,11 @@ export class Glow{constructor(){this.P=[];this.C=[];this.K=[];}
       fragmentShader:'varying vec3 c;varying float cr;void main(){vec2 q=gl_PointCoord*2.-1.;float r=length(q);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(c*(smoothstep(cr+.12,cr*.6,r)*1.6+a*a*a*.22),0.);}'}));
     m.frustumCulled=false;m.renderOrder=5;m.name='lamps';m.matrixAutoUpdate=false;scene.add(m);return m;}
 }
+// light lying on the ground under lamps, lanterns and tubes: soft patches in one draw
+export class Pools{constructor(){this.A=[];this.C=[];}
+  add(x,y,z,r,c,k=1,sq=1,a=0){this.A.push(x,y,z,r);this.C.push(c[0]*k,c[1]*k,c[2]*k,sq+Math.round(a*100)*10);}
+  build(scene){const n=this.A.length/4,g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,0,-1,-1,0,1,1,0,1,1,0,-1]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('aA',new T.InstancedBufferAttribute(new Float32Array(this.A),4));g.setAttribute('aC',new T.InstancedBufferAttribute(new Float32Array(this.C),4));g.instanceCount=n;this.A=this.C=null;
+    const m=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6,
+      vertexShader:'attribute vec4 aA,aC;varying vec2 q;varying vec3 c;void main(){q=position.xz;float d=distance(aA.xyz,cameraPosition);float a=floor(aC.w/10.)/100.,s=mod(aC.w,10.);vec2 p=q*vec2(aA.w*s,aA.w);p=vec2(p.x*cos(a)+p.y*sin(a),-p.x*sin(a)+p.y*cos(a));c=aC.rgb*exp(-d*.0009);gl_Position=projectionMatrix*viewMatrix*vec4(aA.x+p.x,aA.y+.05+d*.0006,aA.z+p.y,1.);}',
+      fragmentShader:'varying vec2 q;varying vec3 c;void main(){float r=dot(q,q);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(c*a*a*(.35+.65*a*a),0.);}'}));m.frustumCulled=false;m.renderOrder=2;m.name='pools';m.matrixAutoUpdate=false;scene.add(m);return m;}
+}
