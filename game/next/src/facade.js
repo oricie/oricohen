@@ -1,0 +1,120 @@
+// Walls and roofs of the whole district. A wall is one instanced quad per side of a footprint: the shader lays out storeys and bays, fills each bay
+// with a module modelled and baked in Blender (tools/tokyo/facades.py), walks into its relief, and looks through the glass into a rendered room.
+import * as T from 'three';import {U,lit,loadImage} from './world.js';
+export const BAYS=['punch','punch2','ribbon','ribbonfin','grid','fins','curtain','bronze','silver','capsule','slit','arch','zakkyo','zakkyo2','louvre','spandrel','glassblock','stonewin','screen','ribs','hotel','balc','balcfuton','balcsteel','balcwash','balcsmoke','corridor','bay','mortar','boards','sheet','shed','back','backduct','smallwin','entry','shutter','kawara'];
+export const BI=Object.fromEntries(BAYS.map((n,i)=>[n,i]));
+// the same integer hash in script and shader, so goods, awnings and lights outside match the shop that is drawn
+export const uh=(a,b)=>{let h=(Math.imul(a>>>0,0x9E3779B1)^Math.imul((b>>>0)+0x7F4A7C15|0,0x85EBCA6B))>>>0;h=Math.imul(h^h>>>15,0xC2B2AE35)>>>0;h=(h^h>>>13)>>>0;return h;};
+export const GLSL_HASH=`uint uh(uint a,uint b){uint h=(a*0x9E3779B1u)^((b+0x7F4A7C15u)*0x85EBCA6Bu);h=(h^(h>>15))*0xC2B2AE35u;return h^(h>>13);}float uf(uint a,uint b){return float(uh(a,b)&0xFFFFu)/65536.;}`;
+// what kinds of shop open on a street: 0 Ginza and main streets, 1 drinking lanes, 2 ordinary back streets, 3 homes. -1 entrance, -2 shutter or garage, -3 plain wall with a window
+export const TRADE=[[3,5,7,8,10,10,11,16,17,2,6,4,5,3,10,-1],[1,0,1,11,1,12,8,1,0,4,12,1,14,11,12,-2],[0,1,3,6,8,9,11,12,-1,-2,17,7,13,-1,-2,-3],[-1,-3,-2,-3,-1,-3,-2,9,-3,-1,6,-3,-2,-3,-1,-3]];
+export const slots=L=>Math.max(1,Math.round(L/5.1));
+export async function tokyoTextures(ren,shops){const [C,N,I,Q,G]=await Promise.all(['assets/bays-c.webp','assets/bays-n.webp','assets/bays-i.webp','assets/rooms.webp','assets/grit.webp'].map(loadImage)),S=256,n=BAYS.length,A=Math.min(8,ren.capabilities.getMaxAnisotropy());
+  const px=(im,w=im.width,h=im.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return g.getImageData(0,0,w,h).data;};
+  const c=px(C),a=px(N),i=px(I),W=C.width,H=C.height,tc=new Uint8Array(S*S*4*n),tn=new Uint8Array(S*S*4*n),W32=new Uint32Array(c.buffer);const tc32=new Uint32Array(tc.buffer);
+  for(let k=0;k<n;k++){const ox=k%8*S,oy=(k>>3)*S;for(let y=0;y<S;y++){let s=(oy+S-1-y)*W+ox,d=(k*S+y)*S;for(let x=0;x<S;x++,s++,d++){tc32[d]=W32[s];const q=s*4,r=d*4,f=W*H*4;tc[r+3]=a[q+f*3];tn[r]=a[q];tn[r+1]=a[q+f];tn[r+2]=a[q+f*2];tn[r+3]=i[q];}}}
+  const arr=(d,s,n,srgb,w)=>{const t=new T.DataArrayTexture(d,s,s,n);t.format=T.RGBAFormat;t.wrapS=t.wrapT=w?T.RepeatWrapping:T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=A;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;};
+  const r=px(Q),tr=new Uint8Array(S*S*64),r32=new Uint32Array(r.buffer),t32=new Uint32Array(tr.buffer);for(let k=0;k<16;k++)for(let y=0;y<S;y++)t32.set(r32.subarray(((k>>2)*S+S-1-y)*1024+(k&3)*S,((k>>2)*S+S-1-y)*1024+(k&3)*S+S),(k*S+y)*S);
+  const g=new T.Texture(G);g.wrapS=g.wrapT=T.RepeatWrapping;g.anisotropy=A;g.needsUpdate=true;
+  return{tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,S,16,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uT:U.time,uQ:{value:1}};}
+const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
+// growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
+export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*4096);this.b=new Uint8Array(20*4096);this.s=new Uint16Array(2*4096);}
+  // d: {m module, v variants, alt, ap, code, wk, t:[r,g,b], lit, t2:[r,g,b], room, fh, bw, gf, par, zone, seed}
+  add(x0,z0,x1,z1,y0,y1,d,es){if((this.n+1)*6>this.f.length)for(const k of ['f','b','s']){const q=new this[k].constructor(this[k].length*2);q.set(this[k]);this[k]=q;}const n=this.n++;this.f.set([x0,z0,x1,z1,y0,y1],n*6);
+    this.b.set([d.m,d.alt??d.m,d.code|d.v<<4,d.wk,d.t[0],d.t[1],d.t[2],d.lit*255,d.t2[0],d.t2[1],d.t2[2],d.room|d.zone<<4,d.fh*50,d.bw*40,d.gf*40,d.par*50,(d.ap??0)*255,d.age*255,d.cloth*255,0],n*20);this.s.set([d.seed,es],n*2);}
+  mesh(m,dm){const n=this.n,g=new T.InstancedBufferGeometry();g.index=QUAD.index;g.setAttribute('position',QUAD.attributes.position);g.setAttribute('normal',QUAD.attributes.normal);const f=new T.InstancedInterleavedBuffer(this.f.slice(0,n*6),6),b=new T.InstancedInterleavedBuffer(this.b.slice(0,n*20),20);
+    g.setAttribute('aA',new T.InterleavedBufferAttribute(f,4,0));g.setAttribute('aB',new T.InterleavedBufferAttribute(f,2,4));['aI','aT','aW','aP','aE'].forEach((k,i)=>g.setAttribute(k,new T.InterleavedBufferAttribute(b,4,i*4)));g.setAttribute('aS',new T.InstancedBufferAttribute(this.s.slice(0,n*2),2));g.instanceCount=n;
+    const o=new T.Mesh(g,m);o.customDepthMaterial=dm;o.matrixAutoUpdate=false;return o;}}
+const VTX=`attribute vec4 aA;attribute vec2 aB;attribute vec4 aI,aT,aW,aP,aE;attribute vec2 aS;`;
+export function wallDepth(){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aA;attribute vec2 aB;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(mix(aA.x,aA.z,position.x),mix(aB.x,aB.y,position.y),mix(aA.y,aA.w,position.x));');};return m;}
+export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
+    s.vertexShader=VTX+'flat varying vec4 vI,vT,vW,vP,vE;flat varying vec2 vS;varying vec3 vF;flat varying vec3 vLn;flat varying float vH;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec2 dw=aA.zw-aA.xy;float wl=length(dw);vec3 objectNormal=vec3(-dw.y,0.,dw.x)/max(wl,.001);')
+      .replace('#include <begin_vertex>',`vec3 transformed=vec3(mix(aA.x,aA.z,position.x),mix(aB.x,aB.y,position.y),mix(aA.y,aA.w,position.x));vI=aI;vT=vec4(aT.rgb*aT.rgb/65025.,aT.a/255.);vW=vec4(aW.rgb*aW.rgb/65025.,aW.a);vP=aP/vec4(50.,40.,40.,50.);vE=aE/255.;vS=aS;vH=aB.y;vF=vec3(position.x*wl,transformed.y,wl);vLn=objectNormal;`);
+    s.fragmentShader=`precision highp sampler2DArray;flat varying vec4 vI,vT,vW,vP,vE;flat varying vec2 vS;varying vec3 vF;flat varying vec3 vLn;flat varying float vH;uniform highp sampler2DArray tC,tN,tR,tS;uniform sampler2D tG;uniform float uT,uQ;uniform float uShop[64];
+      ${GLSL_HASH}
+      float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      vec3 gEm;float gRo;vec3 gNm;float gAo;uint sB,sE;float cols;
+      float layer(vec2 c){float m=vI.x;if(vI.y!=vI.x&&uf(sE+31u,uint(max(c.x,0.)))<vE.x)return vI.y;float v=floor(vI.z/16.);if(v>1.)m+=floor(uf(sE+uint(max(c.y,0.))*57u,uint(max(c.x,0.))+3u)*v);return m;}
+      vec3 cloth(uint k){float q=float(k&7u);return q<2.?vec3(.95,.86,.66):q<3.?vec3(.9,.58,.50):q<4.?vec3(.62,.74,.55):q<5.?vec3(.55,.66,.85):q<6.?vec3(.92,.72,.40):vec3(.86,.84,.80);}
+      // the shop pictures carry depth: walk the ray through the room behind the pane
+      vec3 shop(vec2 q,float ly,float mr,float w,vec3 V,vec3 tX,vec3 wN){if(mr<0.)q.x=1.-q.x;vec2 dx=dFdx(q),dy=dFdy(q);float pix=max(length(dx*1024.),length(dy*592.));if(pix>6.)return textureGrad(tS,vec3(q,ly),dx,dy).rgb;
+        float dz=max(-dot(V,wN),1e-3),kx=dot(V,tX)*mr*5./w/dz,ky=V.y*2.89/2.9/dz;{float g=1./sqrt(1.+kx*kx*.42);kx*=g;ky*=g;}vec2 a=q-.5,b=vec2(kx,ky*1.7301)-a;float X=a.x*5.,sm=kx>0.?(2.5-X)/kx:(-2.5-X)/min(kx,-1e-4),tm=min(.5454,sm/(sm+5.)+.012),t=0.,st=tm/24.,pv=0.,th=st*1.3+.02;bool h=false;
+        for(int i=1;i<=24;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),1.6).a*.5454;if(d<=t&&t-d<th){h=true;break;}pv=t;}if(h){float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5,d=textureLod(tS,vec3(a+md*b+.5,ly),1.6).a*.5454;if(d<=md&&md-d<th)hi=md;else pv=md;}t=hi;}else t=tm*.8;t*=1.-smoothstep(3.5,6.,pix);
+        vec2 uq=clamp(a+t*b+.5,.002,.998);return textureGrad(tS,vec3(uq,ly),dx,dy).rgb;}
+      `+s.fragmentShader.replace('#include <map_fragment>',`{
+      gEm=vec3(0.);gRo=.85;gAo=1.;gNm=vec3(0.,0.,1.);vec3 col;sB=uint(vS.x);sE=uint(vS.y);float code=mod(vI.z,16.),sd=float(sB&1023u)/1023.;
+      vec2 px2=fwidth(vF.xy);float fp=max(px2.x,px2.y);vec3 V=normalize(vWp-cameraPosition),wN=vLn,tX=vec3(wN.z,0.,-wN.x);float dn=max(-dot(V,wN),.1);
+      float fh=vP.x,gf=vP.z,zone=floor(vW.w/16.),room=mod(vW.w,16.),top=vF.y-(vH-vP.w);
+      vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/9.+sd*3.,vF.y/26.)).rgb,g3=texture2D(tG,vec2(vF.x/2.3+sd,vF.y/34.)).rgb;
+      float grime=mix(1.,(.42+1.15*g3.b)*(.55+.9*g2.r),vE.y);
+      // the skin of the solid wall, in true size whatever the bay does
+      float wk=vI.w;vec3 skin=vT.rgb,sn=vec3(0.,0.,1.);float sr=.82;
+      if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
+      else if(wk<1.5){vec2 t=vF.xy/vec2(.1,.05),ti=floor(t),tf=abs(fract(t)-.5);float nr=exp(-fp*24.),gr=max(smoothstep(.43,.48,tf.x),smoothstep(.38,.46,tf.y));skin*=(1.+(h2(ti*.137+sd)-.5)*.34*nr)*(1.-.34*gr*nr)*(.92+.16*g1.r);sr=.38;}
+      else if(wk<2.5){skin*=.80+.42*g1.r;sn=normalize(vec3((g1.r-.5)*.5,(g1.g-.5)*.5,1.));}
+      else if(wk<3.5){skin=mix(vec3(.30,.295,.28),skin,.25)*(.62+.85*g1.r);vec2 t=vF.xy/vec2(1.8,.9),d=abs(fract(t)-.5)*vec2(1.8,.9);float jn=max(1.-smoothstep(0.,.012+fp,.9-d.x),1.-smoothstep(0.,.012+fp,.45-d.y));skin*=1.-.35*jn/(1.+fp*30.);vec2 h=abs(fract(vF.xy/.9)-.5)*.9-vec2(.22);skin*=1.-.5*(1.-smoothstep(.015,.03+fp,length(h)))/(1.+fp*20.);}
+      else if(wk<4.5){vec2 t=vF.xy/vec2(.9,.6);t.x+=.5*mod(floor(t.y),2.);vec2 ti=floor(t),d=(.5-abs(fract(t)-.5))*vec2(.9,.6);float jn=1.-smoothstep(.004,.012+fp,min(d.x,d.y));skin*=(1.+(h2(ti*.31+sd)-.5)*.22)*(1.-.5*jn/(1.+fp*22.))*(.85+.3*g1.r);sr=.5;}
+      else{float r=vF.x/.2,nr=exp(-fp*10.);skin*=1.-.3*smoothstep(.3,.46,abs(fract(r)-.5))*nr;sn=normalize(vec3(clamp((fract(r)-.5)*3.,-1.,1.)*.4*nr,0.,1.));sr=.5;}
+      bool blind=code<.5,par=top>0.||code>14.5,low=!blind&&vF.y<gf&&vP.z>0.;
+      if(blind||par){ // party walls: mortar or block, rain streaks, ghosts of the neighbour that was pulled down
+        col=blind?mix(skin,vec3(.33,.32,.30),wk>.5&&wk<1.5?.75:.35):skin;float f=abs(fract((vF.y-gf)/fh)-.5)*fh;if(blind){col*=1.-.25*(1.-smoothstep(0.,.04+fp,fh*.5-f))/(1.+fp*14.);float pt=uf(sE,floatBitsToUint(floor(vF.x/3.7))+uint(vF.y/2.9));col*=pt>.86?1.28:pt<.12?.76:1.;sn=vec3(0.,0.,1.);sr=.88;}
+        else if(top>0.&&code<14.5)col*=1.-.5*exp(-top*14.);
+        col*=grime*(blind?1.:.95);gNm=sn;gRo=sr;}
+      else if(low){ // street level
+        float ns=max(1.,floor(vF.z/5.1+.5)),bw=vF.z/ns,s=min(floor(vF.x/bw),ns-1.);uint k=uh(sE,uint(s));float ty=uShop[int(zone)*16+int(k&15u)];float x=vF.x-s*bw,w=max(2.4,bw-.34),a=(x-bw*.5)/w+.5,y=(vF.y-.12)/2.9;
+        col=skin*.8*grime;gNm=sn;gRo=sr;if(ty<-1.5&&ty>-2.5||ty<-2.5||ty<0.){vec2 q=vec2(a,vF.y/3.2);float ly=ty<-2.5?(zone>2.5?28.:0.):ty<-1.5?36.:35.;if(q.x>0.&&q.x<1.&&q.y<1.){vec2 dx=dFdx(q),dy=dFdy(q);float rp=floor(w/3.+.5);q.x*=rp;dx.x*=rp;dy.x*=rp;vec4 c=textureGrad(tC,vec3(q,ly),dx,dy),e=textureGrad(tN,vec3(q,ly),dx,dy);float gl=smoothstep(.8,.97,e.a);col=mix(skin*c.rgb*1.6*grime,c.rgb,smoothstep(.45,.62,e.a));gAo=e.b;gNm=vec3(e.rg*2.-1.,1.);if(gl>0.){float on=step(.45,uf(k,5u));gEm=(ty>-1.5?vec3(1.,.93,.78):vec3(1.,.78,.5))*gl*on*(ty>-1.5?.8:.35);gRo=mix(gRo,.08,gl);}}}
+        else if(a>0.&&a<1.&&y>0.&&y<1.){float sh=ty>12.5&&ty<13.5?.4:1.5;vec3 c=shop(vec2(a,y),ty,(k&64u)>0u?-1.:1.,w,V,tX,wN);gEm=c*(.7+.5*c)*sh;col=vec3(.02);gRo=.07;}
+        else if(y>=1.){col=vec3(.10)+skin*.2;gRo=.4;}}
+      else{
+        cols=max(1.,floor(vF.z/vP.y+.5));float bw=vF.z/cols;vec2 sc=vec2(bw,fh),g=vec2(vF.x,vF.y-gf)/sc,gx=dFdx(g),gy=dFdy(g);vec2 id=floor(g);
+        // relief: the wall face is at 0, balconies reach 1.2 m in, air conditioners stand out
+        vec2 sl=vec2(dot(V,tX),V.y)/dn/sc;vec2 p=g;float pixm=fp;if(pixm<.09*uQ){float d=-.42,st=.16,la=d;p=g+sl*d*.0;for(int i=0;i<11;i++){vec2 q=g+sl*max(d,-.0)+sl*min(d,0.);vec2 c=floor(q);float e=textureGrad(tC,vec3(q,layer(c)),gx,gy).a*1.8-.45;if(e<=d+.012){float lo=la,hi=d;for(int j=0;j<3;j++){float md=(lo+hi)*.5;vec2 r=g+sl*md;float f=textureGrad(tC,vec3(r,layer(floor(r))),gx,gy).a*1.8-.45;if(f<=md+.012)hi=md;else lo=md;}d=hi;break;}la=d;d+=st;}d=min(d,1.3);p=mix(g+sl*d,g,smoothstep(.05*uQ,.09*uQ,pixm));}
+        else p=g+clamp(sl*.12,-.12,.12)*(1.-smoothstep(.1,.5,pixm));
+        p.y=max(p.y,.001);p.x=clamp(p.x,.001,cols-.001);id=floor(p);float ly=layer(id);vec4 c=textureGrad(tC,vec3(p,ly),gx,gy),e=textureGrad(tN,vec3(p,ly),gx,gy);
+        float gl=smoothstep(.78,.96,e.a),fx=smoothstep(.45,.62,e.a),w2=smoothstep(.14,.28,e.a);vec3 k1=c.rgb*1.62;col=mix(mix(skin*k1,vW.rgb*k1*(.8+.3*g1.r),w2),c.rgb,fx)*mix(grime,1.,gl);gAo=mix(1.,e.b,.9);gNm=vec3((e.rg*2.-1.)*vec2(1.,1.),1.);gNm=normalize(mix(sn*vec3(1.,1.,1.),gNm,clamp(length(e.rg*2.-1.)*3.+fx,0.,1.)));gRo=mix(mix(sr,.5,fx),.06,gl);
+        // who is still at work, who is home: by storey, by tenant, by window
+        uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
+        float on=home?step(1.-vT.a,wn):step(1.-vT.a,tn*.6+fl*.4)*step(.06,wn);on=max(on,step(.985,wn));
+        float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(vT.a*.8,on,seen);
+        if(gl>.0){vec2 fr=fract(p);uint rk=uh(sB+f*7u,home?r:uint(id.x/wd));float ro=home?4.+float(rk&3u):room>7.5?(room>8.5&&room<9.5?8.+float(rk%4u):room):float(rk&3u);if(room>12.5)ro=room;
+          vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);
+          vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);vec3 em=rm*(home?1.9:2.1)*(.65+.7*w3);
+          // curtains and blinds, lit from behind
+          float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*.62*(.7+.5*w3),dr);col=mix(col,mix(col,cc*.35*fo,dr),gl);}
+          else if(cu<vE.z*.8){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*.75,b);col=mix(col,vec3(.42,.41,.37)*sl2*.5,b*gl);}
+          vec3 tint=home?mix(vec3(1.,.80,.55),vec3(.92,1.,.96),step(.72,wn)):mix(vec3(.93,1.,.97),vec3(1.,.88,.68),step(.70,tn));
+          gEm=em*tint*gl*on*.95;}
+        if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
+      }
+      diffuseColor.rgb*=col;}`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
+      .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;\n#include <emissivemap_fragment>')
+      .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
+  };m.customProgramCacheKey=()=>'twall';return lit(m,{k:2.3,fall:9,key:'tw',spec:1.1});}
+// ---------- roofs: flat polygons and tiled slopes ----------
+export class Roofs{constructor(){this.p=[];this.a=[];this.i=[];}
+  // tri or quad list; a: [kind, seed, r,g,b, u,v]
+  v(x,y,z,nx,ny,nz,k,sd,t,u=x,v=z){this.p.push(x,y,z,nx,ny,nz,u,v);this.a.push(k,sd,0,0,t[0],t[1],t[2],0);return this.p.length/8-1;}
+  mesh(m){const g=new T.BufferGeometry(),f=new T.InterleavedBuffer(new Float32Array(this.p),8),b=new T.InterleavedBuffer(new Uint8Array(this.a),8);g.setAttribute('position',new T.InterleavedBufferAttribute(f,3,0));g.setAttribute('normal',new T.InterleavedBufferAttribute(f,3,3));g.setAttribute('aU',new T.InterleavedBufferAttribute(f,2,6));g.setAttribute('aI',new T.InterleavedBufferAttribute(b,2,0));g.setAttribute('aT',new T.InterleavedBufferAttribute(b,3,4,true));g.setIndex(this.p.length/8>65535?new T.BufferAttribute(new Uint32Array(this.i),1):new T.BufferAttribute(new Uint16Array(this.i),1));const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;return o;}}
+export const ROOF={gravel:0,green:1,sheet:2,slab:3,silver:4,red:5,kawara:6,copper:7,seam:8,lawn:9,asphalt:10,deck:11};
+export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1.1});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:u.tC,tN:u.tN,tG:u.tG});
+    s.vertexShader='attribute vec2 aU,aI;attribute vec3 aT;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aI;vT=aT*aT;vU=aU;vLn=normal;');
+    s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo;
+      float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.44,.30,b.r)*step(k,5.5);
+      if(k<.5){c*=.45+1.1*mix(.5,d.g,exp(-fp*6.));gNm=normalize(vec3((d.g-.5)*1.2,(a.g-.5)*1.2,1.));gRo=.9;pond*=.5;}
+      else if(k<2.5||k>3.5&&k<5.5){vec2 j=abs(fract(w/vec2(1.02,7.5))-.5)*vec2(1.02,7.5);float jl=max(1.-smoothstep(0.,.03+fp,.51-j.x),1.-smoothstep(0.,.04+fp,3.75-j.y));c*=(.62+.75*a.r)*(1.-.28*jl/(1.+fp*14.));float pt=h2(floor(w/vec2(4.1,3.3))+sd*9.);if(pt>.88)c=mix(c,vec3(.12,.12,.13),.6);else if(pt<.08)c=mix(c,vec3(.34,.34,.33),.5);c*=.5+1.05*b.r;gRo=k<1.5?.45:.6;}
+      else if(k<3.5){vec2 t=w/.5,j=(.5-abs(fract(t)-.5))*.5;float jl=1.-smoothstep(.008,.02+fp,min(j.x,j.y));c*=(1.+(h2(floor(t)*.17+sd)-.5)*.4*exp(-fp*3.))*(1.-.55*jl/(1.+fp*16.))*(.55+.9*b.r);}
+      else if(k<7.5){float ly=37.;vec4 q=texture(tC,vec3(w/1.8,ly)),n=texture(tN,vec3(w/1.8,ly));float far=exp(-fp*2.);c*=q.rgb*2.4*mix(1.,n.b,.9)*(.7+.6*b.r);gNm=normalize(vec3((n.rg*2.-1.)*far,1.));gRo=k>6.5?.6:.42;}
+      else if(k<8.5){float r=fract(w.x/.42),sm=1.-smoothstep(.03,.06+fp*2.,abs(r-.5));c*=(.7+.6*a.r)*(1.+.5*sm/(1.+fp*9.));gNm=normalize(vec3((r-.5)*sm*4.,0.,1.));gRo=.42;}
+      else if(k<9.5){c*=(.5+d.g)*(.6+.8*b.r);gRo=.95;}
+      else if(k<10.5){c*=(.6+.8*d.g*exp(-fp*4.)+.2)*(.6+.8*b.r);float ln=1.-smoothstep(.05,.08+fp,abs(fract(w.x/2.5)-.5)*2.5);c=mix(c,vec3(.45),ln*.7*step(.5,fract(w.y/11.)));}
+      else{float r=fract(w.x/.14);c*=(.6+.6*h2(vec2(floor(w.x/.14),sd)))*(1.-.5*smoothstep(.4,.48,abs(r-.5))*exp(-fp*10.));}
+      c*=1.-.45*pond;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);diffuseColor.rgb*=c;}`)
+      .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
+      .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}');
+  };m.customProgramCacheKey=()=>'troof';return lit(m,{k:2.0,fall:9,key:'tr',spec:1.4});}

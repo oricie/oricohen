@@ -11,9 +11,11 @@ import {createFlight} from './flight.js';
 import {Post} from './post.js';
 import {City,Mirror,Shadow} from './scene.js';
 import {Quality} from './quality.js';
+import {tokyoView} from './tokyo-view.js';
 const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;$('lb').style.width=k+'%';return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
+  if(/[?&]tokyo/.test(location.search))return tokyoView(ren,bar);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);U.view=new T.Vector3(0,22,212);
   await bar('SKY',8);buildSky(scene,ren);scene.fog=new T.FogExp2(0x2c2638,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars

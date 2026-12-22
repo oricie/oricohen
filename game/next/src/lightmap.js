@@ -1,0 +1,16 @@
+// The light field of the whole district: every lamp, shop and sign is a soft disc, added up on the graphics card in linear light.
+// Two maps of 3700 x 3700 m: light from the street (alpha: mean height of its sources) and light from up on the roofs (alpha: height / 64 m).
+import * as T from 'three';import {U} from './world.js';
+export const SPAN=3700,LIFT=25;
+export class Lights{constructor(){this.n=0;this.a=new Float32Array(9*65536);}
+  // x,z,radius, colour (linear), strength, height of the source, hi: up on a roof
+  add(x,z,r,c,k,y=3,hi=0){if(this.n*9+9>this.a.length){const b=new Float32Array(this.a.length*2);b.set(this.a);this.a=b;}const a=this.a,i=this.n++*9;a[i]=x;a[i+1]=z;a[i+2]=r;a[i+3]=c.r??c[0];a[i+4]=c.g??c[1];a[i+5]=c.b??c[2];a[i+6]=k;a[i+7]=y;a[i+8]=hi;}
+  bake(ren,S=2048){const o=ren.getRenderTarget(),ib=new T.InstancedInterleavedBuffer(this.a.subarray(0,this.n*9),9),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('aA',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('aC',new T.InterleavedBufferAttribute(ib,4,3));g.setAttribute('aH',new T.InterleavedBufferAttribute(ib,2,7));g.instanceCount=this.n;
+    const hdr=new T.WebGLRenderTarget(S,S,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false}),uh={value:0};
+    const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,uniforms:{uh},vertexShader:`attribute vec3 aA;attribute vec4 aC;attribute vec2 aH;varying vec2 q;varying vec4 c;uniform float uh;void main(){q=position.xy;float r=max(aA.z,${(SPAN/S*1.3).toFixed(2)});c=vec4(aC.rgb*aC.a,aH.x);vec2 p=(aA.xy+position.xy*r)/${(SPAN/2).toFixed(1)};gl_Position=abs(aH.y-uh)>.5?vec4(2.,2.,2.,1.):vec4(p,0.,1.);}`,
+      fragmentShader:'varying vec2 q;varying vec4 c;void main(){float r=length(q);if(r>1.)discard;float a=1.-r;a=a*a*(.45+.55*a);float w=dot(c.rgb,vec3(.34))*a;gl_FragColor=vec4(c.rgb*a,c.a*w);}'});
+    const q=new T.Mesh(g,m);q.frustumCulled=false;const s=new T.Scene();s.add(q);const cam=new T.Camera();
+    const f=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:hdr.texture},uh},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      fragmentShader:`varying vec2 u;uniform sampler2D t;uniform float uh;void main(){vec4 c=texture2D(t,u);float w=dot(c.rgb,vec3(.34));float y=c.a/max(w,1e-4);vec3 k=vec3(1.)-exp(-c.rgb*1.15);gl_FragColor=vec4(k,clamp(uh>.5?y/64.:(y-3.)/${LIFT.toFixed(1)},0.,1.));}`}));f.frustumCulled=false;const s2=new T.Scene();s2.add(f);
+    const out=[0,1].map(h=>{uh.value=h;const N=h?S/2:S,rt=new T.WebGLRenderTarget(N,N,{type:T.UnsignedByteType,colorSpace:T.SRGBColorSpace,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});ren.setRenderTarget(hdr);ren.setClearColor(0,0);ren.clear();ren.render(s,cam);ren.setRenderTarget(rt);ren.render(s2,cam);return rt.texture;});
+    ren.setRenderTarget(o);hdr.dispose();g.dispose();m.dispose();f.geometry.dispose();f.material.dispose();U.lf.value=out[0];U.lfh.value=out[1];U.lfs.value.set(1/SPAN,LIFT,0);this.a=null;}}

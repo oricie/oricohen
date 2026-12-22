@@ -20,7 +20,7 @@ export async function shopMaterial(ren){const [C,D]=await Promise.all([loadImage
        float soft=0.;if(pix<7.){const int S=44;float st=tm/float(S),pv=0.,th=st*1.3+.02;bool h=false;for(int i=1;i<=S;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),1.6).a*.5454;if(d<=t&&t-d<th){h=true;break;}pv=t;}
          if(h){float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5;float d=textureLod(tS,vec3(a+md*b+.5,ly),1.6).a*.5454;if(d<=md&&md-d<th)hi=md;else pv=md;}t=hi;}else{t=tm*.8;soft=1.;}t*=1.-smoothstep(4.,7.,pix);}
        vec2 uq=clamp(a+t*b+.5,.002,.998);vec3 c=soft>.5?textureLod(tS,vec3(uq,ly),5.).rgb*.8:textureGrad(tS,vec3(uq,ly),dx,dy).rgb;totalEmissiveRadiance+=c*(.75+.5*c)*vS4.w;}`);};
-  m.customProgramCacheKey=()=>'shop';return{m,avg};}
+  m.customProgramCacheKey=()=>"shop";return{m,avg,tex:t};}
 // one merged mesh: q = {x,y,z centre bottom, w, nx,nz facing, type, mirror, k}
 export function shopMesh(L,m){const n=L.length,P=new Float32Array(n*12),Nn=new Float32Array(n*12),V=new Float32Array(n*8),A=new Float32Array(n*16),X=new Float32Array(n*12),I=[];L.forEach((q,i)=>{const ax=[q.nz,0,-q.nx];for(let k=0;k<4;k++){const u=k===1||k===2?1:0,v=k>1?1:0,j=i*4+k;P.set([q.x+ax[0]*(u-.5)*q.w,q.y+v*2.9,q.z+ax[2]*(u-.5)*q.w],j*3);Nn.set([q.nx,0,q.nz],j*3);V.set([u,v],j*2);A.set([q.t,q.m,q.w,q.k],j*4);X.set(ax,j*3);}const o=i*4;I.push(o,o+1,o+2,o,o+2,o+3);});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(Nn,3));g.setAttribute('uv',new T.BufferAttribute(V,2));g.setAttribute('aS',new T.BufferAttribute(A,4));g.setAttribute('aX',new T.BufferAttribute(X,3));g.setIndex(I);const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;o.name='shops';return o;}

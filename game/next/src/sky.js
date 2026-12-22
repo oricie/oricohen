@@ -25,10 +25,17 @@ uniform float fogDensity;
 #else
 uniform float fogNear;uniform float fogFar;
 #endif
+#ifndef FOGK
+#define FOGK .11
+#endif
 vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.001);float y=d.y/26.;y=abs(y)<.001?.001:y;
   float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.0026*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
   float w=max(dot(r,${WEST}),0.);vec3 c=fogColor*(vec3(.50,.56,.86)+vec3(1.5,.55,.18)*w*w*exp(-max(r.y,0.)*9.));
-  vec3 m=o+d*min(1.,90./max(L,1.));float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.075,.043,.042)*(low/(low+hi+1e-5))*(.45+1.7*av);
+  vec3 m=o+d*min(1.,90./max(L,1.));
+  #ifdef LFOG
+  if(uLFs.y>0.){vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}c+=g*FOGK*(low/(low+hi+1e-5));return mix(col,c,f);}
+  #endif
+  float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.075,.043,.042)*(low/(low+hi+1e-5))*(.45+1.7*av);
   return mix(col,c,f);}
 #endif`;
 C.fog_fragment=`#ifdef USE_FOG
