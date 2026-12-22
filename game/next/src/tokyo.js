@@ -33,6 +33,8 @@ const area=P=>{let a=0;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2)a+=P[j]*P[i+
 const HOT=[[180,-190,270,.95],[-430,-420,230,.5],[-1560,-960,260,.7],[60,1000,260,.5],[1230,-430,340,.4],[830,-1260,300,.6],[-1640,900,210,.5],[-1500,330,240,.55],[330,560,300,.35]];
 export function density(geo){const quiet=geo.areas.filter(a=>a.k===3||a.k===1).map(a=>{let x=0,z=0,n=a.p.length/2;for(let i=0;i<n;i++){x+=a.p[i*2]/n;z+=a.p[i*2+1]/n;}return[x,z,Math.sqrt(Math.abs(area(a.p)))*.9+30];});
   return(x,z,gz)=>{let d=gz?1:.17;for(const [a,b,r,k] of HOT)d=Math.max(d,k*Math.exp(-((x-a)**2+(z-b)**2)/(r*r)));if(!gz)for(const q of quiet)if((x-q[0])**2+(z-q[1])**2<q[2]*q[2])d*=.35;return d;};}
+// more colour than the swatch, lighter or darker: under a violet sky everything drifts to grey
+const vivid=(c,s,l)=>{const m=(c[0]+c[1]+c[2])/3;return c.map(v=>Math.max(6,Math.min(250,(m+(v-m)*s)*l)));};
 // ---------- one building on paper ----------
 export function design(B,dens){const r=rng(B.i*31+7),pick=a=>a[r()*a.length|0],rr=(a,b)=>a+r()*(b-a);let P=[...B.p],E=[...B.e],n=E.length;
   if(area(P)>0){const Q=[],F=[];for(let i=0;i<n;i++){Q.push(P[(n-1-i)*2],P[(n-1-i)*2+1]);F.push(E[(2*n-2-i)%n]);}P=Q;E=F;}   // outside is to the left hand of a walk with the wall quad's normal
@@ -43,7 +45,7 @@ export function design(B,dens){const r=rng(B.i*31+7),pick=a=>a[r()*a.length|0],r
         const a=[x+A[0]*c,z+A[1]*c],b=[x+C[0]*c,z+C[1]*c],code=Math.max(E[i],E[h]);if(r()<.35){const Q=[],F=[];for(let k=0;k<=4;k++){const t=k/4,u=1-t;Q.push(u*u*a[0]+2*u*t*x+t*t*b[0],u*u*a[1]+2*u*t*z+t*t*b[1]);if(k<4)F.push(code);}P.splice(i*2,2,...Q);E.splice(i,1,...F,E[i]);}else{P.splice(i*2,2,...a,...b);E.splice(i,1,code,E[i]);}n=E.length;}}
   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(let i=0;i<n;i++){const a=P[i*2]*ux+P[i*2+1]*uz,b=-P[i*2]*uz+P[i*2+1]*ux;u0=Math.min(u0,a);u1=Math.max(u1,a);v0=Math.min(v0,b);v1=Math.max(v1,b);}
   let sn=pick(BYKIND[kind]);if(kind===0&&d<.35&&/zakkyo2|arch/.test(sn))sn='punch';if(kind===1&&B.h<9)sn=pick(['mortar','sheet','zakkyo','shed']);if(B.h>70)sn=pick(['curtain','fins','bronze','ribbonfin']);if(B.name.includes('霞が関ビル'))sn='fins';if(kind===4&&B.h>8.4)sn=pick(['mortar','bay']);
-  const s=S[sn],wk=sn==='boards'?0:pick(s[2]),t=wk===2?pick(MORTAR):wk===4?pick(STONE):wk===3?pick(MORTAR):pick(s[3]),t2=pick(s[4]),j=()=>rr(.9,1.1),tint=t.map(v=>Math.min(255,v*j())),house=kind===4||kind===5;
+  const s=S[sn],wk=sn==='boards'?0:pick(s[2]),t=wk===2?pick(MORTAR):wk===4?pick(STONE):wk===3?pick(MORTAR):pick(s[3]),t2=pick(s[4]),j=()=>rr(.9,1.1),tint=vivid(t,rr(1.25,1.85),rr(.74,1.1)).map(v=>Math.min(255,v*rr(.97,1.03))),house=kind===4||kind===5;
   const shop=!house&&kind!==6&&kind!==8&&kind!==7&&!(kind===2&&d<.3),zone=house?3:B.gz||front===4&&d>.2?0:d>.42?1:kind===3&&d<.3||B.cx<-900&&d<.3?3:2;
   const gf=house||kind===6?0:front>=4||B.gz?rr(4,4.6):kind===2||kind===7||kind===9?rr(4.2,4.8):rr(3.4,3.9);let par=house?0:B.h>50?1.4:kind===6?.5:rr(.75,1.25),h=B.h;
   const nf=Math.max(1,Math.round((h-par-gf)/(s[1]*rr(.94,1.05)))),fh=Math.min(5,Math.max(2.3,Math.floor((h-par-gf)/nf*50)/50));par=Math.min(5,Math.max(house?0:.4,h-gf-nf*fh));
@@ -120,7 +122,7 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
   const trade=(D,c)=>{const {P,E,B}=D,n=E.length,r=rng(D.seed+991),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],h=D.h;D.slots=[];
     for(let i=0;i<n;i++){const k=(i+1)%n,x0=P[i*2],z0=P[i*2+1],dx=P[k*2]-x0,dz=P[k*2+1]-z0,L=Math.hypot(dx,dz);if(L<1.5)continue;const tx=dx/L,tz=dz/L,nx=-tz,nz=tx,ry=Math.atan2(nx,nz),e=E[i],es=(D.seed+i*7919)&65535;
       if(e===0&&h>13&&L>5&&!D.house&&D.d>.16&&r()<.10){const q=pick(AT.rects.paint),w=Math.min(L*.6,5);sign(c,x0+dx/2+nx*.02,Math.max(7,h-D.par-w/q.a-1),z0+dz/2+nz*.02,w,w/q.a,.05,ry,q,.10);}
-      if(e<2)continue;const hot=D.zone===0?1:D.zone===1?.8:.45,main=e>=4?1:e===3?.6:.2;
+      if(e<2)continue;const hot=D.zone===0?1:D.zone===1?.8:.45,main=e>=4?1:e===3?.66:.3;
       if(D.shop){const ns=slots(L),bw=L/ns;for(let s=0;s<ns;s++){const kk=uh(es,s),t=TRADE[D.zone][kk&15],o=(s+.5)*bw,X=x0+tx*o,Z=z0+tz*o;D.slots.push([X,Z,nx,nz,bw,t,kk,ry]);
           if(t<0){if(t===-1){lights.add(X+nx*2,Z+nz*2,6,[1,.92,.75],.16);}continue;}
           const a=shopM.avg[t],m=Math.max(a.r,a.g,a.b,.05),dim=t===13?.12:1;lights.add(X+nx*2.8,Z+nz*2.8,D.zone===0?11:9,[a.r/m*.65+.35,a.g/m*.65+.33,a.b/m*.65+.29],(D.zone===0?.40:D.zone===1?.36:.26)*dim*Math.min(1,m*2.4));
@@ -132,7 +134,7 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
       // hoardings on the wall
       if(!D.house&&L>7&&h>14&&r()<(D.d*.32+.05)*(main+.4)){const wide=r()<.55,q=pick(wide?AT.rects.w:AT.rects.p),w=wide?Math.min(L*.8,11):Math.min(L*.5,5.5),y=rr(D.gf+3,Math.max(D.gf+3.5,h-w/q.a-1.5));sign(c,x0+dx/2+nx*.28,y,z0+dz/2+nz*.28,w,w/q.a,.34,ry,q,1.15);lights.add(x0+dx/2+nx*8,z0+dz/2+nz*8,17,q.c,.2,y);}
       // the big ones on steel frames above the roof
-      if(!D.house&&D.kind!==6&&h>12&&h<62&&L>6.5&&D.TP&&i===D.me&&r()<Math.min(.92,D.d*(.35+main*.6)+(main>.8?.24:main>.5?.13:.02))){const st=D.set.length?D.set.at(-1)[1]:0,big2=r()<.72&&AT.rects.big.length,q=pick(big2?AT.rects.big:r()<.75?AT.rects.w:AT.rects.p),w=Math.min(L*.92,q.a>1?rr(9,17):rr(4,7)),hh=w/q.a,ex=1.3,X=x0+dx/2-nx*(1+st),Z=z0+dz/2-nz*(1+st),y=h+ex;sign(c,X,y,Z,w,hh,.24,ry,q,big2?3.0:1.25,big2&&r()<.25?-r()-.01:0);c.S.box(X-nx*.55,h-D.par,Z-nz*.55,w*.96,hh+ex+D.par,.5,ry,[92,98,96],K.lattice);for(const s of [-.42,0,.42])c.S.box(X+tx*w*s-nx*1.4,h-D.par,Z+tz*w*s-nz*1.4,.14,hh*.8+ex,.14,ry,[80,84,84]);
+      if(!D.house&&D.kind!==6&&h>12&&h<62&&L>6.5&&D.TP&&i===D.me&&r()<Math.min(.92,D.d*(.35+main*.6)+(main>.8?.34:main>.5?.13:.02))){const st=D.set.length?D.set.at(-1)[1]:0,big2=r()<.72&&AT.rects.big.length,q=pick(big2?AT.rects.big:r()<.75?AT.rects.w:AT.rects.p),w=Math.min(L*.92,q.a>1?rr(9,17):rr(4,7)),hh=w/q.a,ex=1.3,X=x0+dx/2-nx*(1+st),Z=z0+dz/2-nz*(1+st),y=h+ex;sign(c,X,y,Z,w,hh,.24,ry,q,big2?3.0:1.25,big2&&r()<.25?-r()-.01:0);c.S.box(X-nx*.55,h-D.par,Z-nz*.55,w*.96,hh+ex+D.par,.5,ry,[92,98,96],K.lattice);for(const s of [-.42,0,.42])c.S.box(X+tx*w*s-nx*1.4,h-D.par,Z+tz*w*s-nz*1.4,.14,hh*.8+ex,.14,ry,[80,84,84]);
         lights.add(X+nx*10,Z+nz*10,24,q.c,.34,y,0);lights.add(X-nx*2,Z-nz*2,14,q.c,.34,h,1);D.top=Math.max(D.top||h,y+hh);if(q.a>1&&r()<.5){sign(c,X-nx*1.0,y,Z-nz*1.0,w,hh,.2,ry+Math.PI,pick(AT.rects.big),2.6);}
         geo.scan([[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(([a,b])=>[X+tx*w/2*a+nx*b*1.5,Z+tz*w/2*a+nz*b*1.5]),t=>{const v=Math.round((y+hh)*10);if(v>geo.hm[t])geo.hm[t]=v;});}}};
   let k=0;for(const B of geo.b){one(B);if(++k%3000===0)await bar(.2+.4*k/geo.b.length);}const t2=performance.now();
