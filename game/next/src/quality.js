@@ -8,7 +8,7 @@ const ORDER=['low','medium','high'];
 // steps inside a tier, mildest first; every entry keeps the ones before it. Sharpness goes last.
 const STEPS=[{},{aoTaps:6},{ao:false},{mEvery:1,mirror:.75},{sEvery:2},{bloomDiv:4},{s:.88},{s:.78},{s:.68},{s:.6}];
 export class Quality{
-  constructor(ren,apply){this.ren=ren;this.apply=apply;this.tier='high';this.auto=true;this.L=0;this.s=1;this.hold=0;this.good=0;this.bad=0;this.wait=8;this.t=new Float32Array(90);this.k=0;this.ms=0;this.gpu=0;this.fails=0;this.qs=[];this.qi=0;this.active=null;
+  constructor(ren,apply){this.ren=ren;this.apply=apply;this.tier='high';this.auto=true;this.L=0;this.s=1;this.hold=0;this.good=0;this.bad=0;this.wait=16;this.cap=99;this.t=new Float32Array(90);this.k=0;this.ms=0;this.gpu=0;this.fails=0;this.qs=[];this.qi=0;this.active=null;
     const g=this.g=ren.getContext();this.ext=g.getExtension('EXT_disjoint_timer_query_webgl2');const d=g.getExtension('WEBGL_debug_renderer_info');this.name=String((d&&g.getParameter(d.UNMASKED_RENDERER_WEBGL))||g.getParameter(g.RENDERER));
     const url=new URLSearchParams(location.search).get('q');let sv=null;try{sv=localStorage.getItem('ont.q');}catch(e){}const want=TIERS[url]?url:TIERS[sv]?sv:null;
     if(want){this.tier=want;this.auto=false;}else this.tier=window.__shot?'high':this.guess();if(window.__shot)this.auto=false;this.set();}
@@ -19,9 +19,11 @@ export class Quality{
   set(){const c={...TIERS[this.tier]};let s=1;for(let i=1;i<=this.L;i++){const q=STEPS[i];if(q.s)s=q.s;if(q.aoTaps)c.aoTaps=Math.min(c.aoTaps,q.aoTaps);if(q.ao===false)c.ao=false;if(q.mirror){c.mirror*=q.mirror;c.mEvery+=q.mEvery;}if(q.sEvery)c.sEvery*=q.sEvery;if(q.bloomDiv)c.bloomDiv=q.bloomDiv;}
     this.s=s;this.c=c;this.k=0;this.good=this.bad=0;this.hold=1.5;this.apply(c,s);}
   label(){return(this.auto?'AUTO ':'')+this.tier.toUpperCase();}
-  cycle(){const o=['auto','high','medium','low'],i=o.indexOf(this.auto?'auto':this.tier),n=o[(i+1)%4];this.L=0;this.fails=0;this.wait=8;if(n==='auto'){this.auto=true;this.tier=this.best||this.guess();}else{this.auto=false;this.tier=n;}try{n==='auto'?localStorage.removeItem('ont.q'):localStorage.setItem('ont.q',n);}catch(e){}this.set();return this.label();}
-  down(n=1){this.L+=n;const top=STEPS.length-1;if(this.L>top||(this.L>6&&this.tier!=='low')){const i=ORDER.indexOf(this.tier);if(i>0){this.tier=ORDER[i-1];this.L=0;}else this.L=top;}this.set();}
-  up(){if(this.L>0)this.L--;else{const i=ORDER.indexOf(this.tier);if(i>=2)return false;this.tier=ORDER[i+1];this.L=2;}this.set();return true;}
+  cycle(){const o=['auto','high','medium','low'],i=o.indexOf(this.auto?'auto':this.tier),n=o[(i+1)%4];this.L=0;this.fails=0;this.wait=16;this.cap=99;this.ref=0;this.justUp=false;if(n==='auto'){this.auto=true;this.tier=this.best||this.guess();}else{this.auto=false;this.tier=n;}try{n==='auto'?localStorage.removeItem('ont.q'):localStorage.setItem('ont.q',n);}catch(e){}this.set();return this.label();}
+  rank(){return ORDER.indexOf(this.tier)*10+9-this.L;}
+  down(n=1){this.L+=n;const top=STEPS.length-1;if(this.L>top||(this.L>6&&this.tier!=='low')){const i=ORDER.indexOf(this.tier);if(i>0){this.cap=i*10;this.tier=ORDER[i-1];this.L=0;}else this.L=top;}this.set();}
+  up(){ // never back to something that has already failed tonight
+    if(this.L>0){if(this.rank()+1>=this.cap)return false;this.L--;}else{const i=ORDER.indexOf(this.tier);if(i>=2||(i+1)*10+7>=this.cap)return false;this.tier=ORDER[i+1];this.L=2;}this.set();return true;}
   // cost of one finished frame, read back so the card cannot defer it
   async benchmark(draw){if(!this.auto)return;const px=new Uint8Array(4),g=this.g,t0=performance.now();const one=()=>{draw();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);};
     for(let guard=0;guard<8&&performance.now()-t0<1900;guard++){one();const a=[];const t1=performance.now();while(a.length<7&&performance.now()-t1<280){const t=performance.now();one();a.push(performance.now()-t);}a.sort((x,y)=>x-y);const m=a[a.length>>1];this.bench=m;await new Promise(r=>setTimeout(r,0));
@@ -33,7 +35,7 @@ export class Quality{
   frame(ms){if(ms>240)return;if(this.hold>0){this.hold-=ms/1000;return;}this.t[this.k++]=ms;if(this.k<90)return;this.k=0;this.t.sort();this.ms=this.t[45];if(!this.auto)return;
     const g=this.gpu,late=g?(g>15.2&&this.ms>17.6):this.ms>19.2,room=g?g<8.2:this.ms<17.4;
     if(late){this.good=0;if(++this.bad>=2){ // three steps without any gain: the card is not the limit, so give the picture back and stop trying
-        if(this.ref&&this.steps>=3&&this.ms>this.ref*.93){this.tier=this.rt;this.L=this.rl;this.ref=0;this.steps=0;this.set();this.hold=60;return;}
-        if(!this.ref){this.ref=this.ms;this.rt=this.tier;this.rl=this.L;this.steps=0;}this.steps++;if(this.justUp){this.wait=Math.min(200,this.wait*2.5);this.justUp=false;}this.down(this.ms>33?2:1);}}
-    else{this.bad=0;this.ref=0;this.justUp=false;if(room&&(this.L>0||this.tier!=='high')){if(++this.good>=this.wait){this.good=0;if(this.up())this.justUp=true;}}else this.good=0;}}
+        if(this.ref&&this.steps>=3&&this.ms>this.ref*.93){this.tier=this.rt;this.L=this.rl;this.ref=0;this.steps=0;this.set();this.hold=900;return;}
+        if(!this.ref){this.ref=this.ms;this.rt=this.tier;this.rl=this.L;this.steps=0;}this.steps++;if(this.justUp){this.cap=this.rank();this.wait*=2;this.justUp=false;this.ref=0;this.down(this.tier!==this.upFrom?99:1);return;}this.down(this.ms>33?2:1);}}
+    else{this.bad=0;this.ref=0;if(this.justUp&&this.good>=6)this.justUp=false;if(room&&(this.L>0||this.tier!=='high')){if(++this.good>=this.wait){this.good=0;this.upFrom=this.tier;if(this.up())this.justUp=true;}}else this.good=0;}}
 }
