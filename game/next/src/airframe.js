@@ -1,8 +1,8 @@
 // Shared by the Apache and the enemy gunship: loads assets/heli.bin (written by tools/heli-model.mjs), the palette, the painted skin and the airframe material.
 import * as T from 'three';import {U,lit} from './world.js';import {buf,vcol} from './util.js';import {MATS} from './heli-mats.js';
 // linear rgb, roughness, metalness, emission, flag (0 plain, .5 cockpit interior, .75 hot duct, 1 painted skin)
-const PAL={olive:[.030,.032,.021,.46,.12,0,1],olive2:[.027,.029,.020,.50,.15,0,0],black:[.012,.012,.012,.42,.1,0,0],tyre:[.010,.010,.010,.86,0,0,0],iron:[.034,.034,.031,.40,.65,0,0],chrome:[.55,.55,.52,.16,1,0,0],burnt:[.030,.025,.020,.62,.5,0,0],duct:[.004,.004,.004,.9,0,0,.75],lens:[.006,.008,.012,.05,.2,0,0],
-  missile:[.034,.035,.024,.42,.1,0,0],yellow:[.36,.25,.02,.5,0,0,0],brown:[.10,.045,.02,.5,0,0,0],helmet:[.075,.080,.055,.34,0,0,.5],suit:[.085,.095,.060,.9,0,0,.5],skin:[.36,.20,.13,.55,0,0,.5],visor:[.008,.006,.004,.06,.3,0,.5],vest:[.045,.050,.032,.85,0,0,.5],
+const PAL={olive:[.043,.046,.029,.43,.12,0,1],olive2:[.038,.041,.027,.47,.15,0,0],black:[.012,.012,.012,.42,.1,0,0],tyre:[.010,.010,.010,.86,0,0,0],iron:[.034,.034,.031,.40,.65,0,0],chrome:[.55,.55,.52,.16,1,0,0],burnt:[.030,.025,.020,.62,.5,0,0],duct:[.004,.004,.004,.9,0,0,.75],lens:[.006,.008,.012,.05,.2,0,0],
+  missile:[.046,.048,.031,.42,.1,0,0],yellow:[.36,.25,.02,.5,0,0,0],brown:[.10,.045,.02,.5,0,0,0],helmet:[.075,.080,.055,.34,0,0,.5],suit:[.085,.095,.060,.9,0,0,.5],skin:[.36,.20,.13,.55,0,0,.5],visor:[.008,.006,.004,.06,.3,0,.5],vest:[.045,.050,.032,.85,0,0,.5],
   navR:[1,.035,.015,.3,0,1,0],navG:[.03,1,.22,.3,0,1,0],navW:[1,.93,.8,.3,0,.8,0],strip:[.30,.62,.22,.5,0,.085,0],crt:[.10,.75,.28,.3,0,.12,.5],amber:[.95,.42,.08,.3,0,.10,.5],lamp:[1,.92,.78,.2,0,.9,0],inside:[.012,.013,.013,.7,0,0,.5],seat:[.035,.036,.028,.9,0,0,.5],tube:[.002,.002,.002,.95,0,0,0],ir:[.10,.02,.015,.10,.4,.012,0],brass:[.13,.085,.045,.08,.8,0,0],steelw:[.3,.3,.3,.4,.8,0,0],
   foeA:[.0075,.0075,.009,.30,.35,0,0],foeB:[.013,.012,.013,.42,.4,0,0],foeRed:[.36,.012,.010,.36,.1,.012,0],foeGlow:[1,.05,.02,.4,0,.55,0],foeGlass:[.10,.004,.004,.05,.4,.035,0],eye:[1,.06,.02,.2,0,1,0],blade:[.012,.012,.012,.55,.1,0,0],bladeTip:[.4,.3,.05,.5,0,0,0],rocket:[.12,.12,.105,.5,.1,0,0],grey:[.2,.2,.2,.5,0,0,0]};
 let cache;export const loadAir=()=>cache||(cache=buf('assets/heli.bin').then(b=>{const n=new DataView(b).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,R={};
@@ -30,7 +30,7 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
     const soot=(z0,y0,z1,y1,a)=>{for(let i=0;i<110;i++){const u=R(),z=z0+(z1-z0)*u,y=y0+(y1-y0)*R(),r=(.15+.45*R())*PX,g=s.createRadialGradient(X(z),Y(y),0,X(z),Y(y),r);g.addColorStop(0,`rgba(255,255,255,${a*(1-u*.8)})`);g.addColorStop(1,'rgba(255,255,255,0)');s.save();s.translate(X(z),Y(y));s.scale(2.6,1);s.translate(-X(z),-Y(y));s.fillStyle=g;s.fillRect(X(z)-r,Y(y)-r,2*r,2*r);s.restore();}};
     const patch=(z,y,w,hh,a)=>{t.fillStyle=`rgba(${a>0?'165,165,165':'70,70,70'},${Math.abs(a)})`;t.fillRect(X(z)-w*PX/2,Y(y)-hh*PX/2,w*PX,hh*PX);};
     return{...v,seam,door,vent,text,stencil,arrow,soot,patch,riv};};
-  for(const k of[0,1])view(k,v=>{const q=kit(v);for(let i=0;i<46;i++)q.patch(R()*14,.9+R()*2.2,.2+R()*.7,.12+R()*.4,(R()-.5)*.34);
+  for(const k of[0,1])view(k,v=>{const q=kit(v);for(let i=0;i<46;i++)q.patch(R()*14,.9+R()*2.2,.2+R()*.7,.12+R()*.4,(R()-.5)*.20);
     // avionics bay doors
     for(let i=0;i<5;i++){const z=1.64+i*.63;q.door(z,1.17,z+.60,1.63,(R()-.5)*.3);q.text(z+.3,1.60,['FWD AVIONICS','ECS ACCESS','NO STEP','GND PWR 28V','HYD SERVICE'][i],.034,'center',.55,'700');}
     q.door(1.02,1.24,1.58,1.62);q.door(4.84,1.12,5.42,1.60);q.seam([[1.0,1.13],[5.6,1.10]]);q.text(1.30,1.31,'JACK HERE',.03);q.arrow(4.95,1.08,.045);
@@ -47,7 +47,7 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
     // red-warning band of the tail rotor, muted
     q.soot(7.2,1.9,11.5,2.35,.10);q.soot(6.9,1.95,8.4,2.75,.09);q.soot(1.8,.8,4.2,1.15,.05);
     s.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<260;i++){const z=1+R()*13,y=1.0+R()*1.9;s.lineWidth=.6+R()*1.8;s.beginPath();s.moveTo(v.X(z),v.Y(y));s.lineTo(v.X(z+R()*.03),v.Y(y-.08-R()*.35));s.stroke();}});
-  view(2,v=>{const q=kit(v);for(let i=0;i<40;i++)q.patch(R()*14,R()*2.5,.2+R()*.7,.12+R()*.4,(R()-.5)*.3);
+  view(2,v=>{const q=kit(v);for(let i=0;i<40;i++)q.patch(R()*14,R()*2.5,.2+R()*.7,.12+R()*.4,(R()-.5)*.18);
     for(const x of[.95,1.45,1.95,2.42])q.seam([[5.55,x],[6.72,x]]);q.seam([[5.86,.5],[5.95,2.5]]);q.seam([[6.42,.5],[6.42,2.5]]);q.text(6.15,1.7,'NO STEP',.07);q.text(6.62,1.2,'NO STEP',.05);
     q.seam([[5.3,.7],[5.3,1.35]]);q.seam([[6.05,.7],[6.05,1.35]]);q.seam([[6.7,.7],[6.7,1.35]]);q.vent(6.3,.85,6.6,1.15,7);for(const z of[4.6,5.0,5.9,6.7,7.4,8.1])q.seam([[z,0],[z,.45]]);q.seam([[4.2,.24],[8.4,.14]]);for(let i=0;i<9;i++)q.seam([[8.05+i*.62,.0],[8.05+i*.62,.4]]);
     q.seam([[14.1,.2],[14.1,1.6]]);q.seam([[14.7,.2],[14.7,1.6]]);q.seam([[14.05,.9],[14.95,.9]]);q.text(14.4,1.25,'NO PUSH',.05);for(let i=0;i<4;i++)q.door(1.7+i*.8,.62,2.4+i*.8,.88);q.soot(7.2,.4,11,.0,.12);q.soot(5,.6,8.2,1.3,.07);});
@@ -56,7 +56,7 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
 
 // ---------- airframe material: rigid moving parts by bone index, baked occlusion, wear, strobe and cockpit glow without lights
 export function airMat(skin,key,nb=9){const u={tSk:{value:skin},uB:{value:Array.from({length:nb},()=>new T.Matrix4())},uSt:{value:new T.Vector4(0,1,9,0)},uCone:{value:.045}};
-  const m=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1,envMapIntensity:1.5}),{k:3.2,fall:30,key:'a',spec:1.15});m.userData.u=u;
+  const m=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1,envMapIntensity:2.1}),{k:4.6,fall:34,key:'a',spec:2.2});m.userData.u=u;
   vcol(m,s=>{Object.assign(s.uniforms,u);
     s.vertexShader=`attribute vec4 aX,aM;uniform mat4 uB[${nb}];uniform float uCone;varying vec3 vL,vLn;varying vec4 vX;varying vec3 vMt;\n`+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
       int bi=int(aX.w*255.+.5);objectNormal=mat3(uB[bi])*objectNormal;vL=position;vLn=normal.xyz;vX=aX;vMt=aM.xyz;`).replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -74,12 +74,12 @@ export function airMat(skin,key,nb=9){const u={tSk:{value:skin},uB:{value:Array.
          vec3 k=textureGrad(tSk,uv,gx*.8,gy*.8).rgb;float e=1.3;float hu=textureGrad(tSk,uv+vec2(e/${TW}.,0),gx,gy).g-textureGrad(tSk,uv-vec2(e/${TW}.,0),gx,gy).g,hv=textureGrad(tSk,uv+vec2(0,e/${TH}.),gx,gy).g-textureGrad(tSk,uv-vec2(0,e/${TH}.),gx,gy).g;
          gNo=-(tu*hu+tv*hv)*1.15*fine;float tn=k.r*2.-1.;diffuseColor.rgb*=1.+min(tn,0.)*.85+clamp(tn,0.,.25)*1.4;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.16,.165,.135),smoothstep(.25,.85,tn)*(.55+.45*smoothstep(.25,.5,b)));grime=k.b;
          gNo+=vec3(a-.5,n3(vL*vec3(3.,4.,2.6)+7.)-.5,0.)*.05;}                                  // skin is never optically flat
-       diffuseColor.rgb*=mix(.74,1.28,a*.6+b*.4);float w=vX.y*smoothstep(.42,.72,b*.55+c*.45)*(1.-gTx*.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.125,.11),w*.55*step(vMt.z,.001)*step(vX.z,.45)+w*.45*gTx);gMe=mix(gMe,.75,w*.5);
-       float up=clamp(vLn.y,0.,1.);float dust=up*smoothstep(.45,.8,a)*.35;gRo=clamp(gRo+(a-.5)*.22+(b-.5)*.16+grime*.3+dust*.3-w*.1,.05,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.0055,.005),clamp(grime*1.1,0.,.85));diffuseColor.rgb*=mix(.55,1.,smoothstep(.1,.75,gAO));}`)
+       diffuseColor.rgb*=mix(.86,1.14,a*.6+b*.4);float w=vX.y*smoothstep(.42,.72,b*.55+c*.45)*(1.-gTx*.2);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.125,.11),w*.55*step(vMt.z,.001)*step(vX.z,.45)+w*.45*gTx);gMe=mix(gMe,.75,w*.5);
+       float up=clamp(vLn.y,0.,1.);float dust=up*smoothstep(.45,.8,a)*.35;gRo=clamp(gRo+(a-.5)*.10+(b-.5)*.10+grime*.3+dust*.3-w*.1,.05,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.006,.0055,.005),clamp(grime*1.1,0.,.85));diffuseColor.rgb*=mix(.55,1.,smoothstep(.1,.75,gAO));}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMe;')
       .replace('#include <normal_fragment_maps>','if(gNo!=vec3(0.))normal=normalize(normal+normalMatrix*gNo);')
       .replace('#include <lights_physical_fragment>',`totalEmissiveRadiance*=gAO*gAO*.75+gAO*.25;
-       {vec3 ln=normalize(vLn);if(vMt.z>.001)totalEmissiveRadiance+=vColor.rgb*vMt.z*11.;
+       {vec3 ln=normalize(vLn);float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 wn=inverseTransformDirection(normal,viewMatrix);totalEmissiveRadiance+=(vec3(.075,.060,.105)*clamp(wn.y*.6+.5,0.,1.)+vec3(.05,.028,.012)*clamp(-wn.y+.2,0.,1.))*pow(1.-nv,3.)*gAO*(1.-gRo*.6)*step(vX.z*step(vX.z,.6),.1);if(vMt.z>.001)totalEmissiveRadiance+=vColor.rgb*vMt.z*11.;
         if(vX.z>.4&&vX.z<.6){vec3 d1=vec3(0.,.30,-3.27)-vL,d2=vec3(0.,.50,-2.33)-vL;totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.34,1.,.55)*(.16*max(dot(ln,normalize(d1)),0.)/(dot(d1,d1)+.06)+.16*max(dot(ln,normalize(d2)),0.)/(dot(d2,d2)+.06))+vec3(.5,.55,.6)*.35);}
         if(vX.z>.7&&vX.z<.8)totalEmissiveRadiance+=vec3(1.,.22,.05)*.10*smoothstep(2.85,2.5,vL.z)*step(2.2,vL.z)*step(.1,vL.y);
         if(uSt.w>0.){vec3 d=uSt.xyz-vL;float q=dot(d,d);totalEmissiveRadiance+=(diffuseColor.rgb+.01)*vec3(1.,.05,.03)*uSt.w*max(dot(ln,d/sqrt(q)),0.)/(q+.15);}}
@@ -91,8 +91,8 @@ export function airMat(skin,key,nb=9){const u={tSk:{value:skin},uB:{value:Array.
 export function blurDisc({n,r0,r1,chord,arc,cone=0,off,tip=[.5,.42,.2],gain=1}){const g=new T.RingGeometry(r0,r1,96,10).rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i));p.setY(i,(r*.55+r*r*.062)*cone);}
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uLF:U.lf,uK:{value:1},uO:{value:off||Array.from({length:n},(_,i)=>i/n*Math.PI*2)}},vertexShader:'varying vec3 p,w;void main(){p=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader:`varying vec3 p,w;uniform sampler2D uLF;uniform float uK,uO[${n}];void main(){float r=length(p.xz),a=atan(-p.z,p.x),A=0.,hot=0.;const float arc=${arc.toFixed(3)};float cv=min(1.,${chord.toFixed(3)}/(r*arc));
-      for(int i=0;i<${n};i++){float d=mod(uO[i]-a,6.2831853);float half_=${(chord*.5).toFixed(3)}/r;d=mod(d+half_,6.2831853);float s=smoothstep(0.,half_*1.6,d)*(1.-smoothstep(arc-half_*.4,arc+half_*2.6,d));A=max(A,s*cv);A=max(A,exp(-d*1.7)*.10*cv*step(half_,d));hot+=s;}
-      float R=(r-${r0.toFixed(2)})/${(r1-r0).toFixed(3)};A*=smoothstep(0.,.02,R)*(1.-smoothstep(.985,1.,R));A=max(A,.016+.012*smoothstep(.9,.97,R)*(1.-smoothstep(.985,1.,R)));
+      for(int i=0;i<${n};i++){float d=mod(uO[i]-a,6.2831853);float half_=${(chord*.5).toFixed(3)}/r;d=mod(d+half_,6.2831853);float s=smoothstep(0.,half_*1.6,d)*(1.-smoothstep(arc-half_*.4,arc+half_*2.6,d));A=max(A,s*cv);A=max(A,exp(-d*1.7)*.2*cv*step(half_,d));hot+=s;}
+      float R=(r-${r0.toFixed(2)})/${(r1-r0).toFixed(3)};A*=smoothstep(0.,.02,R)*(1.-smoothstep(.985,1.,R));A=max(A,.028+.02*smoothstep(.9,.97,R)*(1.-smoothstep(.985,1.,R)));
       vec3 V=normalize(cameraPosition-w);float gr=pow(1.-abs(V.y),3.);vec3 L=texture2D(uLF,w.xz/1000.+.5).rgb;L=L*L;float below=step(cameraPosition.y,w.y);
-      vec3 c=vec3(.0055,.006,.0062)+L*mix(.02,.07,below)*exp(-max(w.y-6.,0.)/28.)+vec3(.05,.045,.07)*gr*.55;float tp=smoothstep(.955,.965,R)*(1.-smoothstep(.985,.995,R));c+=vec3(${tip.join(',')})*tp*.10*min(hot,1.);A=mix(A,min(1.,A*1.5+.05*min(hot,1.)),tp);gl_FragColor=vec4(c,A*uK*${gain.toFixed(2)});}`});
+      A*=1.5;vec3 c=vec3(.0055,.006,.0062)+L*mix(.02,.07,below)*exp(-max(w.y-6.,0.)/28.)+vec3(.05,.045,.07)*gr*.55;float tp=smoothstep(.955,.965,R)*(1.-smoothstep(.985,.995,R));c+=vec3(${tip.join(',')})*tp*.16*min(hot,1.);A=mix(A,min(1.,A*1.5+.05*min(hot,1.)),tp);gl_FragColor=vec4(c,A*uK*${gain.toFixed(2)});}`});
   const o=new T.Mesh(g,m);o.renderOrder=3;return o;}

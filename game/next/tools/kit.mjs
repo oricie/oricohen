@@ -12,7 +12,7 @@ export class Kit{
     for(const t of f){const q=(fl?[t[0],t[2],t[1]]:t.slice(0,3)).map(v=>V(...v).applyMatrix4(m));if(q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).length()<1e-9)continue;q.forEach(v=>P.push(v.x,v.y,v.z));E.push(t[3]||0);}
     this.O.push({P,E,mat:o.mat??this.mat,bone:o.bone??this.bone,cr:o.cr??40,glass:o.glass||0});}
   sym(fn,both){const n=this.O.length;fn(1);const k=this.O.length;for(let i=n;i<k;i++){const o=this.O[i],P=[];for(let j=0;j<o.P.length;j+=9)for(const c of [0,6,3])P.push(-o.P[j+c],o.P[j+c+1],o.P[j+c+2]);this.O.push({...o,P,mat:both&&both[o.mat]!==undefined?both[o.mat]:o.mat});}}
-  box(p,d,c=.01,r,o={}){const sd=[...d].sort((a,b)=>b-a);if(sd[1]<.075||sd[2]<.011||(this.lite&&sd[1]<.2))c=0;   // small parts: plain boxes, the chamfer would be under a pixel
+  box(p,d,c=.01,r,o={}){const sd=[...d].sort((a,b)=>b-a);if(sd[1]<.115||sd[2]<.011||(this.lite&&sd[1]<.2))c=0;   // small parts: plain boxes, the chamfer would be under a pixel
     const [w,h,l]=d.map(v=>v/2),F=[];c=Math.min(c,w*.9,h*.9,l*.9);const vx=(x,y,z)=>[x*w,y*(h-c),z*(l-c)],vy=(x,y,z)=>[x*(w-c),y*h,z*(l-c)],vz=(x,y,z)=>[x*(w-c),y*(h-c),z*l];
     const q=(a,b,c,d,e)=>{const n=V(...b).sub(V(...a)).cross(V(...c).sub(V(...a))),m=V(...a).add(V(...c));n.dot(m)<0?F.push([a,c,b,e],[a,d,c,e]):F.push([a,b,c,e],[a,c,d,e]);};
     for(const s of[-1,1]){q(vx(s,-1,-1),vx(s,1,-1),vx(s,1,1),vx(s,-1,1),0);q(vy(-1,s,-1),vy(1,s,-1),vy(1,s,1),vy(-1,s,1),0);q(vz(-1,-1,s),vz(1,-1,s),vz(1,1,s),vz(-1,1,s),0);
