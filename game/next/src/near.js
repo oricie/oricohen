@@ -13,16 +13,16 @@ export class Near{
     for(const [q,a,b] of c.r){this.street(q,a,b,S,P,W,r,rr,pick);if(++cnt%3===0)yield;}
     for(const [x,z,dx,dz,w,qi,s] of c.z)for(const sd of [-1,1]){const X=x-dz*(w+.7)*sd,Z=z+dx*(w+.7)*sd;if(plan.kerb(X,Z)<.2||geo.inside(X,Z)>=0)continue;P(Math.abs(dz)>Math.abs(dx)?'sigz':'sigx',X,0,Z,Math.atan2(dx*sd,dz*sd));}
     yield;const o={H,m:[]};const {sm,sd}=this;for(const m of S.meshes(sm,sd)){m.frustumCulled=false;o.m.push(m);}if(W.length){const w=wireMesh(W);w.frustumCulled=false;o.m.push(w);}const [i,j]=key.split('_').map(Number);o.box=new T.Box3(new T.Vector3(i*CH-15,-1,j*CH-15),new T.Vector3((i+1)*CH+15,90,(j+1)*CH+15));for(const m of o.m){m.visible=false;this.scene.add(m);}return o;}
-  building(D,S,P,r,rr,pick){const {geo}=this,ry=Math.atan2(-D.uz,D.ux),W=(x,z,a,b)=>[x+a*D.ux-b*D.uz,z+a*D.uz+b*D.ux],G=[112,116,114];
+  building(D,S,P,r,rr,pick){const {geo}=this,drum=(x,y,z,sx,sy,sz,q,c)=>P('drum',x,y,z,q,[sx,sy,sz],(c[0]<<16)|(c[1]<<8)|c[2]),ry=Math.atan2(-D.uz,D.ux),W=(x,z,a,b)=>[x+a*D.ux-b*D.uz,z+a*D.uz+b*D.ux],G=[112,116,114];
     if(D.items)for(const [n,x,y,z,w,d,t] of D.items){
       if(n==='house'){const [a,b]=W(x,z,-w*.15,d/2+.02);P('roofdoor',a,y,b,ry);const [e,f]=W(x,z,w/2+.03,0);for(let i=0;i<Math.floor(t/.35);i++)S.box(e,y+.2+i*.35,f,.05,.03,.4,ry,G);for(const s of [-.2,.2]){const [p,q]=W(x,z,w/2+.05,s);S.box(p,y,q,.04,t+.8,.04,ry,G);}}
-      else if(n==='tankc'||n==='tankb'){for(const i of [-1,1])for(const j of [-1,1]){const [a,b]=W(x,z,i*w*.38,j*d*.38);S.box(a,y,b,.12,t,.12,ry,G);}S.box(x,y+t-.1,z,w,.12,d,ry,G);const [a,b]=W(x,z,w/2+.1,0);S.box(a,y,b,.05,t+w,.35,ry,G,K.lattice);S.cyl(a,y,b,.09,t+.4,.09,0,[150,150,146]);}
+      else if(n==='tankc'||n==='tankb'){for(const i of [-1,1])for(const j of [-1,1]){const [a,b]=W(x,z,i*w*.38,j*d*.38);S.box(a,y,b,.12,t,.12,ry,G);}S.box(x,y+t-.1,z,w,.12,d,ry,G);const [a,b]=W(x,z,w/2+.1,0);S.box(a,y,b,.05,t+w,.35,ry,G,K.lattice);drum(a,y,b,.09,t+.4,.09,0,[150,150,146]);}
       else if(n==='mast')P('antenna',x,y,z,r()*6,rr(.9,1.3));
       else if(n==='laundry'){const [a,b]=W(x,z,0,.5),[e,f]=W(x,z,0,-.5);P('laundry',a,y,b,ry);P('laundry',e,y,f,ry);}
-      else if(n==='ctower'){for(const i of [-1,1])for(const j of [-1,1]){const [a,b]=W(x,z,i*w*.3,j*w*.3);S.box(a,y,b,.1,.5,.1,ry,G);}S.cyl(x,y+.42,z,w*1.04,.12,w*1.04,0,[120,124,120]);}
-      else if(n==='acrow'){for(let i=0;i<t;i++){const [a,b]=W(x,z,(i-(t-1)/2)*.98,.2);S.cyl(a,y+.3,b-.0,.46,.02,.46,0,[70,72,70]);}const [a,b]=W(x,z,0,-.3);S.box(a,y+.08,b,w,.09,.09,ry,[196,190,176]);S.box(x,y+.06,z,w,.14,.08,ry,G);}
+      else if(n==='ctower'){for(const i of [-1,1])for(const j of [-1,1]){const [a,b]=W(x,z,i*w*.3,j*w*.3);S.box(a,y,b,.1,.5,.1,ry,G);}drum(x,y+.42,z,w*1.04,.12,w*1.04,0,[120,124,120]);}
+      else if(n==='acrow'){for(let i=0;i<t;i++){const [a,b]=W(x,z,(i-(t-1)/2)*.98,.2);drum(a,y+.3,b-.0,.46,.02,.46,0,[70,72,70]);}const [a,b]=W(x,z,0,-.3);S.box(a,y+.08,b,w,.09,.09,ry,[196,190,176]);S.box(x,y+.06,z,w,.14,.08,ry,G);}
       else if(n==='duct'){S.box(x,y,z,.1,.4,.5,ry,G);}
-      else if(n==='shrine'){const [a,b]=W(x,z,0,1.3);for(const s of [-.5,.5]){const [e,f]=W(a,b,s,0);S.cyl(e,y,f,.1,1.7,.1,0,[190,50,30]);}S.box(a,y+1.7,b,1.5,.12,.14,ry,[190,50,30]);S.box(a,y+1.4,b,1.1,.08,.1,ry,[190,50,30]);}
+      else if(n==='shrine'){const [a,b]=W(x,z,0,1.3);for(const s of [-.5,.5]){const [e,f]=W(a,b,s,0);drum(e,y,f,.1,1.7,.1,0,[190,50,30]);}S.box(a,y+1.7,b,1.5,.12,.14,ry,[190,50,30]);S.box(a,y+1.4,b,1.1,.08,.1,ry,[190,50,30]);}
       else if(n==='beer')for(const i of [-1,0,1])for(let k=0;k<3;k++){const [a,b]=W(x,z,(k-1)*2.6+rr(-.3,.3),i*2+.9);P('stool',a,y,b,r()*6);}}
     // railing on the parapet, pipes along the roof, vents
     const Q=D.TP||null;if(Q&&!D.house){const n=Q.length/2,rail=D.par<1.1&&r()<.7,h=D.h;for(let i=0;i<n;i++){const k=(i+1)%n,dx=Q[k*2]-Q[i*2],dz=Q[k*2+1]-Q[i*2+1],l=Math.hypot(dx,dz);if(l<1.5)continue;const nx=-dz/l,nz=dx/l,a=Math.atan2(-dz,dx),mx=(Q[i*2]+Q[k*2])/2-nx*.14,mz=(Q[i*2+1]+Q[k*2+1])/2-nz*.14;if(rail){S.box(mx,h+.42,mz,l-.3,.045,.045,a,[168,172,168]);S.box(mx,h+.2,mz,l-.3,.03,.03,a,[168,172,168]);for(let s=.3;s<l;s+=2.2)S.box(Q[i*2]+dx/l*s-nx*.14,h,Q[i*2+1]+dz/l*s-nz*.14,.045,.44,.045,a,[168,172,168]);}
@@ -63,5 +63,5 @@ export class Near{
       const t0=performance.now(),lim=window.__shot||!this.warm?1e9:2.2;while(performance.now()-t0<lim){if(!this.job){let k;while((k=this.want.shift())&&this.live.has(k));if(!k){this.warm=true;break;}this.job={k,g:this.build(k,this.grid.get(k))};}const s=this.job.g.next();if(s.done){s.value.a=this.warm?0:1;this.live.set(this.job.k,s.value);this.job=null;}}}
     this.tk=(this.tk||0)+1;if(this.tk%8===0||window.__shot)this.pool.update(eye,this.reach>300?.62:.42);}
   kill(k,o){for(const h of o.H)this.pool.drop(h);for(const m of o.m){this.scene.remove(m);for(const g of m.userData.lod||[m.geometry])g.dispose();if(m.name==='wires')m.material.dispose();}this.live.delete(k);}
-  cull(f,opt){const c=this.last;for(const o of this.live.values()){const v=(!opt)&&f.intersectsBox(o.box),d=v?o.box.distanceToPoint(c):0;for(const m of o.m){m.visible=v;if(v&&m.userData.size)m.visible=d<230&&cut(m,Math.max(1,d*1.6))>0;}}}
+  cull(f,opt){const c=this.last;for(const o of this.live.values()){const v=(!opt)&&f.intersectsBox(o.box),d=v?o.box.distanceToPoint(c):0;for(const m of o.m){m.visible=v&&(m.name!=='wires'||d<170);if(v&&m.userData.size)m.visible=d<230&&cut(m,Math.max(1,d*1.6))>0;}}}
 }
