@@ -20,6 +20,7 @@ export function createHUD(){
     vitals(hp,rk,hf,score){set(hu,'transform',`scaleX(${Math.max(0,hp/100).toFixed(2)})`);set(hl,'cls',hp<32?'hl lo':'hl');set($('w1'),'text',rk);set($('w2'),'text',hf);set($('w1').parentNode,'cls',rk?'':'mt');set($('w2').parentNode,'cls',hf?'':'mt');set(scB,'text',score.toLocaleString('en-US'));},
     hurt(k){set(hurt,'opacity',k.toFixed(2));},help(on){set($('help'),'opacity',on?1:0);},
     hoist(on,t,k,bad){show(ho,on);if(!on)return;set(hoT,'text',t);set(ho,'cls',bad?'bad':'');set(hoU,'transform',`scaleX(${k.toFixed(2)})`);},
+    prompt(k,t){const e=$('kp');if(!k){set(e,'display','none');return;}set(e,'display','');set(e.firstChild,'text',k);set(e.lastChild,'text',t);},
     msg(t,c,now){set(msg,'text',t);set(msg,'color',c||'');set(msg,'cls','on');msgT=now+2.4;},
     radio(who,text){if(!text){set(rad,'cls','');return;}const c=CREW.find(k=>k.id===who);rI.className=c?'':'no';if(c)rI.src=crewPhoto(c);rT.innerHTML='<b></b>';rT.firstChild.textContent=who;rT.append(text);set(rad,'cls','on');},
     black(on,a,b){if(on){blk.firstChild.textContent=a;blk.lastChild.textContent=b;}set(blk,'cls',on?'on':'');},
@@ -38,9 +39,9 @@ export function createHUD(){
     <div class="bf-memo">MEMORANDUM FOR Pilot in Command, AH-64A, Co B, 1-101st Aviation</div><div class="bf-memo">SUBJECT: Personnel Recovery, Downed Aircraft RAVEN 2-1</div>
     <div class="bf-titlerow"><div class="bf-title"><small>OPERATION 黒龍 &middot; BLACK DRAGON</small>ONE NIGHT IN TOKYO</div><div class="bf-hanko">東京<br>一夜</div></div>
     <div class="bf-p"><b>1. SITUATION.</b> UH-60A RAVEN 2-1 went down over central Tokyo at 1550 hours. All five aboard got out. Black Dragon gunmen (黒龍会) are hunting them from the streets and the air. Recovery is on hold until morning. You know these five. You are not waiting. <b class="r">Leave no one behind.</b></div>
-    <div class="bf-p"><b>2. EXECUTION.</b><div class="bf-steps"><div class="bf-step"><i>a.</i> Fly to the amber marker. One friend at a time.</div><div class="bf-step"><i>b.</i> Hold still over them. The hoist needs four seconds.</div><div class="bf-step"><i>c.</i> When a gunship lines up on you, turn hard. He shoots straight.</div></div></div>
+    <div class="bf-p"><b>2. EXECUTION.</b><div class="bf-steps"><div class="bf-step"><i>a.</i> Fly to the amber marker. Hold still over your friend for the hoist.</div><div class="bf-step"><i>b.</i> Point the nose at a target. The gun aims itself. Hold <kbd>SPACE</kbd> to fire.</div><div class="bf-step"><i>c.</i> When a gunship lines up on you, turn hard. He shoots straight.</div></div></div>
     <div class="bf-p"><b>3. PERSONNEL MISSING IN ACTION.</b><div class="bf-cards">${CREW.map((c,i)=>`<div class="bf-card" style="--rt:${[-1.5,1,-.5,1.6,-1][i]}deg"><div class="ph"><img src="${crewPhoto(c)}" alt=""><u>MIA</u></div><b>${c.name}</b><span>${c.rank} "${c.id}"</span><em>${c.role}</em></div>`).join('')}</div></div>
-    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>W S</kbd> fly <kbd>A D</kbd> turn <kbd>E Q</kbd> up, down<br><kbd>SPACE</kbd> gun <kbd>R</kbd> rockets <kbd>F</kbd> missile <kbd>SHIFT</kbd> fast</div>
+    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>W S</kbd> fly <kbd>A D</kbd> turn <kbd>E Q</kbd> up, down<br><b class="fire">FIRE</b> <kbd class="k">SPACE</kbd> gun <kbd class="k">R</kbd> rockets <kbd class="k">F</kbd> missile</div>
     <div class="bf-sig">FOR THE COMMANDER:<i>R. J. Callahan</i>R. J. CALLAHAN<br>COL, AV, Chief of Staff</div></div>
     <div class="bf-launch"><label class="bf-call"><span>PILOT IN COMMAND (CALLSIGN)</span><input id="pName" maxlength="10" placeholder="PILOT" autocomplete="off" spellcheck="false"></label><button id="startBtn"><span>TAKE OFF</span></button><div class="bf-meta" id="ovStats"></div></div>
     <div class="bf-classif bot">SECRET</div></div></div>`;if(!window.__shot)document.body.appendChild(B);

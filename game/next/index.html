@@ -31,6 +31,8 @@
   .br.aim { color:#fff; animation:bl .16s steps(2) infinite; } .br.lk u { border:1.5px solid var(--am); border-radius:50%; inset:-7px; background:none; } @keyframes bl { 50% { opacity:.35; } }
   .th { left:0; top:0; width:0; height:0; } .th::before { content:""; position:absolute; left:-9px; top:-6px; border:9px solid transparent; border-top:0; border-bottom:11px solid var(--red); filter:drop-shadow(0 0 3px #000); } .th.aim::before { border-bottom-color:#fff; }
   #ho { left:50%; bottom:27%; transform:translateX(-50%); text-align:center; width:210px; } #ho b { font-size:15px; letter-spacing:.08em; } #ho.bad b { color:var(--am); } #ho p { margin:6px 0 0; height:4px; background:rgba(241,237,226,.22); } #ho u { display:block; height:4px; background:var(--am); transform-origin:0 0; }
+  #kp { left:50%; top:58%; transform:translateX(-50%); display:flex; align-items:center; gap:11px; white-space:nowrap; } #kp kbd { font:700 19px/1 var(--f); color:#14100a; background:var(--am); padding:8px 14px; border-radius:3px; text-shadow:none; animation:kp .9s ease-in-out infinite; } #kp span { font-size:18px; letter-spacing:.05em; } @keyframes kp { 50% { transform:translateY(2px); opacity:.75; } }
+  .bf-keys .fire { color:#b3141d; margin-right:3px; } #brief kbd.k { background:#1d1b17; color:#f1ecdc; padding:2px 7px; }
   #msg { left:50%; top:23%; transform:translateX(-50%); font-size:25px; font-weight:700; letter-spacing:.05em; white-space:nowrap; opacity:0; transition:opacity .25s; } #msg.on { opacity:1; }
   #rad { left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:11px; align-items:center; max-width:min(560px,52vw); background:rgba(9,9,11,.62); padding:7px 15px 7px 8px; opacity:0; transition:opacity .2s; } #rad.on { opacity:1; }
   #rad img { width:44px; height:44px; display:block; } #rad img.no { display:none; } #rad span { font-size:16.5px; line-height:1.25; font-weight:500; text-wrap:pretty; } #rad b { display:block; font-size:11px; letter-spacing:.14em; color:var(--am); }
@@ -154,7 +156,7 @@
 <div id="st"><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
 <div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>SPACE</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>R</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>F</kbd></div></div>
 <div id="sc"><b>0</b><small id="snd"></small></div>
-<div id="ho"><b></b><p><u></u></p></div><div id="msg"></div><div id="rad"><img alt=""><span></span></div></div>
+<div id="ho"><b></b><p><u></u></p></div><div id="kp" style="display:none"><kbd></kbd><span></span></div><div id="msg"></div><div id="rad"><img alt=""><span></span></div></div>
 <div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
 <div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>W S fly, A D turn, E Q up and down, SHIFT fast<br>SPACE gun, R rockets, F missile</p></div></div>
 <div id="fps"></div>
