@@ -1,16 +1,163 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One Night in Tokyo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#07070b;overflow:hidden;color:#f1ede2;font:600 14px/1.3 "Barlow Semi Condensed","Arial Narrow",sans-serif}
-#c,#c canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
-#hud{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:34px;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
-#hud b{font-size:26px;font-weight:700}#hud i{font-style:normal;font-size:11px;letter-spacing:.14em;opacity:.7;margin-left:5px}
-#help{position:absolute;left:18px;bottom:20px;font-size:12px;opacity:.75;text-shadow:0 1px 3px #000}#fps{position:absolute;right:14px;top:12px;font-size:11px;opacity:.55}
-#ld{position:absolute;inset:0;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 1s}#ld.off{opacity:0;pointer-events:none}
-#ld h1{font:700 30px/1 "Courier New",monospace;letter-spacing:.08em;margin:0}#ld p{margin:0;width:220px;height:3px;background:#26242c}#lb{height:3px;width:0;background:#ffb43a}#load{font-size:11px;letter-spacing:.2em;opacity:.7}
+  :root { --ui:#f1ede2; --dim:rgba(241,237,226,.55); --am:#ffb43a; --red:#ff4a3c; --ok:#8fe0a0;
+    --f:"Barlow Semi Condensed","Arial Narrow",sans-serif; --tw:"Courier Prime","Courier New",Courier,monospace; }
+  html,body { margin:0; height:100%; background:#07070b; overflow:hidden; color:var(--ui); font:600 14px/1.3 var(--f); user-select:none; -webkit-user-select:none; touch-action:none; }
+  #c,#c canvas { position:absolute; inset:0; width:100%!important; height:100%!important; display:block; }
+  #ld { position:absolute; inset:0; z-index:80; background:#07070b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity 1s; }
+  #ld.off { opacity:0; pointer-events:none; } #ld h1 { font:700 30px/1 var(--tw); letter-spacing:.08em; margin:0; }
+  #ld p { margin:0; width:220px; height:3px; background:#26242c; } #lb { height:3px; width:0; background:var(--am); display:block; } #load { font-size:11px; letter-spacing:.2em; opacity:.7; }
+  #fps { position:absolute; right:14px; bottom:4px; font-size:10px; opacity:.4; display:none; } .fps #fps { display:block; }
+  /* ---- flight HUD: warm white, amber for the next step, red only for danger ---- */
+  #hud { position:absolute; inset:0; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.5); font-variant-numeric:tabular-nums; opacity:0; transition:opacity .5s; z-index:10; }
+  .fly #hud { opacity:1; }
+  #hud>*, #hud .abs { position:absolute; }
+  #obj { left:50%; top:16px; transform:translateX(-50%); text-align:center; white-space:nowrap; }
+  #obj small { display:block; font-size:11px; letter-spacing:.16em; color:var(--dim); } #obj b { font-size:19px; font-weight:600; letter-spacing:.01em; } #obj em { font-style:normal; color:var(--am); margin-left:.5em; font-size:19px; }
+  #obj i { display:block; font-style:normal; color:var(--am); font-size:13px; letter-spacing:.06em; min-height:17px; }
+  #st { left:20px; bottom:18px; width:172px; } #st .hl { height:5px; background:rgba(241,237,226,.2); margin:3px 0 7px; } #st .hl u { display:block; height:5px; background:var(--ui); transform-origin:0 0; }
+  #st .hl.lo u { background:var(--red); } #st label, #wp label { font-size:11px; letter-spacing:.14em; color:var(--dim); }
+  #st span { font-size:12px; color:var(--dim); letter-spacing:.08em; margin-right:14px; } #st span b { font-size:22px; color:var(--ui); font-weight:600; letter-spacing:0; margin-right:3px; }
+  #wp { right:20px; bottom:18px; text-align:right; } #wp div { line-height:1.42; font-size:15px; white-space:nowrap; } #wp div b { display:inline-block; min-width:30px; font-size:18px; } #wp div.mt b { color:var(--red); }
+  #wp kbd { font:600 11px/1 var(--f); border:1px solid rgba(241,237,226,.4); padding:1px 5px; border-radius:2px; margin-left:8px; display:inline-block; min-width:12px; text-align:center; color:var(--dim); } #wp label { margin-right:6px; }
+  #sc { right:20px; top:14px; text-align:right; } #sc b { font-size:17px; } #sc small { display:block; font-size:11px; letter-spacing:.08em; color:var(--dim); pointer-events:auto; cursor:pointer; padding:3px 0; }
+  #ret { left:0; top:0; width:46px; height:46px; margin:-23px 0 0 -23px; } #ret svg { display:block; overflow:visible; } #ret.hit svg { transform:scale(.8); }
+  .mk { left:0; top:0; color:var(--am); text-align:center; } .mk svg { position:absolute; left:-9px; top:-9px; } .mk span { position:absolute; top:12px; left:-60px; width:120px; font-size:13px; }
+  .br { left:0; top:0; color:var(--red); } .br u { position:absolute; inset:0; background:linear-gradient(currentColor,currentColor) 0 0/9px 1.5px,linear-gradient(currentColor,currentColor) 0 0/1.5px 9px,linear-gradient(currentColor,currentColor) 100% 0/9px 1.5px,linear-gradient(currentColor,currentColor) 100% 0/1.5px 9px,linear-gradient(currentColor,currentColor) 0 100%/9px 1.5px,linear-gradient(currentColor,currentColor) 0 100%/1.5px 9px,linear-gradient(currentColor,currentColor) 100% 100%/9px 1.5px,linear-gradient(currentColor,currentColor) 100% 100%/1.5px 9px; background-repeat:no-repeat; }
+  .br s { position:absolute; left:0; bottom:-6px; height:2.5px; width:100%; background:currentColor; transform-origin:0 0; } .br.sel { color:var(--am); } .br span { position:absolute; left:50%; top:-19px; transform:translateX(-50%); font-size:12px; letter-spacing:.1em; white-space:nowrap; }
+  .br.aim { color:#fff; animation:bl .16s steps(2) infinite; } .br.lk u { border:1.5px solid var(--am); border-radius:50%; inset:-7px; background:none; } @keyframes bl { 50% { opacity:.35; } }
+  .th { left:0; top:0; width:0; height:0; } .th::before { content:""; position:absolute; left:-9px; top:-6px; border:9px solid transparent; border-top:0; border-bottom:11px solid var(--red); filter:drop-shadow(0 0 3px #000); } .th.aim::before { border-bottom-color:#fff; }
+  #ho { left:50%; bottom:27%; transform:translateX(-50%); text-align:center; width:210px; } #ho b { font-size:15px; letter-spacing:.08em; } #ho.bad b { color:var(--am); } #ho p { margin:6px 0 0; height:4px; background:rgba(241,237,226,.22); } #ho u { display:block; height:4px; background:var(--am); transform-origin:0 0; }
+  #msg { left:50%; top:23%; transform:translateX(-50%); font-size:25px; font-weight:700; letter-spacing:.05em; white-space:nowrap; opacity:0; transition:opacity .25s; } #msg.on { opacity:1; }
+  #rad { left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:11px; align-items:center; max-width:min(560px,52vw); background:rgba(9,9,11,.62); padding:7px 15px 7px 8px; opacity:0; transition:opacity .2s; } #rad.on { opacity:1; }
+  #rad img { width:44px; height:44px; display:block; } #rad img.no { display:none; } #rad span { font-size:16.5px; line-height:1.25; font-weight:500; text-wrap:pretty; } #rad b { display:block; font-size:11px; letter-spacing:.14em; color:var(--am); }
+  #hurt { inset:0; box-shadow:inset 0 0 130px 30px rgba(190,14,6,.85); opacity:0; }
+  #help { left:20px; top:16px; font-size:12.5px; line-height:1.65; color:var(--dim); transition:opacity 1s; } #help kbd { font:600 12px var(--f); color:var(--ui); }
+  #blk { position:absolute; inset:0; z-index:50; background:#000; opacity:0; pointer-events:none; transition:opacity .45s; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; } #blk.on { opacity:1; } #blk b { font-size:27px; letter-spacing:.08em; } #blk span { font-size:17px; color:var(--am); }
+  #bars { position:absolute; inset:0; pointer-events:none; z-index:20; } #bars::before,#bars::after { content:""; position:absolute; left:0; right:0; height:0; background:#000; transition:height .8s; } #bars::before { top:0; } #bars::after { bottom:0; } .cine #bars::before,.cine #bars::after { height:10.5%; }
+  #cap { position:absolute; left:5vw; bottom:14%; z-index:21; font:700 17px/1.5 var(--tw); letter-spacing:.05em; text-shadow:0 1px 4px #000; opacity:0; transition:opacity .5s; pointer-events:none; white-space:pre; } .cine #cap { opacity:1; }
+  #pz { position:absolute; inset:0; z-index:55; display:none; align-items:center; justify-content:center; background:rgba(5,5,8,.62); } #pz.on { display:flex; } #pz div { background:#f1ecdc; color:#1d1b17; font-family:var(--tw); padding:20px 26px; display:flex; flex-direction:column; gap:9px; min-width:250px; } #pz b { font-size:20px; letter-spacing:.08em; margin-bottom:5px; }
+  #pz button { font:700 16px var(--tw); background:none; border:1.5px solid #1d1b17; color:#1d1b17; padding:9px 14px; text-align:left; cursor:pointer; } #pz button:hover, #pz button:focus-visible { background:#1d1b17; color:#f1ecdc; } #pz p { margin:5px 0 0; font-size:13px; line-height:1.55; }
+  /* ---- touch ---- */
+  #tc { display:none; } .touch.fly #tc { display:block; position:absolute; inset:0; z-index:12; } #sz { position:absolute; left:0; top:22%; bottom:0; width:46%; } #sb { position:absolute; width:112px; height:112px; margin:-56px; border-radius:50%; border:1.5px solid rgba(241,237,226,.35); left:92px; bottom:36px; } #sk { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:rgba(241,237,226,.3); }
+  .tb { position:absolute; width:56px; height:56px; border-radius:50%; border:1.5px solid rgba(241,237,226,.5); background:rgba(9,9,11,.34); display:flex; align-items:center; justify-content:center; font-size:12px; letter-spacing:.06em; } .tb.dn { background:rgba(255,180,58,.45); } .tb.g { width:80px; height:80px; font-size:15px; }
+  .touch #wp, .touch #help { display:none; } .touch #st { left:14px; bottom:auto; top:14px; width:120px; } .touch #rad { bottom:auto; top:84px; max-width:58vw; } .touch #sc { right:14px; }
+  @media (max-width:760px) { #obj b,#obj em { font-size:15px; } #rad span { font-size:14px; } #msg { font-size:19px; } .touch #obj { top:52px; } .touch #rad { top:122px; max-width:88vw; width:max-content; } }
+  @media (max-height:430px) { .tb.g { width:66px; height:66px; } .tb { width:46px; height:46px; } }
+  /* ---- the memo: a 1989 Army memorandum on a manila folder ---- */
+  #brief { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:flex-start; overflow:auto;
+    padding:32px 16px 8px 3vw; color:#1d1b17; font-family:var(--tw); pointer-events:auto;
+    background:linear-gradient(90deg, rgba(2,6,9,.78) 0%, rgba(2,6,9,.45) 40%, rgba(2,6,9,0) 64%); }
+  #brief, #brief * { touch-action:pan-y; }
+  .bf-folder { position:relative; width:min(620px,100%); margin:auto 0; background:#c9a86a; padding:8px 10px 9px; border-radius:2px 6px 6px 6px;
+    box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 0 0 1px rgba(90,60,20,.35); }
+  .bf-tab { position:absolute; left:0; top:-26px; height:28px; padding:0 18px 0 12px; background:#c9a86a; border-radius:6px 10px 0 0;
+    display:flex; align-items:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
+  .bf-tab b { background:#f4f0e2; padding:3px 10px 2px; font:700 13px/1 var(--tw); letter-spacing:.14em; color:#1d1b17; border:1px solid rgba(0,0,0,.2); }
+  .bf-sheet { position:relative; background:#f1ecdc; padding:14px 26px 10px; transform:rotate(-0.4deg);
+    background-image:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(ellipse at 80% 90%,rgba(160,130,80,.14),rgba(0,0,0,0) 55%);
+    box-shadow:0 2px 6px rgba(0,0,0,.35); font-size:12.5px; line-height:1.38; }
+  .bf-classif { text-align:center; font:700 14px/1 Arial,sans-serif; letter-spacing:.3em; color:#b3141d; margin:0 0 6px; opacity:.9; }
+  .bf-classif.bot { margin:6px 0 0; }
+  .bf-dept { text-align:center; font-weight:700; letter-spacing:.06em; line-height:1.3; }
+  .bf-dept small { display:block; font-weight:400; font-size:12px; letter-spacing:.02em; }
+  .bf-titlerow { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .bf-hanko { flex:none; width:54px; height:54px; border:3px solid #c81e2a; border-radius:6px; color:#c81e2a;
+    font:700 17px/1.05 "Hiragino Mincho ProN","Yu Mincho",serif; display:flex; align-items:center; justify-content:center;
+    text-align:center; transform:rotate(-9deg); opacity:.72; mix-blend-mode:multiply; margin-right:6px; }
+  .bf-ref { display:flex; justify-content:space-between; margin:8px 0 6px; }
+  .bf-memo { margin:0 0 2px; padding-left:8.2em; text-indent:-8.2em; }
+  .bf-title { font:700 clamp(22px,3vw,30px)/1 var(--tw); letter-spacing:.04em; margin:8px 0 0; }
+  .bf-title small { display:block; font-size:11px; font-weight:400; letter-spacing:.2em; margin-bottom:4px; color:#4a463c; }
+  .bf-p { margin:6px 0 0; }
+  .bf-p > b { font-weight:700; }
+  .bf-p b.r { color:#1d1b17; text-decoration:underline; }
+  .bf-steps { margin:2px 0 0 1.6em; }
+  .bf-step { margin:1px 0; padding-left:1.6em; text-indent:-1.6em; }
+  .bf-step i { font-style:normal; }
+  #brief kbd { font:700 12px/1 var(--tw); color:#1d1b17; border:1px solid #1d1b17; border-radius:2px; padding:1px 4px; background:rgba(255,255,255,.4); }
+  .bf-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:8px 0 0; }
+  .bf-card { position:relative; text-align:left; font-size:11px; line-height:1.25; min-width:0; }
+  .bf-card .ph { width:min(72px,100%); }
+  .bf-card img { display:block; width:100%; aspect-ratio:1; background:#fff; padding:3px 3px 3px; box-shadow:0 1px 3px rgba(0,0,0,.35);
+    transform:rotate(var(--rt,-1deg)); margin-bottom:5px; }
+  .bf-card::before { content:''; position:absolute; left:12px; top:-6px; width:7px; height:22px; border:1.5px solid #8a8e94; border-radius:4px;
+    transform:rotate(8deg); z-index:2; }   /* paper clip */
+  .bf-card b { display:block; font-size:11.5px; letter-spacing:-.02em; white-space:nowrap; }   /* names are never cut: they are who you came for */
+  .bf-card span, .bf-card em { display:block; font-style:normal; white-space:nowrap; }
+  .bf-card .ph { position:relative; }
+  .bf-card u { position:absolute; right:-4px; bottom:8px; transform:rotate(-14deg); text-decoration:none; z-index:3;
+    font:900 12px/1 Arial,sans-serif; letter-spacing:.12em; color:#c81e2a; border:2.5px solid #c81e2a; padding:3px 5px 2px; border-radius:3px;
+    opacity:.85; mix-blend-mode:multiply; background:rgba(241,236,220,.15); }
+  .bf-card.home u { color:#1f6a35; border-color:#1f6a35; }
+  .bf-keys { font-size:12.5px; }
+  .bf-row { display:flex; gap:16px; align-items:flex-end; justify-content:space-between; }
+  .bf-sig { flex:none; font-size:11px; line-height:1.25; margin-top:6px; }
+  .bf-sig i { display:block; font:italic 22px/1 "Brush Script MT","Segoe Script","Bradley Hand",cursive; color:#1e2a5a; margin:2px 0 0 10px; transform:rotate(-4deg); }
+  .bf-launch { display:flex; align-items:flex-end; gap:16px; padding:8px 0 0; margin-top:6px; border-top:1px dashed rgba(29,27,23,.35); flex-wrap:wrap; }
+  .bf-call { display:flex; flex-direction:column; gap:3px; font-size:11px; letter-spacing:.12em; }
+  .bf-call input { background:transparent; border:none; border-bottom:1.5px solid #1d1b17; color:#1d1b17; padding:4px 2px; width:170px;
+    font:700 18px/1 var(--tw); letter-spacing:.12em; text-transform:uppercase; outline:none; pointer-events:auto; }
+  .bf-call input:focus { background:rgba(255,255,255,.4); }
+  #startBtn { pointer-events:auto; cursor:pointer; border:3px solid #c81e2a; background:rgba(200,30,42,.06); padding:3px; border-radius:4px; transform:rotate(-2deg); }
+  #startBtn span { display:block; background:#c81e2a; color:#f8f2e2; font:900 19px/1 Arial,sans-serif; letter-spacing:.18em; padding:11px 26px 10px; border-radius:2px; }
+  #startBtn:hover span { background:#a8141e; }
+  #startBtn:active { transform:rotate(-2deg) translateY(2px); }
+  .bf-meta { margin-left:auto; font-size:12px; line-height:1.35; text-align:right; } .bf-meta b { font-weight:700; }
+  .bf-foot { font-size:10.5px; color:#6a6458; margin-top:4px; }
+  @media (max-height:780px) and (min-width:721px) { .bf-dept small, .bf-foot { display:none; } .bf-sheet { font-size:12px; line-height:1.28; padding:12px 24px 8px; } .bf-card .ph { width:62px; } }
+  @media (max-height:660px) and (min-width:721px) { .bf-dept, .bf-classif.bot { display:none; } .bf-sheet { font-size:11.2px; line-height:1.22; padding:9px 20px 7px; } .bf-ref { margin:0 0 3px; }
+    .bf-title { font-size:21px; margin-top:4px; } .bf-title small { font-size:10px; margin-bottom:2px; } .bf-hanko { width:42px; height:42px; font-size:13px; } .bf-p { margin-top:4px; }
+    .bf-card { font-size:10px; line-height:1.15; } .bf-card .ph { width:50px; } .bf-card img { margin-bottom:3px; } .bf-card u { font-size:10px; padding:2px 3px 1px; border-width:2px; }
+    .bf-sig i { font-size:17px; } .bf-launch { padding-top:5px; margin-top:4px; } #startBtn span { padding:8px 22px 7px; font-size:17px; } .bf-call input { font-size:16px; padding:2px; } }
+  /* phones: the memo scrolls, the launch line stays under your thumb */
+  @media (max-height:520px), (max-width:720px) { .bf-launch { position:sticky; bottom:0; z-index:5; background:#f1ecdc; padding-bottom:6px; } }
+  @media (max-width:720px) {
+    #brief { padding:34px 8px 16px; }
+    .bf-sheet { padding:14px 16px 12px; font-size:12.5px; }
+    .bf-hanko { width:42px; height:42px; font-size:13px; }
+    .bf-dept small { font-size:10.5px; } .bf-memo { padding-left:0; text-indent:0; }
+    .bf-card { font-size:9px; } .bf-card b { font-size:9px; letter-spacing:-.05em; } .bf-card em { display:none; }
+    .bf-card u { font-size:11px; padding:2px 3px; }
+    .bf-keys { display:none; } .bf-sig i { font-size:20px; }
+    .bf-call input { width:140px; } #startBtn span { padding:10px 18px 9px; font-size:16px; }
+    .bf-meta { margin-left:0; width:100%; }
+  }
+  #brief { opacity:1; transition:opacity .6s; } #brief.off { opacity:0; pointer-events:none; }
+  /* ---- the medal ---- */
+  #medal { position:absolute; inset:0; z-index:70; display:flex; align-items:center; justify-content:center; padding:16px; overflow:auto;
+    background:radial-gradient(ellipse at 50% 40%, rgba(10,16,30,.7), rgba(2,4,8,.95)); pointer-events:auto; touch-action:pan-y; }
+  @keyframes mdIn { from { opacity:0; } to { opacity:1; } }
+  /* the citation as the certificate itself: cream stock, double gold rule, engraved serif */
+  .md-card { width:min(560px,100%); text-align:center; color:#1d1b17; font-family:Georgia,'Times New Roman',serif; padding:22px 30px 20px;
+    background:#f3eddb radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.6),rgba(255,255,255,0) 65%); border:2px solid #a8843e;
+    box-shadow:inset 0 0 0 5px #f3eddb, inset 0 0 0 6px #a8843e, 0 30px 80px rgba(0,0,0,.7); }
+  .md-top { font:700 13px/1 Georgia,serif; letter-spacing:.24em; color:#1d1b17; }
+  #mdCross { width:150px; height:188px; margin:12px auto 4px; display:block; filter:drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  .md-name { font-size:21px; letter-spacing:.08em; color:#1d1b17; margin-bottom:10px; font-variant:small-caps; }
+  .md-cite { font-size:14.5px; line-height:1.6; font-style:italic; color:#2a2620; }
+  .md-cite b { font-style:normal; color:#1d1b17; letter-spacing:.04em; }
+  .md-crew { display:flex; justify-content:center; gap:8px; margin:14px 0 8px; flex-wrap:wrap; }
+  .md-crew span { display:flex; flex-direction:column; align-items:center; gap:2px; font:700 10px/1.1 var(--tw); color:#1d1b17; }
+  .md-crew img { width:46px; height:46px; background:#fff; padding:2px; box-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .md-crew i { font-style:normal; color:#1f6a35; font-size:9px; letter-spacing:.1em; }
+  .md-stats { font:400 13px var(--tw); color:#4a463c; margin-bottom:12px; } .md-stats b { color:#1d1b17; }
+  .md-note { font:italic 25px/1.1 "Brush Script MT","Segoe Script","Bradley Hand",cursive; color:#1e2a5a; transform:rotate(-2deg); margin:10px 0 8px; }
+  @media (max-height:760px) { .md-card { padding:12px 24px 12px; } #mdCross { width:96px; height:120px; margin:6px auto 0; } .md-cite { font-size:13px; line-height:1.45; } .md-name { margin-bottom:6px; } .md-crew { margin:8px 0 4px; } .md-stats { margin-bottom:8px; } }
+  #mdClose { pointer-events:auto; cursor:pointer; border:2px solid #1d1b17; background:transparent; color:#1d1b17; font:700 15px var(--tw); letter-spacing:.2em; padding:9px 30px; }
 </style></head><body><div id="c"></div>
-<div id="hud"><span><b id="spd">0</b><i>KM/H</i></span><span><b id="alt">0</b><i>M</i></span></div><div id="help">W / S fly · A / D turn · Space up · Shift down · F fast</div><div id="fps"></div>
-<div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb" style="display:block"></span></p><div id="load">LOADING</div></div>
+<div id="hud"><div id="hurt"></div><div id="obj"><small></small><b></b><em></em><i></i></div>
+<div id="help"><kbd>W S</kbd> fly &nbsp;<kbd>A D</kbd> turn &nbsp;<kbd>E Q</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast<br><kbd>SPACE</kbd> gun &nbsp;<kbd>R</kbd> rockets &nbsp;<kbd>F</kbd> missile<br><kbd>C</kbd> cockpit &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
+<div id="st"><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
+<div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>SPACE</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>R</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>F</kbd></div></div>
+<div id="sc"><b>0</b><small id="snd"></small></div>
+<div id="ho"><b></b><p><u></u></p></div><div id="msg"></div><div id="rad"><img alt=""><span></span></div></div>
+<div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
+<div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>W S fly, A D turn, E Q up and down, SHIFT fast<br>SPACE gun, R rockets, F missile</p></div></div>
+<div id="fps"></div>
+<div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb"></span></p><div id="load">LOADING</div></div>
 <script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;</script>
 <script src="bundle.js"></script></body></html>
