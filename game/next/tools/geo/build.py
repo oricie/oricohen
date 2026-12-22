@@ -161,6 +161,10 @@ for i,(p,h,c,n,syn) in enumerate(B):
     west=q.x<-1100 and q.y>-250
     k=8 if c=='landmark' else 5 if rel else 4 if h<8 and a<150 else 6 if c in('roof','train_station','industrial','warehouse','transportation','service') or (n and re.search('駅$|市場|倉庫',n)) else 7 if n and re.search('ホテル',n) else 9 if n and re.search('三越|松屋|松坂|阪急|西武|和光|マリオン',n) else 3 if c in('apartments','residential','dormitory') or (n and re.search('マンション|ハイツ|コーポ|レジデンス|パレス|ハウス',n)) or (west and R.random()<.45) else 0 if a<260 and best>=2 and h>12 else 2 if a>420 and R.random()<.45 else 1
     cnt[k]+=1;out.append((P,E,round(h,1),k,1 if gz else 0,n))
+# towers that came after 1989, given back the height of what stood there (matched by place, so nothing else moves)
+LATER=[(695,-883,31),(836,-594,31),(813,-1118,38),(762,-1106,34),(-108,-743,31),(-1534,27,33),(-1503,-151,31),(-447,27,28),(-1383,436,24),(-1376,-667,31),(-677,-445,31),(1423,963,24),(-553,1532,24),(-1406,-773,31),(170,808,31),(-2,294,28),(-1311,-117,31),(184,629,31),(-1010,-132,31),(978,-1349,31),(624,-974,31),(497,-1236,31),(1702,636,24),(1327,-450,31),(1160,-218,28),(291,215,28)]
+for x,z,h in LATER:
+    i=min(range(len(out)),key=lambda i:math.dist((sum(p[0] for p in out[i][0])/len(out[i][0]),sum(p[1] for p in out[i][0])/len(out[i][0])),(x,z)));o=out[i];assert o[2]>50,(x,z,o[2]);out[i]=o[:2]+(h,)+o[3:]
 # ---------- write ----------
 rails+=late                                                                     # added last: the plots above were laid out without them and must keep their numbers
 LINE={'東海道新幹線':1,'東海道本線':2,'Yamanote-Linie':3,'Keihin-Tōhoku-Linie':4,'東京モノレール':5}   # geo.rails[i].n: which line runs there, 0 connecting track
