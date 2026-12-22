@@ -3,7 +3,7 @@ export const CREW=[
   {id:'DUSTY',name:'HAYES, J.',rank:'WO1',role:'CO-PILOT',face:{skin:'#e8bf9c',hair:'#6a4a2c',iris:'#4a5a66',style:'part',plate:'HAYES',fw:26,jw:18,chin:112,brow:2.2,ribbons:1}},
   {id:'SPARKS',name:'MARTINEZ, R.',rank:'SGT',role:'GUNNER',face:{skin:'#c08a62',hair:'#1a120c',iris:'#2a1a12',style:'buzz',plate:'MARTINEZ',fw:28,jw:21,chin:113,brow:3.4,stache:true,ribbons:2}},
   {id:'BULL',name:"O'BRIEN, T.",rank:'MSGT',role:'CREW CHIEF',face:{skin:'#e8b494',hair:'#9a5a3a',iris:'#5a6a74',style:'recede',plate:"O'BRIEN",fw:29,jw:23,chin:115,brow:2.8,stache:true,age:.8,freckles:true,stubble:true,ribbons:3}},
-  {id:'ROSIE',name:'WASHINGTON, D.',rank:'CPL',role:'MEDIC',face:{skin:'#7c5238',hair:'#120a06',iris:'#1e120c',style:'bun',sheen:true,plate:'WASHINGTON',fw:25,jw:16,chin:110,brow:2,female:true,earring:true,ribbons:1}},
+  {id:'ROSIE',name:'WASHINGTON, D.',rank:'CPL',role:'MEDIC',face:{skin:'#94674a',hair:'#120a06',iris:'#1e120c',style:'bun',sheen:true,plate:'WASHINGTON',fw:25,jw:16,chin:110,brow:2,female:true,earring:true,ribbons:1}},
   {id:'DOC',name:'KOWALSKI, K.',rank:'SSGT',role:'ENGINEER',face:{skin:'#e6bc9a',hair:'#8a744c',iris:'#6a7a88',style:'flattop',plate:'KOWALSKI',fw:28,jw:22,chin:114,brow:1.8,glasses:true,ribbons:2}},
 ];
 // Painted as black-and-white prints with soft shadows: official photograph, Class A coat, studio sweep, grain.

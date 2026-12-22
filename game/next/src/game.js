@@ -7,7 +7,7 @@ import {createFigures,createVans,createBeams,createBolts,createRig,clearRoof,add
 import {createCockpit} from './cockpit.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
-  const hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam);createTouch(I);
+  const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam);createTouch(I);
   // ---------- the city as the game sees it: how high is the roof here, and can A see B ----------
   const CS=20,GN=48,cells=Array.from({length:GN*GN},()=>[]),ci=x=>clamp(Math.floor(x/CS)+GN/2,0,GN-1);
   const reg=b=>{for(let i=ci(b.x0);i<=ci(b.x1);i++)for(let j=ci(b.z0);j<=ci(b.z1);j++)cells[j*GN+i].push(b);};buildings.forEach(b=>{if(b.x1>-460&&b.x0<460&&b.z1>-460&&b.z0<460)reg(b);});
@@ -84,7 +84,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
   // where a line of fire ends: the first foe sphere, else a wall, else the street
   const trace=(o,d,R)=>{let bt=R,be=null;for(const e of G.foes){if(e.gone||e.hp<=0||e.leave)continue;a3.subVectors(e.p,o);const b=a3.dot(d);if(b<0||b>bt)continue;if(a3.lengthSq()-b*b<e.r*e.r){bt=b;be=e;}}
     for(let s=3;s<bt;s+=3){const y=o.y+d.y*s;if(y<.2||top(o.x+d.x*s,o.z+d.z*s,0)>y){bt=s;be=null;break;}}trace.t=bt;return be;};
-  let gunT=0,rkT=0,hfT=0,side=1,lockHeld=false;
+  let gunT=0,rkT=0,hfT=0,wing=1,lockHeld=false;
   const pick=dt=>{let b=null,bs=1e9;const cone=has('DUSTY')?.62:.5;for(const e of G.foes){if(e.gone||e.hp<=0||e.leave||e.hold)continue;const a=Math.abs(G.bearing(e));if(e.d>250||a>cone*(e===G.sel?1.25:1)||!e.vis)continue;const s=e.d*.6+a*160-(e===G.sel?40:0)-(e.st==='aim'?20:0);if(s<bs){bs=s;b=e;}}if(b!==G.sel){G.sel=b;G.lock=0;lockHeld=false;}
     if(b&&G.hf>0&&b.k!=='van'&&b.k!=='lamp'){const o=G.lock;G.lock=Math.min(1,G.lock+dt/((has('DUSTY')?.75:1.1)*(b.lit?.5:1)));if(G.lock>=1&&!lockHeld){lockHeld=true;au.lockOn();}else if(G.lock<1&&Math.floor(G.lock*6)!==Math.floor(o*6))au.lockBeep();}else G.lock=0;
     if(b){const t=S.p.distanceTo(b.p)/460;a1.copy(b.p).addScaledVector(b.v,t);if(b.k==='truck'||b.k==='van')a1.y=.9;G.aim.lerp(a1,1-Math.exp(-dt*14));}else{a1.copy(S.p).addScaledVector(fwd,150);a1.y-=7;G.aim.lerp(a1,1-Math.exp(-dt*9));}};
@@ -97,7 +97,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
     for(const r of RK){if(!r.on)continue;r.t+=dt;const sp=r.hf?Math.min(150,40+r.t*130):Math.min(165,70+r.t*220);if(r.e&&!r.e.gone&&r.e.hp>0){a1.copy(r.e.p).addScaledVector(r.e.v,Math.min(.8,r.p.distanceTo(r.e.p)/sp)).sub(r.p);const far=a1.length();a1.normalize();if(r.hf&&r.t<.7&&far>60)a1.y+=.45;r.v.normalize().lerp(a1,Math.min(1,dt*(r.hf?(r.t<.25?1:5.5+r.t*3):2.4))).normalize();}else r.v.normalize();r.v.multiplyScalar(sp);r.p.addScaledVector(r.v,dt);if(r.h&&r.h.set)r.h.set(r.p,r.v);
       let hit=r.t>4||r.p.y<.4||top(r.p.x,r.p.z,0)>r.p.y,he=null;for(const e of G.foes)if(!e.gone&&e.hp>0&&e.p.distanceToSquared(r.p)<(e.r+(r.hf?2.4:2))**2){hit=true;he=e;break;}
       if(hit){r.on=false;if(r.h&&r.h.end)r.h.end();const d=r.p.distanceTo(S.p);fx.explode(r.p,r.hf?10:5.5);au.boom(r.hf,d);S.shake=Math.max(S.shake,clamp((r.hf?.5:.25)*(1-d/140),0,1));for(const e of [...G.foes]){if(e.gone||e.hp<=0)continue;const q=e.p.distanceTo(r.p)-e.r;if(e===he||q<(r.hf?9:6)){let k=e===he?1:.5;if(e.k==='van'){k*=.12;quip('van',9,[]);if(G.t-(said.van||-9)>8){said.van=G.t;say('ROSIE','Hey! I am IN this one!',true);}}hurtFoe(e,(r.hf?250:62)*k,null);}}}}};
-  const launch=hf=>{const r=RK.find(r=>!r.on);if(!r)return;side=-side;r.on=true;r.hf=hf;r.t=0;r.e=G.sel;r.p.set(side*(hf?2.4:1.7),-.75,-1.2).applyMatrix4(H.g.matrixWorld);a1.subVectors(G.aim,r.p).normalize();if(hf)a1.lerp(fwd,.4).normalize();else{a1.x+=rnd(-.012,.012);a1.y+=rnd(-.008,.012);a1.z+=rnd(-.012,.012);}r.v.copy(a1).multiplyScalar(70);r.h=fx.rocket(r.p,r.v,{big:hf});au.rocket(hf);S.shake=Math.max(S.shake,hf?.3:.14);G.quiet=0;if(G.onShot)G.onShot(G.sel);};
+  const launch=hf=>{const r=RK.find(r=>!r.on);if(!r)return;wing=-wing;r.on=true;r.hf=hf;r.t=0;r.e=G.sel;r.p.set(wing*(hf?2.4:1.7),-.75,-1.2).applyMatrix4(H.g.matrixWorld);a1.subVectors(G.aim,r.p).normalize();if(hf)a1.lerp(fwd,.4).normalize();else{a1.x+=rnd(-.012,.012);a1.y+=rnd(-.008,.012);a1.z+=rnd(-.012,.012);}r.v.copy(a1).multiplyScalar(70);r.h=fx.rocket(r.p,r.v,{big:hf});au.rocket(hf);S.shake=Math.max(S.shake,hf?.3:.14);G.quiet=0;if(G.onShot)G.onShot(G.sel);};
   const hurt=(d,big)=>{if(G.mode!=='play')return;G.hp-=d*(has('DOC')?.7:1);G.quiet=0;G.flash=Math.min(1,G.flash+(big?.7:.22));S.shake=Math.max(S.shake,big?.7:.22);au.hull(big);quip('hurt',22,Hurt);if(G.hp<=0)down();};
   const boltTick=dt=>{bolts.begin();for(const b of BL){if(!b.on)continue;b.t-=dt;const px=b.p.x,py=b.p.y,pz=b.p.z;if(b.big&&b.t>3.4){a1.subVectors(S.p,b.p).normalize();const s=b.v.length();b.v.normalize().lerp(a1,Math.min(1,dt*.55)).normalize().multiplyScalar(s);}b.p.addScaledVector(b.v,dt);
       // closest approach over this step, so nothing tunnels through the aircraft
@@ -111,15 +111,17 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
   let cargo=null;const fig={on:false,p:V(),pose:'wave'};   // the one being picked up
   // hoist: hold still over him inside the ring. He comes up on the cable
   const hoist=(id,c,dt,sec=4)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let ok=false,t='';if(d<17){if(alt>(c.hi||26))t='LOWER';else if(alt<5)t='HIGHER';else if(d>9)t='CENTRE OVER HIM';else if(sp>9)t='HOLD STILL';else ok=true;}
-    G.hoist=clamp(G.hoist+(ok?dt/sec:-dt*.5),0,1);G.hoistOn=d<17;if(ok&&Math.random()<dt*7)au.winch();const f=G.hoist,k=clamp(1-d/26,0,1);S.camUp+=(k*9-S.camUp)*Math.min(1,dt*2.4);S.camLook+=(-k*9-S.camLook)*Math.min(1,dt*2.4);S.camBack+=(-k*5-S.camBack)*Math.min(1,dt*2.4);
+    G.hoist=clamp(G.hoist+(ok?dt/sec:-dt*.5),0,1);G.hoistOn=d<17;if(ok&&Math.random()<dt*7)au.winch();const f=G.hoist;side(d,1,c,dt);
     hud.hoist(d<17,t||'HOIST',f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
     if(f>=1){aboard(id);return true;}return false;};
   // low hover: put the wheels beside him and he climbs on
-  const hop=(id,c,dt,hi=6.5,r=10)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<20){if(alt>hi)t='LOWER, RIGHT DOWN TO '+(id==='ROSIE'?'HER':'HIM');else if(d>r)t='CLOSER';else if(sp>8)t='HOLD STILL';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/1.7:-dt),0,1);G.hoistOn=d<20;hud.hoist(d<20,t||'CLIMBING ON',G.hoist,!ok);const k=clamp(1-d/40,0,1);S.camUp+=(k*3.5-S.camUp)*Math.min(1,dt*2);S.camLook+=(-k*3.5-S.camLook)*Math.min(1,dt*2);
+  const hop=(id,c,dt,hi=6.5,r=10)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<20){if(alt>hi)t='LOWER, RIGHT DOWN TO '+(id==='ROSIE'?'HER':'HIM');else if(d>r)t='CLOSER';else if(sp>8)t='HOLD STILL';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/1.7:-dt),0,1);G.hoistOn=d<20;hud.hoist(d<20,t||'CLIMBING ON',G.hoist,!ok);side(d,.6,c,dt);
     const f=clamp(G.hoist*1.3-.3,0,1);fig.on=true;fig.pose=f>0?'hang':'wave';fig.p.set(c.x+(S.p.x-c.x)*f,c.y+(S.p.y-1.6-c.y)*f*f,c.z+(S.p.z-c.z)*f);if(G.hoist>=1){aboard(id);return true;}return false;};
   const aboard=id=>{G.aboard=id;G.hoist=0;fig.on=false;rig.cable(a1,1,false);hud.hoist(false);G.hoistOn=false;add(1500);au.aboard();msg(id+' IS ABOARD','#8fe0a0');};
-  const calm=dt=>{const k=Math.min(1,dt*2);S.camUp-=S.camUp*k;S.camLook-=S.camLook*k;S.camBack-=S.camBack*k;};
-  const land=(D,dt,sec=.8)=>{const d=Math.hypot(S.p.x-D.x,S.p.z-D.z),alt=S.p.y-D.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<24){if(alt>4.2)t='SET DOWN';else if(d>6.5)t='CENTRE ON THE H';else if(sp>6)t='SLOW';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/sec:-dt),0,1);hud.hoist(d<24,t||'DOWN',G.hoist,!ok);const k=clamp(1-d/45,0,1);S.camUp+=(k*4.5-S.camUp)*Math.min(1,dt*2);S.camLook+=(-k*4.5-S.camLook)*Math.min(1,dt*2);if(G.hoist>=1){G.hoist=0;hud.hoist(false);return true;}return false;};
+  // over a pickup or a pad the camera swings out to the side and up, so you can see what is under you
+  const SC={k:0,sg:1,c:V()};const side=(d,w,c,dt)=>{const t=clamp((34-d)/22,0,1)*w;if(SC.k<.02){a3.set(-fwd.z,0,fwd.x);const R=top(S.p.x+a3.x*13-fwd.x*11,S.p.z+a3.z*13-fwd.z*11,2),L=top(S.p.x-a3.x*13-fwd.x*11,S.p.z-a3.z*13-fwd.z*11,2);SC.sg=L<R-3?-1:1;}SC.k+=(t-SC.k)*Math.min(1,dt*2.2);SC.c.copy(c);};
+  const calm=dt=>{SC.k-=SC.k*Math.min(1,dt*2.6);};
+  const land=(D,dt,sec=.8)=>{const d=Math.hypot(S.p.x-D.x,S.p.z-D.z),alt=S.p.y-D.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<24){if(alt>4.2)t='SET DOWN';else if(d>6.5)t='CENTRE ON THE H';else if(sp>6)t='SLOW';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/sec:-dt),0,1);hud.hoist(d<24,t||'DOWN',G.hoist,!ok);side(d,.45,D,dt);if(G.hoist>=1){G.hoist=0;hud.hoist(false);return true;}return false;};
   const homeNow=id=>{G.rescued.add(id);G.aboard=null;add(2500);au.home();msg(id+' IS HOME','#8fe0a0');G.hp=100;G.rk=FULL.rk;G.hf=FULL.hf;for(const e of live('heli'))e.leave=true;};
   const chase=()=>{for(const e of live('heli')){e.mode='chase';e.c=null;e.spd=41;}};
   const away=(x,z,d,hint)=>{let b=null,bh=1e9;for(let k=0;k<14;k++){const a=(hint||0)+(k%2?1:-1)*Math.ceil(k/2)*.45,X=clamp(x+Math.sin(a)*d,-400,400),Z=clamp(z+Math.cos(a)*d,-400,400),h=top(X,Z,10);if(h<bh-5){bh=h;b={x:X,z:Z,h};}}return{x:b.x,z:b.z,y:Math.max(28,b.h+11),yaw:Math.atan2(b.x-x,b.z-z)};};
@@ -178,7 +180,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
   // friends' guns: visible, audible and real, but never the whole job
   let fgT=0,fgN=0;const friendGun=(from,dt,dmg,R)=>{fgT-=dt;if(fgT>0)return;let e=null,b=R;for(const o of G.foes){if(o.k==='lamp'||o.k==='van'||o.gone||o.hp<=0||o.leave)continue;const d=o.p.distanceTo(from);if(d<b&&los(from,o.p)){b=d;e=o;}}G.fgun=e;if(!e){fgT=.4;return;}fgN++;fgT=fgN%12===0?1.3:.11;a2.copy(e.p).add(a1.set(rnd(-3,3),rnd(-2,2),rnd(-3,3)));fx.tracer(from,a2);a1.subVectors(a2,from).normalize();fx.muzzle(from,a1);au.friendGun(from.distanceTo(S.p));if(Math.random()<.5&&e.hp>dmg+1)e.hp-=dmg;if(G.rescued.has('SPARKS'))quip('gun',30,[['SPARKS','I see him. Bring him past me.']]);};
   // ---------- run control ----------
-  const place=o=>{S.p.set(o.x,o.y,o.z);S.yaw=o.yaw||0;S.v=S.vy=S.pitch=S.roll=0;S.camUp=S.camLook=S.camBack=0;S.cam.set(o.x+Math.sin(S.yaw)*17,o.y+5,o.z+Math.cos(S.yaw)*17);S.look.copy(S.p);lastP.copy(S.p);pv.set(0,0,0);G.aim.copy(S.p);};
+  const place=o=>{S.p.set(o.x,o.y,o.z);S.yaw=o.yaw||0;S.v=S.vy=S.pitch=S.roll=0;SC.k=0;S.cam.set(o.x+Math.sin(S.yaw)*17,o.y+5,o.z+Math.cos(S.yaw)*17);S.look.copy(S.p);lastP.copy(S.p);pv.set(0,0,0);G.aim.copy(S.p);};
   const reset=()=>{wipe();for(const b of BL)b.on=false;for(const r of RK)r.on=false;for(const s of SH)s.on=false;LG.length=0;Q.length=0;RQ.length=0;rNow=0;rEnd=0;hud.radio();hud.hoist(false);rig.cable(a1,1,false);G.sel=null;G.lock=0;G.hoist=0;fig.on=false;S.shake=0;G.flash=0;};
   const start=(n,skip)=>{if(n)name=n.toUpperCase().slice(0,10);try{localStorage.setItem('onit-name',name);}catch(e){}au.start();reset();Object.assign(G,{hp:100,score:0,rk:FULL.rk,hf:FULL.hf,downs:0,kills:0,run:0,aboard:null,seen:false,heat:0,ph:0});G.rescued.clear();van=boss=null;esc=0;for(const k in said)delete said[k];S.free=null;hud.brief(false);hud.black(false);S.hold=false;
     if(skip)return enter();G.mode='intro';G.it=0;S.off=true;place({...START,y:150,z:330});hud.mode('cine');hud.cap('');};
@@ -203,7 +205,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
   // ---------- every frame ----------
   const deckFloor=()=>{for(const d of decks)if(Math.abs(S.p.x-d.x)<d.s/2+.5&&Math.abs(S.p.z-d.z)<d.s/2+.5&&S.p.y>d.y-2&&S.p.y<d.y+1.95){S.p.y=d.y+1.95;if(S.vy<0)S.vy=0;}if(Math.abs(S.p.x-crew.SPARKS.x)<9&&Math.abs(S.p.z-crew.SPARKS.z)<9&&S.p.y>roofB.h-1&&S.p.y<roofB.h+1.95){S.p.y=roofB.h+1.95;if(S.vy<0)S.vy=0;}};
   const sm=t=>t*t*(3-2*t);let bumpT=0,flareT=0,snT=0;
-  function update(dt){if(!dt||window.__shot&&G.mode==='menu'){if(window.__shot)S.off=false;fx.update(dt);return;}
+  function update(dt){if(!dt||SHOT&&G.mode==='menu'){if(SHOT)S.off=false;fx.update(dt);return;}
     G.t+=dt;deckFloor();H.g.updateMatrixWorld();fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));if(dt>0){a1.subVectors(S.p,lastP).multiplyScalar(1/dt);if(a1.lengthSq()>14000)a1.set(0,0,0);pv.lerp(a1,Math.min(1,dt*9));lastP.copy(S.p);}
     const M=G.mode,play=M==='play';beams.begin();figs.begin();vans.begin();
     if(M==='menu'){const f=S.free,k=G.t*.045;f[0][0]=START.x+Math.sin(k+.55)*19;f[0][1]=START.y+1+Math.sin(k*.7)*2.5;f[0][2]=START.z+Math.cos(k+.55)*19;const r=5.5;f[1][0]=START.x-Math.cos(k+.55)*r;f[1][1]=START.y+.5;f[1][2]=START.z+Math.sin(k+.55)*r;}
@@ -243,10 +245,11 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
     else if(M==='end'){const s=HOME.x>ave.p?-1:1,a=s*(1.05+fin*.05),r=22-Math.min(6,fin*.7);cam.position.set(HOME.x+Math.sin(a)*r,HOME.y+4.2+Math.min(2,fin*.2),HOME.z+Math.cos(a)*r);cam.up.set(0,1,0);cam.lookAt(HOME.x,HOME.y+1.7,HOME.z);if(cam.fov!==46){cam.fov=46;cam.updateProjectionMatrix();}}
     else if(M==='down'){a1.copy(S.p);a1.y+=1;cam.position.y+=dt*4;cam.lookAt(a1);}
     const cp=S.cockpit&&M==='play'&&!S.free;if(cp!==inPit){inPit=cp;for(const o of body)o.visible=!cp;pit.g.visible=cp;document.body.classList.toggle('pit',cp);}
-    if(cp){H.g.updateMatrixWorld();pit.g.position.copy(H.g.position);pit.g.quaternion.copy(H.g.quaternion);pit.update(G,S);cam.position.set(0,1.02,-1.75).applyMatrix4(H.g.matrixWorld);cam.quaternion.copy(H.g.quaternion);if(S.camLook<-.5)cam.rotateX(S.camLook*.035);if(cam.fov!==68){cam.fov=68;cam.updateProjectionMatrix();}}
+    if(cp){H.g.updateMatrixWorld();pit.g.position.copy(H.g.position);pit.g.quaternion.copy(H.g.quaternion);pit.update(G,S);cam.position.set(0,1.02,-1.75).applyMatrix4(H.g.matrixWorld);cam.quaternion.copy(H.g.quaternion);if(SC.k>.05)cam.rotateX(-SC.k*.5);if(cam.fov!==68){cam.fov=68;cam.updateProjectionMatrix();}}
+    if(SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a3.set(-Math.cos(S.yaw),0,Math.sin(S.yaw)).multiplyScalar(-SC.sg);a1.copy(S.p).addScaledVector(fwd,-13).addScaledVector(a3,13*k*1.15);a1.y+=5+h*.12;const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.36;a2.addScaledVector(fwd,3);a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
     if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
     cam.updateMatrixWorld();if(M==='play')hud.frame(cam,G);};
-  if(!window.__shot)menu(false);
+  if(!SHOT)menu(false);
   // public hooks for play.js and the screenshot tool
   return{update,G,I,PH,start,menu,pause,heard,top,los,HOME,SHOP,TOWER,crew,FOOT,get mode(){return G.mode;},get phase(){return G.ph>=0?PH[G.ph].id:'';},get boss(){return boss;},get van(){return van;},LG,hurt,spotted,
     jump(id){const i=PH.findIndex(p=>p.id===id);reset();G.mode='play';S.off=false;S.free=null;hud.mode('play');hud.brief(false);hud.help(false);['DUSTY','SPARKS','BULL','ROSIE'].forEach((c,k)=>{if(PH[i].L>k)G.rescued.add(c);});if(PH[i].id==='street'){PH[i-1].on(true);for(const e of G.foes)if(e.k==='truck')free(e);van.hp=0;van.stop=true;van.sp=0;van.s=150;route(van.s,van.p);crew.ROSIE.x=van.p.x+2.4;crew.ROSIE.z=van.p.z;}place(PH[i].from());begin(i,true);if(['padS','padB','padR','home'].includes(id))G.aboard={padS:'SPARKS',padB:'BULL',padR:'ROSIE',home:'DOC'}[id];}};
