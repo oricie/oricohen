@@ -49,3 +49,8 @@ export function findPlaces({shops,SHOP,HOME,top,SX,SZ,ave}){
     // where the aircraft waits while you talk: up and behind the lens
     const dx=p.cam[0]-p.x,dz=p.cam[2]-p.z,l=Math.hypot(dx,dz);p.park=p.deck?{x:p.x-9,y:p.y+1.95,z:p.z-1}:{x:p.cam[0]+dx/l*7,y:0,z:p.cam[2]+dz/l*7};if(!p.deck)p.park.y=Math.max(17,top(p.park.x,p.park.z,7)+5);}
   return P;}
+
+// The night in stages, in the order we would fly it. ask = the local who knows the way to that friend; finding the friend yourself settles both.
+export const STAGES=[{id:'DUSTY',place:'a dead end off the avenue'},{id:'GENZO',ask:'SPARKS',place:'the ramen shop'},{id:'SPARKS',place:'a roof in the north-east'},{id:'MINA',ask:'BULL',place:'the roof of DENKI-DŌ'},{id:'BULL',place:'the foot of the big towers'},{id:'KEN',ask:'ROSIE',place:'the scramble crossing'},{id:'ROSIE',place:'a black van on the move'},{id:'DOC',place:'the tallest tower. BLACK DRAGON'}];
+// streets the Black Dragon holds tonight
+export const ZONES=[{x:250,z:-40,r:62,kind:'ship'},{x:-205,z:226,r:58,kind:'vans'},{x:20,z:-215,r:56,kind:'light'},{x:196,z:122,r:54,kind:'mix'}];
