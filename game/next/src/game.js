@@ -3,7 +3,7 @@
 import * as T from 'three';
 import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
 import {createFX,createGunship} from './link.js';
-import {assist} from './pilot.js';
+import {assist,NORMAL} from './pilot.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,clearRoof,addDeck,addProps} from './actors.js';
 import {createCockpit} from './cockpit.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -186,7 +186,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
   // ---------- run control ----------
   const place=o=>{S.p.set(o.x,o.y,o.z);S.yaw=o.yaw||0;S.v=S.vy=S.pitch=S.roll=0;SC.k=0;S.cam.set(o.x+Math.sin(S.yaw)*17,o.y+5,o.z+Math.cos(S.yaw)*17);S.look.copy(S.p);lastP.copy(S.p);pv.set(0,0,0);G.aim.copy(S.p);};
   const reset=()=>{wipe();for(const b of BL)b.on=false;for(const r of RK)r.on=false;for(const s of SH)s.on=false;LG.length=0;Q.length=0;RQ.length=0;rNow=0;rEnd=0;hud.radio();hud.hoist(false);rig.cable(a1,1,false);G.sel=null;G.lock=0;G.hoist=0;fig.on=false;S.shake=0;G.flash=0;};
-  const start=(n,skip)=>{if(n)name=n.toUpperCase().slice(0,10);try{localStorage.setItem('onit-name',name);}catch(e){}au.start();reset();Object.assign(G,{hp:100,score:0,rk:FULL.rk,hf:FULL.hf,downs:0,kills:0,run:0,done:false,aboard:null,seen:false,heat:0,ph:0});G.rescued.clear();van=boss=null;esc=0;for(const k in said)delete said[k];S.free=null;hud.brief(false);hud.black(false);S.hold=false;
+  const start=(n,skip)=>{if(n)name=n.toUpperCase().slice(0,10);try{localStorage.setItem('onit-name',name);}catch(e){}au.start();reset();Object.assign(G,{hp:100,score:0,rk:FULL.rk,hf:FULL.hf,downs:0,kills:0,run:0,done:false,aboard:null,seen:false,heat:0,ph:0});I.gear=NORMAL;hud.gear(NORMAL);G.rescued.clear();van=boss=null;esc=0;for(const k in said)delete said[k];S.free=null;hud.brief(false);hud.black(false);S.hold=false;
     if(skip)return enter();G.mode='intro';G.it=0;S.off=true;place({...START,y:150,z:330});hud.mode('cine');hud.cap('');};
   const enter=()=>{G.mode='play';S.off=false;hud.mode('play');hud.cap('');place({...START});G.helpT=G.t+16;hud.help(true);S.v=12;begin(0,true);};
   const down=()=>{if(G.mode!=='play')return;G.mode='down';G.dt=0;G.downs++;G.hp=0;add(-750);S.off=true;fx.explode(S.p,12);au.boom(true,0);S.shake=1;hud.hoist(false);rig.cable(a1,1,false);RQ.length=0;Q.length=0;};
@@ -200,13 +200,14 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
   const $=i=>document.getElementById(i);
   if($('startBtn')){$('pName').value=name==='PILOT'?'':name;$('startBtn').onclick=()=>start($('pName').value||'PILOT');$('pName').addEventListener('keydown',e=>{e.stopPropagation();if(e.code==='Enter')start($('pName').value||'PILOT');});}
   $('pzr').onclick=()=>pause(false);$('pzs').onclick=$('snd').onclick=()=>{au.start();au.cycle();label();};$('pzc').onclick=()=>{S.cockpit=!S.cockpit;pause(false);};$('pzn').onclick=()=>{pause(false);menu(false);};
-  addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.code==='KeyM'){au.start();au.cycle();label();}else if(e.code==='KeyP'||e.code==='Escape')pause(!S.hold);else if(e.code==='KeyC')S.cockpit=!S.cockpit;else if(e.code==='KeyX')I.stop=!I.stop;else if(/^(Digit|Numpad)[123]$/.test(e.code)){I.wep=+e.code.slice(-1);hud.weapon(I.wep);}else if(G.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&G.it>.6)G.it=99;});
+  const shift=d=>{const g=clamp((I.gear??NORMAL)+d,0,4);if(G.mode!=='play'||S.hold)return;I.gear=g;hud.gear(g);if(!g)msg('HOVER');};
+  addEventListener('keydown',e=>{if(e.repeat||e.target.tagName==='INPUT')return;if(e.code==='KeyM'){au.start();au.cycle();label();}else if(e.code==='KeyP'||e.code==='Escape')pause(!S.hold);else if(e.code==='KeyC')S.cockpit=!S.cockpit;else if(e.code==='KeyX'||e.code==='Minus'||e.code==='NumpadSubtract')shift(-1);else if(e.code==='KeyZ'||e.code==='Equal'||e.code==='NumpadAdd')shift(1);else if(/^(Digit|Numpad)[123]$/.test(e.code)){I.wep=+e.code.slice(-1);hud.weapon(I.wep);}else if(G.mode==='intro'&&(e.code==='Space'||e.code==='Enter')&&G.it>.6)G.it=99;});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});let mouse=0;$('c').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){if(e.button===0)mouse|=1;else if(e.button===2)mouse|=2;if(G.mode==='intro'&&G.it>.6)G.it=99;}});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouse=0;});$('c').addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>{mouse=0;});
   let FDT=1/60;const input=dt=>{FDT=dt||1/60;const u=S.in,b=I.bot;if(G.mode!=='play'){u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
     if(b){u.thr=b.thr||0;u.turn=b.turn||0;u.lift=b.lift||0;u.boost=(b.fast?1.6:1)*fast;I.fire=b.gun;I.rkt=b.rkt;I.hf=b.hf;return;}
     const turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1),lift=clamp(k('ArrowUp','ArrowDown')+k('KeyW','KeyS')+k('KeyE','KeyQ')-I.ty+(I.up?1:0)-(I.dn?1:0),-1,1),mk=G.mark;if(mk)mk.moving=!!van&&G.ph>=0&&PH[G.ph].id==='chase';
-    assist(S,{turn,lift,stop:I.stop,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;if(I.pause){I.pause=0;pause(true);}};
-  I.press=(k,v)=>{I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
+    assist(S,{turn,lift,gear:I.gear??NORMAL,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;if(I.pause){I.pause=0;pause(true);}};
+  I.press=(k,v)=>{if(k==='slow'||k==='quick'){if(v)shift(k==='slow'?-1:1);return;}I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
   const deckFloor=()=>{for(const d of decks)if(Math.abs(S.p.x-d.x)<d.s/2+.5&&Math.abs(S.p.z-d.z)<d.s/2+.5&&S.p.y>d.y-2&&S.p.y<d.y+1.95){S.p.y=d.y+1.95;if(S.vy<0)S.vy=0;}if(Math.abs(S.p.x-crew.SPARKS.x)<9&&Math.abs(S.p.z-crew.SPARKS.z)<9&&S.p.y>roofB.h-1&&S.p.y<roofB.h+1.95){S.p.y=roofB.h+1.95;if(S.vy<0)S.vy=0;}};
   // each control is taught once, at the moment it is needed, and goes away when it has been used
