@@ -151,15 +151,16 @@
   .md-note { font:italic 25px/1.1 "Brush Script MT","Segoe Script","Bradley Hand",cursive; color:#1e2a5a; transform:rotate(-2deg); margin:10px 0 8px; }
   @media (max-height:760px) { .md-card { padding:12px 24px 12px; } #mdCross { width:96px; height:120px; margin:6px auto 0; } .md-cite { font-size:13px; line-height:1.45; } .md-name { margin-bottom:6px; } .md-crew { margin:8px 0 4px; } .md-stats { margin-bottom:8px; } }
   #mdClose { pointer-events:auto; cursor:pointer; border:2px solid #1d1b17; background:transparent; color:#1d1b17; font:700 15px var(--tw); letter-spacing:.2em; padding:9px 30px; }
+  #wp>div { opacity:.55; } #wp>div.on { opacity:1; } #wp>div.on label,#wp>div.on kbd { color:#ffc35a; border-color:#ffc35a; }
 </style></head><body><div id="c"></div>
 <div id="hud"><div id="hurt"></div><div id="obj"><small></small><b></b><em></em><i></i></div>
-<div id="help"><kbd>W S</kbd> fly &nbsp;<kbd>A D</kbd> turn &nbsp;<kbd>E Q</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast<br><kbd>SPACE</kbd> gun &nbsp;<kbd>R</kbd> rockets &nbsp;<kbd>F</kbd> missile<br><kbd>C</kbd> cockpit &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
+<div id="help"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast &nbsp;<kbd>X</kbd> stop<br><kbd>1 2 3</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire<br><kbd>C</kbd> cockpit &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
 <div id="st"><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
-<div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>SPACE</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>R</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>F</kbd></div></div>
+<div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>1</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>2</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>3</kbd></div></div>
 <div id="sc"><b>0</b><small id="snd"></small></div>
 <div id="ho"><b></b><p><u></u></p></div><div id="kp" style="display:none"><kbd></kbd><span></span></div><div id="msg"></div><div id="rad"><img alt=""><span></span></div></div>
 <div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
-<div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>W S fly, A D turn, E Q up and down, SHIFT fast<br>SPACE gun, R rockets, F missile</p></div></div>
+<div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>Arrows: turn, up and down. SHIFT fast, X stop<br>1 gun, 2 rockets, 3 missile. SPACE fires</p></div></div>
 <div id="fps"></div>
 <div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb"></span></p><div id="load">LOADING</div></div>
 <script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;</script>
