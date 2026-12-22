@@ -13,4 +13,11 @@ export async function buildLandmarks(scene,geo,ctx){const mask=new Set(),solids=
   hole.finish();const wS=new Sticks(),water=buildWater(scene,geo,B,wS,glow,pools,hole,mask,mat),parks=buildParks(scene,geo,B,wS,glow,pools,hole,mask);sets.push(...wS.build(scene,{reach:260,cell:800}));
   const meshes=B.build(scene,mat);const gl=glow.build(scene);const pl=pools.build(scene);
   const hz=buildHorizon(scene),v=new T.Vector3();
-  return{water,hide:[water.mesh,...sets.map(s=>s.near),pl,trf,parks.near,hz.plain].map(quiet),rail,xway:xw,hole,trains:trains.list,solids,mask:[...mask],meshes,update(dt,t){stickUniforms.uPx.value=1/Math.max(200,ctx.ren.domElement.height*.5);const e=ctx.cam.matrixWorld.elements;v.set(e[12],e[13],e[14]);trains.update(dt,t,ctx.cam);parks.update(v);water.update(dt,t);hz.update();for(const s of sets)s.near.visible=s.box.distanceToPoint(v)<s.reach;}};}
+  return{water,parks,hide:[water.mesh,...sets.map(s=>s.near),pl,trf,parks.near,hz.plain].map(quiet),rail,xway:xw,hole,trains:trains.list,solids,mask:[...mask],meshes,update(dt,t){stickUniforms.uPx.value=1/Math.max(200,ctx.ren.domElement.height*.5);const e=ctx.cam.matrixWorld.elements;v.set(e[12],e[13],e[14]);trains.update(dt,t,ctx.cam);parks.update(v);water.update(dt,t);hz.update();for(const s of sets)s.near.visible=s.box.distanceToPoint(v)<s.reach;}};}
+// What comes back:
+//   update(dt,t)   every frame, after the camera's matrixWorld is up to date
+//   solids         [{x0,x1,z0,z1,h,y0,road?}] boxes from y0 (0 when missing) to h; decks have y0 above the street, so one can fly under them
+//   mask           indices into geo.b that the fabric must neither draw nor collide with
+//   hole           {uniform,glsl}: the fabric's ground shader needs  uniform sampler2D uHole;  + glsl, and  if(holed(worldPosition.xz))discard;
+//   hide           objects (or stand-ins with a visible setter) for the hide list of Mirror
+//   trains         [{x,y,z,v,d,kind}] the nearest car of every train, for the sound
