@@ -49,15 +49,15 @@ export function buildSky(scene,ren){
     void main(){float az=(q.x-.5)*6.2831853,e=pow(q.y,1.6)*(1.5708+${E0})-${E0};vec3 d=vec3(cos(e)*cos(az),sin(e),cos(e)*sin(az));
       float w=dot(normalize(d.xz),normalize(${WEST}.xz)),w1=pow(w*.5+.5,1.6),w2=pow(max(w,0.),3.),y=max(d.y,0.);
       // zenith to horizon: ink, cobalt, a teal breath, then rose and ember where the sun went
-      vec3 c=mix(vec3(.040,.058,.150),vec3(.0075,.0125,.046),smoothstep(.0,.62,pow(y,.8)));
+      vec3 c=mix(vec3(.060,.085,.215),vec3(.011,.018,.066),smoothstep(.0,.62,pow(y,.8)));
       c+=vec3(.030,.070,.120)*w1*exp(-pow(max(y-.20,0.)*4.2,2.))*smoothstep(.0,.16,y);
       c+=vec3(.22,.075,.085)*w1*w1*exp(-y*9.5);c+=vec3(.95,.27,.055)*w2*exp(-y*21.)+vec3(1.9,.42,.05)*w2*w2*exp(-y*62.);
       c+=vec3(.040,.026,.050)*(1.-w1)*exp(-y*7.);                                     // earth shadow, opposite
       c+=vec3(.070,.036,.028)*exp(-y*10.)+vec3(.012,.007,.008)*exp(-y*2.2);                // the city's own glow
       vec2 p=d.xz/(y+.10);float m=cover(p),m2=cover(p+normalize(${WEST}.xz)*.16);
-      float body=smoothstep(.0,.9,m);vec3 under=vec3(.052,.034,.040)*exp(-y*1.6)+vec3(.012,.013,.026)+vec3(.62,.15,.085)*w1*w1*exp(-y*5.5);
-      vec3 cl=mix(under*1.25,under*.42+vec3(.006,.008,.018),body);cl+=vec3(.55,.17,.09)*max(m-m2,0.)*w1*exp(-y*3.);
-      float a=smoothstep(.02,.55,m)*.86*smoothstep(-.02,.06,d.y);c=mix(c,cl,a);
+      float body=smoothstep(.0,.9,m);vec3 under=vec3(.058,.040,.052)*exp(-y*1.6)+vec3(.016,.020,.046)+vec3(.62,.15,.085)*w1*w1*exp(-y*5.5);
+      vec3 cl=mix(under*1.25,under*.55+vec3(.010,.015,.036),body);cl+=vec3(.55,.17,.09)*max(m-m2,0.)*w1*exp(-y*3.);
+      float a=smoothstep(.10,.75,m)*.72*smoothstep(-.02,.06,d.y);c=mix(c,cl,a);
       if(d.y<0.)c=mix(c,vec3(.055,.038,.045),smoothstep(0.,-.05,d.y));gl_FragColor=vec4(c,a);}`});
   const fs=new T.Mesh(new T.PlaneGeometry(2,2),bake),cam=new T.Camera(),s1=new T.Scene();fs.frustumCulled=false;s1.add(fs);const o=ren.getRenderTarget();ren.setRenderTarget(rt);ren.render(s1,cam);
   const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:rt.texture},st:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',

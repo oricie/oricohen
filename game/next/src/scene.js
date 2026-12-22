@@ -2,13 +2,13 @@
 import * as T from 'three';import {U} from './world.js';
 const _b=new T.Box3(),_m=new T.Matrix4(),_v=new T.Vector3();
 export class City{ // splits every big static instanced mesh into cells so that each pass draws only the blocks it can see
-  constructor(scene){this.list=[];this.scene=scene;const S=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count>400)S.push(o);});
-    for(const m of S){const n=m.count,M=m.instanceMatrix.array,cells=new Map();
-      for(let i=0;i<n;i++){const x=M[i*16+12],z=M[i*16+14];let k;if(Math.abs(x)<420&&Math.abs(z)<435)k=Math.floor((x+430)/172)+'_'+Math.floor((z+435)/174);else k='o'+Math.floor((Math.atan2(z,x)/6.28319+.5)*8);(cells.get(k)||cells.set(k,[]).get(k)).push(i);}
+  constructor(scene){this.list=[];this.scene=scene;const S=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count>1000)S.push(o);});
+    for(const m of S){const n=m.count,w=m.castShadow&&n<15000?216:290,M=m.instanceMatrix.array,cells=new Map();
+      for(let i=0;i<n;i++){const x=M[i*16+12],z=M[i*16+14];let k;if(Math.abs(x)<420&&Math.abs(z)<435)k=Math.floor((x+430)/w)+'_'+Math.floor((z+435)/w);else k='o'+Math.floor((Math.atan2(z,x)/6.28319+.5)*8);(cells.get(k)||cells.set(k,[]).get(k)).push(i);}
       m.geometry.computeBoundingBox();const small=n>15000||m.material.isMeshBasicMaterial;
       for(const [k,ix] of cells){const g=new T.BufferGeometry();g.index=m.geometry.index;for(const a in m.geometry.attributes){const A=m.geometry.attributes[a];if(A.isInstancedBufferAttribute){const s=A.itemSize,d=new A.array.constructor(ix.length*s);ix.forEach((i,j)=>{for(let q=0;q<s;q++)d[j*s+q]=A.array[i*s+q];});g.setAttribute(a,new T.InstancedBufferAttribute(d,s,A.normalized));}else g.setAttribute(a,A);}
         const c=new T.InstancedMesh(g,m.material,ix.length),box=new T.Box3();ix.forEach((i,j)=>{for(let q=0;q<16;q++)c.instanceMatrix.array[j*16+q]=M[i*16+q];box.union(_b.copy(m.geometry.boundingBox).applyMatrix4(_m.fromArray(M,i*16)));});
-        c.boundingBox=box;c.boundingSphere=box.getBoundingSphere(new T.Sphere());c.frustumCulled=false;c.matrixAutoUpdate=false;c.receiveShadow=m.receiveShadow;c.renderOrder=m.renderOrder;c.name=m.name;
+        c.boundingBox=box;c.boundingSphere=box.getBoundingSphere(new T.Sphere());c.matrixAutoUpdate=false;c.receiveShadow=m.receiveShadow;c.renderOrder=m.renderOrder;c.name=m.name;
         const far=k[0]==='o';if(m.castShadow&&!far)c.layers.enable(2);c.userData.cast=m.castShadow&&!far;c.castShadow=false;m.parent.add(c);this.list.push({c,box,small});}
       m.removeFromParent();m.userData.chunks=true;}
     this.f=new T.Frustum();this.p=new T.Matrix4();

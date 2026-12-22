@@ -1,6 +1,7 @@
 // The feel of the aircraft: momentum, bank, ground effect, dash, soft collision, and a chase camera on springs.
 // S (shared state): p, yaw, v forward m/s, vx sideways m/s, vy, pitch, roll, yr yaw rate, dash 0..1, shake 0..1 (add to it), free.
-// S.bump(point, normal, speed) is called on every knock that deserves sparks and noise.
+// Input is S.in {thr, turn, lift -1..1, boost 1 or more}. S.bump collects the hardest knock (m/s, the game clears it); S.onHit(point, normal, speed) is called for sparks and noise.
+// S.off stops the flight model (the game then places the aircraft itself).
 import * as T from 'three';
 const TOP=230,EX=430,EZ=440,BODY=2.4,R=4.2;
 export function createFlight({S,K,H,U,cam,buildings}){
@@ -26,9 +27,8 @@ export function createFlight({S,K,H,U,cam,buildings}){
   addEventListener('mouseup',e=>{if(e.button===2&&look.on){look.on=false;document.exitPointerLock&&document.pointerLockElement&&document.exitPointerLock();}});
   addEventListener('blur',()=>{look.on=false;});
   addEventListener('mousemove',e=>{if(!look.on)return;look.x-=e.movementX*.0032;look.y=Math.max(-.55,Math.min(.9,look.y+e.movementY*.0026));look.idle=0;});
-  const ax=(a,b,c,d)=>Math.max(-1,Math.min(1,((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0)));
   // ---- state ----
-  Object.assign(S,{vx:0,yr:0,dash:0,shake:0,bump:null,gnd:0});let pr=0,rr=0,time=0,wasDash=false,kick=0;
+  Object.assign(S,{vx:0,yr:0,dash:0,shake:0,bump:0,onHit:null,gnd:0});let pr=0,rr=0,time=0,wasDash=false,kick=0;
   const vel=new T.Vector3(),pt=new T.Vector3(),nn=new T.Vector3();
   function resolve(){ // push the hull out along the nearest face; keep the speed along the wall
     for(let it=0;it<3;it++){let any=false;const l=near(S.p.x,S.p.z);
@@ -46,9 +46,9 @@ export function createFlight({S,K,H,U,cam,buildings}){
   }
   let lastKnock=-9;
   function knock(x,y,z,nx,ny,nz,sp){if(time-lastKnock<.12)return;lastKnock=time;S.shake=Math.min(1,S.shake+.12+sp*.014);
-    const c=Math.cos(S.yaw),s=Math.sin(S.yaw);rr+=(nx*c-nz*s)*-Math.min(1.6,sp*.05);pr+=(nx*s+nz*c)*Math.min(1,sp*.03);if(S.bump)S.bump(pt.set(x,y,z),nn.set(nx,ny,nz),sp);}
+    const c=Math.cos(S.yaw),s=Math.sin(S.yaw);rr+=(nx*c-nz*s)*-Math.min(1.6,sp*.05);pr+=(nx*s+nz*c)*Math.min(1,sp*.03);S.bump=Math.max(S.bump,sp);if(S.onHit)S.onHit(pt.set(x,y,z),nn.set(nx,ny,nz),sp);}
   function sub(h){
-    time+=h;const thr=ax('KeyW','ArrowUp','KeyS','ArrowDown'),turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight'),lift=Math.max(-1,Math.min(1,ax('Space','KeyE','ShiftLeft','KeyQ'))),dash=(K.ShiftRight||K.KeyF)&&thr>=0;
+    time+=h;const{thr,turn,lift,boost}=S.in,dash=boost>1.2&&thr>.5,bk=boost/1.6;
     const e=k=>1-Math.exp(-k*h);
     S.dash+=((dash?1:0)-S.dash)*e(dash?5:2.2);if(dash&&!wasDash){kick=1;S.shake=Math.min(1,S.shake+.16);}wasDash=dash;kick*=Math.exp(-3.2*h);
     // yaw has inertia; it tightens at low speed and opens up when fast
@@ -56,8 +56,8 @@ export function createFlight({S,K,H,U,cam,buildings}){
     let sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);vel.set(-sy*S.v+cy*S.vx,0,-cy*S.v-sy*S.vx);S.yaw+=S.yr*h;sy=Math.sin(S.yaw);cy=Math.cos(S.yaw);
     let f=-vel.x*sy-vel.z*cy,q=vel.x*cy-vel.z*sy;const f0=f;
     // engine: strong first metre, long top end; the dash is a shove followed by thrust
-    const push=dash?64+kick*46:thr>0?32:thr<0?(f>2?-34:-15):0,vmax=dash?88:thr<0?22:50;
-    f+=push*h;f-=f*(thr||dash?Math.abs(dash?64:thr>0?32:f>0?6:15)/vmax:.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
+    const push=dash?(64+kick*46)*bk:thr>0?32*thr:thr*(f>2?34:15),vmax=dash?88:50;
+    f+=push*h;f-=f*(dash?64/vmax:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
@@ -70,7 +70,7 @@ export function createFlight({S,K,H,U,cam,buildings}){
     S.p.x+=vel.x*h;S.p.z+=vel.z*h;S.p.y+=S.vy*h;
     if(S.p.y<2.7){S.p.y=2.7;if(S.vy<-7)knock(S.p.x,.2,S.p.z,0,1,0,-S.vy);S.vy=Math.max(0,S.vy);}if(S.p.y>TOP){S.p.y+=(TOP-S.p.y)*e(4);S.vy*=.98;}
     for(const [a,m] of LIM)if(Math.abs(S.p[a])>m){S.p[a]+=(Math.sign(S.p[a])*m-S.p[a])*e(3);vel[a]*=Math.exp(-4*h);}
-    resolve();S.v=-vel.x*sy-vel.z*cy;S.vx=vel.x*cy-vel.z*sy;S.shake*=Math.exp(-3.4*h);
+    resolve();S.v=-vel.x*sy-vel.z*cy;S.vx=vel.x*cy-vel.z*sy;if(!S.view)S.shake*=Math.exp(-3.4*h);
     arm(h);
   }
   const LIM=[['x',EX],['z',EZ]];
@@ -92,7 +92,7 @@ export function createFlight({S,K,H,U,cam,buildings}){
     // look ahead of the nose and into the turn
     const lead=9+Math.min(1,Math.abs(S.v)/60)*7,ls=Math.sin(S.yaw+A.lx+A.lead*.34),lc=Math.cos(S.yaw+A.lx+A.lead*.34);
     tgt.set(S.p.x-ls*lead,S.p.y+1.3+S.vy*.10-A.ly*4,S.p.z-lc*lead);S.look.copy(tgt);
-    const k=S.shake*S.shake,hum=.0016+.0022*Math.min(1,Math.abs(S.v)/80)+S.dash*.0028,am=hum+k*.05;
+    const k=S.shake*S.shake,hum=.0016+.0022*Math.min(1,Math.abs(S.v)/80)+S.dash*.0028,am=hum+k*(S.view?.018:.05);
     cam.position.copy(want);cam.up.set(Math.sin(S.roll*.2)*-Math.cos(yw),1,Math.sin(S.roll*.2)*Math.sin(yw)).normalize();cam.lookAt(tgt);
     cam.rotateX(nz(time,1)*am);cam.rotateY(nz(time,7)*am);cam.rotateZ(nz(time,13)*am*.8);
     if(Math.abs(cam.fov-A.fov)>.02){cam.fov=A.fov;cam.updateProjectionMatrix();}
@@ -101,6 +101,6 @@ export function createFlight({S,K,H,U,cam,buildings}){
     H.g.position.set(S.p.x+Math.sin(t*.71)*.10*hv,S.p.y+(Math.sin(t*1.13)*.09+Math.sin(t*2.3)*.025)*(.35+hv),S.p.z+Math.cos(t*.57)*.10*hv);
     H.g.rotation.set(S.pitch+Math.sin(t*.93)*.012*hv,S.yaw+Math.sin(t*.41)*.012*hv,S.roll+Math.sin(t*.79+1)*.016*hv,'YXZ');}
   let gt=0;
-  return{hit,clear,look,arm:A,step(dt){if((gt-=dt)<=0){gt=.08;S.gnd=floorAt(S.p.x,S.p.z,S.p.y);}const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++)sub(h);pose(dt);camera(dt);},
+  return{hit,clear,look,arm:A,step(dt){if(S.off)return;if(!(dt>0)){pose(0);camera(0);return;}if((gt-=dt)<=0){gt=.08;S.gnd=floorAt(S.p.x,S.p.z,S.p.y);}const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++)sub(h);pose(dt);camera(dt);},
     snap(){A.yaw=S.yaw;A.y=S.p.y;A.occ=1;camera(0);}};
 }
