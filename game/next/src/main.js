@@ -3,7 +3,10 @@ import {EffectComposer,RenderPass,EffectPass,BloomEffect,SMAAEffect,ToneMappingE
 import {N8AOPostPass} from 'n8ao';
 import {buildCity,finishLight,U,buildings,SX,SZ,loadImage} from './world.js';
 import {buildGround,Mirror} from './ground.js';
-import {buildHeli,buildTraffic,glowPoints,buildCrowd} from './actors.js';
+import {buildHeli} from './heli.js';
+import {buildTraffic,glowPoints} from './traffic.js';
+import {buildCrowd} from './crowd.js';
+import {createGame} from './game.js';
 const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;$('lb').style.width=k+'%';return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;$('c').appendChild(ren.domElement);
@@ -40,10 +43,11 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   S.look.copy(S.p);let last=performance.now(),fr=0;
   function frame(now){requestAnimationFrame(frame);const ms=now-last;last=now;let dt=Math.min(ms/1000,.25);
     Q.acc+=ms;Q.n++;if(Q.acc>1200&&Q.n>8&&!window.__shot){const a=Q.acc/Q.n;Q.acc=Q.n=0;const o=Q.s;if(a>24)Q.s=Math.max(.55,Q.s*.86);else if(a<14.5)Q.s=Math.min(1,Q.s*1.07);if(a>30&&Q.s<.7)ao.enabled=false;if(Math.abs(o-Q.s)>.01)resize();}
-    U.time.value+=dt;for(let k=dt;k>0;k-=.033)step(Math.min(k,.033));U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));GP.update();
+    U.time.value+=dt;for(let k=dt;k>0;k-=.033)step(Math.min(k,.033));U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));game.update(dt,U.time.value);GP.update();
     if(S.free){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
     cam.updateMatrixWorld();U.heli.value.copy(S.p);moon.target.position.copy(S.free?cam.position:S.p);moon.position.copy(moon.target.position).add(tmp.set(260,150,-150));if(fr++%2===0)ren.shadowMap.needsUpdate=true;
     ren.info.reset();if(cam.position.y<120)mir.render(cam);comp.render(dt);
     if(fr%10===0){$('spd').textContent=Math.round(Math.abs(S.v)*3.6);$('alt').textContent=Math.round(S.p.y);$('fps').textContent=Math.round(1000/Math.max(1,ms))+' fps · '+ren.info.render.calls+' calls';}window.__frames=fr;}
+  const game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,buildings,SX,SZ,hit,world:C});window.G3.game=game;
   await bar('READY',100);requestAnimationFrame(frame);$('ld').classList.add('off');window.__ready=true;
 })().catch(e=>{document.getElementById('load').textContent='ERROR: '+e.message;console.error(e);window.__err=String(e.stack||e);});
