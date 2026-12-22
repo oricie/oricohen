@@ -6,8 +6,8 @@ import {createFX,createGunship} from './link.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,clearRoof,addDeck,addProps} from './actors.js';
 import {createCockpit} from './cockpit.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
-export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
-  const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam);createTouch(I);
+export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
+  const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam);const boom=fx.explode;fx.explode=(p,z=6)=>{boom(p,z);if(PP&&p.y<30)PP.panic(p.x,p.z,12+z*4);};createTouch(I);
   // ---------- the city as the game sees it: how high is the roof here, and can A see B ----------
   const CS=20,GN=48,cells=Array.from({length:GN*GN},()=>[]),ci=x=>clamp(Math.floor(x/CS)+GN/2,0,GN-1);
   const reg=b=>{for(let i=ci(b.x0);i<=ci(b.x1);i++)for(let j=ci(b.z0);j<=ci(b.z1);j++)cells[j*GN+i].push(b);};buildings.forEach(b=>{if(b.x1>-460&&b.x0<460&&b.z1>-460&&b.z0<460)reg(b);});
@@ -90,7 +90,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,buildings,SX,SZ}){
     if(b){const t=S.p.distanceTo(b.p)/460;a1.copy(b.p).addScaledVector(b.v,t);if(b.k==='truck'||b.k==='van')a1.y=.9;G.aim.lerp(a1,1-Math.exp(-dt*14));}else{a1.copy(S.p).addScaledVector(fwd,150);a1.y-=7;G.aim.lerp(a1,1-Math.exp(-dt*9));}};
   const muzzleAt=()=>MZ.set(0,-1.55,-3.4).applyMatrix4(H.g.matrixWorld);
   const weapons=dt=>{gunT-=dt;rkT-=dt;hfT-=dt;const w=G.mode==='play';
-    if(w&&I.fire&&gunT<=0){gunT=.1;muzzleAt();a1.subVectors(G.aim,MZ).normalize();const sp=G.sel?.011:.006;a1.x+=rnd(-sp,sp);a1.y+=rnd(-sp,sp);a1.z+=rnd(-sp,sp);a1.normalize();const e=trace(MZ,a1,330),t=trace.t;a2.copy(MZ).addScaledVector(a1,t);fx.tracer(MZ,a2);fx.muzzle(MZ,a1);au.gun();S.shake=Math.max(S.shake,.07);const s=SH.find(s=>!s.on);if(s){s.on=true;s.t=t/460;s.p.copy(a2);s.e=e;s.dmg=6.5;s.w=t<329;}G.quiet=0;if(G.onShot)G.onShot(e);}
+    if(w&&I.fire&&gunT<=0){gunT=.1;muzzleAt();a1.subVectors(G.aim,MZ).normalize();const sp=G.sel?.011:.006;a1.x+=rnd(-sp,sp);a1.y+=rnd(-sp,sp);a1.z+=rnd(-sp,sp);a1.normalize();const e=trace(MZ,a1,330),t=trace.t;a2.copy(MZ).addScaledVector(a1,t);fx.tracer(MZ,a2);fx.muzzle(MZ,a1);au.gun();if(PP&&a2.y<8)PP.panic(a2.x,a2.z,20);S.shake=Math.max(S.shake,.07);const s=SH.find(s=>!s.on);if(s){s.on=true;s.t=t/460;s.p.copy(a2);s.e=e;s.dmg=6.5;s.w=t<329;}G.quiet=0;if(G.onShot)G.onShot(e);}
     if(w&&I.rkt&&rkT<=0){if(G.rk>0){rkT=.17;G.rk--;launch(false);}else{rkT=.4;au.dry();}}
     if(w&&I.hf&&hfT<=0){if(G.hf<=0){hfT=.5;au.dry();}else if(G.sel&&G.lock>=1){hfT=1.1;G.hf--;launch(true);G.lock=0;lockHeld=false;}}
     for(const s of SH){if(!s.on)continue;s.t-=dt;if(s.t>0)continue;s.on=false;if(s.e&&!s.e.gone&&s.e.hp>0){a2.copy(s.e.p).add(a1.set(rnd(-1.2,1.2),rnd(-.8,.8),rnd(-1.2,1.2)));if(s.e.k!=='heli')a2.y=1;hurtFoe(s.e,s.dmg,a2);}else if(s.w&&fx.spark)fx.spark(s.p);}
