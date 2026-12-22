@@ -61,6 +61,6 @@ export class Near{
           for(const [k,o] of this.live){const [i,j]=k.split('_').map(Number);if(Math.hypot((i+.5)*CH-eye.x,(j+.5)*CH-eye.z,alt)>R+130)this.kill(k,o);}}
       const t0=performance.now(),lim=window.__shot||!this.warm?1e9:2.2;while(performance.now()-t0<lim){if(!this.job){let k;while((k=this.want.shift())&&this.live.has(k));if(!k){this.warm=true;break;}this.job={k,g:this.build(k,this.grid.get(k))};}const s=this.job.g.next();if(s.done){s.value.a=this.warm?0:1;this.live.set(this.job.k,s.value);this.job=null;}}}
     this.tk=(this.tk||0)+1;if(this.tk%8===0||window.__shot)this.pool.update(eye);}
-  kill(k,o){for(const h of o.H)this.pool.drop(h);for(const m of o.m){this.scene.remove(m);m.geometry.dispose();if(m.name==='wires')m.material.dispose();}this.live.delete(k);}
+  kill(k,o){for(const h of o.H)this.pool.drop(h);for(const m of o.m){this.scene.remove(m);for(const g of m.userData.lod||[m.geometry])g.dispose();if(m.name==='wires')m.material.dispose();}this.live.delete(k);}
   cull(f,opt){const c=this.last;for(const o of this.live.values()){const v=(!opt)&&f.intersectsBox(o.box),d=v?o.box.distanceToPoint(c):0;for(const m of o.m){m.visible=v;if(v&&m.userData.size)m.visible=cut(m,Math.max(1,d*1.6))>0;}}}
 }

@@ -47,7 +47,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       gEm=vec3(0.);gRo=.85;gAo=1.;gNm=vec3(0.,0.,1.);vec3 col;sB=uint(vS.x);sE=uint(vS.y);float code=mod(vI.z,16.),sd=float(sB&1023u)/1023.;
       vec2 px2=fwidth(vF.xy);float fp=max(px2.x,px2.y);vec3 V=normalize(vWp-cameraPosition),wN=vLn,tX=vec3(wN.z,0.,-wN.x);float dn=max(-dot(V,wN),.1);
       float fh=vP.x,gf=vP.z,zone=floor(vW.w/16.),room=mod(vW.w,16.),top=vF.y-(vH-vP.w);
-      vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/11.+sd,vF.y/90.)).rgb;
+      vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/14.+sd,vF.y/90.),2.6).rgb;
       float grime=mix(1.,(1.-.42*smoothstep(.55,.25,g3.b)*exp(min(top,0.)*.09)-.12*smoothstep(.5,.3,g3.b))*(.74+.52*g2.r)*(1.-.22*exp(-vF.y*.5)),vE.y);
       // the skin of the solid wall, in true size whatever the bay does
       float wk=vI.w;vec3 skin=vT.rgb,sn=vec3(0.,0.,1.);float sr=.82;
@@ -83,7 +83,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
           vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);vec3 em=rm*(home?1.9:2.1)*(.65+.7*w3);
           // curtains and blinds, lit from behind
           float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*.62*(.7+.5*w3),dr);col=mix(col,mix(col,cc*.35*fo,dr),gl);}
-          else if(cu<vE.z*.8){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*.75,b);col=mix(col,vec3(.42,.41,.37)*sl2*.5,b*gl);}
+          else if(cu<vE.z*.6){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*.75,b);col=mix(col,vec3(.42,.41,.37)*sl2*.5,b*gl);}
           vec3 tint=home?mix(vec3(1.,.80,.55),vec3(.92,1.,.96),step(.72,wn)):mix(vec3(.93,1.,.97),vec3(1.,.88,.68),step(.70,tn));
           gEm=em*tint*gl*on*.95;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
@@ -93,7 +93,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;\n#include <emissivemap_fragment>')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
-  };m.customProgramCacheKey=()=>'twall';return lit(m,{k:1.45,fall:8,key:'tw',spec:1.1});}
+  };m.customProgramCacheKey=()=>'twall';return lit(m,{k:1.45,fall:8,key:'tw',spec:.65});}
 // ---------- roofs: flat polygons and tiled slopes ----------
 export class Roofs{constructor(){this.p=[];this.a=[];this.i=[];}
   // tri or quad list; a: [kind, seed, r,g,b, u,v]
