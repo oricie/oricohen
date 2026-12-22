@@ -81,7 +81,7 @@ export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const u={tSk:{value:skin},uB:
       .replace('#include <lights_physical_fragment>',`totalEmissiveRadiance*=gAO*gAO*.75+gAO*.25;
        {vec3 ln=normalize(vLn);float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 wn=inverseTransformDirection(normal,viewMatrix);totalEmissiveRadiance+=(vec3(.075,.060,.105)*clamp(wn.y*.6+.5,0.,1.)+vec3(.05,.028,.012)*clamp(-wn.y+.2,0.,1.))*pow(1.-nv,3.)*gAO*(1.-gRo*.6)*step(vX.z*step(vX.z,.6),.1);if(vMt.z>.001)totalEmissiveRadiance+=vColor.rgb*vMt.z*11.;
         if(vX.z>.4&&vX.z<.6){vec3 d1=vec3(0.,.30,-3.27)-vL,d2=vec3(0.,.50,-2.33)-vL;totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.34,1.,.55)*(.16*max(dot(ln,normalize(d1)),0.)/(dot(d1,d1)+.06)+.16*max(dot(ln,normalize(d2)),0.)/(dot(d2,d2)+.06))+vec3(.5,.55,.6)*.35);}
-        if(vX.z>.7&&vX.z<.8)totalEmissiveRadiance+=vec3(1.,.16,.03)*.022*smoothstep(2.85,2.5,vL.z)*step(2.2,vL.z)*step(.1,vL.y);
+        if(vX.z>.7&&vX.z<.8)totalEmissiveRadiance+=vec3(1.,.16,.03)*.022*(1.-smoothstep(2.5,2.85,vL.z))*step(2.2,vL.z)*step(.1,vL.y);
         if(uSt.w>0.){vec3 d=uSt.xyz-vL;float q=dot(d,d);totalEmissiveRadiance+=(diffuseColor.rgb+.01)*vec3(1.,.05,.03)*uSt.w*max(dot(ln,d/sqrt(q)),0.)/(q+.15);}}
        #include <lights_physical_fragment>`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAO;reflectedLight.indirectSpecular*=clamp(gAO*1.5-.25,.04,1.);reflectedLight.directSpecular*=smoothstep(.0,.5,gAO);');});
