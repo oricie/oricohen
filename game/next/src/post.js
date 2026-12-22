@@ -40,11 +40,15 @@ export class Post{
           vec2 g=uv0/ap-.5,f=fract(g);ivec2 i=ivec2(floor(g)),mx=ivec2(1./ap+.5)-1;float s=0.,w=0.,zn=z/220.;for(int k=0;k<4;k++){ivec2 q=ivec2(k&1,k>>1);vec3 t=texelFetch(tA,clamp(i+q,ivec2(0),mx),0).rgb;vec2 b=mix(1.-f,f,vec2(q));float v=b.x*b.y*max(0.,1.-abs(t.g+t.b/255.-zn)*(24./(zn+.02)))+1e-4;s+=t.r*v;w+=v;}float a=s/w;
           #endif
           a=mix(1.,a,aoK*(1.-smoothstep(90.,200.,z))*(1.-smoothstep(.35,1.6,max(c.r,max(c.g,c.b)))));c*=mix(vec3(a),vec3(1.),c/(c+.6)*(1.-a)*.6);}}
-        vec3 b=textureLod(tB,uv0,0.).rgb,h=textureLod(tH,uv0,0.).rgb;c+=b*bK;c+=vec3(1.,.20,.055)*dot(h,vec3(.4,.5,.1))*.055;       // halation: light scattered back through the film base
+        vec3 b=textureLod(tB,uv0,0.).rgb,h=textureLod(tH,uv0,0.).rgb;c+=b*bK;c+=vec3(1.,.17,.03)*dot(h,vec3(.45,.45,.1))*.10;
+        vec3 st=vec3(0.);for(int i=1;i<6;i++){float x=float(i)*.021;st+=(textureLod(tH,uv0+vec2(x,0.),0.).rgb+textureLod(tH,uv0-vec2(x,0.),0.).rgb)*(1.-float(i)/6.);}float sl=max(dot(st,vec3(.33))/5.-.55,0.);c+=vec3(.10,.42,.50)*sl*.10;   // the anamorphic lens draws bright lamps into a flat cyan streak
+               // halation: light scattered back through the film base
         float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.30),.80,1.30);
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
-        c=mix(vec3(l),c,1.12);c+=vec3(-.0012,.0010,.0042)*(1.-smoothstep(0.,.16,l));c*=mix(vec3(1.),vec3(1.025,1.,.955),smoothstep(.12,.7,l));  // cool shadows, warm lights
+        // THE LOOK (ART.md): tungsten film pushed at night. Pink and violet do not exist on this stock: they fall to vermilion or to cyan. Blacks sink into bottle green, lamps rise to amber.
+        float mg=max(min(c.r,c.b)-c.g,0.);c-=mg*(c.r>c.b?vec3(.06,-.10,.78):vec3(.72,-.16,.04));l=dot(c,vec3(.24,.68,.08));
+        c=mix(vec3(l),c,1.22);c=max(c,0.);c=c*c*(3.-2.*min(c,1.))*.38+c*.66;c*=mix(vec3(.80,1.04,1.02),vec3(1.05,1.,.86),smoothstep(.03,.55,l));c+=vec3(.0004,.0030,.0036)*(1.-smoothstep(0.,.10,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
       U({tS:null,tB:null,tH:null,tA:null,tE:null,tD:null,ap:v2(),nf:v2(),aoK:0,asp:1.7,bK:.52,ex:1}),{AOFULL:1});
     // ---- edges (directional blend along the contour), bicubic upscale when the scene is smaller than the screen, limited sharpening, grain ----
