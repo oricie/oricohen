@@ -6,7 +6,7 @@ import {createFX,createGunship} from './link.js';
 import {assist} from './pilot.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,clearRoof,addDeck,addProps} from './actors.js';
 import {createCockpit} from './cockpit.js';
-import {WHO,LOCALS,findPlaces} from './places.js';import {createTalk,faceURL} from './talk.js';import {createMap} from './map.js';import {createArms,BITE} from './arms.js';
+import {WHO,LOCALS,findPlaces} from './places.js';import {createTalk} from './talk.js';import {createMap} from './map.js';import {createArms,BITE} from './arms.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,world}){
   const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam);const boom=fx.explode;fx.explode=(p,z=6)=>{boom(p,z);if(PP&&p.y<30)PP.panic(p.x,p.z,12+z*4);};createTouch(I);
@@ -51,9 +51,8 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,worl
   const Q=[];const later=(s,f)=>Q.push({t:G.t+s,f,ph:G.ph,d:G.downs});
   // ---------- radio ----------
   const RQ=[];let rEnd=0,rNow=0,rLast='';const heard=[];
-  const radio=(w,t)=>{hud.radio(w,t);const u=t&&faceURL(w);if(u){const i=document.querySelector('#rad img');i.className='';if(i.src!==u)i.src=u;}};
   const say=(who,text,urgent)=>{if(urgent&&RQ.length)RQ.length=0;RQ.push([who,text.replace('$P',name)]);if(urgent)rEnd=Math.min(rEnd,G.t+.5);};
-  const radioTick=()=>{if(rNow&&G.t>rEnd){rNow=0;hud.radio();rEnd=G.t+.3;}if(!rNow&&RQ.length&&G.t>=rEnd){const [w,x]=RQ.shift(),d=1.5+x.length*.052;rNow=1;rEnd=G.t+d;radio(w,x);heard.push(w+': '+x);if(heard.length>200)heard.shift();au.radio(x,d*1000);}};
+  const radioTick=()=>{if(rNow&&G.t>rEnd){rNow=0;hud.radio();rEnd=G.t+.3;}if(!rNow&&RQ.length&&G.t>=rEnd){const [w,x]=RQ.shift(),d=1.5+x.length*.052;rNow=1;rEnd=G.t+d;hud.radio(w,x);heard.push(w+': '+x);if(heard.length>200)heard.shift();au.radio(x,d*1000);}};
   const said={};const quip=(k,cd,l)=>{if(G.t-(said[k]??-1e9)<cd||RQ.length||rNow)return;const a=l.filter(s=>has(s[0]));if(!a.length)return;said[k]=G.t;const s=a[Math.random()*a.length|0];say(s[0],s[1]);};
   const Kill=[['DUSTY','Splash one! Nice shooting.'],['SPARKS','Scratch one!'],['BULL',"That one's not getting fixed."],['ROSIE','Eyes up. There may be more.']],Hurt=[['DUSTY','We are taking hits! Turn, turn!'],['SPARKS','Get a building between you and them!'],['BULL','Hey! I have to fix that!'],['ROSIE','You are leaking. Break off a second.']];
   const msg=(t,c)=>hud.msg(t,c,G.t),add=v=>{G.score=Math.max(0,G.score+Math.round(v));};
@@ -206,7 +205,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,worl
     tick(dt){const n=live('truck');G.cabS+=14.2*dt;const y=route(G.cabS,G.cabP),c=cabs[0];c.X=G.cabP.x;c.Z=G.cabP.z;c.yaw=y;c.ang-=14.2*dt/.3;c.on=true;c.at();for(const e of n)if(e.s!==undefined)e.cruise=clamp(14.2+(G.cabS-e.s-14)*.5,10,19);if(n.length){G.cabHp-=n.length*dt*(n[0].s>G.cabS-24?1.7:.2);if(Math.random()<dt*2.2&&n[0].s>G.cabS-30&&n[0].aimYaw!==undefined){a1.copy(n[0].p).setY(2.6);a2.copy(G.cabP).setY(rnd(.3,1.6));fx.tracer(a1,a2);fx.muzzle(a1,a3.subVectors(a2,a1));if(Math.random()<.5)fx.spark(a2);}}
       if(!n.length){G.cabW=(G.cabW||0)+dt;if(G.cabN===0&&G.cabW>2.5){G.cabN=1;G.cabW=0;say('KEN','Banzai! ...Eh? Another one. This one is made of iron!',true);armour({s:G.cabS-38,sp:16,cruise:18,cd:3});}else if(G.cabN===1&&G.cabW>1.2){c.X=1e5;settle('KEN',true);return false;}}else G.cabW=0;
       if(G.cabHp<=0){fx.smoke(a1.copy(G.cabP).setY(1),3);c.X=1e5;settle('KEN',false);return false;}}},
-   {L:1,id:'tune',job:'MINA',t:()=>S.p.y<SHOP.y+42?'Climb above DENKI-DŌ':'Turn your nose until it sings',m:()=>({x:SHOP.x,y:SHOP.y+48,z:SHOP.z,r:12}),h:()=>S.p.y<SHOP.y+42?'Up. You are the aerial.':G.warm>.93?'That is him. Hold it there!':G.warm>.6?'Warmer...':'Cold. Keep turning.',from:()=>({x:SHOP.x,y:SHOP.y+16,z:SHOP.z+3,yaw:0}),
+   {L:1,id:'tune',job:'MINA',t:()=>S.p.y<SHOP.y+42?'Climb above DENKI-DŌ':'Turn your nose until it sings',m:()=>({x:SHOP.x,y:SHOP.y+48,z:SHOP.z,r:7}),h:()=>S.p.y<SHOP.y+42?'Up. You are the aerial.':G.warm>.93?'That is him. Hold it there!':G.warm>.6?'Warmer...':'Cold. Keep turning.',from:()=>({x:SHOP.x,y:SHOP.y+16,z:SHOP.z+3,yaw:0}),
     on(){G.warm=0;},tick(dt){const c=crew.BULL,a=Math.abs(wrap(S.yaw-Math.atan2(-(c.x-S.p.x),-(c.z-S.p.z)))),up=S.p.y>SHOP.y+42;G.warm=Math.max(0,1-a/2.4);G.fndT=(G.fndT||0)-dt;if(G.fndT<=0&&up){G.fndT=.62-.52*G.warm;au.find(G.warm);}const ok=up&&a<.2;G.hoist=clamp(G.hoist+(ok?dt/2.6:-dt*.4),0,1);hud.hoist(true,!up?'CLIMB':ok?'LISTENING':G.warm>.6?'WARMER':'COLD',up?Math.max(G.hoist,G.warm*.0):0,!ok);if(G.hoist>=1){hud.hoist(false);settle('MINA',true);return false;}}},
    {L:1,id:'lure',job:'SAYO',t:()=>!G.vow?'Shoot it down':G.lured?'Lead him away from the shrine':'Fly close. Let him see you',m:()=>G.lured||!G.lureE?null:{x:G.lureE.p.x,y:G.lureE.p.y-3,z:G.lureE.p.z,moving:true},h:()=>!G.vow?'':G.lured?Math.max(0,Math.round(175-Math.hypot(G.lureE.p.x-AT.SAYO.cx,G.lureE.p.z-AT.SAYO.cz)))+' m more. Do not shoot.':'Hold your fire over the shrine.',from:()=>away(AT.SAYO.cx,AT.SAYO.cz,110),
     on(){const c={x:AT.SAYO.cx,y:26,z:AT.SAYO.cz};G.lured=false;G.lureE=ship({x:c.x+60,z:c.z,ang:1.57,c,R:52,spd:25,hp:200,cd:4,mode:'orbit',mute:G.vow});G.onShot=()=>{if(G.vow&&Math.hypot(S.p.x-c.x,S.p.z-c.z)<140){G.vow=false;G.lureE.mute=false;say('SAYO','You promised! ...Then please finish it quickly.',true);}};},
@@ -362,7 +361,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,worl
   function update(dt){if(!dt||SHOT&&G.mode==='menu'){if(SHOT)S.off=false;fx.update(dt);return;}
     G.t+=dt;deckFloor();H.g.updateMatrixWorld();fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));if(dt>0){a1.subVectors(S.p,lastP).multiplyScalar(1/dt);if(a1.lengthSq()>14000)a1.set(0,0,0);pv.lerp(a1,Math.min(1,dt*9));lastP.copy(S.p);}
     const M=G.mode,play=M==='play';beams.begin();figs.begin();vans.begin();
-    if(M==='menu'){const f=S.free,k=G.t*.045;f[0][0]=START.x+Math.sin(k+.55)*19;f[0][1]=START.y+1+Math.sin(k*.7)*2.5;f[0][2]=START.z+Math.cos(k+.55)*19;const r=5.5;f[1][0]=START.x-Math.cos(k+.55)*r;f[1][1]=START.y+.5;f[1][2]=START.z+Math.sin(k+.55)*r;}
+    if(M==='menu'){const f=S.free,k=Math.PI-.62+Math.sin(G.t*.11)*.2-.55;f[0][0]=START.x+Math.sin(k+.55)*22;f[0][1]=START.y+1+Math.sin(G.t*.09)*1.6;f[0][2]=START.z+Math.cos(k+.55)*22;const r=innerWidth>innerHeight*1.2?7.6:0;f[1][0]=START.x-Math.cos(k+.55)*r;f[1][1]=START.y+.5;f[1][2]=START.z+Math.sin(k+.55)*r;}
     if(play){G.run+=dt;G.quiet+=dt;for(let i=0;i<Q.length;i++)if(Q[i].t<=G.t){const q=Q.splice(i--,1)[0];if(q.ph===G.ph&&q.d===G.downs)q.f();}}
     // enemies
     for(let i=0;i<G.foes.length&&M!=='talk';i++){const e=G.foes[i];if(e.gone){G.foes.splice(i--,1);continue;}e.t+=dt;e.d=e.p.distanceTo(S.p);e.visT-=dt;if(e.visT<=0){e.visT=.18;e.vis=e.d<270&&los(S.p,a1.copy(e.p).setY(e.p.y+(e.k==='truck'||e.k==='van'?1.2:0)));}if(e.k==='heli')flyShip(e,dt);else if(e.k==='part');else if(e.k!=='lamp')driveTruck(e,dt);
@@ -406,7 +405,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,worl
     if(cp){H.g.updateMatrixWorld();pit.g.position.copy(H.g.position);pit.g.quaternion.copy(H.g.quaternion);pit.update(G,S);cam.position.set(0,1.02,-1.75).applyMatrix4(H.g.matrixWorld);cam.quaternion.copy(H.g.quaternion);cam.rotateX(-.07-SC.k*.45);if(cam.fov!==68){cam.fov=68;cam.updateProjectionMatrix();}}
     if(SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a1.set(S.p.x+Math.sin(SC.a1)*SC.R1,S.p.y+SC.u1,S.p.z+Math.cos(SC.a1)*SC.R1);const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.4;a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
     if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
-    cam.updateMatrixWorld();if(M==='play'){hud.frame(cam,G);tags(cam);}};
+    cam.updateMatrixWorld();if(M==='play'){const k=G.mark;if(k&&G.hoistOn&&k.d<17)G.mark=null;hud.frame(cam,G);G.mark=k;tags(cam);}};
   if(!SHOT)menu(false);
   // public hooks for play.js and the screenshot tool
   return{update,G,I,PH,taught:L1,start,menu,pause,heard,top,los,HOME,SHOP,TOWER,crew,FOOT,get mode(){return G.mode;},get phase(){return G.ph>=0?PH[G.ph].id:'';},get boss(){return boss;},get van(){return van;},LG,hurt,spotted,asked:()=>tkW,begin2:()=>go('dragon'),AT,CLUB,talk,map,openMap,go,meet,arm,targets,settle,hanabi,cabs,set:id=>{G.course=id;},get vanS(){return vanS;},

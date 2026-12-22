@@ -1,8 +1,6 @@
 // Who lives in this city, where they stand, what they say, and how the camera looks at them.
 // Every place is found in the district as built: a real ramen shop, the scramble, the shrine hall, the building site, a pachinko front, the roof of DENKI-DO.
 import {SHOPS} from './signs.js';
-// order of the cells in assets/faces.webp
-export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
 export const WHO={
   GENZO:{jp:'大山 源造',name:'ŌYAMA GENZŌ',role:'Ramen, forty years',who:'SPARKS',late:'Your friend with the moustache told me: six bowls, on the house, for life. I said two.',stamp:'麺',model:'a11_chef',where:'the ramen shop',ask:'Ask the ramen cook about SPARKS',lead:'Three people say the ramen cook hid an American.',
     meet:['Irasshai! ...You have parked a helicopter on my street. In forty years, this is new.','Your friend with the moustache? He hid behind my soup pot. He ate six bowls. Six!','Dragon men came sniffing, so I sent him up, over the roofs. I know which roof.','But my delivery boy ran away, and twelve bowls are getting cold. Onegai. The mah-jong club is waiting.'],
