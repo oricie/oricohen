@@ -40,8 +40,11 @@ export async function loadPeople(scene){
   const slots=[];for(let i=0;i<MAX;i++){slots.push(M.addInstance(H[0].g[2]));M.setVisibleAt(i,false);}scene.add(M);
   const mt=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),s=new T.Vector3(),live=new Uint8Array(MAX),was=new Int32Array(MAX).fill(-1);let n=0,max=0;
   // immediate mode: each frame begin(), put() everyone who may be seen, end(). ph: 0..1 through the clip
-  PEOPLE={mesh:M,H,by:Object.fromEntries(H.map((h,i)=>[h.n,i])),begin(){n=0;},room:()=>n<MAX,count:()=>n,
-    put(k,x,y,z,ry,clip,ph,c,sc=1,near=0){if(n>=MAX)return;const h=H[k],a=h.clips[clip]||h.clips.idle,i=n++;const cx=U.view?U.view.x:U.eye.value.x,cy=U.view?U.view.y:U.eye.value.y,cz=U.view?U.view.z:U.eye.value.z,d=(x-cx)**2+(z-cz)**2+(y-cy)**2;const lv=d<(near>1?3600:near?1600:625)?0:d<(near>1?1e5:3600)?1:2,g=h.g[lv];if(was[i]!==g){M.setGeometryIdAt(i,g);was[i]=g;}
+  // whoever the game adds after the crowd is remembered, so that a paused frame (dt 0, no game.update) can draw them again
+  const EX=Array.from({length:40},()=>[]);let ne=0,late=false;
+  PEOPLE={mesh:M,H,by:Object.fromEntries(H.map((h,i)=>[h.n,i])),begin(){n=0;late=false;},again(){const m=ne;for(let i=0;i<m;i++){const e=EX[i];ne=i;this.put(e[0],e[1],e[2],e[3],e[4],e[5],e[6],e[7],e[8],e[9]);}ne=m;this.end();},room:()=>n<MAX,count:()=>n,
+    put(k,x,y,z,ry,clip,ph,c,sc=1,near=0){if(n>=MAX)return;if(late&&ne<40){const e=EX[ne++];e[0]=k;e[1]=x;e[2]=y;e[3]=z;e[4]=ry;e[5]=clip;e[6]=ph;e[7]=c;e[8]=sc;e[9]=near;}const h=H[k],a=h.clips[clip]||h.clips.idle,i=n++;const cx=U.view?U.view.x:U.eye.value.x,cy=U.view?U.view.y:U.eye.value.y,cz=U.view?U.view.z:U.eye.value.z,d=(x-cx)**2+(z-cz)**2+(y-cy)**2;const lv=d<(near>1?3600:near?1600:625)?0:d<(near>1?1e5:3600)?1:2,g=h.g[lv];if(was[i]!==g){M.setGeometryIdAt(i,g);was[i]=g;}
       mt.compose(v.set(x,y,z),q.setFromEuler(e.set(0,ry,0)),s.setScalar(sc));M.setMatrixAt(i,mt);const f=(ph-Math.floor(ph))*a[1],r=Math.floor(f),o=i*8;D[o]=h.row+a[0]+r;D[o+1]=h.row+a[0]+(r+1)%a[1];D[o+2]=f-r;D[o+3]=0;if(c){D[o+4]=c.r;D[o+5]=c.g;D[o+6]=c.b;}},
+    crowdDone(hold){this.end();late=true;if(hold)this.again();else ne=0;},
     end(){for(let i=0;i<Math.max(n,max);i++){const w=i<n?1:0;if(w!==live[i]){M.setVisibleAt(i,!!w);live[i]=w;}}max=n;M.visible=n>0;td.needsUpdate=true;}};
   return PEOPLE;}

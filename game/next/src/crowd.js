@@ -55,5 +55,5 @@ export async function buildCrowd(scene){const P=await loadPeople(scene),H=P.H,B=
         if(d>32000||(U.vis&&!U.vis(p.X,p.Z,2))||n0()>=720)continue;const y=p.zeb>=0?.02:.16;P.put(p.k,p.X,y,p.Z,p.yaw,cl,p.ph,p.c,p.s);if(d<1300)blob(p.X,y,p.Z,p.yaw);}
       for(const b of riders){const d=(b.X-c.x)**2+(b.Z-c.z)**2;if(d>32000||(U.vis&&!U.vis(b.X,b.Z,2)))continue;const bk=b.k==='bike',k=bk?(b.seed<.4?B.a13_obasan:b.seed<.75?B.a17_youth:B.a10_gakuran):b.seed<.5?B.a12_shopman:B.a17_youth,h=H[k];if(k===undefined)continue;const a=bk?.0:.1;P.put(k,b.X+Math.sin(b.yaw)*a,bk?.135:.29,b.Z+Math.cos(b.yaw)*a,b.yaw+Math.PI,bk?'ride':'scoot',bk?-b.ang/13.8:0,COL[k][b.seed*37%Math.max(1,COL[k].length)|0]||W);}
       for(const o of crew){o.t+=dt;const q=H[o.k].clips[o.pose]||H[o.k].clips.idle;P.put(o.k,o.x,o.y,o.z,o.ry,o.pose,o.t/q[2],null,1,2);}
-      P.end();}};
+      P.crowdDone(!dt);}};
   const n0=()=>P.count();api.update(0);return api;}
