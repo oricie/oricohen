@@ -217,7 +217,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
   function update(dt){if(!dt||SHOT&&G.mode==='menu'){if(SHOT)S.off=false;fx.update(dt);return;}
     G.t+=dt;deckFloor();H.g.updateMatrixWorld();fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));if(dt>0){a1.subVectors(S.p,lastP).multiplyScalar(1/dt);if(a1.lengthSq()>14000)a1.set(0,0,0);pv.lerp(a1,Math.min(1,dt*9));lastP.copy(S.p);}
     const M=G.mode,play=M==='play';beams.begin();figs.begin();vans.begin();
-    if(M==='menu'){const f=S.free,k=G.t*.045;f[0][0]=START.x+Math.sin(k+.55)*19;f[0][1]=START.y+1+Math.sin(k*.7)*2.5;f[0][2]=START.z+Math.cos(k+.55)*19;const r=5.5;f[1][0]=START.x-Math.cos(k+.55)*r;f[1][1]=START.y+.5;f[1][2]=START.z+Math.sin(k+.55)*r;}
+    if(M==='menu'){const f=S.free,k=Math.PI-.62+Math.sin(G.t*.11)*.2-.55;f[0][0]=START.x+Math.sin(k+.55)*22;f[0][1]=START.y+1+Math.sin(G.t*.09)*1.6;f[0][2]=START.z+Math.cos(k+.55)*22;const r=innerWidth>innerHeight*1.2?7.6:0;f[1][0]=START.x-Math.cos(k+.55)*r;f[1][1]=START.y+.5;f[1][2]=START.z+Math.sin(k+.55)*r;}
     if(play){G.run+=dt;G.quiet+=dt;for(let i=0;i<Q.length;i++)if(Q[i].t<=G.t){const q=Q.splice(i--,1)[0];if(q.ph===G.ph&&q.d===G.downs)q.f();}}
     // enemies
     for(let i=0;i<G.foes.length;i++){const e=G.foes[i];if(e.gone){G.foes.splice(i--,1);continue;}e.t+=dt;e.d=e.p.distanceTo(S.p);e.visT-=dt;if(e.visT<=0){e.visT=.18;e.vis=e.d<270&&los(S.p,a1.copy(e.p).setY(e.p.y+(e.k==='truck'||e.k==='van'?1.2:0)));}if(e.k==='heli')flyShip(e,dt);else if(e.k!=='lamp')driveTruck(e,dt);
