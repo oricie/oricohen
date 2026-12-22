@@ -86,7 +86,8 @@ export function createFlight({S,K,H,U,cam,buildings}){
   function camera(dt){
     const yw=A.yaw+A.lx,s=Math.sin(yw),c=Math.cos(yw),lift=A.up+A.ly*12+A.rise,b=A.back*Math.cos(A.ly*.75);
     org.set(S.p.x,S.p.y+.8,S.p.z);want.set(S.p.x+s*b+c*A.side,Math.max(1.4,A.y+lift),S.p.z+c*b-s*A.side);
-    const t=Math.max(.12,clear(org,want,1.7)-.02);if(t<A.occ)A.occ=t+(A.occ-t)*Math.exp(-22*dt)*0;else A.occ+=(t-A.occ)*(1-Math.exp(-2.6*dt));
+    // a wide feeler starts the pull-in early and softly; the narrow one is the hard limit that keeps the lens out of walls
+    const t=Math.max(.12,clear(org,want,1.5)-.02),soft=Math.min(t,Math.max(.3,clear(org,want,3.9)));A.occ+=(soft-A.occ)*(1-Math.exp(-(soft<A.occ?9:2.4)*dt));if(A.occ>t)A.occ=t;
     A.rise+=((A.occ<.62?(.62-A.occ)*9:0)-A.rise)*(1-Math.exp(-3*dt));
     want.lerp(org,1-A.occ);S.cam.copy(want);
     // look ahead of the nose and into the turn

@@ -26,9 +26,9 @@ uniform float fogDensity;
 uniform float fogNear;uniform float fogFar;
 #endif
 vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.001);float y=d.y/26.;y=abs(y)<.001?.001:y;
-  float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.00115*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
+  float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.0019*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
   float w=max(dot(r,${WEST}),0.);vec3 c=fogColor*(vec3(.50,.56,.86)+vec3(1.5,.55,.18)*w*w*exp(-max(r.y,0.)*9.));
-  vec3 m=o+d*min(1.,90./max(L,1.));float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.055,.030,.030)*(low/(low+hi+1e-5))*(.55+1.3*av);
+  vec3 m=o+d*min(1.,90./max(L,1.));float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.060,.034,.036)*(low/(low+hi+1e-5))*(.45+1.7*av);
   return mix(col,c,f);}
 #endif`;
 C.fog_fragment=`#ifdef USE_FOG
@@ -38,6 +38,11 @@ gl_FragColor.rgb=cityAir(gl_FragColor.rgb,(vec4(vFogP.xyz,0.)*viewMatrix).xyz,ca
 gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth));
 #endif
 #endif`;
+// light standing in the damp air under the street lamps: one draw, only near ones
+export function lampCones(scene,glow){const l=glow.filter(g=>g[1]<12&&g[3]>2);if(!l.length)return null;const g=new T.CylinderGeometry(.22,3.4,7.2,20,1,true).translate(0,-3.6,0),m=new T.InstancedMesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+    vertexShader:'varying vec3 n,v,c;varying float y;void main(){vec4 q=instanceMatrix*vec4(position,1.);vec3 e=cameraPosition-q.xyz;float d=length(e.xz),f=smoothstep(170.,60.,d)*smoothstep(4.,12.,d);if(f<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}n=normalize(vec3(normal.x,0.,normal.z));v=normalize(vec3(e.x,0.,e.z));y=-position.y/7.2;c=instanceColor*f;gl_Position=projectionMatrix*viewMatrix*q;}',
+    fragmentShader:'varying vec3 n,v,c;varying float y;void main(){float a=abs(dot(normalize(n),v));gl_FragColor=vec4(c*a*a*a*(.085*exp(-y*3.2)+.006)*(1.-y),0.);}'}),l.length),M=new T.Matrix4(),C=new T.Color();
+  l.forEach((q,i)=>{m.setMatrixAt(i,M.makeTranslation(q[0],q[1],q[2]));m.setColorAt(i,C.setRGB(q[4],q[5],q[6]));});m.frustumCulled=false;m.renderOrder=45;scene.add(m);return m;}
 const E0='.12'; // the map starts a little under the horizon
 export function buildSky(scene,ren){
   const W=2048,HH=768,rt=new T.WebGLRenderTarget(W,HH,{type:T.HalfFloatType,depthBuffer:false,wrapS:T.RepeatWrapping,minFilter:T.LinearFilter,magFilter:T.LinearFilter,generateMipmaps:false});
@@ -52,7 +57,7 @@ export function buildSky(scene,ren){
       vec3 c=mix(vec3(.060,.085,.215),vec3(.011,.018,.066),smoothstep(.0,.62,pow(y,.8)));
       c+=vec3(.030,.070,.120)*w1*exp(-pow(max(y-.20,0.)*4.2,2.))*smoothstep(.0,.16,y);
       c+=vec3(.22,.075,.085)*w1*w1*exp(-y*9.5);c+=vec3(.95,.27,.055)*w2*exp(-y*21.)+vec3(1.9,.42,.05)*w2*w2*exp(-y*62.);
-      c+=vec3(.040,.026,.050)*(1.-w1)*exp(-y*7.);                                     // earth shadow, opposite
+      c+=vec3(.30,.105,.060)*smoothstep(-.35,.6,w)*exp(-y*13.);c+=vec3(.040,.026,.050)*(1.-w1)*exp(-y*7.);                                     // earth shadow, opposite
       c+=vec3(.070,.036,.028)*exp(-y*10.)+vec3(.012,.007,.008)*exp(-y*2.2);                // the city's own glow
       vec2 p=d.xz/(y+.10);float m=cover(p),m2=cover(p+normalize(${WEST}.xz)*.16);
       float body=smoothstep(.0,.9,m);vec3 under=vec3(.058,.040,.052)*exp(-y*1.6)+vec3(.016,.020,.046)+vec3(.62,.15,.085)*w1*w1*exp(-y*5.5);

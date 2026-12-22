@@ -1,6 +1,6 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
 import * as T from 'three';
-import {buildSky} from './sky.js';
+import {buildSky,lampCones} from './sky.js';
 import {buildCity,finishLight,U,buildings,SX,SZ} from './world.js';
 import {buildGround} from './ground.js';
 import {buildHeli} from './heli.js';
@@ -17,12 +17,12 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);
   await bar('SKY',8);buildSky(scene,ren);scene.fog=new T.FogExp2(0x2c2638,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0xc9a8c4,.62);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x6f7fc0,0x5a3a26,.62));
+  const moon=new T.DirectionalLight(0x9db0dc,.55);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x6f7fc0,0x5a3a26,.5));
   await bar('BUILDINGS',25);const C=await buildCity(scene,ren);await bar('STREETS',50);const G=await buildGround(scene,ren,C.slab,C.box);finishLight();
   const city=new City(scene);
-  await bar('AIRCRAFT',65);const H=await buildHeli(scene);const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars);
+  await bar('AIRCRAFT',65);const H=await buildHeli(scene);const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
   await bar('PEOPLE',75);const had=scene.children.length,PP=await buildCrowd(scene),folk=scene.children.slice(had);
-  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam);
+  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;out=Math.min(DPR(),Math.sqrt(c.out/a));const d=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.round(w*out),HH=Math.round(h*out),key=W+'x'+HH;

@@ -31,7 +31,7 @@ export class Post{
     // ---- grade ----
     this.mG=mk(`uniform sampler2D tS,tB,tH,tA,tE;uniform highp sampler2D tD;uniform vec2 ap,nf;uniform float aoK,asp,bK,ex;out vec4 o;
       vec3 film(vec3 x){x=max(x,0.);x=mat3(.905,.045,.055,.065,.895,.075,.030,.060,.870)*x;                         // dye crosstalk: strong neon burns towards white, not to flat colour
-        vec3 y=pow(x,vec3(1.13))*1.9;y=y*(1.+y/9.)/(1.+y);return y;}
+        vec3 y=pow(x,vec3(1.22))*2.25;y=y*(1.+y/9.)/(1.+y);return y;}
       void main(){vec3 c=min(textureLod(tS,uv0,0.).rgb,vec3(60.));
         if(aoK>0.){float zz=texelFetch(tD,ivec2(gl_FragCoord.xy),0).r*2.-1.;float z=2.*nf.x*nf.y/(nf.y+nf.x-zz*(nf.y-nf.x));if(z<200.){
           #ifdef AOFULL
@@ -44,9 +44,9 @@ export class Post{
         float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.30),.80,1.30);
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
-        c=mix(vec3(l),c,1.07);c+=vec3(-.0012,.0010,.0042)*(1.-smoothstep(0.,.16,l));c*=mix(vec3(1.),vec3(1.025,1.,.955),smoothstep(.12,.7,l));  // cool shadows, warm lights
+        c=mix(vec3(l),c,1.12);c+=vec3(-.0012,.0010,.0042)*(1.-smoothstep(0.,.16,l));c*=mix(vec3(1.),vec3(1.025,1.,.955),smoothstep(.12,.7,l));  // cool shadows, warm lights
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
-      U({tS:null,tB:null,tH:null,tA:null,tE:null,tD:null,ap:v2(),nf:v2(),aoK:0,asp:1.7,bK:.30,ex:1}),{AOFULL:1});
+      U({tS:null,tB:null,tH:null,tA:null,tE:null,tD:null,ap:v2(),nf:v2(),aoK:0,asp:1.7,bK:.52,ex:1}),{AOFULL:1});
     // ---- edges (directional blend along the contour), bicubic upscale when the scene is smaller than the screen, limited sharpening, grain ----
     this.mF=mk(`uniform sampler2D t;uniform vec2 px,rs;uniform float sh,gr;uniform uint fr;out vec4 o;
       vec3 rnd(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v>>8u)/16777216.;}
