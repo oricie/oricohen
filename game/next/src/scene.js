@@ -2,21 +2,24 @@
 import * as T from 'three';import {U} from './world.js';
 const _b=new T.Box3(),_m=new T.Matrix4(),_v=new T.Vector3();
 export class City{ // splits every big static instanced mesh into cells so that each pass draws only the blocks it can see
-  constructor(scene){this.list=[];this.scene=scene;const S=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count>1000)S.push(o);});
+  constructor(scene){this.list=[];
+    // big walls are laid down as depth first, so the costly facade shader runs once per pixel however many blocks stand behind each other.
+    // A material that moves its vertices or cuts holes must set userData.noDepthFirst.
+    const pre=new T.MeshBasicMaterial({colorWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});this.scene=scene;const S=[];scene.traverse(o=>{if(o.isInstancedMesh&&o.count>1000)S.push(o);});
     for(const m of S){const n=m.count,w=m.castShadow&&n<15000?216:290,M=m.instanceMatrix.array,cells=new Map();
-      for(let i=0;i<n;i++){const x=M[i*16+12],z=M[i*16+14];let k;if(Math.abs(x)<420&&Math.abs(z)<435)k=Math.floor((x+430)/w)+'_'+Math.floor((z+435)/w);else k='o'+Math.floor((Math.atan2(z,x)/6.28319+.5)*8);(cells.get(k)||cells.set(k,[]).get(k)).push(i);}
+      for(let i=0;i<n;i++){const x=M[i*16+12],z=M[i*16+14];let k;if(Math.abs(x)<420&&Math.abs(z)<435)k=Math.floor((x+430)/w)+'_'+Math.floor((z+435)/w);else k='o'+Math.floor((Math.atan2(z,x)/6.28319+.5)*4);(cells.get(k)||cells.set(k,[]).get(k)).push(i);}
       m.geometry.computeBoundingBox();const small=n>15000||m.material.isMeshBasicMaterial;
       for(const [k,ix] of cells){const g=new T.BufferGeometry();g.index=m.geometry.index;for(const a in m.geometry.attributes){const A=m.geometry.attributes[a];if(A.isInstancedBufferAttribute){const s=A.itemSize,d=new A.array.constructor(ix.length*s);ix.forEach((i,j)=>{for(let q=0;q<s;q++)d[j*s+q]=A.array[i*s+q];});g.setAttribute(a,new T.InstancedBufferAttribute(d,s,A.normalized));}else g.setAttribute(a,A);}
         const c=new T.InstancedMesh(g,m.material,ix.length),box=new T.Box3();ix.forEach((i,j)=>{for(let q=0;q<16;q++)c.instanceMatrix.array[j*16+q]=M[i*16+q];box.union(_b.copy(m.geometry.boundingBox).applyMatrix4(_m.fromArray(M,i*16)));});
         c.boundingBox=box;c.boundingSphere=box.getBoundingSphere(new T.Sphere());c.matrixAutoUpdate=false;c.receiveShadow=m.receiveShadow;c.renderOrder=m.renderOrder;c.name=m.name;
-        const far=k[0]==='o';if(m.castShadow&&!far)c.layers.enable(2);c.userData.cast=m.castShadow&&!far;c.castShadow=false;m.parent.add(c);this.list.push({c,box,small});}
+        const far=k[0]==='o';if(m.castShadow&&!far)c.layers.enable(2);c.userData.cast=m.castShadow&&!far;c.castShadow=false;m.parent.add(c);let d=null;if(m.castShadow&&!small&&!m.material.userData.noDepthFirst){d=new T.InstancedMesh(g,pre,ix.length);d.instanceMatrix=c.instanceMatrix;d.boundingBox=box;d.boundingSphere=c.boundingSphere;d.matrixAutoUpdate=false;d.renderOrder=-50;d.name='depth';m.parent.add(d);}this.list.push({c,d,box,small});}
       m.removeFromParent();m.userData.chunks=true;}
     this.f=new T.Frustum();this.p=new T.Matrix4();
     // everybody may ask whether a thing on the street can be seen this frame
     U.vis=(x,z,r=1)=>{const p=this.f.planes;for(let i=0;i<4;i++){const q=p[i];if(q.normal.x*x+q.normal.z*z+q.constant+q.normal.y*(q.normal.y>0?4:0)<-r)return false;}return true;};}
   cull(cam,opt){const f=this.f.setFromProjectionMatrix(this.p.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)),e=cam.matrixWorld.elements;_v.set(e[12],e[13],e[14]);
-    for(const q of this.list){let v=f.intersectsBox(q.box);if(v&&q.small)v=!opt&&q.box.distanceToPoint(_v)<this.detail;q.c.visible=v;}}
-  all(v){for(const q of this.list)q.c.visible=v;}
+    for(const q of this.list){let v=f.intersectsBox(q.box);if(v&&q.small)v=!opt&&q.box.distanceToPoint(_v)<this.detail;q.c.visible=v;if(q.d)q.d.visible=v;}}
+  all(v){for(const q of this.list){q.c.visible=v;if(q.d)q.d.visible=v;}}
 }
 City.prototype.detail=420;
 

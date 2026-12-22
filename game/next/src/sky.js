@@ -26,9 +26,9 @@ uniform float fogDensity;
 uniform float fogNear;uniform float fogFar;
 #endif
 vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.001);float y=d.y/26.;y=abs(y)<.001?.001:y;
-  float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.0019*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
+  float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.0026*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
   float w=max(dot(r,${WEST}),0.);vec3 c=fogColor*(vec3(.50,.56,.86)+vec3(1.5,.55,.18)*w*w*exp(-max(r.y,0.)*9.));
-  vec3 m=o+d*min(1.,90./max(L,1.));float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.060,.034,.036)*(low/(low+hi+1e-5))*(.45+1.7*av);
+  vec3 m=o+d*min(1.,90./max(L,1.));float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.075,.043,.042)*(low/(low+hi+1e-5))*(.45+1.7*av);
   return mix(col,c,f);}
 #endif`;
 C.fog_fragment=`#ifdef USE_FOG
@@ -41,7 +41,7 @@ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDep
 // light standing in the damp air under the street lamps: one draw, only near ones
 export function lampCones(scene,glow){const l=glow.filter(g=>g[1]<12&&g[3]>2);if(!l.length)return null;const g=new T.CylinderGeometry(.22,3.4,7.2,20,1,true).translate(0,-3.6,0),m=new T.InstancedMesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
     vertexShader:'varying vec3 n,v,c;varying float y;void main(){vec4 q=instanceMatrix*vec4(position,1.);vec3 e=cameraPosition-q.xyz;float d=length(e.xz),f=smoothstep(170.,60.,d)*smoothstep(4.,12.,d);if(f<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}n=normalize(vec3(normal.x,0.,normal.z));v=normalize(vec3(e.x,0.,e.z));y=-position.y/7.2;c=instanceColor*f;gl_Position=projectionMatrix*viewMatrix*q;}',
-    fragmentShader:'varying vec3 n,v,c;varying float y;void main(){float a=abs(dot(normalize(n),v));gl_FragColor=vec4(c*a*a*a*(.085*exp(-y*3.2)+.006)*(1.-y),0.);}'}),l.length),M=new T.Matrix4(),C=new T.Color();
+    fragmentShader:'varying vec3 n,v,c;varying float y;void main(){float a=abs(dot(normalize(n),v));gl_FragColor=vec4(c*a*a*a*(.15*exp(-y*3.2)+.006)*(1.-y),0.);}'}),l.length),M=new T.Matrix4(),C=new T.Color();
   l.forEach((q,i)=>{m.setMatrixAt(i,M.makeTranslation(q[0],q[1],q[2]));m.setColorAt(i,C.setRGB(q[4],q[5],q[6]));});m.frustumCulled=false;m.renderOrder=45;scene.add(m);return m;}
 const E0='.12'; // the map starts a little under the horizon
 export function buildSky(scene,ren){
