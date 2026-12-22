@@ -138,4 +138,4 @@ export function createFX(scene,cam){
   const PK=['aP','aQ','aT','aW'],SK=['a0','a1','aC'];
   // compile everything while the loading screen is up
   const all=[puffs,streaks,dm,marks];for(const m of all)m.visible=true;const warm=()=>{for(const m of all)m.visible=false;};setTimeout(warm,1500);
-  return{spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
+  return{star:streak,spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
