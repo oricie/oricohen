@@ -25,6 +25,6 @@ export function createTalk(audio){el('style','',document.head,CSS);const R=el('d
     skip(){if(!on||api.asking)return;i=L.length-1;n=1e9;paint();if(cs)R.classList.add('ask');else close(-1);},
     choose(k){if(on&&api.asking)close(k);},shut(){on=false;R.className='';cb=null;},
     update(dt){if(!on)return;const m=(L[i]||'').length;if(n<m){n+=dt*46;paint();}else{t0+=dt;if(cs&&i===L.length-1&&!api.asking)R.classList.add('ask');else if(!cs&&t0>2.6)close(-1);}},
-    key(c){if(!on)return false;if(api.asking){if(c==='Digit1'||c==='Numpad1')api.choose(0);else if(c==='Digit2'||c==='Numpad2')api.choose(1);else if(/ArrowLeft|KeyA/.test(c))sel(0);else if(/ArrowRight|KeyD/.test(c))sel(1);else if(/Space|Enter/.test(c)){if(performance.now()-api.at>350)api.choose(cur);}else return false;return true;}
+    key(c){if(!on)return false;if(api.asking){if(c==='Digit1'||c==='Numpad1')api.choose(0);else if(c==='Digit2'||c==='Numpad2')api.choose(1);else if(/ArrowLeft|ArrowUp|KeyA|KeyW/.test(c))sel(0);else if(/ArrowRight|ArrowDown|KeyD|KeyS/.test(c))sel(1);else if(/Space|Enter/.test(c)){if(performance.now()-api.at>350)api.choose(cur);}else return false;return true;}
       if(/Space|Enter/.test(c)){api.at=performance.now();api.next();return true;}if(c==='Escape'){api.skip();return true;}return false;},at:0};
   R.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))api.next();});return api;}
