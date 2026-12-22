@@ -4,17 +4,17 @@ import {SHOPS} from './signs.js';
 // order of the cells in assets/faces.webp
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
 export const WHO={
-  GENZO:{jp:'大山 源造',name:'ŌYAMA GENZŌ',role:'Ramen, forty years',stamp:'麺',model:'a11_chef',where:'the ramen shop',ask:'Ask the ramen cook about SPARKS',lead:'Three people say the ramen cook hid an American.',
+  GENZO:{jp:'大山 源造',name:'ŌYAMA GENZŌ',role:'Ramen, forty years',who:'SPARKS',late:'Your friend with the moustache told me: six bowls, on the house, for life. I said two.',stamp:'麺',model:'a11_chef',where:'the ramen shop',ask:'Ask the ramen cook about SPARKS',lead:'Three people say the ramen cook hid an American.',
     meet:['Irasshai! ...You have parked a helicopter on my street. In forty years, this is new.','Your friend with the moustache? He hid behind my soup pot. He ate six bowls. Six!','Dragon men came sniffing, so I sent him up, over the roofs. I know which roof.','But my delivery boy ran away, and twelve bowls are getting cold. Onegai. The mah-jong club is waiting.'],
     a:['Twelve bowls. I will fly gently.','Deliver the soup. He remembers this tonight.'],b:['No time. Just point at the roof.','You know at once. So does whoever is watching.'],
     ra:'No sharp turns! They pay only for what is still in the bowl.',rb:'That one. There! ...Ah. They saw me point. Gomen.',
     after:'GENZO sent twelve bowls to the hangar. Eleven arrived. Nobody blames DUSTY.'},
-  KEN:{jp:'佐々木 健',name:'SASAKI KEN',role:'Taxi, night shift',stamp:'車',model:'a03_coat',where:'the scramble crossing',ask:'Ask the taxi driver about ROSIE',lead:'A cab driver keeps calling in the same black van.',
+  KEN:{jp:'佐々木 健',name:'SASAKI KEN',role:'Taxi, night shift',who:'ROSIE',late:'You took the singing lady home. I heard. Everyone heard.',stamp:'車',model:'a03_coat',where:'the scramble crossing',ask:'Ask the taxi driver about ROSIE',lead:'A cab driver keeps calling in the same black van.',
     meet:['Konbanwa. Narita airport, sir? Joke. I drive, you fly. Same traffic.','Black van, no plates, round and round all evening. A lady in the back, singing to annoy them. She is very good at it.','I can follow her. But a gun van is following me. Since Ginza! And my meter is running.'],
     a:['Drive. I will keep them off you.','Guard his cab. He pays his debts.'],b:['Stay off the street. Just tell me her route.','You know the route. Nobody blocks the road for you.'],
     ra:'Yosh! Seat belts, please. Oh. You are up there.',rb:'Down the avenue, east, round the block, back again. Bring her home, ne?',
     after:'KEN charged the United States Army ¥48,200. The meter was running. It was paid.'},
-  MINA:{jp:'水野 ミナ',name:'MIZUNO MINA',role:'Radio repairs, DENKI-DŌ',stamp:'電',model:'a18_girl',where:'the roof of DENKI-DŌ',ask:'Land on the roof of DENKI-DŌ',lead:'A girl on our frequency says BULL mended her radio.',
+  MINA:{jp:'水野 ミナ',name:'MIZUNO MINA',role:'Radio repairs, DENKI-DŌ',who:'BULL',late:'Bull is safe? Good. He still has my spoon. They keep talking on a hidden channel, about you, and my aerial is too low to hear all of it.',stamp:'電',model:'a18_girl',where:'the roof of DENKI-DŌ',ask:'Land on the roof of DENKI-DŌ',lead:'A girl on our frequency says BULL mended her radio.',
     meet:['Sugoi. A real Apache. Is it true the radio is worse than a Walkman? ...Sorry. Professional interest.','Big man, red moustache? He fixed my oscilloscope with a spoon. Then the Dragon men came and he ran, so they would chase him and not me.','They talk about him on a hidden channel. My aerial is too low to find it. You are a very tall aerial.','While you climb I can tune one thing of yours. One. Solder needs time.'],
     a:['Tune the missile lock.','Locks in half the time, for good.'],b:['Tune the radio.','Shows every hunter, and slows their aim.'],
     ra:'Lock, then. Now climb, and turn your nose until it sings.',rb:'Radio, then. Now climb, and turn your nose until it sings.',
@@ -45,7 +45,7 @@ export function findPlaces({shops,SHOP,HOME,top,SX,SZ,ave}){
   const jz=SZ.reduce((a,q)=>q.w>5&&Math.abs(q.p-14)<Math.abs(a.p-14)?q:a),kx=ave.p+ave.w,kz=jz.p+jz.w+jz.s;
   P.KEN={x:kx+1.15,y:.16,z:kz+5.4,mx:kx-5,mz:kz+5.4,cam:[kx+3.6,1.5,kz+8.4],look:[kx+.35,1.34,kz+4.4],fov:46,cab:[kx-1.05,kz+7.4,0]};
   {const e=SHOP.s/2;P.MINA={x:SHOP.x+e-1.7,y:SHOP.y,z:SHOP.z+e-2.6,cam:[SHOP.x+e-4.5,SHOP.y+1.6,SHOP.z+e-1.4],look:[SHOP.x+e-1.2,SHOP.y+1.42,SHOP.z+e-3.6],fov:46,deck:1};}
-  {const a=SX[2],b=SX[3],c=SZ[4],cx=(a.p+a.w+a.s+b.p-b.w-b.s)/2,z0=c.p+c.w+c.s;P.SAYO={x:cx+.75,y:.16,z:z0+23.5,cam:[cx-.9,1.5,z0+27],look:[cx+.35,1.46,z0+22],fov:48,cx,cz:z0+18};}
+  {const a=SX[2],b=SX[3],c=SZ[4],cx=(a.p+a.w+a.s+b.p-b.w-b.s)/2,z0=c.p+c.w+c.s;P.SAYO={x:cx+.75,y:.16,z:z0+23.5,cam:[cx-.75,1.52,z0+26.2],look:[cx+.35,1.42,z0+22],fov:46,cx,cz:z0+18};}
   {const a=SX[5],b=SX[6],c=SZ[2],d=SZ[3],cx=(a.p+a.w+a.s+b.p-b.w-b.s)/2,cz=(c.p+c.w+c.s+d.p-d.w-d.s)/2;P.KURODA={x:cx+18.5,y:.16,z:cz+28.4,cam:[cx+20.4,1.25,cz+31.3],look:[cx+17.6,1.72,cz+26.6],fov:50,cx,cz,frame:{x:cx-4,y:28.3,z:cz},pick:{x:cx+12,y:.16,z:cz+20}};}
   for(const k in P){const p=P[k],w=WHO[k];p.id=k;p.r=9;if(p.mx===undefined){p.mx=p.x;p.mz=p.z;}p.hi=p.deck?p.y+4.4:Math.max(20,Math.min(34,top(p.x,p.z,10)*.6+8));p.ry=Math.atan2(p.cam[0]-p.x,p.cam[2]-p.z);p.w=w;
     // where the aircraft waits while you talk: up and behind the lens
