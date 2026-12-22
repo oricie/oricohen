@@ -22,6 +22,7 @@
   #st { left:20px; bottom:18px; width:172px; } #st .hl { height:5px; background:rgba(241,237,226,.2); margin:3px 0 7px; } #st .hl u { display:block; height:5px; background:var(--ui); transform-origin:0 0; }
   #st .hl.lo u { background:var(--red); } #st label, #wp label { font-size:11px; letter-spacing:.14em; color:var(--dim); }
   #st span { font-size:12px; color:var(--dim); letter-spacing:.08em; margin-right:14px; } #st span b { font-size:22px; color:var(--ui); font-weight:600; letter-spacing:0; margin-right:3px; }
+  #gr { display:flex; align-items:center; gap:3px; margin-bottom:6px; } #gr label { margin-right:5px; } #gr u { width:14px; height:5px; background:rgba(241,237,226,.2); } #gr u.on { background:var(--am); } #gr kbd { font:600 11px/1 var(--f); border:1px solid rgba(241,237,226,.4); padding:1px 5px; border-radius:2px; margin-left:4px; color:var(--dim); } .touch #gr kbd { display:none; }
   #wp { right:20px; bottom:18px; text-align:right; } #wp div { line-height:1.42; font-size:15px; white-space:nowrap; } #wp div b { display:inline-block; min-width:30px; font-size:18px; } #wp div.mt b { color:var(--red); }
   #wp kbd { font:600 11px/1 var(--f); border:1px solid rgba(241,237,226,.4); padding:1px 5px; border-radius:2px; margin-left:8px; display:inline-block; min-width:12px; text-align:center; color:var(--dim); } #wp label { margin-right:6px; }
   #sc { right:20px; top:14px; text-align:right; } #sc b { font-size:17px; } #sc small { display:block; font-size:11px; letter-spacing:.08em; color:var(--dim); pointer-events:auto; cursor:pointer; padding:3px 0; }
@@ -79,13 +80,13 @@
   #wp>div { opacity:.55; } #wp>div.on { opacity:1; } #wp>div.on label,#wp>div.on kbd { color:#ffc35a; border-color:#ffc35a; }
 </style></head><body><div id="c"></div>
 <div id="hud"><div id="hurt"></div><div id="obj"><small></small><b></b><em></em><i></i></div>
-<div id="help"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast &nbsp;<kbd>X</kbd> stop<br><kbd>1 2 3</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire<br><kbd>C</kbd> cockpit &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
-<div id="st"><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
+<div id="help"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast &nbsp;<kbd>X</kbd> slower &nbsp;<kbd>Z</kbd> faster<br><kbd>1 2 3</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire<br><kbd>C</kbd> cockpit &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
+<div id="st"><div id="gr"><label>SPEED</label><u></u><u></u><u></u><u></u><kbd>X</kbd><kbd>Z</kbd></div><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
 <div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>1</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>2</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>3</kbd></div></div>
 <div id="sc"><b>0</b><small id="snd"></small></div>
 <div id="ho"><b></b><p><u></u></p></div><div id="kp" style="display:none"><kbd></kbd><span></span></div><div id="msg"></div><div id="rad"><i class="face"></i><span></span></div></div>
 <div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
-<div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>Arrows: turn, up and down. SHIFT fast, X stop<br>1 gun, 2 rockets, 3 missile. SPACE fires</p></div></div>
+<div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>Arrows: turn, up and down. SHIFT fast, X slower, Z faster<br>1 gun, 2 rockets, 3 missile. SPACE fires</p></div></div>
 <div id="fps"></div>
 <div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb"></span></p><div id="load">LOADING</div></div>
 <script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;</script>
