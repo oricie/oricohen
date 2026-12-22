@@ -10,3 +10,9 @@
 | smoke.webp | fluid simulation made for this game (tools/bake-smoke.py) | own |
 | props.webp, props.bin | tools/props.py: simplified Poly Haven models (Barrel_01, cardboard_box_01, hand_truck, korean_public_payphone_01, metal_stool_03, metal_trash_can, old_tyre, planter_box_01, planter_pot_clay, plastic_crate_02, plastic_monobloc_chair_01, propane_tank, trashbag, utility_box_01, wooden_crate_02); vending machines, foliage, signs and plates made for this game | CC0 / own |
 | shops-c.webp, shops-d.webp | path-traced for this game (tools/shops.py, shop-pack.py), set dressing from Poly Haven (CashRegister_01, ClassicConsole_01, anthurium_botany_01, bananas, boombox, brass_pot_01, brass_pot_02, carrot_cake, cassette_player, croissant, food_apple_01, food_lime_01, food_lychee_01, food_pears_asian_01, hand_truck, lemon, metal_stool_01, modern_arm_chair_01, pachira_aquatica_01, painted_wooden_chair_01, portable_cassette_player, potted_plant_01, potted_plant_02, round_wooden_table_01, strawberry_chocolate_cake, sweet_potato, tea_set_01, television_02, vintage_video_camera, wooden_stool_01, yellow_onion), people from people.bin | CC0 / own |
+
+## Briefing folder, citation, portraits (brief, cert, stamps, faces .webp)
+Rendered for this game in Blender Cycles; sources in tools/dossier.
+- Paper and card scans: ambientCG (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
+- People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real.
+- Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP (OFL and Apache 2.0, via Fontsource).
