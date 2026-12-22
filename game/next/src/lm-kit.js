@@ -36,9 +36,9 @@ export class Builder{ // quads and triangles in world metres; flat normals unles
 export const NOISE=`float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float ln(float d,float w){float a=fwidth(d)*.7+.003;return (1.-smoothstep(w-a,w+a,abs(d)))*min(1.,w*2./a);}`;
-export function solidMaterial(signs){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1});const un={uSg:{value:signs},uT:U.time};
+export function solidMaterial(signs,hole){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1});const un={uSg:{value:signs},uT:U.time};
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,un);s.vertexShader='attribute vec4 aC,aE;varying vec4 vC,vE;varying vec2 vV;\n'+s.vertexShader.replace('#include <uv_vertex>','vC=aC;vE=aE;vV=uv;');
-    s.fragmentShader='varying vec4 vC,vE;varying vec2 vV;uniform sampler2D uSg;uniform float uT;\n'+NOISE+`vec3 gEm;float gRo,gAo;vec3 gNm;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+    if(hole)s.uniforms.uHole=hole.uniform;s.fragmentShader='varying vec4 vC,vE;varying vec2 vV;uniform sampler2D uSg;uniform float uT;\n'+(hole?'uniform sampler2D uHole;\n'+hole.glsl:'')+NOISE+`vec3 gEm;float gRo,gAo;vec3 gNm;\n`+s.fragmentShader.replace('#include <map_fragment>',`{
       int k=int(vE.a*255.+.5);vec3 c=vC.rgb*vC.rgb,L=vE.rgb*vE.rgb*6.;gAo=vC.a;gRo=.82;gNm=vec3(0.,0.,1.);gEm=vec3(0.);vec2 q=vV,fw=fwidth(q);float fp=max(fw.x,fw.y);
       if(k==0||k==14){float n=n2(q*.6)*.6+n2(q*2.7)*.4,dr=n2(vec2(q.x*1.6,q.y*.12));c*=.72+.3*n+.22*dr;if(k==14){vec2 b=vec2(q.x/1.1+.5*step(1.,mod(q.y/.55,2.)),q.y/.55),f=abs(fract(b)-.5);c*=(.86+.28*h2(floor(b)))*(1.-.45*max(smoothstep(.47,.49,f.x),smoothstep(.45,.485,f.y))*exp(-fp*7.));}gEm=c*L;}
       else if(k==1){vec2 b=vec2(q.x/.23+.5*step(1.,mod(q.y/.075,2.)),q.y/.075),f=abs(fract(b)-.5);float nr=exp(-fp*34.),j=max(smoothstep(.44,.48,f.x),smoothstep(.38,.46,f.y)),so=n2(q*.35)*.55+n2(vec2(q.x*1.3,q.y*.16))*.45;c*=(1.+(h2(floor(b))-.5)*.75*nr);c=mix(c,vec3(.30,.27,.24),j*.55*nr);c*=.42+.95*so;gEm=c*L;}
@@ -54,11 +54,11 @@ export function solidMaterial(signs){const m=new T.MeshStandardMaterial({roughne
       else if(k==7){float hw=vE.r*25.5,a=abs(q.x);float n=n2(q*.8)*.5+n2(q*vec2(1.3,.07))*.5;c=vec3(.060,.060,.064)*(.6+.8*n);float pt=max(ln(a-hw+.55,.075),ln(q.x,.07)*step(fract(q.y/12.),.5)*step(3.,hw));c=mix(c,vec3(.6),pt*.8);gRo=.42;gEm=c*vec3(1.,.58,.2)*vE.g*1.6*(1.+.4*n);gEm*=.55+.9*pow(.5+.5*cos(q.y*6.28318/36.),2.);}
       else if(k==8){ // a small bar under the arches: lit paper windows, cloth over the door, people inside. e.r = variety, e.g = brightness
         float v=floor(vE.r*255.+.5)*.0731;vec2 p=q;float u=p.x+floor(v*3.)*2.;vec3 warm=mix(vec3(1.,.50,.17),vec3(1.,.70,.38),h2(vec2(v,2.)));float nr=exp(-fp*7.);
-        float in_=n2(vec2(u*1.3,p.y*1.6+v));vec3 e=warm*(.30+.75*in_)*(.45+.75*smoothstep(.4,2.6,p.y));float pap=step(.45,h2(vec2(floor(u/1.8),v)));vec2 g=vec2(fract(u/.45)-.5,fract(p.y/.46)-.5);float gr=max(ln(g.x,.05),ln(g.y,.05));e=mix(e,warm*1.05*(1.-.7*gr*mix(.45,1.,nr)),pap*step(.75,p.y));
+        float in_=n2(vec2(u*1.3,p.y*1.6+v));vec3 e=warm*(.30+.75*in_)*(.45+.75*smoothstep(.4,2.6,p.y));float mod_=step(.5,vE.b),pap=step(.45,h2(vec2(floor(u/1.8),v)))*(1.-mod_);if(mod_>.5){float sh=h2(vec2(floor(u/2.7),v+2.));vec3 tn=sh<.35?vec3(1.,.96,.88):sh<.6?vec3(.80,.95,1.):sh<.8?vec3(1.,.80,.62):vec3(1.,.72,.80);e=tn*(.45+.5*in_)*(.55+.55*smoothstep(.3,2.7,p.y));float sf=step(.4,h2(vec2(floor(u/.9),floor(p.y/.42)+v)));e*=1.-.55*sf*step(p.y,1.9)*step(.8,p.y)*smoothstep(.42,.36,abs(fract(u/.9)-.5));e*=1.-.5*ln(fract(p.y/.42)-.5,.05)*step(p.y,1.95)*nr;}vec2 g=vec2(fract(u/.45)-.5,fract(p.y/.46)-.5);float gr=max(ln(g.x,.05),ln(g.y,.05));e=mix(e,warm*1.05*(1.-.7*gr*mix(.45,1.,nr)),pap*step(.75,p.y));
         e*=1.-.85*ln(fract(u/1.8)-.5,.028);{vec2 id=vec2(floor(u/.62),v);float hh=h2(id+3.),on=step(.42,hh)*(1.-pap);vec2 d=vec2((fract(u/.62)-.5)*.62-(hh-.6)*.25,p.y-1.22-hh*.22);float dy=-.10-d.y,bod=smoothstep(.03,-.03,min(length(d*vec2(1.,.85))-.105,max(abs(d.x)-.205*sqrt(clamp(dy/.16,0.,1.)),-dy)));e*=1.-.9*bod*on;}
-        if(p.y<.62)e=warm*.10;float no=step(1.86,p.y)*step(p.y,2.42);vec3 cl=h2(vec2(v,7.))>.5?vec3(.02,.035,.12):vec3(.30,.02,.012);float hem=ln(fract(u/.62)-.5,.02);e=mix(e,cl*(1.+.6*warm)*(.8+.4*sin(u*13.)),no*(1.-hem)*step(.25,h2(vec2(floor(u/3.),v+1.))));
+        if(p.y<.62)e=warm*.10;float no=step(1.86,p.y)*step(p.y,2.42)*(1.-mod_);vec3 cl=h2(vec2(v,7.))>.5?vec3(.02,.035,.12):vec3(.30,.02,.012);float hem=ln(fract(u/.62)-.5,.02);e=mix(e,cl*(1.+.6*warm)*(.8+.4*sin(u*13.)),no*(1.-hem)*step(.25,h2(vec2(floor(u/3.),v+1.))));
         gEm=e*vE.g*2.1;c=vec3(.10,.07,.05);gRo=.5;}
-      else if(k==9){float n=n2(q*.12)*.5+n2(q*.9)*.3+n2(q*7.)*.2;c*=.5+.9*n;c=mix(c,vec3(.20,.13,.05)*.55,smoothstep(.58,.75,n2(q*.23+7.))*.7);gRo=.95;gEm=c*L;}
+      else if(k==9||k==16){${hole?'if(holed(vWp.xz))discard;':''}float n=n2(q*.12)*.5+n2(q*.9)*.3+n2(q*7.)*.2;c*=.5+.9*n;c=mix(c,vec3(.20,.13,.05)*.55,smoothstep(.58,.75,n2(q*.23+7.))*.7);gRo=.95;gEm=c*L;}
       else if(k==10){float n=n2(q*.4)*.5+mix(.5,h2(floor(q*24.)),exp(-fp*9.))*.5;c*=.6+.75*n;gRo=.95;gEm=c*L;}
       else if(k==12){vec2 b=q/vec2(1.25,.82);b.x+=.5*step(1.,mod(b.y,2.))+.35*sin(floor(b.y)*4.1);b.y+=.10*sin(b.x*2.3);vec2 i=floor(b),f=abs(fract(b)-.5);float nr=exp(-fp*2.4);c*=(.62+.65*h2(i))*(.7+.5*n2(q*1.7))*(1.-.7*max(smoothstep(.42,.49,f.x),smoothstep(.38,.48,f.y))*nr);c*=mix(.55,1.,smoothstep(-2.2,-.4,vWp.y));gEm=c*L;gRo=.8;}
       else if(k==13){vec4 t=texture2D(uSg,q);gEm=t.rgb*vE.r*8.*c;c=t.rgb*.4;gRo=.5;}
@@ -68,7 +68,7 @@ export function solidMaterial(signs){const m=new T.MeshStandardMaterial({roughne
       .replace('#include <normal_fragment_maps>','if(gNm.z<.999){vec3 wn=inverseTransformDirection(normal,viewMatrix),tx=normalize(vec3(-wn.z,0.,wn.x)+1e-4),ty=cross(wn,tx);normal=normalize((viewMatrix*vec4(tx*gNm.x+ty*gNm.y+wn*gNm.z,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;\n#include <emissivemap_fragment>')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectSpecular*=gAo*gAo;');};
-  m.customProgramCacheKey=()=>'lm-solid';return lit(m,{k:2.2,fall:16,key:'lm',spec:.8});}
+  m.customProgramCacheKey=()=>'lm-solid'+!!hole;return lit(m,{k:2.2,fall:16,key:'lm',spec:.8});}
 // ---------- sticks: every lattice bar, wire, rail and pole. Two draws per group: real square bars where they are wider than a pixel, and one-pixel ribbons with the lost width taken from the opacity where they are thinner.
 const sU={uPx:{value:1/450}};export const stickUniforms=sU;
 export class Sticks{constructor(){this.A=[];this.B=[];this.C=[];}
