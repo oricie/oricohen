@@ -136,7 +136,7 @@ toggle(L,-.206,-.100,part('lamp',L@V((-.206,-.100,.008)),L.to_3x3()@V((1,0,0))))
 # ---------------------------------------------------------------- glare shield: padded roll, stitched edge, flat top falling away forward
 def zp(x):a=abs(x);return -.705+max(0,a-HW)*math.tan(math.radians(24))
 def tl(x):a=abs(x);return .2385+.030*max(0,min(1,(a-.30)/.5))**1.3
-xs=np.linspace(-1.06,1.06,107);prof=[(-.036,-.075),(-.034,-.024),(.004,-.026),(.004,-.0225),(-.001,-.020),(.0,-.010),(.003,-.004),(.0,.001),(-.008,.0032),(-.022,.0028),(-.06,-.002),(-.14,-.020),(-.26,-.054)]
+xs=np.linspace(-1.06,1.06,107);prof=[(-.030,-.036),(-.028,-.024),(.004,-.026),(.004,-.0225),(-.001,-.020),(.0,-.010),(.003,-.004),(.0,.001),(-.008,.0032),(-.022,.0028),(-.06,-.002),(-.14,-.020),(-.26,-.054)]
 b=bmesh.new();rows=[]
 for x in xs:
     zc=zp(x)+.030;y=-tl(x)*-zc;w=.0008*noise.noise(V((x*9,0,0)))+.0004*noise.noise(V((x*40,3,0)));rows.append([b.verts.new((x*(1+.12*max(0,-dz)),y+dy+w*(k>4),zc+dz)) for k,(dz,dy) in enumerate(prof)])
@@ -241,7 +241,7 @@ for s in(-1,1):
     for v in b.verts:v.co+=v.normal*(.006*noise.noise(v.co*18)+.002*noise.noise(v.co*55))
     b.normal_update();add(b,M(),0,3,OD,.5,0)
 KB=M.Translation((.212,-.552,-.34))@M.Rotation(math.radians(-84),4,'X')@M.Rotation(math.radians(-6),4,'Z');add(box(.125,.185,.006,.002),KB,0,1,(.16,.16,.15),.7);decal('card',KB,0,-.004,.112,.165,.0036,0,0,WHT);add(box(.06,.014,.010,.002),KB@T_(0,.083,.006),0,1,ALU,.6)
-add(box(.52,.07,.5,.02,4),T_(0,-.80,.06),0,4,(.06,.065,.05),.3);add(box(1.9,.02,1.6,0),T_(0,-1.02,-.4),0,0,(.02,)*3,.15);add(box(1.9,.7,.02,0),T_(0,-.86,-.80),0,0,(.012,)*3,.15)
+add(box(.52,.07,.5,.02,4),T_(0,-.80,.06),0,4,(.06,.065,.05),.3);add(box(1.9,.02,1.6,0),T_(0,-.83,-.4),0,0,(.02,)*3,.15);add(box(1.9,.5,.02,0),T_(0,-.62,-.86),0,0,(.012,)*3,.15)
 decal('photo',C@T_(0,0,.0),0,0,.001,.001) if 0 else None
 # the crew picture: taped to the left post sill where the eye rests between calls
 PF=L@T_(-.247,-.137,.0052)
