@@ -1,13 +1,13 @@
 // The district itself: lots, building types, roofs, street furniture, landmarks, and the city that goes on to the horizon.
 import * as T from 'three';import {SX,SZ,SHOP,LAY,R,U,Inst,lit,splat,buildings,cityMaterial} from './world.js';
 import {SHOPS,signAtlas,signMaterial} from './signs.js';import {shopMaterial,shopMesh} from './shops.js';import {Props,loadProps} from './props.js';import {airMist,latticeTower,wireMesh} from './air.js';
-const rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],C3=c=>new T.Color(c),PI=Math.PI;
+const _W=new T.Color(1,.93,.84),rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],C3=c=>new T.Color(c),PI=Math.PI;
 const TINT=['#d8d6cf','#b9bcbd','#e4e2dc','#9aa0a3','#c7c0b2','#8b9095','#cfd3d4','#b0a898'].map(C3);
 const TILE=['#f2efe6','#e3d6bd','#c9a27c','#8a5a42','#b9bfb6','#6f7f86','#f4f2ee','#d8c6a4','#9c8f7e','#5a4a44','#e8e4da','#aab6bc'].map(C3);
 const STUCCO=['#efece2','#e6dcc6','#cfd2cc','#dcc9b0','#bfc6c8','#f0eee8','#c8b8a4'].map(C3);
 const SPECIAL={shrine:[2,4],site:[5,2]};              // blocks kept for the shrine and its park, and for a building site
-const HOT=[['ramen',3],['izakaya',2],['record',2],['pharmacy',3],['pachinko',3],['electronics',3],['conveni',2],['books',2],['kissa',2],['boutique',3],['restaurant',3],['stairwell',4],['arcade',2],['florist',1],['optician',2],['lobby',2]];
-const BACK=[['ramen',3],['izakaya',5],['record',.5],['pharmacy',1],['electronics',.6],['conveni',1],['books',1],['kissa',2.5],['greengrocer',1.6],['restaurant',2.5],['stairwell',4],['shutter',5],['florist',.8],['optician',.5],['lobby',.6],['arcade',.5]];
+const HOT=[['ramen',3],['izakaya',2],['record',2],['pharmacy',3],['pachinko',3],['electronics',3],['conveni',2],['books',2],['kissa',2],['boutique',3],['restaurant',3],['stairwell',2],['arcade',2],['florist',1],['optician',2],['lobby',2]];
+const BACK=[['ramen',3],['izakaya',5],['record',.5],['pharmacy',1],['electronics',.6],['conveni',1],['books',1],['kissa',2.5],['greengrocer',1.6],['restaurant',2.5],['stairwell',2.5],['shutter',5],['florist',.8],['optician',.5],['lobby',.6],['arcade',.5]];
 const DARK={shutter:.55,izakaya:1.5,kissa:1.45,stairwell:1.25,lobby:1.15,florist:1.1};
 export async function buildCity(scene,ren){
   const box=new T.BoxGeometry(1,1,1);box.translate(0,.5,0);const [shopM,ptex,cm]=await Promise.all([shopMaterial(ren),loadProps(),cityMaterial(ren)]);
@@ -17,9 +17,9 @@ export async function buildCity(scene,ren){
   const M=(x,y,z,w,h,d,c,ry=0)=>metal.add(x,y,z,w,h,d,ry,{aC:c});
   // ---------- one street front: shops, fascias, awnings, goods, upright signs ----------
   let lastT='';const shopRow=(ox,oz,nx,nz,L,hot,h)=>{const ry=Math.atan2(nx,nz),tx=nz,tz=-nx,n=Math.max(1,Math.round(L/5.1)),bw=L/n;
-    for(let i=0;i<n;i++){let t=wt(hot?HOT:BACK);if(t===lastT)t=wt(hot?HOT:BACK);if(n>2&&i===(n>>1)&&R()<.5)t='stairwell';lastT=t;const o=-L/2+(i+.5)*bw,X=ox+tx*o,Z=oz+tz*o,ti=SHOPS.indexOf(t),at=(a,d)=>[X+tx*a+nx*d,Z+tz*a+nz*d],put=(n,a,d,r=0,s=1,c=null,y=.16)=>{const [x,z]=at(a,d);P.add(n,x,y,z,ry+r,s,c);};
-      const w=Math.max(2.4,bw-.34);SL.push({x:X+nx*.05,y:.17,z:Z+nz*.05,w,nx,nz,t:ti,m:R()<.5?-1:1,k:(hot?1.75:1.5)*(DARK[t]||1)});
-      const c=shopM.avg[ti],m=Math.max(c.r,c.g,c.b,.05);splat(X+nx*2.6,Z+nz*2.6,hot?11:8.5,new T.Color(c.r/m,c.g/m,c.b/m),(t==='shutter'?.08:hot?.40:.30)*Math.min(1,m*2.4));
+    for(let i=0;i<n;i++){let t=wt(hot?HOT:BACK);if(t===lastT)t=wt(hot?HOT:BACK);if(n>2&&i===(n>>1)&&R()<.25)t='stairwell';lastT=t;const o=-L/2+(i+.5)*bw,X=ox+tx*o,Z=oz+tz*o,ti=SHOPS.indexOf(t),at=(a,d)=>[X+tx*a+nx*d,Z+tz*a+nz*d],put=(n,a,d,r=0,s=1,c=null,y=.16)=>{const [x,z]=at(a,d);P.add(n,x,y,z,ry+r,s,c);};
+      const w=Math.max(2.4,bw-.34);SL.push({x:X+nx*.05,y:.17,z:Z+nz*.05,w,nx,nz,t:ti,m:(t==='florist'||t==='lobby')&&R()<.5?-1:1,k:(hot?1.75:1.5)*(DARK[t]||1)});
+      const c=shopM.avg[ti],m=Math.max(c.r,c.g,c.b,.05);splat(X+nx*2.6,Z+nz*2.6,hot?11:8.5,new T.Color(c.r/m,c.g/m,c.b/m).lerp(_W,.35),(t==='shutter'?.08:hot?.40:.30)*Math.min(1,m*2.4));
       const f=pick(AT.rects.h[t]),fw=Math.min(w,5.4);signBox(X+nx*.22,3.12,Z+nz*.22,fw,fw/f.a,.4,ry,f,t==='shutter'?.35:1.55,0);
       const aw=t==='greengrocer'||t==='florist'||((t==='kissa'||t==='boutique'||t==='restaurant'||t==='books'||t==='pharmacy')&&R()<.45);if(aw){const [x,z]=at(0,.05);P.add('awning',x,3.1,z,ry,[w,1,t==='greengrocer'?1.7:1.15],pick(['#c8342a','#2a5a9a','#2f7d4a','#d8a020','#7a2438','#e8e2d0']));}
       // what stands outside
@@ -40,7 +40,7 @@ export async function buildCity(scene,ren){
       if(R()<.12)put('litter',rr(-1.5,1.5),rr(.6,1.6),R()*6);}
     // upright signs, stacked by tenant like the real thing
     const m=hot?Math.round(L/4.4):R()<.75?1+(L>12?1:0):0;for(let i=0;i<m;i++){const o=(i+.5)/m*L-L/2+rr(-.5,.5),neon=R()<.3,q=pick(neon?AT.rects.neon:AT.rects.v),sh=Math.min(rr(3.6,hot?9:6),h-SHOP-1.4),sw=sh*q.a,y=rr(SHOP+.3,Math.max(SHOP+.5,Math.min(h-sh-.5,hot?20:9)));if(sh<2)continue;const X=ox+tx*o+nx*(sw/2+.45),Z=oz+tz*o+nz*(sw/2+.45);
-      signBox(X,y,Z,sw,sh,.32,ry+PI/2,q,neon?4.2:1.9);for(const v of [.12,.88])M(X-nx*(sw/2+.2),y+sh*v,Z-nz*(sw/2+.2),.5,.06,.06,[.12,.12,.13],ry+PI/2);splat(X+nx*3,Z+nz*3,neon?17:12,q.c,neon?.5:.2);}};
+      signBox(X,y,Z,sw,sh,.32,ry+PI/2,q,neon?4.2:1.9);for(const v of [.12,.88])M(X-nx*(sw/2+.2),y+sh*v,Z-nz*(sw/2+.2),.5,.06,.06,[.12,.12,.13],ry+PI/2);splat(X+nx*3,Z+nz*3,neon?17:12,q.c,neon?.36:.18);}};
   // ---------- what stands on a roof ----------
   const roofs=(x0,x1,z0,z1,h,big,res,cr)=>{const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;if(w<4.5||d<4.5)return;
     if(big&&w>18&&d>18){const s=Math.min(1.15,Math.min(w,d)/21);P.add('helipad',cx,h+1.2,cz,0,s);M(cx-6*s,h,cz-6*s,.4,1.2,.4,[.5,.5,.5]);M(cx+6*s,h,cz+6*s,.4,1.2,.4,[.5,.5,.5]);M(cx,h,cz,9*s,1.2,9*s,[.32,.33,.33]);helipads.push({x:cx,y:h+1.2+.36*s,z:cz,r:8.5*s});for(const s2 of [-1,1]){P.add('acbank',cx+s2*w*.38,h,cz,PI/2);}return;}
@@ -132,11 +132,12 @@ export async function buildCity(scene,ren){
   for(const s of SZ){street(false,s,SX,386);for(let x=-388;x<388;x+=30)if(!cross(SX,x,1))lamp(x,s.p-s.w-.5,0,1,false);}
   // utility poles on every side street, and the cables they carry
   const line=(vert,s,O,e,step)=>{const q=s.p+(s.w+.42),at=(o,a)=>vert?[q+o,a]:[a,q+o],W=(o,y0,a0,y1,a1,sag,r)=>{let p=null;for(let k=0;k<=8;k++){const t=k/8,y=y0+(y1-y0)*t-Math.sin(t*PI)*sag,c=at(o,a0+(a1-a0)*t);if(p)wires.push([p[0],p[1],p[2],c[0],y,c[1],r]);p=[c[0],y,c[1]];}};
-    for(let a=-e;a<e;a+=step){const k=(a+e)/step|0,[x,z]=at(0,a);if(!cross(O,a,-1.5))P.add('pole'+[1,0,2][k%3],x,.16,z,vert?0:PI/2);else continue;for(const o of [-.95,-.35,.35,.95])W(vert?o:o,11.3,a,11.3,a+step,.5,.011);for(const o of [-.95,.35,.95])W(o,10.3,a,10.3,a+step,.6,.012);W(-.1,7.35,a,7.35,a+step,.75,.034);W(.12,7.1,a,7.1,a+step,.95,.026);W(.02,6.75,a,6.75,a+step,.8,.045);W(-.14,6.5,a,6.5,a+step,1.1,.02);W(.2,6.35,a,6.45,a+step,.9,.03);
-      for(let n=0;n<4;n++){const w=(R()<.5?-1:1),far=w<0?-(2*s.w+s.s+.85):s.s-.1,b=a+rr(-11,11),y=rr(5,8.5),y0=rr(6.6,8.1);let p=null;for(let i=0;i<=6;i++){const t=i/6,c=at(far*t,a+(b-a)*t),yy=y0+(y-y0)*t-Math.sin(t*PI)*rr(.4,.5);if(p)wires.push([...p,c[0],yy,c[1],.013]);p=[c[0],yy,c[1]];}}}};
+    const PS=[];for(let a=-e;a<e;a+=step){let b=a;for(let i=0;i<9&&cross(O,b,.6);i++)b+=i%2?-(i+1)*2.2:(i+1)*2.2;if(!cross(O,b,.6))PS.push(b);}
+    for(let k=0;k<PS.length;k++){const a=PS[k],nx=PS[k+1]??a,step=nx-a,[x,z]=at(0,a);P.add('pole'+[1,0,2][k%3],x,.16,z,vert?0:PI/2);if(step>1&&step<44){for(const o of [-.95,-.35,.35,.95])W(vert?o:o,11.3,a,11.3,a+step,.5,.011);for(const o of [-.95,.35,.95])W(o,10.3,a,10.3,a+step,.6,.012);W(-.1,7.35,a,7.35,a+step,.75,.034);W(.12,7.1,a,7.1,a+step,.95,.026);W(.02,6.75,a,6.75,a+step,.8,.045);W(-.14,6.5,a,6.5,a+step,1.1,.02);W(.2,6.35,a,6.45,a+step,.9,.03);
+      for(let n=0;n<4;n++){const w=(R()<.5?-1:1),far=w<0?-(2*s.w+s.s+.85):s.s-.1,b=a+rr(-11,11),y=rr(5,8.5),y0=rr(6.6,8.1);let p=null;for(let i=0;i<=6;i++){const t=i/6,c=at(far*t,a+(b-a)*t),yy=y0+(y-y0)*t-Math.sin(t*PI)*rr(.4,.5);if(p)wires.push([...p,c[0],yy,c[1],.013]);p=[c[0],yy,c[1]];}}}}};
   for(const s of SX)if(s.w<5)line(true,s,SZ,388,26);for(const s of SZ)if(s.w<5)line(false,s,SX,384,27);
   // ---------- the railway along the north edge, the expressway down the west ----------
-  const RZ=-400,XX=-392,trains=[],cars=[];for(let x=-1190;x<1200;x+=20){P.add('rdeck',x,0,RZ);P.add('rpier',x+10,0,RZ,PI/2);if((x/20)%2===0)P.add('rgantry',x,7.5,RZ,PI/2);if(Math.abs(x)<400&&(x/20)%4===0)splat(x,RZ,9,C3('#d8fff0'),.25);}buildings.push({x0:-430,x1:430,z0:RZ-4.9,z1:RZ+4.9,h:8.6,y0:6.2});
+  const RZ=-400,XX=-392,trains=[],cars=[];for(let x=-1200;x<1200;x+=20){P.add('rdeck',x,0,RZ);if(!SX.some(q=>Math.abs(x+10-q.p)<q.w+.8))P.add('rpier',x+10,0,RZ,PI/2);if((x/20)%2===0)P.add('rgantry',x,7.5,RZ,PI/2);if(Math.abs(x)<400&&(x/20)%4===0)splat(x,RZ,9,C3('#d8fff0'),.25);}buildings.push({x0:-430,x1:430,z0:RZ-4.9,z1:RZ+4.9,h:8.6,y0:6.2});
   for(let k=0;k<2;k++)for(let i=0;i<8;i++)trains.push({id:P.add(i===0||i===7?'train0':'train1',0,-50,0),k,i});
   for(let z=-1188;z<1200;z+=24)if(Math.abs(z-RZ)>1){P.add('xdeck',XX,0,z);if(!cross(SZ,z+12,1)||Math.abs(z)>420)P.add('xpier',XX,0,z+12);if(Math.abs(z)<410)splat(XX,z,14,C3('#ff9a40'),.16);glow.push([XX+3.5,21.7,z,2.2,1,.6,.25,0],[XX-3.5,21.7,z,2.2,1,.6,.25,0]);}buildings.push({x0:XX-5.6,x1:XX+5.6,z0:-440,z1:440,h:14.2,y0:12});
   const CC=['#e8e8e4','#9aa0a6','#1c1e22','#5b1418','#28324a','#e8a712'];for(let i=0;i<26;i++){const d=i%2?1:-1;cars.push({id:P.add('xcar',0,-50,0,0,1,pick(CC)),d,x:XX+d*(R()<.5?1.6:3.9),o:rr(-440,440),v:rr(15,22)});}
@@ -152,9 +153,10 @@ export async function buildCity(scene,ren){
     for(const c of cars){c.o+=c.v*c.d*dt;if(c.o*c.d>620)c.o=-620*c.d;P.move(c.id,c.x,13.24,c.o,c.d>0?PI:0);}P.poke(trains,cars);mist.update();}};
 }
 // Blocks to the horizon on a loose street grid, denser and lower with distance, with light in the streets between them
+const GL=r=>Math.min(40,Math.exp(r*.0034)*1.1);                // the haze takes most of it back
 function farCity(city,glow,RZ,XX){const S=46,ok=(x,z)=>(Math.abs(x)>411||Math.abs(z)>424)&&Math.abs(z-RZ)>13&&Math.abs(x-XX)>14;
   for(let i=-33;i<=33;i++)for(let j=-33;j<=33;j++){const cx=i*S,cz=j*S,r=Math.hypot(cx,cz);if(r>1500||(Math.abs(cx)<405&&Math.abs(cz)<420))continue;const cl=Math.hypot(cx+900,cz+500)<300?1:Math.hypot(cx-1000,cz-300)<210?.8:Math.hypot(cx-620,cz+760)<170?.6:0,n=r<900?(R()<.55?4:2):R()<.6?2:1,ax=n>1?2:1,az=n>2?2:1;
     for(let a=0;a<ax;a++)for(let b=0;b<az;b++){const w=(S-9)/ax,d=(S-9)/az,x=cx+(a-(ax-1)/2)*w,z=cz+(b-(az-1)/2)*d;if(!ok(x,z)||R()<.04)continue;const h=cl&&R()<.5?rr(70,190)*cl:R()<.07?rr(38,64):Math.pow(R(),1.6)*24+8,ly=h>70?pick([0,4,5,7,8]):pick([1,2,3,6,7,0,4]),k=R(),t=pick(k<.5?TILE:TINT),W=w*rr(.72,.97),D=d*rr(.72,.97);
       city.add(x,0,z,W,h,D,0,{aI:[ly,R(),1,rr(.35,.65)],aT:[t.r,t.g,t.b,h>70?0:k<.5?1:k<.8?2:4]});if(r<760&&h<70){city.add(x+rr(-.2,.2)*W,h,z+rr(-.2,.2)*D,rr(2.5,5),rr(2,4),rr(2.5,5),0,{aI:[10,R(),1,0],aT:[t.r*.9,t.g*.9,t.b*.9,0]});}if(h>58)glow.push([x+W/2,h+1,z+D/2,4,1,.06,.03,1]);}
     // lamps and signs where the streets meet: the far glitter
-    if(r<1350){const q=R(),c=q<.55?[1,.62,.3]:q<.8?[.75,1,.92]:q<.88?[1,.2,.25]:q<.95?[.3,.8,1]:[.3,1,.5];glow.push([cx+S/2,R()<.7?13:rr(13,22),cz+rr(-S/2,S/2),rr(4,9),...c,0]);if(R()<.6)glow.push([cx+rr(-S/2,S/2),13,cz+S/2,rr(4,8),1,.66,.34,0]);}}}
+    if(r<1350){const q=R(),c=(q<.55?[1,.62,.3]:q<.8?[.75,1,.92]:q<.88?[1,.2,.25]:q<.95?[.3,.8,1]:[.3,1,.5]).map(v=>v*GL(r));glow.push([cx+S/2,R()<.7?13:rr(13,22),cz+rr(-S/2,S/2),rr(4,9),...c,0]);if(R()<.8)glow.push([cx+rr(-S/2,S/2),13,cz+S/2,rr(4,8),GL(r),.66*GL(r),.34*GL(r),0]);}}}

@@ -94,7 +94,7 @@ def leaves(n,kind,cnt,size):
             else:sh=[(0,-.6),(.24,-.2),(.26,.15),(0,.62),(-.26,.15),(-.24,-.2)]
             i=len(VV[k]);VV[k]+=[tuple(p0+R@Vector((a*s,abs(a)*s*.25,b*s))) for a,b in sh];FF[k].append(tuple(range(i,i+len(sh))))
         for m,v,q in zip(ms,VV,FF):mesh(v,q,m)
-    return shoot(n,256,256,2,2,0,0,True,64,sun=2.2,world=.7)
+    return shoot(n,256,256,2,2,0,0,True,64,sun=3.4,world=1.15)
 white=Image.new('RGBA',(16,16),(255,255,255,255));put('w',white)
 for n,b,k in(('v1',(.78,.06,.08),'can'),('v2',(.92,.93,.94),'can'),('v3',(.2,.28,.45),'cig')):put(n,vend(n,b,k))
 for n,k,c,s in(('ginkgo','ginkgo',750,.105),('green','green',900,.12),('cedar','cedar',900,.13),('maple','maple',800,.09),('twig','twig',0,0)):put(n,leaves(n,k,c,s))

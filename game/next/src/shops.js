@@ -12,13 +12,14 @@ export async function shopMaterial(ren){const [C,D]=await Promise.all([loadImage
     s.vertexShader='attribute vec4 aS;attribute vec3 aX;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv;vS4=aS;vAx=aX;vSz=vec2(aS.z,2.9);');
     s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tS;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {float ly=vS4.x,mr=vS4.y;vec2 q=vQ;if(mr<0.)q.x=1.-q.x;vec2 dx=dFdx(q),dy=dFdy(q);
-       vec3 v=vWp-cameraPosition,wn=vec3(-vAx.z,0.,vAx.x);float dz=max(-dot(v,wn),1e-3),kx=dot(v,vAx)*mr*5./vSz.x/dz,ky=v.y*2.89/vSz.y/dz;
+       vec3 v=vWp-cameraPosition,wn=vec3(-vAx.z,0.,vAx.x);float dz=max(-dot(v,wn),1e-3),kx=dot(v,vAx)*mr*5./vSz.x/dz,ky=v.y*2.89/vSz.y/dz;{float g=1./sqrt(1.+kx*kx*.22);kx*=g;ky*=g;}   // glancing rays are bent inward: there is no picture for them
+      
        vec2 a=q-.5,b=vec2(kx,ky*1.7301)-a;                       // image position is a+t*b, t=s/(s+5), s metres behind the glass
        float X=a.x*5.,sm=kx>0.?(2.5-X)/kx:(-2.5-X)/min(kx,-1e-4),tm=min(.5454,sm/(sm+5.)+.012),t=0.;
        float pix=max(length(dx*1024.),length(dy*592.));
-       if(pix<7.){const int S=18;float st=tm/float(S),pv=0.;bool h=false;for(int i=1;i<=S;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),0.).a*.5454;if(d<=t){h=true;break;}pv=t;}
-         float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5;if(textureLod(tS,vec3(a+md*b+.5,ly),0.).a*.5454<=md)hi=md;else pv=md;}t=hi*(1.-smoothstep(4.,7.,pix));}
-       vec3 c=textureGrad(tS,vec3(clamp(a+t*b+.5,.002,.998),ly),dx,dy).rgb;totalEmissiveRadiance+=c*(.75+.5*c)*vS4.w;}`);};
+       float soft=0.;if(pix<7.){const int S=44;float st=tm/float(S),pv=0.,th=st*1.3+.02;bool h=false;for(int i=1;i<=S;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),0.).a*.5454;if(d<=t&&t-d<th){h=true;break;}pv=t;}
+         if(h){float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5;float d=textureLod(tS,vec3(a+md*b+.5,ly),0.).a*.5454;if(d<=md&&md-d<th)hi=md;else pv=md;}t=hi;}else{t=tm*.8;soft=1.;}t*=1.-smoothstep(4.,7.,pix);}
+       vec2 uq=clamp(a+t*b+.5,.002,.998);vec3 c=soft>.5?textureLod(tS,vec3(uq,ly),5.).rgb*.8:textureGrad(tS,vec3(uq,ly),dx,dy).rgb;totalEmissiveRadiance+=c*(.75+.5*c)*vS4.w;}`);};
   m.customProgramCacheKey=()=>'shop';return{m,avg};}
 // one merged mesh: q = {x,y,z centre bottom, w, nx,nz facing, type, mirror, k}
 export function shopMesh(L,m){const n=L.length,P=new Float32Array(n*12),Nn=new Float32Array(n*12),V=new Float32Array(n*8),A=new Float32Array(n*16),X=new Float32Array(n*12),I=[];L.forEach((q,i)=>{const ax=[q.nz,0,-q.nx];for(let k=0;k<4;k++){const u=k===1||k===2?1:0,v=k>1?1:0,j=i*4+k;P.set([q.x+ax[0]*(u-.5)*q.w,q.y+v*2.9,q.z+ax[2]*(u-.5)*q.w],j*3);Nn.set([q.nx,0,q.nz],j*3);V.set([u,v],j*2);A.set([q.t,q.m,q.w,q.k],j*4);X.set(ax,j*3);}const o=i*4;I.push(o,o+1,o+2,o,o+2,o+3);});

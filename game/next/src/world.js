@@ -33,7 +33,7 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
        if(uFln>0.)for(int i=0;i<4;i++){vec3 d=uFl[i].xyz-vWp;float q2=dot(d,d);totalEmissiveRadiance+=diffuseColor.rgb*uFlc[i]*max(dot(wn,d)/sqrt(q2+.01)*.85+.15,0.)/(1.+q2*uFl[i].w);}
        ${o.spec?`{vec3 V=normalize(cameraPosition-vWp),rd=reflect(-V,wn);float fz=${o.spec.toFixed(2)}*(.05+.95*pow(1.-clamp(dot(V,wn),0.,1.),4.))*(1.-smoothstep(.15,.6,roughnessFactor));
         vec3 a=texture2D(uLF,(vWp.xz+rd.xz*9.)/${SIZE.toFixed(1)}+.5).rgb,b=texture2D(uLF,(vWp.xz+rd.xz*22.)/${SIZE.toFixed(1)}+.5).rgb;float up=clamp(rd.y*2.2,0.,1.);float strp=.8+.35*sin(rd.y*7.+vWp.z*.35);
-        totalEmissiveRadiance+=(a*1.6+b)*2.6*fz*mix(strp,.25,up);}`:''}}`);
+        totalEmissiveRadiance+=(a*1.6+b)*2.6*fz*mix(strp,.25,up);}`:''}}`).replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=vec3(0.);\n#include <opaque_fragment>');   // one bad pixel would spread through the blur passes
   };const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>'lit'+(o.k||'')+(o.fall||'')+(o.key||'')+k;return m;}
 
 // ---------- the city material ----------

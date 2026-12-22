@@ -63,7 +63,7 @@ export function buildSky(scene,ren){
       float body=smoothstep(.0,.9,m);vec3 under=vec3(.058,.040,.052)*exp(-y*1.6)+vec3(.016,.020,.046)+vec3(.62,.15,.085)*w1*w1*exp(-y*5.5);
       vec3 cl=mix(under*1.25,under*.55+vec3(.010,.015,.036),body);cl+=vec3(.55,.17,.09)*max(m-m2,0.)*w1*exp(-y*3.);
       float a=smoothstep(.10,.75,m)*.72*smoothstep(-.02,.06,d.y);c=mix(c,cl,a);
-      if(d.y<0.)c=mix(c,vec3(.055,.038,.045),smoothstep(0.,-.05,d.y));gl_FragColor=vec4(c,a);}`});
+      if(d.y<0.){float w=max(dot(normalize(d),${WEST}),0.);c=mix(c,vec3(.0165,.0145,.037)+vec3(.037,.0107,.007)*w*w,smoothstep(.0,-.085,d.y));}gl_FragColor=vec4(c,a);}`});
   const fs=new T.Mesh(new T.PlaneGeometry(2,2),bake),cam=new T.Camera(),s1=new T.Scene();fs.frustumCulled=false;s1.add(fs);const o=ren.getRenderTarget();ren.setRenderTarget(rt);ren.render(s1,cam);
   const mat=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{t:{value:rt.texture},st:{value:1}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
     fragmentShader:`uniform sampler2D t;uniform float st;varying vec3 d;float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
