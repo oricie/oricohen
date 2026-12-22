@@ -35,7 +35,7 @@ export class Mirror{ // the street seen from below. Only the part of the screen 
     if(crop&&top<.96){top=Math.min(1,Math.ceil(top/1.06*16+.5)/16);const P=c.projectionMatrix.elements,s=(top+1)/2,k=(top-1)/2;for(let i=0;i<4;i++)P[i*4+1]=(P[i*4+1]-k*P[i*4+3])/s;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();}
     u.set(0,1,0).applyQuaternion(cam.quaternion);p.y*=-1;d.y*=-1;u.y*=-1;c.matrixWorld.lookAt(p,this.t.copy(p).add(d),u);c.matrixWorld.setPosition(p);c.matrixWorldInverse.copy(c.matrixWorld).invert();
     U.reflM.value.copy(this.B).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
-    this.city.cull(c,this.p.y<-14);for(const o of this.hide)o.visible=false;const r=this.r,o=r.getRenderTarget();r.setRenderTarget(this.rt);r.clear();r.render(this.s,c);r.setRenderTarget(o);for(const o of this.hide)o.visible=true;return true;}
+    this.city.cull(c,this.p.y<-14||!!this.city.near);for(const o of this.hide)o.visible=false;const r=this.r,o=r.getRenderTarget();r.setRenderTarget(this.rt);r.clear();r.render(this.s,c);r.setRenderTarget(o);for(const o of this.hide)o.visible=true;return true;}
 }
 
 export class Shadow{ // static buildings are drawn into a kept depth map only when the window moves; cars and aircraft are added on top of a copy of it

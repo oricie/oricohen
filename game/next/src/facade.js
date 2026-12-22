@@ -47,8 +47,8 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       gEm=vec3(0.);gRo=.85;gAo=1.;gNm=vec3(0.,0.,1.);vec3 col;sB=uint(vS.x);sE=uint(vS.y);float code=mod(vI.z,16.),sd=float(sB&1023u)/1023.;
       vec2 px2=fwidth(vF.xy);float fp=max(px2.x,px2.y);vec3 V=normalize(vWp-cameraPosition),wN=vLn,tX=vec3(wN.z,0.,-wN.x);float dn=max(-dot(V,wN),.1);
       float fh=vP.x,gf=vP.z,zone=floor(vW.w/16.),room=mod(vW.w,16.),top=vF.y-(vH-vP.w);
-      vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/9.+sd*3.,vF.y/26.)).rgb,g3=texture2D(tG,vec2(vF.x/2.3+sd,vF.y/34.)).rgb;
-      float grime=mix(1.,(.42+1.15*g3.b)*(.55+.9*g2.r),vE.y);
+      vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/11.+sd,vF.y/90.)).rgb;
+      float grime=mix(1.,(1.-.42*smoothstep(.55,.25,g3.b)*exp(min(top,0.)*.09)-.12*smoothstep(.5,.3,g3.b))*(.74+.52*g2.r)*(1.-.22*exp(-vF.y*.5)),vE.y);
       // the skin of the solid wall, in true size whatever the bay does
       float wk=vI.w;vec3 skin=vT.rgb,sn=vec3(0.,0.,1.);float sr=.82;
       if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
@@ -93,7 +93,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;\n#include <emissivemap_fragment>')
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
-  };m.customProgramCacheKey=()=>'twall';return lit(m,{k:2.3,fall:9,key:'tw',spec:1.1});}
+  };m.customProgramCacheKey=()=>'twall';return lit(m,{k:1.45,fall:8,key:'tw',spec:1.1});}
 // ---------- roofs: flat polygons and tiled slopes ----------
 export class Roofs{constructor(){this.p=[];this.a=[];this.i=[];}
   // tri or quad list; a: [kind, seed, r,g,b, u,v]
@@ -104,8 +104,8 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:u.tC,tN:u.tN,tG:u.tG});
     s.vertexShader='attribute vec2 aU,aI;attribute vec3 aT;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aI;vT=aT*aT;vU=aU;vLn=normal;');
     s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo;
-      float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
-      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.44,.30,b.r)*step(k,5.5);
+      float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
+      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.60,.70,vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*step(k,5.5);
       if(k<.5){c*=.45+1.1*mix(.5,d.g,exp(-fp*6.));gNm=normalize(vec3((d.g-.5)*1.2,(a.g-.5)*1.2,1.));gRo=.9;pond*=.5;}
       else if(k<2.5||k>3.5&&k<5.5){vec2 j=abs(fract(w/vec2(1.02,7.5))-.5)*vec2(1.02,7.5);float jl=max(1.-smoothstep(0.,.03+fp,.51-j.x),1.-smoothstep(0.,.04+fp,3.75-j.y));c*=(.62+.75*a.r)*(1.-.28*jl/(1.+fp*14.));float pt=h2(floor(w/vec2(4.1,3.3))+sd*9.);if(pt>.88)c=mix(c,vec3(.12,.12,.13),.6);else if(pt<.08)c=mix(c,vec3(.34,.34,.33),.5);c*=.5+1.05*b.r;gRo=k<1.5?.45:.6;}
       else if(k<3.5){vec2 t=w/.5,j=(.5-abs(fract(t)-.5))*.5;float jl=1.-smoothstep(.008,.02+fp,min(j.x,j.y));c*=(1.+(h2(floor(t)*.17+sd)-.5)*.4*exp(-fp*3.))*(1.-.55*jl/(1.+fp*16.))*(.55+.9*b.r);}
@@ -117,4 +117,4 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       c*=1.-.45*pond;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);diffuseColor.rgb*=c;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}');
-  };m.customProgramCacheKey=()=>'troof';return lit(m,{k:2.0,fall:9,key:'tr',spec:1.4});}
+  };m.customProgramCacheKey=()=>'troof';return lit(m,{k:1.6,fall:8,key:'tr',spec:1.4});}

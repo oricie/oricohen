@@ -10,7 +10,7 @@ export class Near{
   *build(key,c){const {pool,geo,plan,u}=this,S=new Solids(),W=[],H=[],r=rng(key.length*991+[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],P=(...a)=>{const k=pool.add(...a);if(k>=0)H.push(k);};let cnt=0;
     for(const D of c.b){this.building(D,S,P,r,rr,pick);if(++cnt%2===0)yield;}
     for(const [q,a,b] of c.r){this.street(q,a,b,S,P,W,r,rr,pick);if(++cnt%3===0)yield;}
-    for(const [x,z,dx,dz,w,qi,s] of c.z)for(const sd of [-1,1]){const X=x-dz*(w+.7)*sd,Z=z+dx*(w+.7)*sd;if(plan.kerb(X,Z)<.2||geo.inside(X,Z)>=0)continue;P(Math.abs(dz)>Math.abs(dx)?'sigz':'sigx',X,0,Z,Math.atan2(-dz*-sd,dx*-sd)*-1+0*PI);}
+    for(const [x,z,dx,dz,w,qi,s] of c.z)for(const sd of [-1,1]){const X=x-dz*(w+.7)*sd,Z=z+dx*(w+.7)*sd;if(plan.kerb(X,Z)<.2||geo.inside(X,Z)>=0)continue;P(Math.abs(dz)>Math.abs(dx)?'sigz':'sigx',X,0,Z,Math.atan2(dx*sd,dz*sd));}
     yield;const o={H,m:[]};const {sm,sd}=this;for(const m of S.meshes(sm,sd)){m.frustumCulled=false;o.m.push(m);}if(W.length){const w=wireMesh(W);w.frustumCulled=false;o.m.push(w);}const [i,j]=key.split('_').map(Number);o.box=new T.Box3(new T.Vector3(i*CH-15,-1,j*CH-15),new T.Vector3((i+1)*CH+15,90,(j+1)*CH+15));for(const m of o.m){m.visible=false;this.scene.add(m);}return o;}
   building(D,S,P,r,rr,pick){const {geo}=this,ry=Math.atan2(-D.uz,D.ux),W=(x,z,a,b)=>[x+a*D.ux-b*D.uz,z+a*D.uz+b*D.ux],G=[112,116,114];
     if(D.items)for(const [n,x,y,z,w,d,t] of D.items){

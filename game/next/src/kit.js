@@ -2,8 +2,9 @@
 // Each cell keeps its pieces sorted by size, so a far cell draws only the big ones and nothing pops: a piece shrinks away as it reaches a pixel.
 import * as T from 'three';import {U,lit} from './world.js';
 export const K={plain:0,louvre:1,lattice:2,mesh:3,panel:4,fan:5,leaf:6,wood:7,rust:8,cloth:9,glow:200};   // glow + strength: 200..249, 250 red lamp that breathes
-const G={};G.box=(()=>{const g=new T.BoxGeometry(1,1,1).translate(0,.5,0);return g;})();G.cyl=new T.CylinderGeometry(.5,.5,1,12,1).translate(0,.5,0);
-G.leaf=(()=>{const g=new T.IcosahedronGeometry(.5,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=1+.22*Math.sin(x*9+z*7)*Math.cos(y*8);p.setXYZ(i,x*q,y*q+.5,z*q);}g.computeVertexNormals();return g;})();
+const G={};G.box=(()=>{const g=new T.BoxGeometry(1,1,1).translate(0,.5,0),i=[...g.index.array];i.splice(18,6);g.setIndex(i);return g;})();   // no underside
+G.cyl=(()=>{const g=new T.CylinderGeometry(.5,.5,1,10,1).translate(0,.5,0),i=[...g.index.array];g.setIndex(i.slice(0,90));return g;})();
+G.leaf=(()=>{const g=new T.OctahedronGeometry(.5,1);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=1+.22*Math.sin(x*9+z*7)*Math.cos(y*8);p.setXYZ(i,x*q,y*q+.5,z*q);}g.computeVertexNormals();return g;})();
 export class Solids{constructor(){this.k={box:null,cyl:null,leaf:null};for(const k in this.k)this.k[k]={n:0,f:new Float32Array(6*64),b:new Int16Array(2*64),c:new Uint8Array(4*64)};}
   put(k,x,y,z,sx,sy,sz,ry,c,m=0){const q=this.k[k];if((q.n+1)*6>q.f.length)for(const e of ['f','b','c']){const a=new q[e].constructor(q[e].length*2);a.set(q[e]);q[e]=a;}const n=q.n++;q.f[n*6]=x;q.f[n*6+1]=y;q.f[n*6+2]=z;q.f[n*6+3]=sx;q.f[n*6+4]=sy;q.f[n*6+5]=sz;q.b[n*2]=Math.cos(ry)*32767;q.b[n*2+1]=Math.sin(ry)*32767;q.c[n*4]=c[0];q.c[n*4+1]=c[1];q.c[n*4+2]=c[2];q.c[n*4+3]=m;}
   box(...a){this.put('box',...a);}cyl(...a){this.put('cyl',...a);}leaf(...a){this.put('leaf',...a);}
@@ -32,9 +33,9 @@ export function solidMaterial(u){const m=new T.MeshStandardMaterial({roughness:.
         else if(k<8.5)c*=mix(vec3(1.),vec3(.75,.42,.25),smoothstep(.5,.35,g.r))*(.6+.7*g.b);
         else c*=.8+.35*sin(q.x*26.+q.y*2.)*exp(-fp*20.);
         diffuseColor.rgb*=c;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*gE;\n#include <emissivemap_fragment>');
-  };m.customProgramCacheKey=()=>'solid';return lit(m,{k:2.2,fall:12,key:'sol'});}
+  };m.customProgramCacheKey=()=>'solid';return lit(m,{k:1.6,fall:11,key:'sol'});}
 // ---------- lamps: a crisp core with a small flare, never a ball ----------
 export function lampPoints(L){const n=L.length/8,g=new T.BufferGeometry(),b=new T.InterleavedBuffer(new Float32Array(L),8);g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('aC',new T.InterleavedBufferAttribute(b,3,3));g.setAttribute('aS',new T.InterleavedBufferAttribute(b,2,6));
-  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{h:{value:700},t:U.time},vertexShader:`attribute vec3 aC;attribute vec2 aS;varying vec3 c;varying float w;uniform float h,t;void main(){vec4 v=modelViewMatrix*vec4(position,1.);float d=-v.z,px=aS.x*h*projectionMatrix[1][1]/d,q=max(px,1.7);w=max(px*7.,9.);w=min(w,64.);float br=aS.y>.5?smoothstep(.1,.9,sin(t*2.2+position.x)*.5+.5):1.;c=aC*br*min(1.,pow(px/q,1.1))*exp(-d*.00075)*smoothstep(1.5,9.,d);gl_Position=projectionMatrix*v;gl_Position.z-=.0006*gl_Position.w*min(1.,20./d);gl_PointSize=w;w=q/w;}`,
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,premultipliedAlpha:true,uniforms:{h:{value:700},t:U.time},vertexShader:`attribute vec3 aC;attribute vec2 aS;varying vec3 c;varying float w;uniform float h,t;void main(){vec4 v=modelViewMatrix*vec4(position,1.);float d=-v.z,px=aS.x*h*projectionMatrix[1][1]/d,q=max(px,1.7);w=max(px*7.,9.);w=min(w,64.);float br=aS.y>.5?smoothstep(.1,.9,sin(t*2.2+position.x)*.5+.5):1.;c=aC*br*min(1.,pow(px/q,1.1))*exp(-d*.00075)*smoothstep(1.5,9.,d);gl_Position=projectionMatrix*v;{vec4 e=projectionMatrix*vec4(v.xyz*(1.-min(.02,.5/d)),1.);gl_Position.z=e.z/e.w*gl_Position.w;}gl_PointSize=w;w=q/w;}`,
     fragmentShader:'varying vec3 c;varying float w;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float core=smoothstep(w*1.25,w*.55,r),f=1.-r;gl_FragColor=vec4(c*(core*5.+f*f*f*f*.10),0.);}'});
   const o=new T.Points(g,m);o.frustumCulled=false;o.renderOrder=44;o.matrixAutoUpdate=false;o.name='lamps';return{pts:o,m};}
