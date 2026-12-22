@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Night in Tokyo</title>
+<style>
+html,body{margin:0;height:100%;background:#07070b;overflow:hidden;color:#f1ede2;font:600 14px/1.3 "Barlow Semi Condensed","Arial Narrow",sans-serif}
+#c,#c canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+#hud{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:34px;text-shadow:0 1px 4px #000;font-variant-numeric:tabular-nums}
+#hud b{font-size:26px;font-weight:700}#hud i{font-style:normal;font-size:11px;letter-spacing:.14em;opacity:.7;margin-left:5px}
+#help{position:absolute;left:18px;bottom:20px;font-size:12px;opacity:.75;text-shadow:0 1px 3px #000}#fps{position:absolute;right:14px;top:12px;font-size:11px;opacity:.55}
+#ld{position:absolute;inset:0;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity 1s}#ld.off{opacity:0;pointer-events:none}
+#ld h1{font:700 30px/1 "Courier New",monospace;letter-spacing:.08em;margin:0}#ld p{margin:0;width:220px;height:3px;background:#26242c}#lb{height:3px;width:0;background:#ffb43a}#load{font-size:11px;letter-spacing:.2em;opacity:.7}
+</style></head><body><div id="c"></div>
+<div id="hud"><span><b id="spd">0</b><i>KM/H</i></span><span><b id="alt">0</b><i>M</i></span></div><div id="help">W / S fly · A / D turn · Space up · Shift down · F fast</div><div id="fps"></div>
+<div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb" style="display:block"></span></p><div id="load">LOADING</div></div>
+<script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;</script>
+<script src="bundle.js"></script></body></html>
