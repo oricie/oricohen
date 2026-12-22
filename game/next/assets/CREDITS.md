@@ -5,7 +5,7 @@
 | asphalt-*.webp | ambientCG Asphalt031 | CC0 |
 | pavers-*.webp | Poly Haven patterned_concrete_pavers | CC0 |
 | sky.webp | Poly Haven belfast_sunset_puresky | CC0 |
-| people.bin | MakeHuman characters via ara3d (MIT tool, CC0 characters); walk retargeted from mocap.cs.cmu.edu (NSF EIA-0196217) | CC0 / free use |
+| people.bin, people.webp | MakeHuman characters via ara3d (MIT tool, CC0 characters), helmets, vests and props modelled for this game (tools/cast.py, bake.js, bakerun.js); walk retargeted from mocap.cs.cmu.edu (NSF EIA-0196217) | CC0 / free use |
 | heli.bin | modelled for this game (tools/heli-model.mjs) | own |
 | smoke.webp | fluid simulation made for this game (tools/bake-smoke.py) | own |
 | props.webp, props.bin | tools/props.py: simplified Poly Haven models (Barrel_01, cardboard_box_01, hand_truck, korean_public_payphone_01, metal_stool_03, metal_trash_can, old_tyre, planter_box_01, planter_pot_clay, plastic_crate_02, plastic_monobloc_chair_01, propane_tank, trashbag, utility_box_01, wooden_crate_02); vending machines, foliage, signs and plates made for this game | CC0 / own |
