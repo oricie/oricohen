@@ -148,7 +148,7 @@ export async function buildCity(scene,ren){
   const mm=lit(new T.MeshStandardMaterial({roughness:.6,metalness:.1}),{k:2.4});const pv=mm.onBeforeCompile;mm.onBeforeCompile=(s,r)=>{pv(s,r);s.vertexShader='attribute vec3 aC;varying vec3 vC;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvC=aC;');s.fragmentShader='varying vec3 vC;\n'+s.fragmentShader.replace('#include <map_fragment>','diffuseColor.rgb*=vC;');};mm.customProgramCacheKey=()=>'metal';
   const MM=metal.build(box,mm);MM.castShadow=true;MM.name='metal';scene.add(MM);scene.add(shopMesh(SL,shopM.m));scene.add(wireMesh(wires));const mist=airMist(flames);scene.add(mist.mesh);const B=P.build(scene);
   console.info('city',{buildings:buildings.length,boxes:A.count,metal:MM.count,signs:SM.count,shops:SL.length,props:P.count,wires:wires.length,atlas:AT.used,helipads:helipads.length});
-  return{slab,box,glow,city:A,signs:SM,props:P,batch:B,helipads,update(dt,t){P.update(U.eye.value);
+  return{shops:SL,slab,box,glow,city:A,signs:SM,props:P,batch:B,helipads,update(dt,t){P.update(U.eye.value);
     for(const q of trains){const d=q.k?1:-1,x=((t*17+q.k*420+(q.k?0:150))%1700-850)*d-d*q.i*19.9;P.move(q.id,x,7.6,RZ+d*1.9,q.i===7?(d>0?PI/2:-PI/2):(d>0?-PI/2:PI/2));}
     for(const c of cars){c.o+=c.v*c.d*dt;if(c.o*c.d>620)c.o=-620*c.d;P.move(c.id,c.x,13.24,c.o,c.d>0?PI:0);}P.poke(trains,cars);mist.update();}};
 }
