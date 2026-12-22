@@ -33,7 +33,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
   const raw=(s,o)=>{s=((s%RT)+RT)%RT;for(let i=0;i<4;i++){const a=RL[i],b=RL[(i+1)%4],l=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1]);if(s<l){o.x=a[0]+(b[0]-a[0])*s/l;o.z=a[1]+(b[1]-a[1])*s/l;return o;}s-=l;}return o;},_r1=V(),_r2=V();
   const route=(s,o)=>{raw(s-5,_r1);raw(s+5,_r2);o.x=(_r1.x+_r2.x)/2;o.z=(_r1.z+_r2.z)/2;return Math.atan2(-(_r2.x-_r1.x),-(_r2.z-_r1.z));};
   // ---------- actors ----------
-  const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=createCockpit(scene);
+  const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=await createCockpit(scene,{S,I,K,hud,au,H,ren,cam,buildings,SX,SZ});
   const ships=[0,1,2,3].map(()=>{const m=createGunship();m.g.visible=false;scene.add(m.g);return{m,busy:false};});
   props.base.position.set(HOME.x+(HOME.x>ave.p?-1:1)*(HOME.s/2-1.1),HOME.y,HOME.z+HOME.s/2-1.3);props.lamp.position.set(props.base.position.x,HOME.y+1.35,HOME.z-HOME.s/2+1.3);
   const GUN=props.base.position.clone().setY(HOME.y+1.35),LAMP=props.lamp.position;
@@ -253,8 +253,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ}){
     if(M==='intro'){const k=Math.min(1,G.it/7.2),b=sm(clamp((k-.45)/.55,0,1)),A=2.35*(1-b),r=21-4*b;a1.set(S.p.x+Math.sin(S.yaw+A)*r,S.p.y+2+3.1*b+4*Math.sin(k*3.1),S.p.z+Math.cos(S.yaw+A)*r);cam.position.copy(a1);cam.up.set(0,1,0);a2.copy(S.p).addScaledVector(a3.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw)),9*b);a2.y+=1.1*b;cam.lookAt(a2);S.cam.copy(a1);S.look.copy(a2);cam.fov=48+9*b;cam.updateProjectionMatrix();}
     else if(M==='end'){const a=EA+.34-fin*.035,r=22-Math.min(7.5,fin*.85);cam.position.set(HOME.x+Math.sin(a)*r,HOME.y+4.6-Math.min(2.1,fin*.24),HOME.z+Math.cos(a)*r);cam.up.set(0,1,0);cam.lookAt(HOME.x,HOME.y+1.9,HOME.z);if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix();}}
     else if(M==='down'){a1.copy(S.p);a1.y+=1;cam.position.y+=dt*4;cam.lookAt(a1);}
-    const cp=S.cockpit&&M==='play'&&!S.free;if(cp!==inPit){inPit=cp;hideShip(cp);pit.g.visible=cp;document.body.classList.toggle('pit',cp);}
-    if(cp){H.g.updateMatrixWorld();pit.g.position.copy(H.g.position);pit.g.quaternion.copy(H.g.quaternion);pit.update(G,S);cam.position.set(0,1.02,-1.75).applyMatrix4(H.g.matrixWorld);cam.quaternion.copy(H.g.quaternion);cam.rotateX(-.07-SC.k*.45);if(cam.fov!==68){cam.fov=68;cam.updateProjectionMatrix();}}
+    const cp=pit.view(cam,dt,G,S.cockpit&&M==='play'&&!S.free,SC.k);if(cp!==inPit){inPit=cp;hideShip(cp);}
     if(SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a1.set(S.p.x+Math.sin(SC.a1)*SC.R1,S.p.y+SC.u1,S.p.z+Math.cos(SC.a1)*SC.R1);const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.4;a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
     if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
     cam.updateMatrixWorld();if(M==='play')hud.frame(cam,G);};
