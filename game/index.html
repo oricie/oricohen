@@ -405,7 +405,7 @@ renderer.setSize(W(),H());
 // ADAPTIVE RESOLUTION. A fixed 2x render was too heavy on many machines, 1x is soft on
 // retina. Start at 1.5 and let measured frame time decide: step down when frames run long,
 // creep back up when there's headroom. Decided on ~45-frame windows with a cooldown.
-const QUAL={pr:Math.min(devicePixelRatio||1,1.5),min:Math.min(devicePixelRatio||1,1),max:Math.min(devicePixelRatio||1,2),acc:0,n:0,cool:0};
+const QUAL={pr:Math.min(devicePixelRatio||1,1.25),min:Math.min(devicePixelRatio||1,1),max:Math.min(devicePixelRatio||1,1.5),acc:0,n:0,cool:0};
 renderer.setPixelRatio(QUAL.pr);
 // device-pixel render size: the scene render target must match the canvas' actual pixel buffer,
 // otherwise the 3D is rendered at 1x (CSS px) and upscaled to the device buffer -> soft/pixelated
