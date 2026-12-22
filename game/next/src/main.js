@@ -14,7 +14,7 @@ import {Quality} from './quality.js';
 const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;$('lb').style.width=k+'%';return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);U.view=new T.Vector3(0,22,212);
   await bar('SKY',8);buildSky(scene,ren);scene.fog=new T.FogExp2(0x2c2638,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
   const moon=new T.DirectionalLight(0x9db0dc,.55);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x6f7fc0,0x5a3a26,.5));
@@ -38,12 +38,12 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
   const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
-  const S={p:new T.Vector3(0,17,190),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(0,22,212),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,ren,scene,cam,U,buildings,post,moon,H,Q,SX,SZ,C,city,mir,sh};
+  const S={p:new T.Vector3(0,17,190),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(0,22,212),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,buildings,post,moon,H,Q,SX,SZ,C,city,mir,sh};
   const FL=createFlight({S,K,H,U,cam,buildings}),hit=FL.hit;window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;cam.updateMatrixWorld();if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game

@@ -1,6 +1,6 @@
 // Things the missions put into the city: figures, black vans, roof decks, searchlight cones, slow enemy tracers, the hoist, markers.
 import * as T from 'three';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import {lit} from './world.js';
+import {lit} from './world.js';import {PEOPLE} from './people.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),O=new T.Object3D(),_a=V(0,0,0),_b=V(0,0,0),DOWN=V(0,-1,0);
 const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,k=new T.Color(),a=new Float32Array(n*3);if(Array.isArray(c))k.setRGB(...c);else k.set(c);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g;};
 const box=(w,h,d,x,y,z,c,r)=>paint((r?new RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)).translate(x,y,z),c);
@@ -8,17 +8,10 @@ const limb=(r,l,x,y,z,c,tilt=0,s=[1,1,1])=>paint(new T.CapsuleGeometry(r,l,5,12)
 // vertex colours brighter than 1.5 are lamps
 const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,fall:70,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
 
-// a flyer in a CWU-27 suit, survival vest and SPH-4 helmet; the arms are separate so he can wave, hang on a hook or hold a gun
-function flyer(){const S='#4c5236',B='#15130f',Vv='#33382a',K='#c79a78',H='#c9c8bd';
-  const L=[];for(const s of [-1,1]){L.push(limb(.085,.34,s*.11,.28,.0,S,s*.03),limb(.105,.34,s*.105,.68,0,S,s*.05),box(.11,.1,.28,s*.115,.05,-.04,B,.03));}
-  L.push(limb(.17,.3,0,1.17,0,S,0,[1,1,.72]),limb(.185,.2,0,1.2,0,Vv,0,[1,1,.78]),box(.34,.06,.25,0,.96,0,B,.02));for(const s of [-1,1])L.push(box(.11,.13,.07,s*.1,1.13,-.155,Vv,.02),limb(.07,.04,s*.19,1.36,0,S));
-  L.push(limb(.055,.08,0,1.5,0,K),paint(new T.SphereGeometry(.1,14,10).scale(.86,1.1,.95).translate(0,1.62,-.01),K),paint(new T.SphereGeometry(.138,16,10,0,6.3,0,1.75).scale(.95,1.02,1.08).translate(0,1.645,.012),H),box(.2,.055,.03,0,1.64,-.118,'#0a0c0e',.015));return mergeGeometries(L);}
-const arm=()=>mergeGeometries([limb(.062,.22,0,-.14,0,'#4c5236'),limb(.052,.22,0,-.42,0,'#4c5236'),paint(new T.SphereGeometry(.052,8,6).translate(0,-.6,0),'#23221c')]);
-export function createFigures(scene,N=20){const m=lampMat({roughness:.8}),b=new T.InstancedMesh(flyer(),m,N),a=new T.InstancedMesh(arm(),m,N*2),W=new T.Color(1,1,1),P=new T.Matrix4(),q=new T.Matrix4(),e=new T.Euler();for(const i of [b,a]){i.frustumCulled=false;i.count=0;i.castShadow=true;scene.add(i);}for(let i=0;i<N;i++)b.setColorAt(i,W);for(let i=0;i<N*2;i++)a.setColorAt(i,W);
-  let n=0;return{begin(){n=0;},add(x,y,z,ry,pose,t,c=W,s=1){if(n>=N)return;O.position.set(x,y,z);O.rotation.set(0,ry,0);O.scale.setScalar(s);O.updateMatrix();b.setMatrixAt(n,O.matrix);b.setColorAt(n,c);P.copy(O.matrix);
-      for(const k of [-1,1]){let rx=.12,rz=k*.16;if(pose==='wave'){rz=k*(2.55+Math.sin(t*7+k)*.32);rx=0;}else if(pose==='hang'){rz=k*2.95;rx=.12;}else if(pose==='gun'){rx=1.35;rz=-k*.22;}else if(pose==='wave1'&&k>0){rz=2.5+Math.sin(t*6)*.4;rx=0;}
-        q.makeRotationFromEuler(e.set(rx,0,rz)).setPosition(k*.225,1.36,0).premultiply(P);a.setMatrixAt(n*2+(k>0?1:0),q);a.setColorAt(n*2+(k>0?1:0),c);}n++;},
-    end(){b.count=n;a.count=n*2;b.instanceMatrix.needsUpdate=a.instanceMatrix.needsUpdate=b.instanceColor.needsUpdate=a.instanceColor.needsUpdate=true;}};}
+// the five of RAVEN 2-1, the gunmen in the vans and the shopkeeper: baked people, drawn in the crowd's one batch
+const WHO={DUSTY:'c1_dusty',SPARKS:'c2_sparks',BULL:'c3_bull',ROSIE:'c4_rosie',DOC:'c5_doc'},POSE={stand:'idle',wave:'wave2',wave1:'wave',hang:'hang',gun:'gun'},DARK=new T.Color('#1b1c21'),SHIRT=new T.Color('#d8d4c8');
+export function createFigures(){const P=PEOPLE,ix={};for(const k in WHO)ix[k]=P.by[WHO[k]];const bad=P.by.a04_dcsuit,shop=P.by.a12_shopman;
+  return{begin(){},add(x,y,z,ry,pose,t,c,s=1,who){const k=who?ix[who]:pose==='gun'?bad:shop,cl=POSE[pose]||'idle',d=P.H[k].clips[cl]||P.H[k].clips.idle;P.put(k,x,y,z,ry+Math.PI,cl,t/d[2],who?null:k===bad?DARK:SHIRT,1,who?2:1);},end(){P.end();}};}
 
 // black van: late-80s forward-control box, tinted glass, chrome bumper, an open roof hatch with a machine gun
 export function createVans(scene,N=6){const K=[.012,.012,.014],GL=[.004,.005,.007],CH=[.35,.35,.36],R=[.02,.02,.02];const L=[box(1.72,.86,4.5,0,.78,0,K,.1),box(1.6,.92,3.95,0,1.56,.12,K,.14),box(1.5,.5,.1,0,1.6,-1.84,GL,.04),box(1.64,.42,2.9,0,1.62,.2,GL,.04),box(1.4,.4,.08,0,1.62,2.08,GL,.03),box(1.76,.15,.12,0,.44,-2.26,CH,.04),box(1.76,.15,.12,0,.44,2.26,CH,.04),box(1.1,.16,.04,0,.86,-2.25,R),box(.34,.17,.03,0,.44,2.33,[.5,.5,.45]),box(.7,.05,.7,0,2.03,.35,R,.02),box(1.3,.04,.03,0,1.17,-2.26,[.5,.02,.02])];
