@@ -145,6 +145,10 @@ for a,c in zip(rows,rows[1:]):
 bmesh.ops.recalc_face_normals(b,faces=b.faces)
 if sum(f.normal.y for f in b.faces)<0:bmesh.ops.reverse_faces(b,faces=b.faces)
 add(b,M(),0,4,SHIELD,1.1,.25)
+b=bmesh.new();ro=[]   # dark curtain behind the instrument plates: no street through the joints
+for x in xs[::4]:zc=zp(x)-.062;ro.append([b.verts.new((x*1.06,y,zc+d)) for y,d in((-tl(x)*(-zp(x)+.062)-.012,0),(-.44,.03))])
+for a,c in zip(ro,ro[1:]):b.faces.new((a[1],c[1],c[0],a[0]))
+add(b,M(),0,4,(.02,.022,.02),1.,.1)
 for x in np.arange(-.9,.9,.0085):
     zc=zp(x)+.030;y=-tl(x)*-zc;add(quad(.0050,.0009),T_(x,y-.0225,zc+.0052),0,3,(.16,.16,.13),.4,0,False)
 # eyebrow lights in the lip

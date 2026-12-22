@@ -13,7 +13,7 @@ const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=90;let 
     ink(k,a=1){A=a;if(k===0){R=.22;G=1.05;B=.42;}else if(k===1){R=1.5;G=.62;B=.10;}else if(k===2){R=1.9;G=.16;B=.08;}else{R=.75;G=1.3;B=.9;}},rgb(r,g,b,a){R=r;G=g;B=b;A=a;},
     quad(x0,y0,x1,y1,x2,y2,x3,y3,u0,v0,u1,v1){if(n>=N)return;const o=n*16;P[o]=x0*sx;P[o+1]=-y0*sy;P[o+2]=u0;P[o+3]=v0;P[o+4]=x1*sx;P[o+5]=-y1*sy;P[o+6]=u1;P[o+7]=v0;P[o+8]=x2*sx;P[o+9]=-y2*sy;P[o+10]=u1;P[o+11]=v1;P[o+12]=x3*sx;P[o+13]=-y3*sy;P[o+14]=u0;P[o+15]=v1;for(let k=0;k<16;k+=4){C[o+k]=R;C[o+k+1]=G;C[o+k+2]=B;C[o+k+3]=A;}n++;},
     line(x0,y0,x1,y1,w=1.7){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,h=(w+1.2)/2,a=-dy/l*h,b=dx/l*h;v.quad(x0+a,y0+b,x1+a,y1+b,x1-a,y1-b,x0-a,y0-b,-1,1,-1,-1);},
-    shade(x,y,a,b){const k=A;A=.62;v.quad(x-a,y-b,x+a,y-b,x+a,y+b,x-a,y+b,-4,1,-2,-1);A=k;},
+    shade(x,y,a,b){const k=A;A=.86;v.quad(x-a,y-b,x+a,y-b,x+a,y+b,x-a,y+b,-4,1,-2,-1);A=k;},
     tri(x,y,r,a,w){const s=Math.sin(a),c=Math.cos(a),X=(p,q)=>x+p*c-q*s,Y=(p,q)=>y+p*s+q*c;v.line(X(0,-r),Y(0,-r),X(r*.8,r*.6),Y(r*.8,r*.6),w);v.line(X(r*.8,r*.6),Y(r*.8,r*.6),X(-r*.8,r*.6),Y(-r*.8,r*.6),w);v.line(X(-r*.8,r*.6),Y(-r*.8,r*.6),X(0,-r),Y(0,-r),w);},
     circle(x,y,r,w,k=24,f=1){let px=x,py=y-r;for(let i=1;i<=k*f;i++){const a=i/k*6.28319,qx=x+Math.sin(a)*r,qy=y-Math.cos(a)*r;v.line(px,py,qx,qy,w);px=qx;py=qy;}},
     corners(x,y,r,l,w){for(let a=-1;a<2;a+=2)for(let b=-1;b<2;b+=2){v.line(x+a*r,y+b*r,x+a*(r-l),y+b*r,w);v.line(x+a*r,y+b*r,x+a*r,y+b*(r-l),w);}},

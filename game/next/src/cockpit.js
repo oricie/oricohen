@@ -58,7 +58,7 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
         else c*=.55+.95*uP;
         
         #ifdef FLAT
-        float al=.975;if(s>2.5){float l=length(q);if(l>1.)discard;al=.95*fa.y*(1.-smoothstep(.97,1.,l));}else{vec2 z=1./max(fwidth(q),vec2(1e-5)),d=max(abs(q)*z-z+9.,0.);float ed=length(d);if(ed>9.)discard;float ln=max(smoothstep(-1.8,-1.,max(abs(q.x)*z.x-z.x,abs(q.y)*z.y-z.y)),smoothstep(7.2,8.,ed));c+=vec3(.05,.20,.10)*ln;if(abs(s-fa.z)<.1)al*=fa.x;}
+        float al=1.;if(s>2.5){float l=length(q);if(l>1.)discard;al=.95*fa.y*(1.-smoothstep(.97,1.,l));}else{vec2 z=1./max(fwidth(q),vec2(1e-5)),d=max(abs(q)*z-z+9.,0.);float ed=length(d);if(ed>9.)discard;float ln=max(smoothstep(-1.8,-1.,max(abs(q.x)*z.x-z.x,abs(q.y)*z.y-z.y)),smoothstep(7.2,8.,ed));c+=vec3(.05,.20,.10)*ln;if(abs(s-fa.z)<.1)al*=fa.x;}
         gl_FragColor=vec4(c*1.12,al);
         #else
         if(s>2.5&&s<3.5&&length(q)>1.)discard;gl_FragColor=vec4(c*1.12,1.);
