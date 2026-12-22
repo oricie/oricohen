@@ -77,10 +77,14 @@ export class Sticks{constructor(){this.A=[];this.B=[];this.C=[];}
   get n(){return this.A.length/4;}
   build(scene,o={}){const n=this.n;if(!n)return null;const A=new T.InstancedBufferAttribute(new Float32Array(this.A),4),B=new T.InstancedBufferAttribute(new Float32Array(this.B),4),C=new T.InstancedBufferAttribute(new Uint8Array(this.C),4,true);
     const box=new T.Box3();for(let i=0;i<n;i++){box.expandByPoint(_a.set(this.A[i*4],this.A[i*4+1],this.A[i*4+2]));box.expandByPoint(_a.set(this.B[i*4],this.B[i*4+1],this.B[i*4+2]));}
-    const mk=(P,N,I,mat)=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N),3));g.setIndex(I);g.setAttribute('iA',A);g.setAttribute('iB',B);g.setAttribute('iC',C);g.instanceCount=n;g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mat);m.matrixAutoUpdate=false;scene.add(m);return m;};
+    const mk=(P,N,I,mat,A,B,C,n,box)=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N),3));g.setIndex(I);g.setAttribute('iA',A);g.setAttribute('iB',B);g.setAttribute('iC',C);g.instanceCount=n;g.boundingBox=box;g.boundingSphere=box.getBoundingSphere(new T.Sphere());const m=new T.Mesh(g,mat);m.matrixAutoUpdate=false;scene.add(m);return m;};
     const P=[],N=[],I=[];[[0,1],[1,0],[0,-1],[-1,0]].forEach((d,i)=>{const t=[d[1],-d[0]];for(const [u,v] of [[0,-1],[0,1],[1,1],[1,-1]]){P.push(u,d[0]*.5+t[0]*v*.5,d[1]*.5+t[1]*v*.5);N.push(0,d[0],d[1]);}const b=i*4;I.push(b,b+2,b+1,b,b+3,b+2);});
-    const k=o.tower?1:0,near=mk(P,N,I,matN[k]||(matN[k]=stickMat(false,k))),far=mk([0,-.5,0,0,.5,0,1,.5,0,1,-.5,0],[0,0,1,0,0,1,0,0,1,0,0,1],[0,1,2,0,2,3],matF[k]||(matF[k]=stickMat(true,k)));far.renderOrder=3;near.name='bars';far.name='threads';
-    this.A=this.B=this.C=null;return{near,far,box,reach:o.reach||500};}
+    const k=o.tower?1:0,far=mk([0,-.5,0,0,.5,0,1,.5,0,1,-.5,0],[0,0,1,0,0,1,0,0,1,0,0,1],[0,1,2,0,2,3],matF[k]||(matF[k]=stickMat(true,k)),A,B,C,n,box);far.renderOrder=3;far.name='threads';
+    // the thick version only near the camera: one draw per map cell
+    const cs=new Map(),cz=o.cell||1e9;for(let i=0;i<n;i++){const q=Math.floor((this.A[i*4]+2400)/cz)+'_'+Math.floor((this.A[i*4+2]+2400)/cz);(cs.get(q)||cs.set(q,[]).get(q)).push(i);}
+    const out=[];for(const l of cs.values()){const a=new Float32Array(l.length*4),b=new Float32Array(l.length*4),c=new Uint8Array(l.length*4),bx=new T.Box3();l.forEach((i,j)=>{for(let u=0;u<4;u++){a[j*4+u]=this.A[i*4+u];b[j*4+u]=this.B[i*4+u];c[j*4+u]=this.C[i*4+u];}bx.expandByPoint(_a.set(a[j*4],a[j*4+1],a[j*4+2]));bx.expandByPoint(_a.set(b[j*4],b[j*4+1],b[j*4+2]));});
+      const near=mk(P,N,I,matN[k]||(matN[k]=stickMat(false,k)),new T.InstancedBufferAttribute(a,4),new T.InstancedBufferAttribute(b,4),new T.InstancedBufferAttribute(c,4,true),l.length,bx);near.name='bars';out.push({near,far,box:bx,reach:o.reach||500});}
+    this.A=this.B=this.C=null;return out;}
 }
 const _a=new T.Vector3(),matN=[],matF=[];
 // the tower's own floodlight (sodium, from below and from inside) is worked out in the shader from the height: bright at the foot of each stage, thinning upwards, dark right over the decks
