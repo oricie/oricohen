@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>TOKIO NEON — HELI RESCUE</title>
+<title>One Night in Tokyo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -57,14 +57,18 @@
   /* shared micro-label: the "SYS: ONLINE" voice used for every field name */
   .lbl { font-size:var(--t-label); letter-spacing:.14em; color:var(--ui-dim); text-transform:uppercase; }
 
-  #msg { top:34%; left:50%; transform:translate(-50%,-50%); font-size:calc(26px * var(--hs)); font-weight:bold; text-align:center; display:none;
-    color:var(--ui-hi); text-shadow:0 0 14px var(--ui); width:90%; letter-spacing:.16em; }
+  #msg { top:21%; left:50%; transform:translate(-50%,-50%); font-size:calc(19px * var(--hs)); font-weight:700; text-align:center; display:none;
+    color:var(--ui-hi); width:80%; letter-spacing:.1em; }
   /* Bottom command stack: radio line above the command box, in one column. Widths are
      capped so 210px stays clear each side — TSD on the left, control cluster on the right. */
-  #cmdStack { bottom:104px; left:50%; transform:translateX(-50%);
+  #cmdStack { bottom:calc(26px * var(--hs)); left:50%; transform:translateX(-50%);
     width:min(560px, calc(100vw - 420px)); display:flex; flex-direction:column; align-items:center; gap:var(--s2); }
-  #radioSub { max-width:100%; text-align:center; font-size:var(--t-body);
-    color:var(--ui-warn); text-shadow:0 0 6px #000; opacity:0; transition:opacity .4s; letter-spacing:.06em; }
+  /* radio: whoever is talking, face first. One line at a time, never over another one */
+  #radioSub { max-width:100%; display:flex; align-items:center; gap:10px; font-size:calc(15px * var(--hs)); line-height:1.3;
+    color:var(--ui-hi); text-shadow:0 1px 3px #000, 0 0 8px rgba(0,0,0,.8); opacity:0; transition:opacity .25s; letter-spacing:.02em; }
+  #radioSub img { flex:none; width:calc(38px * var(--hs)); height:calc(38px * var(--hs)); border:1px solid var(--ui-line); }
+  #radioSub b { color:var(--ui-warn); font-weight:700; margin-right:.5em; }
+  body.on-foot #cmdStack { display:none; }
   #taskPanel { max-width:100%; text-align:center;
     font-size:var(--t-body); line-height:1.55; letter-spacing:.08em; color:var(--ui-hi); padding:var(--s2) var(--s4); }
   #taskPanel:empty { display:none; }            /* no empty bordered box while a dialogue is up */
@@ -100,7 +104,7 @@
   #actPrompt { left:50%; top:60%; transform:translate(-50%,-50%); display:none; align-items:center;
     gap:calc(10px * var(--hs)); padding:calc(6px * var(--hs)) calc(14px * var(--hs)) calc(6px * var(--hs)) calc(8px * var(--hs)); white-space:nowrap;
     background:rgba(1,12,18,.82); border:1px solid var(--ui-line); box-shadow:0 0 24px rgba(0,0,0,.6); }
-  #actPrompt.on { display:flex; animation:actIn .25s ease-out; }
+  #actPrompt.on { display:flex; animation:actIn .25s ease-out; pointer-events:auto; cursor:pointer; }   /* a tap does what the key does */
   #actPrompt .key { font-size:calc(17px * var(--hs)); font-weight:700; color:#001218; background:var(--ui);
     min-width:calc(28px * var(--hs)); text-align:center; padding:calc(1px * var(--hs)) calc(7px * var(--hs));
     border-radius:4px; box-shadow:0 3px 0 #8a8476, 0 0 14px rgba(241,237,226,.5); }
@@ -111,8 +115,8 @@
   #actPrompt.warn { border-color:var(--ui-warn); }
   #actPrompt.warn .s { color:var(--ui-warn); }
   @keyframes actIn { from { transform:translate(-50%,-30%) scale(1.06); } to { transform:translate(-50%,-50%) scale(1); } }
-  body.on-foot #actPrompt { top:63%; }
-  body.on-foot #taskPanel { display:none; }      /* the action prompt says it, bigger */
+  body.on-foot #actPrompt { top:auto; bottom:calc(14px * var(--hs)); }   /* under the view, never across the person you are talking to */
+  #taskPanel { display:none !important; }        /* the objective line and the action prompt say it once */
   /* MISSION STEPS — the whole loop for the current lead, so "what next" is always answered */
   #steps { left:var(--s3); top:110px; display:none; width:calc(var(--hcol) * var(--hs));
     padding:calc(6px * var(--hs)) calc(10px * var(--hs)) calc(7px * var(--hs)); }
@@ -127,8 +131,7 @@
   #steps .r.cur i { color:var(--ui); }
   #steps .r span { overflow:hidden; text-overflow:ellipsis; }
   #steps .r em { font-style:normal; color:var(--ui-warn); margin-left:auto; padding-left:6px; font-weight:600; }
-  /* desktop: the STEPS panel and action prompt carry the objective; the bottom box would repeat it */
-  @media (min-width:621px) and (min-height:521px) { body:not(.on-foot) #taskPanel { display:none; } }
+
   #help { bottom:var(--s2); left:50%; transform:translateX(-50%); font-size:var(--t-label); letter-spacing:.06em;
     color:var(--ui-dim); opacity:.8; text-align:center; width:calc(100vw - 2 * (215px * var(--hs) + 30px)); transition:opacity 1.2s; text-shadow:0 0 4px #000; }
   /* TSD — the scanner. Title bar sits flush on top of the map, one continuous frame. */
@@ -184,6 +187,7 @@
   body.on-foot #fireBtn, body.on-foot #camBtn, body.on-foot #wpnBtn,
   body.on-foot #stopBtn, body.on-foot #tacwrap { display:none; }
   body.cockpit #tacwrap { display:none; }          /* the TSD is on the left MFD in the cockpit */
+  body:not(.touch) .tbtn { display:none !important; }   /* a keyboard needs no thumb buttons: they appear on the first touch */
   #talkBtn { right:var(--col); bottom:var(--floor); }
   #exitBtn { right:var(--edge); bottom:var(--floor); }
   @keyframes fireRing { to { transform:rotate(360deg); } }
@@ -199,10 +203,9 @@
     #stopBtn { right:calc(var(--col) + var(--btn-pitch)); bottom:var(--floor); }
     #camBtn  { right:calc(var(--col) + var(--btn-pitch) * 2); bottom:var(--floor); }
     #tacwrap { transform:scale(.66); transform-origin:bottom left; bottom:6px; left:6px; }
-    #cmdStack { bottom:132px; width:min(340px,74vw); gap:var(--s1); }   /* clears the scaled TSD */
-    #taskPanel { font-size:var(--t-micro); padding:6px 10px; }
-    #radioSub { font-size:var(--t-micro); }
-    #dialog { bottom:132px; width:min(440px,92vw); padding:9px 12px 8px; }
+    #cmdStack { bottom:92px; width:min(330px,60vw); gap:var(--s1); }
+    #radioSub { font-size:12px; } #radioSub img { width:28px; height:28px; }
+    #dialog { bottom:62px; width:min(480px,62vw); padding:9px 12px 8px; }
     /* Compact has no room for a full dossier beside the command stack and the fire
        button, so it degrades to a narrow avatar strip: face, callsign, status. The
        lead text and perk line are dropped — they are still read out over the radio. */
@@ -222,10 +225,10 @@
      SECRET marked top and bottom, numbered paragraphs, DA photos clipped to the file, a red MIA
      rubber stamp, a signature block. It sits on a manila folder whose tab carries the title. */
   #brief { position:absolute; inset:0; z-index:60; display:flex; align-items:center; justify-content:flex-start; overflow:auto;
-    padding:34px 16px 24px 3vw; color:#1d1b17; font-family:var(--tw); pointer-events:auto;
+    padding:32px 16px 8px 3vw; color:#1d1b17; font-family:var(--tw); pointer-events:auto;
     background:linear-gradient(90deg, rgba(2,6,9,.78) 0%, rgba(2,6,9,.45) 40%, rgba(2,6,9,0) 64%); }
   #brief, #brief * { touch-action:pan-y; }
-  .bf-folder { position:relative; width:min(600px,100%); margin:auto 0; background:#c9a86a; padding:10px 10px 12px; border-radius:2px 6px 6px 6px;
+  .bf-folder { position:relative; width:min(620px,100%); margin:auto 0; background:#c9a86a; padding:8px 10px 9px; border-radius:2px 6px 6px 6px;
     box-shadow:0 30px 80px rgba(0,0,0,.65), inset 0 0 0 1px rgba(90,60,20,.35); }
   .bf-tab { position:absolute; left:0; top:-26px; height:28px; padding:0 18px 0 12px; background:#c9a86a; border-radius:6px 10px 0 0;
     display:flex; align-items:center; box-shadow:inset 0 1px 0 rgba(255,255,255,.25); }
@@ -252,14 +255,15 @@
   .bf-step { margin:1px 0; padding-left:1.6em; text-indent:-1.6em; }
   .bf-step i { font-style:normal; }
   #brief kbd { font:700 12px/1 var(--tw); color:#1d1b17; border:1px solid #1d1b17; border-radius:2px; padding:1px 4px; background:rgba(255,255,255,.4); }
-  .bf-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:8px 0 0; max-width:460px; }
+  .bf-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin:8px 0 0; }
   .bf-card { position:relative; text-align:left; font-size:11px; line-height:1.25; min-width:0; }
+  .bf-card .ph { width:min(72px,100%); }
   .bf-card img { display:block; width:100%; aspect-ratio:1; background:#fff; padding:3px 3px 3px; box-shadow:0 1px 3px rgba(0,0,0,.35);
     transform:rotate(var(--rt,-1deg)); margin-bottom:5px; }
   .bf-card::before { content:''; position:absolute; left:12px; top:-6px; width:7px; height:22px; border:1.5px solid #8a8e94; border-radius:4px;
     transform:rotate(8deg); z-index:2; }   /* paper clip */
-  .bf-card b { display:block; font-size:12px; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bf-card span, .bf-card em { display:block; font-style:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bf-card b { display:block; font-size:11.5px; letter-spacing:-.02em; white-space:nowrap; }   /* names are never cut: they are who you came for */
+  .bf-card span, .bf-card em { display:block; font-style:normal; white-space:nowrap; }
   .bf-card .ph { position:relative; }
   .bf-card u { position:absolute; right:-4px; bottom:8px; transform:rotate(-14deg); text-decoration:none; z-index:3;
     font:900 12px/1 Arial,sans-serif; letter-spacing:.12em; color:#c81e2a; border:2.5px solid #c81e2a; padding:3px 5px 2px; border-radius:3px;
@@ -288,13 +292,19 @@
   #ovBoard div em { font-style:normal; margin-left:auto; }
   #ovBoard .none { color:#6a6458; }
   .bf-foot { font-size:10.5px; color:#6a6458; margin-top:4px; }
-  @media (max-height:780px) and (min-width:721px) { .bf-dept small, .bf-foot { display:none; } .bf-sheet { font-size:12px; line-height:1.3; } .bf-cards { max-width:400px; } }
+  @media (max-height:780px) and (min-width:721px) { .bf-dept small, .bf-foot { display:none; } .bf-sheet { font-size:12px; line-height:1.28; padding:12px 24px 8px; } .bf-card .ph { width:62px; } }
+  @media (max-height:660px) and (min-width:721px) { .bf-dept, .bf-classif.bot { display:none; } .bf-sheet { font-size:11.2px; line-height:1.22; padding:9px 20px 7px; } .bf-ref { margin:0 0 3px; }
+    .bf-title { font-size:21px; margin-top:4px; } .bf-title small { font-size:10px; margin-bottom:2px; } .bf-hanko { width:42px; height:42px; font-size:13px; } .bf-p { margin-top:4px; }
+    .bf-card { font-size:10px; line-height:1.15; } .bf-card .ph { width:50px; } .bf-card img { margin-bottom:3px; } .bf-card u { font-size:10px; padding:2px 3px 1px; border-width:2px; }
+    .bf-sig i { font-size:17px; } .bf-launch { padding-top:5px; margin-top:4px; } #startBtn span { padding:8px 22px 7px; font-size:17px; } .bf-call input { font-size:16px; padding:2px; } }
+  /* phones: the memo scrolls, the launch line stays under your thumb */
+  @media (max-height:520px), (max-width:720px) { .bf-launch { position:sticky; bottom:0; z-index:5; background:#f1ecdc; padding-bottom:6px; } #ovBoard { display:none; } }
   @media (max-width:720px) {
     #brief { padding:34px 8px 16px; }
     .bf-sheet { padding:14px 16px 12px; font-size:12.5px; }
     .bf-hanko { width:42px; height:42px; font-size:13px; }
     .bf-dept small { font-size:10.5px; } .bf-memo { padding-left:0; text-indent:0; }
-    .bf-card { font-size:9.5px; } .bf-card b { font-size:10px; } .bf-card em { display:none; }
+    .bf-card { font-size:9px; } .bf-card b { font-size:9px; letter-spacing:-.05em; } .bf-card em { display:none; }
     .bf-card u { font-size:11px; padding:2px 3px; }
     .bf-keys { display:none; } .bf-sig i { font-size:20px; }
     .bf-call input { width:140px; } #startBtn span { padding:10px 18px 9px; font-size:16px; }
@@ -335,6 +345,13 @@
   .md-crew img { width:46px; height:46px; background:#fff; padding:2px; box-shadow:0 1px 2px rgba(0,0,0,.35); }
   .md-crew i { font-style:normal; color:#1f6a35; font-size:9px; letter-spacing:.1em; }
   .md-stats { font:400 13px var(--tw); color:#4a463c; margin-bottom:12px; } .md-stats b { color:#1d1b17; }
+  .md-note { font:italic 25px/1.1 "Brush Script MT","Segoe Script","Bradley Hand",cursive; color:#1e2a5a; transform:rotate(-2deg); margin:10px 0 8px; }
+  @media (max-height:760px) { .md-card { padding:12px 24px 12px; } #mdCross { width:96px; height:120px; margin:6px auto 0; } .md-cite { font-size:13px; line-height:1.45; } .md-name { margin-bottom:6px; } .md-crew { margin:8px 0 4px; } .md-stats { margin-bottom:8px; } }
+  /* ---- SHOT DOWN: a short black, then straight back in ---- */
+  #downed { position:absolute; inset:0; z-index:50; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
+    background:#000; opacity:0; pointer-events:none; transition:opacity .5s; font-family:var(--f); color:var(--ui); }
+  #downed.on { opacity:1; }
+  #downed b { font-size:26px; letter-spacing:.1em; } #downed span { font-size:16px; color:var(--ui-warn); }
   #mdClose { pointer-events:auto; cursor:pointer; border:2px solid #1d1b17; background:transparent; color:#1d1b17; font:700 15px var(--tw); letter-spacing:.2em; padding:9px 30px; }
   /* ---- NEON TITLE WORDMARK ---- */
   .logo { display:flex; flex-direction:column; align-items:center; gap:4px; line-height:.9; }
@@ -356,7 +373,7 @@
 
 <div class="hud" id="msg"></div>
 <div class="hud" id="cmdStack">
-  <div id="radioSub">RADIO</div>
+  <div id="radioSub"></div>
   <div class="panel" id="taskPanel">STANDBY</div>
 </div>
 <div class="hud panel" id="intelLog"></div>
@@ -364,7 +381,7 @@
 <div class="hud panel" id="steps"></div>
 <div class="hud" id="objLine"></div>
 <div class="hud panel" id="dialog"><div id="dlgWho"></div><div id="dlgTxt"></div><div id="dlgHint">▼ press F to continue</div></div>
-<div class="hud" id="help">STEER WASD / ARROWS · FIRE SPACE · WEAPON 1-4 · C COCKPIT · X HOVER · E ENTER VENUE ON THE PAD · F TALK</div>
+<div class="hud" id="help">STEER WASD / ARROWS · FIRE SPACE · WEAPON 1-4 · C COCKPIT · X HOVER · M SOUND</div>
 
 <div class="hud" id="tacwrap">
   <div id="tacTitle">TSD · TOKYO 東京</div>
@@ -1059,279 +1076,169 @@ function updateTOD(dt,now){
 }
 
 // ---------- AUDIO ----------
+// Everything is synthesised here, in four buses under one master: beds (rotor, turbines, wind, city), sfx, radio,
+// music. A compressor on the master lets a rocket be loud next to a rotor without clipping. M cycles
+// sound / no music / silent, and the choice is remembered.
 let AC=null;
-let rotorGainNode=null; // exposed ref to the rotor bed's gain so a transmission can duck it, then restore
-let radioSpeaking=false; // throttle flag: only one command line audible at a time, never overlapping
-let radioHissSrc=null,radioHissGain=null; // active under-voice static bed nodes, torn down when the line ends
-// Tiny high-passed noise tick that mimics a PTT mic key/un-key ("kss") — bookends the squelch beeps.
-function radioMicKey(){
-  if(!AC)return;
-  try{
-    const t=AC.currentTime,dur=0.035;
-    const len=Math.max(1,Math.floor(dur*AC.sampleRate)),buf=AC.createBuffer(1,len,AC.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);
-    const s=AC.createBufferSource();s.buffer=buf;
-    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=2600;
-    const g=AC.createGain();g.gain.setValueAtTime(0.045,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    s.connect(hp);hp.connect(g);g.connect(AC.destination);s.start(t);
-  }catch(e){}
-}
-// Squelch bookend: bandpass noise chirp + a rising (open) or falling (close) beep — reuses the same
-// WebAudio synth style as the rest of the sfx, no new assets. This is the part that actually reads as
-// "radio" since speechSynthesis output can't be routed through the WebAudio graph for filtering.
-function radioSquelch(open){
-  if(!AC)return;
-  try{
-    const t=AC.currentTime,dur=0.09;
-    const len=Math.max(1,Math.floor(dur*AC.sampleRate)),buf=AC.createBuffer(1,len,AC.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);
-    const s=AC.createBufferSource();s.buffer=buf;
-    const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=3;
-    const g=AC.createGain();g.gain.setValueAtTime(0.05,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-    s.connect(bp);bp.connect(g);g.connect(AC.destination);s.start(t);
-    const click=AC.createOscillator();click.type='square';
-    if(open){click.frequency.setValueAtTime(900,t);click.frequency.exponentialRampToValueAtTime(1700,t+0.05);}
-    else{click.frequency.setValueAtTime(1700,t);click.frequency.exponentialRampToValueAtTime(650,t+0.05);}
-    const cg=AC.createGain();cg.gain.setValueAtTime(0.03,t);cg.gain.exponentialRampToValueAtTime(0.001,t+0.06);
-    click.connect(cg);cg.connect(AC.destination);click.start(t);click.stop(t+0.07);
-  }catch(e){}
-}
-// Low static/hiss bed that sits under the voice for the duration of the transmission — bandpass-filtered
-// noise, looped, at low volume. Started when the channel opens, faded out and stopped when it closes.
-function startRadioHiss(){
-  if(!AC)return;
-  try{
-    const t=AC.currentTime,len=2*AC.sampleRate;
-    const buf=AC.createBuffer(1,len,AC.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1);
-    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=300;
-    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3000;
-    const g=AC.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.026,t+0.06);
-    src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(AC.destination);
-    src.start(t);
-    radioHissSrc=src;radioHissGain=g;
-  }catch(e){radioHissSrc=null;radioHissGain=null;}
-}
-function stopRadioHiss(){
-  if(!AC||!radioHissGain){radioHissSrc=null;radioHissGain=null;return;}
-  try{
-    const t=AC.currentTime;
-    radioHissGain.gain.cancelScheduledValues(t);
-    radioHissGain.gain.setValueAtTime(radioHissGain.gain.value,t);
-    radioHissGain.gain.linearRampToValueAtTime(0,t+0.1);
-    const src=radioHissSrc;
-    setTimeout(()=>{try{src.stop();}catch(e){}},180);
-  }catch(e){}
-  radioHissSrc=null;radioHissGain=null;
-}
-// Nudges the rotor/engine bed's volume down while a transmission plays, restores it after — a small
-// touch that makes the radio voice feel like it's cutting over the cockpit noise, like real comms.
-function duckRotor(down){
-  if(!AC||!rotorGainNode)return;
-  try{
-    const t=AC.currentTime;
-    rotorGainNode.gain.cancelScheduledValues(t);
-    rotorGainNode.gain.setValueAtTime(rotorGainNode.gain.value,t);
-    rotorGainNode.gain.linearRampToValueAtTime(down?0.045:0.10,t+0.15);
-  }catch(e){}
-}
-// Speaks a COMMAND: line over Web Speech, wrapped in a full radio FX chain: mic-key -> open squelch ->
-// low static bed under the voice -> close squelch -> mic-key, with the rotor bed ducked underneath.
-// Gated behind the same user-gesture audio unlock as the rest of the sfx (requires AC to exist);
-// throttled so lines never overlap. If speechSynthesis is unavailable/blocked, the FX chain still
-// plays (with the on-screen subtitle) so it reads as a transmission even with no voice.
-window.VOICE_ON=false; // spoken radio voice muted by default (toggle to re-enable the TTS later)
-function speakRadio(text){
-  if(!AC)return; // no gesture-unlocked audio yet — stay silent, consistent with the rest of the sfx gating
-  if(radioSpeaking)return; // throttle: don't stack/overlap command lines
-  try{
-    radioSpeaking=true;
-    duckRotor(true);
-    radioMicKey();
-    radioSquelch(true);
-    startRadioHiss();
-    const clean=String(text).replace(/^COMMAND:\s*/i,'');
-    const finish=()=>{
-      if(!radioSpeaking)return; // already wrapped up (avoid double-firing the close FX)
-      radioSpeaking=false;
-      stopRadioHiss();
-      radioSquelch(false);
-      radioMicKey();
-      duckRotor(false);
-    };
-    // VOICE_ON gates the spoken TTS. Muted by default (the synth voice reads as annoying); the
-    // squelch + hiss FX and the on-screen subtitle still play, so transmissions stay in-world.
-    const hasSpeech=window.VOICE_ON&&typeof window.speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
-    if(!hasSpeech){
-      // fail-safe: no TTS available — the squelch+hiss FX plus the on-screen subtitle still sell it
-      setTimeout(finish,900+Math.min(1800,clean.length*45));
-      return;
-    }
-    setTimeout(()=>{
-      try{
-        const u=new SpeechSynthesisUtterance(clean);
-        u.rate=0.92;u.pitch=0.7;u.volume=0.85; // lowered rate/pitch = gruff, rougher radio-operator tone
-        try{
-          const voices=window.speechSynthesis.getVoices();
-          const v=(voices||[]).find(x=>/en/i.test(x.lang)&&/male/i.test(x.name))
-                ||(voices||[]).find(x=>/en/i.test(x.lang)&&/(david|fred|daniel|alex|google uk english male|man)/i.test(x.name))
-                ||(voices||[]).find(x=>/en/i.test(x.lang));
-          if(v)u.voice=v;
-        }catch(e){}
-        u.onend=finish;u.onerror=finish;
-        window.speechSynthesis.speak(u);
-        // belt-and-suspenders: if the browser never fires onend/onerror, don't stay throttled/ducked forever
-        setTimeout(()=>{if(radioSpeaking)finish();},9000);
-      }catch(e){finish();}
-    },160); // let the mic-key + open squelch clear before the voice starts
-  }catch(e){radioSpeaking=false;stopRadioHiss();duckRotor(false);}
-}
+const AU={mode:0,bus:{}};
+try{AU.mode=+(localStorage.getItem('onit-sound')||0)%3;}catch(e){}
+let radioSpeaking=false;
+const _nz=()=>AU.noise;
+function _env(g,t,a,v,d){g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d);}
+// one shot of filtered noise: the building block of every gun, blast and drum
+function _noise(o){if(!AC)return;const t=o.t||AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=AU.noise;s.loop=true;s.playbackRate.value=o.rate||1;f.type=o.type||'lowpass';f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);f.Q.value=o.q||0.7;
+  _env(g,t,o.a||0.002,o.v,o.d);s.connect(f);f.connect(g);g.connect(o.out||AU.bus.sfx);s.start(t,Math.random()*1.5);s.stop(t+(o.a||0.002)+o.d+0.03);}
+function _tone(o){if(!AC)return;const t=o.t||AC.currentTime,s=AC.createOscillator(),g=AC.createGain();
+  s.type=o.type||'sine';s.frequency.setValueAtTime(o.f,t);if(o.f2)s.frequency.exponentialRampToValueAtTime(o.f2,t+(o.fd||o.d));if(o.det)s.detune.value=o.det;
+  _env(g,t,o.a||0.003,o.v,o.d);let n=s;if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(o.lp,t);if(o.lp2)f.frequency.exponentialRampToValueAtTime(o.lp2,t+o.d);n.connect(f);n=f;}
+  n.connect(g);g.connect(o.out||AU.bus.sfx);s.start(t);s.stop(t+(o.a||0.003)+o.d+0.03);}
+const _far=d=>1/(1+Math.pow((d||0)/90,1.6));            // loudness with distance
+function applySound(){if(!AC)return;const t=AC.currentTime;AU.master.gain.setTargetAtTime(AU.mode===2?0:0.9,t,0.05);AU.bus.music.gain.setTargetAtTime(AU.mode===0?0.5:0,t,0.1);}
+function cycleSound(){AU.mode=(AU.mode+1)%3;try{localStorage.setItem('onit-sound',AU.mode);}catch(e){}applySound();soundLabel();}
+const sndBtn=document.createElement('div');sndBtn.id='sndBtn';document.body.appendChild(sndBtn);
+sndBtn.style.cssText='position:absolute;right:14px;top:calc(40px * var(--hs));z-index:61;font:600 11px/1 var(--f);letter-spacing:.08em;color:var(--ui);opacity:.55;text-shadow:0 1px 3px #000;cursor:pointer;padding:6px 0 6px 12px;user-select:none;';
+function soundLabel(){sndBtn.textContent=['SOUND ON','MUSIC OFF','SOUND OFF'][AU.mode]+(document.body.classList.contains('touch')?'':'  M');}
+soundLabel();
+sndBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();startAudio();cycleSound();});
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!(e.target&&e.target.tagName==='INPUT'))cycleSound();});
+document.addEventListener('visibilitychange',()=>{if(!AC)return;try{document.hidden?AC.suspend():AC.resume();}catch(e){}});
 function startAudio(){
-  if(AC)return;
+  if(AC){if(AC.state==='suspended'&&!document.hidden)try{AC.resume();}catch(e){}return;}
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    const len=2*AC.sampleRate,buf=AC.createBuffer(1,len,AC.sampleRate);
-    const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
-    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
-    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=130;
-    const rotorGain=AC.createGain();rotorGain.gain.value=0.10;
-    rotorGainNode=rotorGain; // expose so radio transmissions can duck/restore the rotor bed
-    const lfo=AC.createOscillator();lfo.frequency.value=12.5;
-    const lfoG=AC.createGain();lfoG.gain.value=0.07;
-    lfo.connect(lfoG);lfoG.connect(rotorGain.gain);
-    src.connect(lp);lp.connect(rotorGain);rotorGain.connect(AC.destination);
-    src.start();lfo.start();
-    function radioBurst(){
-      if(!AC)return;
-      const dur=0.35+Math.random()*0.45;
-      const rlen=Math.floor(dur*AC.sampleRate),rbuf=AC.createBuffer(1,rlen,AC.sampleRate);
-      const rd=rbuf.getChannelData(0);
-      for(let i=0;i<rlen;i++)rd[i]=(Math.random()*2-1);
-      const rs=AC.createBufferSource();rs.buffer=rbuf;
-      const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1300+Math.random()*900;bp.Q.value=2.4;
-      const rg=AC.createGain();
-      rg.gain.setValueAtTime(0,AC.currentTime);
-      rg.gain.linearRampToValueAtTime(0.07,AC.currentTime+0.015);
-      rg.gain.setValueAtTime(0.07,AC.currentTime+dur-0.04);
-      rg.gain.linearRampToValueAtTime(0,AC.currentTime+dur);
-      rs.connect(bp);bp.connect(rg);rg.connect(AC.destination);
-      rs.start();
-      const click=AC.createOscillator();click.type='square';click.frequency.value=1800;
-      const cg=AC.createGain();cg.gain.setValueAtTime(0.03,AC.currentTime+dur);cg.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+dur+0.04);
-      click.connect(cg);cg.connect(AC.destination);click.start(AC.currentTime+dur);click.stop(AC.currentTime+dur+0.05);
-      const lines=['COMMAND: SYNDICATE GUNSHIPS INBOUND, STAY SHARP','COMMAND: WORK THE SHOPS — THE LOCALS KNOW WHERE YOUR CREW IS','COMMAND: BLACK DRAGON JAMMING OUR RADIO, WATCH THE SKIES','COMMAND: GOOD HUNTING OUT THERE, PILOT','COMMAND: NAVY SHIP IS HOLDING STATION IN THE BAY','COMMAND: FIVE OF OURS ARE DOWN THERE — BRING THEM ALL HOME'];
-      const sub=document.getElementById('radioSub');
-      if(sub){
-        const line=lines[Math.floor(Math.random()*lines.length)];
-        sub.textContent=line;
-        sub.style.opacity=1;
-        clearTimeout(window.__subTimeout);
-        window.__subTimeout=setTimeout(()=>{sub.style.opacity=0;},3200);
-        speakRadio(line);
-      }
-    }
-    function scheduleRadio(){
-      if(!AC)return;
-      radioBurst();
-      setTimeout(scheduleRadio,8000+Math.random()*10000);
-    }
-    setTimeout(scheduleRadio,3000);
+    const sr=AC.sampleRate,nb=AU.noise=AC.createBuffer(1,2*sr,sr),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=5;comp.attack.value=0.004;comp.release.value=0.18;
+    AU.master=AC.createGain();AU.master.gain.value=0;AU.master.connect(comp);comp.connect(AC.destination);
+    AU.muf=AC.createBiquadFilter();AU.muf.type='lowpass';AU.muf.frequency.value=9000;AU.muf.connect(AU.master);          // the outside world, muffled in the cockpit and indoors
+    ['beds','sfx','radio','music'].forEach(n=>{const g=AU.bus[n]=AC.createGain();g.gain.value=1;g.connect(n==='beds'?AU.muf:AU.master);});
+    // ROTOR: one second of blade slap rendered to a loop. Four blades at 289 rpm pass 19 times a second; every
+    // fourth is a touch heavier (one blade always tracks a little off), which is what makes it walk instead of buzz.
+    {const b=AC.createBuffer(1,sr,sr),d=b.getChannelData(0);let l=0,l2=0;
+     for(let i=0;i<sr;i++){const p=i/sr*20,k=p%1,n=Math.floor(p)%4;l+=(Math.random()*2-1-l)*0.045;l2+=(Math.random()*2-1-l2)*0.25;
+       d[i]=(l*3.2+l2*0.35)*(0.25+Math.exp(-k*5.5)*(n?1:1.35))+Math.sin(k*2.6*Math.PI*2)*Math.exp(-k*6)*0.34;}
+     const s=AU.rotSrc=AC.createBufferSource();s.buffer=b;s.loop=true;AU.rotor=AC.createGain();AU.rotor.gain.value=0;s.connect(AU.rotor);AU.rotor.connect(AU.bus.beds);s.start();}
+    {AU.turb=AC.createGain();AU.turb.gain.value=0;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1900;f.Q.value=1.2;f.connect(AU.turb);AU.turb.connect(AU.bus.beds);
+     AU.tw=[1480,1493,2230].map(fr=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start();return [o,fr];});}
+    const bed=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=nb;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AU.bus.beds);s.start(0,Math.random());return {g,f:fl};};
+    AU.wind=bed('bandpass',650,0.6);AU.city=bed('lowpass',210,0.4);
+    setInterval(audioTick,60);applySound();
   }catch(e){}
 }
-function sfx(dur,vol,fLow,fHigh){
-  if(!AC)return;
-  const len=Math.floor(dur*AC.sampleRate),buf=AC.createBuffer(1,len,AC.sampleRate);
-  const d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-  const s=AC.createBufferSource();s.buffer=buf;
-  const f=AC.createBiquadFilter();f.type=fHigh?'highpass':'lowpass';f.frequency.value=fHigh||fLow;
-  const g=AC.createGain();g.gain.value=vol;
-  s.connect(f);f.connect(g);g.connect(AC.destination);s.start();
+// the beds follow what the aircraft is doing, and the music follows what the night is doing
+let _cityEv=0;
+function audioTick(){
+  if(!AC||AC.state!=='running')return;
+  const t=AC.currentTime,menu=!started||gameOver,inside=interiorMode,thr=window.__throttle!==undefined?window.__throttle:1,sp=Math.min(1.3,PV.length()/35),alt=heli.position.y;
+  const set=(p,v,k)=>p.setTargetAtTime(v,t,k||0.15),dn=!!window.__down,duck=radioSpeaking?0.6:1;
+  set(AU.rotor.gain,(menu?0.05:inside?0.05:dn?0:0.2+0.05*thr)*duck);set(AU.rotSrc.playbackRate,0.95+0.05*thr+Math.min(0.05,Math.abs(roll)*0.12),0.3);
+  set(AU.turb.gain,menu||inside||dn?0:0.006+0.007*thr);AU.tw.forEach(([o,f])=>set(o.frequency,f*(0.93+0.09*thr),0.4));
+  set(AU.wind.g.gain,menu||inside?0.01:0.02+0.12*sp*sp);set(AU.wind.f.frequency,420+520*sp);
+  const cl=menu?0.35:Math.max(0,1-alt/130);set(AU.city.g.gain,(inside?0.05:0.13)*cl);
+  set(AU.muf.frequency,inside?420:cockpitMode?1500:9000,0.2);
+  if(!menu&&!inside&&t>_cityEv){_cityEv=t+7+Math.random()*12;const v=0.05*cl,o=AU.bus.beds,r=Math.random();
+    if(r<0.35)[0,0.24].forEach((d,i)=>[415,518].forEach(f=>_tone({f,t:t+d,a:0.02,d:i?0.4:0.12,v:v*0.5,type:'square',lp:900,out:o})));          // a horn, twice
+    else if(r<0.6)for(let k=0;k<6;k++)_tone({f:k%2?770:960,t:t+k*0.65,a:0.03,d:0.6,v:v*0.4,type:'triangle',out:o});                             // pee-po: a Tokyo ambulance somewhere
+    else if(r<0.8)for(let k=0;k<4;k++)_tone({f:2100,f2:1500,t:t+k*0.5,a:0.01,d:0.13,v:v*0.4,out:o});                                             // the crossing signal's cuckoo
+    else _noise({f:300,f2:180,d:4,a:1.6,v:v*1.6,out:o});}                                                                                        // a train going over
+  musicTick(t,menu,inside);
 }
-function sfxGunshot(){
-  if(!AC)return;
-  const t=AC.currentTime;
-  if(!window.__gunBuf){const clen=Math.floor(0.025*AC.sampleRate);window.__gunBuf=AC.createBuffer(1,clen,AC.sampleRate);
-    const cd=window.__gunBuf.getChannelData(0);for(let i=0;i<clen;i++)cd[i]=(Math.random()*2-1)*Math.pow(1-i/clen,1.5);}
-  const csrc=AC.createBufferSource();csrc.buffer=window.__gunBuf;
-  const chp=AC.createBiquadFilter();chp.type='highpass';chp.frequency.value=2000;
-  const cg=AC.createGain();cg.gain.value=0.16;
-  csrc.connect(chp);chp.connect(cg);cg.connect(AC.destination);csrc.start(t);
-  const osc=AC.createOscillator();osc.type='triangle';
-  osc.frequency.setValueAtTime(150,t);osc.frequency.exponentialRampToValueAtTime(55,t+0.045);
-  const og=AC.createGain();og.gain.setValueAtTime(0.2,t);og.gain.exponentialRampToValueAtTime(0.001,t+0.05);
-  osc.connect(og);og.connect(AC.destination);osc.start(t);osc.stop(t+0.06);
+// ---- MUSIC. A small sequencer, sixteen steps to the bar, in the sound of the year: electric piano and a
+// round synth bass over the IV-V-iii-vi every Japanese pop song of the eighties stood on, a gated snare
+// and a driving pulse when they come for you, next to nothing in the searchlights.
+const MU={step:0,next:0,mood:'',bar:0};
+const _mf=n=>440*Math.pow(2,(n-69)/12);
+const PROG=[[53,57,60,64],[55,59,62,65],[52,55,59,62],[57,60,64,67]],DARK=[[57,60,64],[57,60,65],[53,57,60],[52,56,59]];
+function _ep(n,t,d,v,o){const f=_mf(n);_tone({f,t,d,v,a:0.004,out:o});_tone({f:f*2.001,t,d:d*0.5,v:v*0.35,out:o});_tone({f:f*7,t,d:0.09,v:v*0.09,out:o});}
+function _bass(n,t,d,v,o,lp){_tone({f:_mf(n),t,d,v,type:'sawtooth',lp:lp||620,lp2:130,out:o});}
+function _pad(ns,t,d,v,o){ns.forEach(n=>[-7,7].forEach(c=>_tone({f:_mf(n),det:c,t,a:d*0.35,d:d*0.8,v:v/ns.length,type:'sawtooth',lp:760,out:o})));}
+function _kick(t,v,o){_tone({f:128,f2:44,fd:0.09,t,d:0.22,v,out:o});}
+function _snare(t,v,o){_noise({t,f:1500,type:'highpass',d:0.05,v:v*0.5,out:o});_noise({t:t+0.004,f:2600,d:0.17,v:v,out:o});_tone({f:210,f2:150,t,d:0.1,v:v*0.6,out:o});}
+function _hat(t,v,o){_noise({t,f:8200,type:'highpass',d:0.035,v,out:o});}
+function _koto(n,t,d,v,o){const f=_mf(n);_tone({f:f*1.012,f2:f,fd:0.05,t,a:0.002,d,v,type:'triangle',out:o});_tone({f:f*3,t,d:d*0.25,v:v*0.2,out:o});}
+function musicMood(menu,inside){
+  if(inside)return curVenue?curVenue.key:'';
+  if(menu)return 'menu';if(window.__down)return '';
+  const hot=enemies.some(e=>e.hp>0&&!e.leaving&&!e.fall&&e.m.position.distanceTo(heli.position)<260);
+  if(missionDone)return 'fly';
+  if(stage===4&&intercepting)return 'finale';if(hot)return 'fight';if(LEG.beams.length)return 'quiet';if(LEG.clock>0)return 'clock';
+  return 'fly';
 }
-function sfxRocketLaunch(big){
-  if(!AC)return;
-  const t=AC.currentTime,dur=big?0.5:0.35;
-  const len=Math.floor(dur*AC.sampleRate);
-  const buf=AC.createBuffer(1,len,AC.sampleRate);
-  const d=buf.getChannelData(0);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len*0.6);
-  const src=AC.createBufferSource();src.buffer=buf;
-  const bp=AC.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.1;
-  bp.frequency.setValueAtTime(350,t);
-  bp.frequency.exponentialRampToValueAtTime(big?1600:2200,t+dur*0.55);
-  bp.frequency.exponentialRampToValueAtTime(700,t+dur);
-  const g=AC.createGain();g.gain.setValueAtTime(big?0.28:0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  src.connect(bp);bp.connect(g);g.connect(AC.destination);src.start(t);
-  const clen=Math.floor(0.03*AC.sampleRate);
-  const cbuf=AC.createBuffer(1,clen,AC.sampleRate);
-  const cd=cbuf.getChannelData(0);for(let i=0;i<clen;i++)cd[i]=(Math.random()*2-1);
-  const csrc=AC.createBufferSource();csrc.buffer=cbuf;
-  const chp=AC.createBiquadFilter();chp.type='highpass';chp.frequency.value=2600;
-  const cg=AC.createGain();cg.gain.value=0.14;
-  csrc.connect(chp);chp.connect(cg);cg.connect(AC.destination);csrc.start(t);
+const BPM={menu:76,fly:92,fight:126,finale:134,quiet:70,clock:112,sushi:72,denki:138,laund:96,sword:52,fish:104};
+function musicTick(t,menu,inside){
+  const m=musicMood(menu,inside);
+  if(m!==MU.mood){MU.mood=m;MU.step=0;MU.bar=0;MU.next=t+0.12;}
+  if(!m||AU.mode!==0){MU.next=t+0.1;return;}
+  if(MU.next<t)MU.next=t+0.05;
+  const s16=60/BPM[m]/4;
+  while(MU.next<t+0.22){const s=MU.step%16;MU.bar=Math.floor(MU.step/16);musicStep(m,s,MU.bar,MU.next,s16);MU.step++;MU.next+=s16;}
 }
-function sfxExplosion(big){
-  if(!AC)return;
-  const t=AC.currentTime,dur=big?1.5:0.85;
-  const clen=Math.floor(0.02*AC.sampleRate);
-  const cbuf=AC.createBuffer(1,clen,AC.sampleRate);
-  const cdd=cbuf.getChannelData(0);for(let i=0;i<clen;i++)cdd[i]=(Math.random()*2-1);
-  const csrc=AC.createBufferSource();csrc.buffer=cbuf;
-  const chp=AC.createBiquadFilter();chp.type='highpass';chp.frequency.value=1400;
-  const cg=AC.createGain();cg.gain.value=big?0.42:0.3;
-  csrc.connect(chp);chp.connect(cg);cg.connect(AC.destination);csrc.start(t);
-  const blen=Math.floor(dur*AC.sampleRate);
-  const bbuf=AC.createBuffer(1,blen,AC.sampleRate);
-  const bd=bbuf.getChannelData(0);for(let i=0;i<blen;i++)bd[i]=(Math.random()*2-1);
-  const bsrc=AC.createBufferSource();bsrc.buffer=bbuf;
-  const blp=AC.createBiquadFilter();blp.type='lowpass';
-  blp.frequency.setValueAtTime(big?950:650,t);
-  blp.frequency.exponentialRampToValueAtTime(90,t+dur);
-  const bg=AC.createGain();
-  bg.gain.setValueAtTime(big?0.5:0.36,t);
-  bg.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  const delay=AC.createDelay();delay.delayTime.value=0.14;
-  const fb=AC.createGain();fb.gain.value=big?0.28:0.16;
-  const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=1200;
-  bsrc.connect(blp);blp.connect(bg);bg.connect(AC.destination);
-  bg.connect(delay);delay.connect(dlp);dlp.connect(fb);fb.connect(delay);delay.connect(AC.destination);
-  bsrc.start(t);
-  const sub=AC.createOscillator();sub.type='sine';
-  sub.frequency.setValueAtTime(big?68:88,t);
-  sub.frequency.exponentialRampToValueAtTime(28,t+dur*0.75);
-  const subg=AC.createGain();
-  subg.gain.setValueAtTime(big?0.48:0.32,t);
-  subg.gain.exponentialRampToValueAtTime(0.001,t+dur*0.75);
-  sub.connect(subg);subg.connect(AC.destination);
-  sub.start(t);sub.stop(t+dur*0.75+0.05);
-  const debrisCount=big?12:6;
-  for(let i=0;i<debrisCount;i++){
-    const dt2=t+0.09+Math.random()*dur*0.65;
-    const dlen=Math.floor(0.012*AC.sampleRate);
-    const dbuf=AC.createBuffer(1,dlen,AC.sampleRate);
-    const ddat=dbuf.getChannelData(0);
-    for(let j=0;j<dlen;j++)ddat[j]=(Math.random()*2-1);
-    const dsrc=AC.createBufferSource();dsrc.buffer=dbuf;
-    const dhp=AC.createBiquadFilter();dhp.type='highpass';dhp.frequency.value=2000+Math.random()*2200;
-    const dg=AC.createGain();dg.gain.value=0.05+Math.random()*0.07;
-    dsrc.connect(dhp);dhp.connect(dg);dg.connect(AC.destination);
-    dsrc.start(dt2);
+const LEAD=[[76,0],[74,3],[72,6],[74,8],[67,12]],LEAD2=[[72,0],[74,4],[76,6],[79,10]];
+function musicStep(m,s,bar,t,q){
+  const o=AU.bus.music,R=Math.random;
+  if(m==='menu'||m==='fly'){
+    const c=PROG[bar%4];
+    if(s===0)_pad(c,t,q*16,0.05,o);
+    if(s===0||s===6||(s===11&&bar%2))c.forEach((n,i)=>_ep(n+(i?0:12),t+i*0.012,1.3,0.05,o));
+    if(s===0||s===7||s===10)_bass(c[0]-12,t,q*3,m==='fly'?0.15:0.08,o);
+    if(m==='fly'){if(s===0||s===8||s===10)_kick(t,0.16,o);if(s===4||s===12)_snare(t,0.05,o);if(s%2===0)_hat(t,s%4===2?0.022:0.012,o);}
+    if(bar%8>=4)(bar%2?LEAD:LEAD2).forEach(([n,k])=>{if(k===s)_tone({f:_mf(n),t,a:0.03,d:q*3.4,v:0.035,type:'triangle',out:o});});
+  }else if(m==='fight'||m==='finale'){
+    const c=DARK[bar%4],r=c[0]-24,F=m==='finale';
+    _bass(s%4===2?r+12:r,t,q*0.9,0.17,o,s%4===0?1100:700);
+    if(s%4===0)_kick(t,0.28,o);if(s===4||s===12)_snare(t,0.15,o);if(s%2)_hat(t,0.025,o);
+    if(bar%4===3&&s>=12)_tone({f:190-(s-12)*22,f2:80,t,d:0.2,v:0.2,out:o});                       // toms into the turn
+    if(s===0||s===3||s===6)c.forEach(n=>_tone({f:_mf(n),t,d:0.16,v:0.045,type:'sawtooth',lp:2400,lp2:500,out:o}));
+    if(F&&s%2===0)_tone({f:_mf(c[(s/2)%3]+12+(s>8?12:0)),t,d:q*1.6,v:0.035,type:'square',lp:2600,out:o});
+  }else if(m==='quiet'){
+    if(s===0&&bar%2===0)_pad([45,52],t,q*30,0.07,o);
+    if((s===0||s===10)&&R()<0.6)_koto([69,70,76,64][Math.floor(R()*4)]+12,t,1.8,0.03,o);
+    if(s===0)_tone({f:55,t,a:0.01,d:0.5,v:0.1,out:o});if(s===2)_tone({f:52,t,a:0.01,d:0.4,v:0.07,out:o});       // a heartbeat
+  }else if(m==='clock'){
+    const r=[45,45,48,44][bar%4];_bass(s%4===3?r+12:r,t,q*0.8,s%2?0.07:0.14,o,800);
+    if(s%4===0)_hat(t,0.05,o);if(s%4===2)_tone({f:1760,t,d:0.03,v:0.02,type:'square',out:o});if(s===0||s===8)_kick(t,0.2,o);
+    if(s===0)_pad([57,60,64],t,q*14,0.05,o);
+  }else{ // a radio in the corner of each shop
+    if(m==='sushi'||m==='sword'){const S=m==='sushi'?[62,63,67,69,70,74,75]:[50,51,55,57,58,62];
+      if((s%(m==='sushi'?4:8)===0)&&R()<(m==='sushi'?0.6:0.5))_koto(S[Math.floor(R()*S.length)],t,m==='sushi'?1.6:3,0.075,o);
+      if(m==='sword'&&s===0&&bar%4===1){const n=[69,67,74][Math.floor(R()*3)];_tone({f:_mf(n)*0.97,f2:_mf(n),fd:0.3,t,a:0.35,d:2.6,v:0.035,out:o});_noise({t,f:_mf(n)*2,type:'bandpass',q:6,a:0.3,d:2.4,v:0.03,out:o});}}
+    else if(m==='denki'){const c=PROG[bar%4];if(s%2===0)_tone({f:_mf(c[(s/2)%4]+12),t,d:q*1.3,v:0.022,type:'square',lp:3000,out:o});if(s%8===0)_tone({f:_mf(c[0]-12),t,d:q*5,v:0.05,type:'square',lp:500,out:o});if(s%4===2)_hat(t,0.012,o);}
+    else if(m==='laund'){const c=PROG[(bar+2)%4];if(s===0||s===6)c.forEach(n=>_ep(n,t,0.9,0.016,o));if(s%4===0)_noise({t,f:180,a:0.12,d:0.35,v:0.07,out:AU.bus.sfx});}
+    else if(m==='fish'){if(s===0&&bar%2===0)_noise({t,f:5200,type:'highpass',a:0.4,d:1.8,v:0.008,out:AU.bus.sfx});if(R()<0.03)_noise({t,f:2600,f2:900,d:0.12,v:0.05,out:AU.bus.sfx});
+      const c=PROG[bar%4];if(s===0||s===8)_ep(c[s?2:0],t,0.7,0.02,o);}
   }
 }
+function startInteriorMusic(){startAudio();}             // the sequencer hears which shop you are in
+function stopInteriorMusic(){}
+// ---- radio: key-up click, squelch, a bed of hiss for as long as the line is on screen, squelch tail ----
+function speakRadio(text,ms){
+  if(!AC||radioSpeaking)return;radioSpeaking=true;
+  const o=AU.bus.radio,t=AC.currentTime,d=Math.min(3.2,(ms||2000)/1000-0.5);
+  _noise({f:2600,type:'highpass',d:0.035,v:0.06,out:o});_tone({f:900,f2:1700,d:0.06,v:0.03,type:'square',out:o});
+  _noise({t:t+0.05,f:1700,type:'bandpass',q:0.8,a:0.05,d,v:0.03,out:o});
+  _tone({f:1700,f2:650,t:t+d,d:0.07,v:0.028,type:'square',out:o});_noise({t:t+d,f:2200,type:'bandpass',q:2,d:0.09,v:0.06,out:o});
+  setTimeout(()=>{radioSpeaking=false;},d*1000);
+}
+// ---- the guns, each with its own body ----
+function sfx(dur,vol,fLow,fHigh){_noise({f:fHigh||fLow,type:fHigh?'highpass':'lowpass',d:dur,v:vol});}
+function sfxGunshot(){                                    // M230: a slow, heavy 30 mm: thump, crack, brass
+  _tone({f:165,f2:48,fd:0.07,d:0.1,v:0.34});_noise({f:2100,f2:500,d:0.06,v:0.3});_noise({f:4200,type:'highpass',d:0.018,v:0.16});
+  if(Math.random()<0.3)_tone({t:AC?AC.currentTime+0.06:0,f:3400+Math.random()*900,d:0.05,v:0.012});}
+function sfxRocketLaunch(big){
+  _noise({f:big?500:900,f2:big?2600:3800,type:'bandpass',q:0.8,a:0.01,d:big?0.8:0.42,v:big?0.42:0.3});_tone({f:big?90:130,f2:40,d:0.22,v:big?0.4:0.22});_noise({f:3000,type:'highpass',d:0.03,v:0.2});}
+function sfxExplosion(big,dist){if(!AC)return;const k=_far(dist||0)*(big?1:0.75),t=AC.currentTime+(dist||0)/340,d=big?1.9:1.1;      // you see it, then you hear it
+  _noise({t,f:1500,type:'highpass',d:0.03,v:0.4*k});_noise({t,f:big?1100:800,f2:70,d,v:0.75*k});_noise({t:t+0.17,f:420,f2:60,a:0.05,d:d*1.3,v:0.3*k});
+  _tone({t,f:big?76:92,f2:24,d:d*0.7,v:0.6*k});for(let i=0;i<(big?7:4);i++)_noise({t:t+0.15+Math.random()*d*0.7,f:2200+Math.random()*2000,type:'highpass',d:0.02,v:0.05*k});}
+function sfxAim(d,dist){_tone({f:620,f2:1500,d,a:0.05,v:0.03+0.03*_far(dist),type:'triangle'});}         // his radar finding you: it climbs until he fires
+function sfxEnemyGun(boat,dist){const k=_far(dist)+0.12;boat?(_tone({f:80,f2:30,d:0.5,v:0.5*k}),_noise({f:700,f2:120,d:0.5,v:0.4*k})):_noise({f:1500,f2:480,type:'bandpass',q:1.4,d:0.07,v:0.42*k});}
+function sfxFriendGun(dist){_noise({f:760,f2:260,d:0.08,v:0.24*_far(dist)});}
+function sfxHit(kill){_tone({f:kill?1300:2300+Math.random()*500,d:kill?0.18:0.035,v:0.045,type:'triangle'});}
+function sfxHullHit(big){_noise({f:big?500:1100,f2:120,d:big?0.4:0.13,v:big?0.6:0.36});_tone({f:240,f2:90,d:0.12,v:0.2,type:'triangle'});}
+function sfxWhip(){_noise({f:5200,f2:1500,type:'bandpass',q:2.5,d:0.1,v:0.16});}
+function sfxAlarm(){for(let k=0;k<4;k++)_tone({t:AC?AC.currentTime+k*0.32:0,f:440,f2:880,d:0.28,a:0.03,v:0.07,type:'sawtooth',lp:1800});}
+function sfxTick(){_tone({f:1250,d:0.05,v:0.06,type:'square',lp:2500});}
+function sfxAboard(){[67,71,74].forEach((n,i)=>_ep(n,(AC?AC.currentTime:0)+i*0.09,1.2,0.09,AU.bus.sfx));}
+function sfxHome(){[[65,69,72,76],[67,71,74,79],[72,76,79,84]].forEach((c,i)=>c.forEach(n=>_ep(n,(AC?AC.currentTime:0)+i*0.34,i===2?2.6:0.9,0.07,AU.bus.sfx)));}
 
 // ---------- TEXTURES ----------
 // surface-only randomness (cladding picks, per-building wear seeds) has its own stream, so adding
@@ -6611,6 +6518,7 @@ const keys={};
 function kd(e){keys[e.code]=true;startAudio();
   if(e.code==='Digit1')setWpn(0);if(e.code==='Digit2')setWpn(1);
   if(e.code==='Digit3')setWpn(2);if(e.code==='Digit4')setWpn(3);
+  if(e.target&&e.target.tagName==='INPUT')return;      // typing a callsign must not fly, mute or switch cameras
   if(e.code==='KeyC')cockpitMode=!cockpitMode;
   if(e.code==='KeyX'){window.__throttleTarget=(window.__throttleTarget===undefined||window.__throttleTarget>0.5)?0:1;flashMsg(window.__throttleTarget?'THROTTLE UP':'FULL STOP',UI.ui);}
   if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
@@ -6647,15 +6555,18 @@ fb.addEventListener('pointerdown',e=>{fireHeld=true;e.preventDefault();});
 fb.addEventListener('pointerup',()=>fireHeld=false);
 fb.addEventListener('pointercancel',()=>fireHeld=false);
 document.getElementById('camBtn').addEventListener('pointerdown',e=>{cockpitMode=!cockpitMode;e.preventDefault();});
-const HELP_FLY='STEER WASD / ARROWS · FIRE SPACE · WEAPON 1-4 · C COCKPIT · X HOVER · E ENTER VENUE ON THE PAD · F TALK · H FULL HUD';
-const HELP_FOOT='ON FOOT — ARROWS walk and turn · MOUSE look · F talk at the counter · X leave';
-{ // on-foot buttons drive the same keys the keyboard does, so there is one code path
-  const tb=document.getElementById('talkBtn'), xb=document.getElementById('exitBtn');
-  tb.addEventListener('pointerdown',e=>{keys['KeyF']=true;fp.click=true;e.preventDefault();});
-  tb.addEventListener('pointerup',()=>{keys['KeyF']=false;});
-  xb.addEventListener('pointerdown',e=>{keys['KeyX']=true;e.preventDefault();});
-  xb.addEventListener('pointerup',()=>{keys['KeyX']=false;});
-}
+const HELP_FLY='STEER WASD / ARROWS · FIRE SPACE · WEAPON 1-4 · C COCKPIT · X HOVER · M SOUND · H FULL HUD';
+const HELP_FOOT='ARROWS walk and turn · MOUSE look · F talk · X leave';
+// a tap latches the key until the next frame reads it, however short the touch or slow the frame
+function tapKey(code){keys[code]=true;setTimeout(()=>{keys[code]=false;},260);}
+document.getElementById('talkBtn').addEventListener('pointerdown',e=>{tapKey('KeyF');e.preventDefault();});
+document.getElementById('exitBtn').addEventListener('pointerdown',e=>{tapKey('KeyX');e.preventDefault();});
+document.getElementById('dialog').addEventListener('pointerdown',e=>{tapKey('KeyF');e.preventDefault();});
+document.getElementById('dialog').style.pointerEvents='auto';
+document.getElementById('actPrompt').addEventListener('pointerdown',e=>{e.preventDefault();
+  const k=document.querySelector('#actPrompt .key').textContent;if('EFX'.includes(k)&&k)tapKey('Key'+k);});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')document.body.classList.add('touch');},true);
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 document.getElementById('wpnBtn').addEventListener('pointerdown',e=>{setWpn((wpn+1)%4);e.preventDefault();});
 
 // ---------- STATE ----------
@@ -6692,9 +6603,9 @@ let wpn=0;
 const ammo=[Infinity,38,8,3];
 const BASE_AMMO_MAX=[Infinity,80,20,10];   // crew chief raises these (see applyCrewPerks)
 let ammoMax=BASE_AMMO_MAX.slice();
-const wpnNames=['MINIGUN','HYDRA','HELLFIRE','NAPALM'];
-const cd=[0,0,0,0],cdMax=[0.07,0.35,1.2,2.5];
-function setWpn(i){wpn=i;sfx(0.04,0.08,0,1800);}
+const wpnNames=['30 MM','HYDRA','HELLFIRE','NAPALM'];
+const cd=[0,0,0,0],cdMax=[0.095,0.28,1.4,2.5];   // the M230 chain gun really runs 625 rounds a minute
+function setWpn(i){if(i===wpn)return;wpn=i;sfx(0.04,0.08,0,1800);}
 const CRUISE=30;
 const LOCK_TIME=0.45; // seconds of steady acquisition before a target is confirmed LOCKED
 
@@ -7281,8 +7192,8 @@ function pickGunTarget(fwd,origin){
     const to=obj.m.position.clone().add(new THREE.Vector3(0,yOff,0)).sub(origin);
     const dist=to.length(); if(dist>range)return;
     const dot=fwd.dot(to.normalize());
-    if(dot<0.12)return;                    // wide forward cone (ahead / ahead-and-below / ahead-and-above)
-    const score=dot-dist/3000;             // favour well-aligned and closer targets
+    if(dot<0.35)return;       // the chin gun slews about 70 degrees either side of the nose: beyond that, turn
+    const score=dot-dist/3000+(obj.st?0.6:0);             // favour well-aligned and closer targets, and whoever can shoot back
     if(score>bestScore){bestScore=score;best=obj;}
   };
   for(const z of zombies)consider(z,2,380);
@@ -7290,7 +7201,9 @@ function pickGunTarget(fwd,origin){
   return best;
 }
 function fire(){
-  if(cd[wpn]>0||ammo[wpn]<=0)return;
+  if(window.__down||window.__intro)return;
+  if(ammo[wpn]<=0){if(cd[0]<=0){say('dry');setWpn(0);}return;}      // empty rack: back to the gun, never a dead trigger
+  if(cd[wpn]>0)return;
   cd[wpn]=cdMax[wpn]*perkFireRate();      // gunner works the door gun -> shorter cooldown
   const fwd=new THREE.Vector3(0,0,-1).applyQuaternion(heli.quaternion);
   if(wpn===0){
@@ -7443,7 +7356,7 @@ function addMissileGlow(m){
 }
 function explode(pos,r,dmg,napalm){
   zombies.forEach(z=>{const d=z.m.position.distanceTo(pos);if(d<r)z.hp-=dmg*(1-d/r*.6);});
-  if(dmg>0)enemies.forEach(e=>{if(e.hp<=0)return;const rr=r+(e.kind==='boat'?10:2);const d=e.m.position.distanceTo(pos);if(d<rr)e.hp-=dmg*(1-Math.min(0.85,d/rr));});
+  if(dmg>0)enemies.forEach(e=>{if(e.hp<=0)return;const rr=r+(e.kind==='boat'?12:2);const d=e.m.position.distanceTo(pos);if(d<rr)hitEnemy(e,dmg*(e.kind==='boat'?0.8:1-Math.min(0.6,d/rr)));});
   // white-hot core flash
   const coreN=napalm?5:3;
   for(let i=0;i<coreN;i++){
@@ -7502,7 +7415,7 @@ function explode(pos,r,dmg,napalm){
   addLight(pos,0xfff4dd,napalm?8:6,r*2.6,0.09);
   addLight(pos,0xff5511,napalm?6.5:4.5,r*4.2,napalm?0.42:0.28);
   shake=Math.min(1,shake+(napalm?0.7:0.35));
-  sfxExplosion(napalm);
+  sfxExplosion(napalm,heli.position.distanceTo(pos));
 }
 // pooled: every minigun hit used to allocate 6 new geometries + materials
 const _bloodG=new THREE.SphereGeometry(.25,4,4), BLOOD_POOL=[];let _bloodI=0;
@@ -7516,12 +7429,12 @@ function blood(pos){
     else{p.__fx={m:p,v,t:.5};explosions.push(p.__fx);scene.add(p);}
   }
 }
+let _msgT=0;
 function flashMsg(t,color){
   const m=document.getElementById('msg');
-  const col=color||UI.ui;
-  m.textContent=t;m.style.display='block';m.style.color=col;
-  m.style.textShadow='0 0 14px '+col;      // glow tracks the message colour, not a fixed red
-  setTimeout(()=>{if(!gameOver)m.style.display='none';},2200);
+  m.textContent=t;m.style.display='block';m.style.color=color||UI.ui;
+  m.style.textShadow='0 1px 4px rgba(0,0,0,.9)';
+  clearTimeout(_msgT);_msgT=setTimeout(()=>{m.style.display='none';},1900);   // one timer: an old message can't cut a new one short
 }
 
 // ---------- DASH + TACTICAL MAP + CANVAS COMBAT HUD ----------
@@ -7630,7 +7543,7 @@ function drawTacMap(now){
     if(wd.name!==window.__curWard){
       window.__curWard=wd.name;
       const tt=document.getElementById('tacTitle');if(tt)tt.textContent='TSD · '+wd.name+' '+wd.jp;
-      if(started&&!gameOver)flashMsg('◄ '+wd.name+' '+wd.jp+' ►',UI.ui);
+
     }
   }
   const FOOT=13;                                   // footer strip for the range/orientation labels
@@ -8191,7 +8104,7 @@ function drawHUD(now){
         hudX.font=T(UI.label,true);hudX.textAlign='center';hudX.fillStyle=col;
         hudX.fillText(label+'  '+dist+'m',sp.x,sp.y+30);
       }else{
-        const ang=Math.atan2(tgt.x-heli.position.x,tgt.z-heli.position.z)-yaw;
+        const ang=Math.atan2(tgt.x-heli.position.x,-(tgt.z-heli.position.z))+yaw;   // 0 = dead ahead, + = right (it pointed backwards: "ahead" was drawn below)
         const r=Math.min(w,h)*0.33, ax=cx+Math.sin(ang)*r, ay=cy-Math.cos(ang)*r;
         hudX.translate(ax,ay);hudX.rotate(ang);
         hudX.fillStyle=col;hudX.beginPath();hudX.moveTo(0,-16);hudX.lineTo(11,10);hudX.lineTo(0,4);hudX.lineTo(-11,10);hudX.closePath();hudX.fill();
@@ -8206,24 +8119,28 @@ function drawHUD(now){
   // ---------------- THREATS: who is shooting at you ----------------
   // Black Dragon gunships get a red bracket + range when in view and a red edge arrow when not,
   // so "what fired at me from the air?" always has an answer on screen.
-  if(!interiorMode)enemies.forEach(e=>{
-    if(e.kind!=='heli'||e.hp<=0||e.leaving)return;
-    const d=Math.round(e.m.position.distanceTo(heli.position));
-    const sp=project(e.m.position);
-    hudX.save();hudX.strokeStyle=UI.alert;hudX.fillStyle=UI.alert;hudX.lineWidth=1.8;
+  // While one is aiming a ring closes on him: when it reaches the bracket he fires.
+  if(!interiorMode&&!window.__down)enemies.forEach(e=>{
+    if(e.hp<=0||e.fall||e.leaving)return;
+    const d=Math.round(e.m.position.distanceTo(heli.position)),aim=e.st==='aim',boat=e.kind==='boat';
+    if(d>420&&!boat)return;
+    const q=e.m.position.clone();if(boat)q.y+=8;const sp=project(q);
+    hudX.save();hudX.strokeStyle=hudX.fillStyle=UI.alert;hudX.lineWidth=1.8;hudX.shadowColor='rgba(0,0,0,.6)';hudX.shadowBlur=3;
     if(sp.on&&sp.x>20&&sp.x<w-20&&sp.y>40&&sp.y<h-40){
-      const r=Math.max(10,Math.min(26,900/Math.max(1,d)));
-      const k=r*0.45;
-      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{hudX.beginPath();
-        hudX.moveTo(sp.x+sx*r,sp.y+sy*(r-k));hudX.lineTo(sp.x+sx*r,sp.y+sy*r);hudX.lineTo(sp.x+sx*(r-k),sp.y+sy*r);hudX.stroke();});
-      hudX.font=T(UI.label,true);hudX.textAlign='center';
-      hudX.fillText('黒龍 GUNSHIP  '+d+'m',sp.x,sp.y-r-6);
+      const r=boat?34:Math.max(11,Math.min(26,900/Math.max(1,d))),k=r*0.45;
+      hudX.beginPath();
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{
+        hudX.moveTo(sp.x+sx*r,sp.y+sy*(r-k));hudX.lineTo(sp.x+sx*r,sp.y+sy*r);hudX.lineTo(sp.x+sx*(r-k),sp.y+sy*r);});hudX.stroke();
+      hudX.shadowBlur=0;hudX.fillStyle='rgba(0,0,0,.45)';hudX.fillRect(sp.x-r,sp.y-r-7,r*2,3);hudX.fillStyle=UI.alert;hudX.fillRect(sp.x-r,sp.y-r-7,r*2*Math.max(0,e.hp/e.hpMax),3);
+      if(aim){const f=e.stT/e.aimT;hudX.lineWidth=2.4;hudX.beginPath();hudX.arc(sp.x,sp.y,r+44*f,0,7);hudX.stroke();}
+      if(!(LK&&LK.target===e)){hudX.font=T(UI.label,true);hudX.textAlign='center';hudX.fillText((boat?'DRAGON  ':'')+d+'m',sp.x,sp.y+r+14);}
     }else{
-      const ang=Math.atan2(e.m.position.x-heli.position.x,e.m.position.z-heli.position.z)-yaw;   // same convention as the waypoint arrow
+      const ang=Math.atan2(e.m.position.x-heli.position.x,-(e.m.position.z-heli.position.z))+yaw;   // same convention as the waypoint arrow
       const rr=Math.min(w,h)*0.38, ax=cx+Math.sin(ang)*rr, ay=cy-Math.cos(ang)*rr;
       hudX.translate(ax,ay);hudX.rotate(ang);
-      hudX.beginPath();hudX.moveTo(0,-20);hudX.lineTo(14,11);hudX.lineTo(0,3);hudX.lineTo(-14,11);hudX.closePath();hudX.fill();
-      hudX.rotate(-ang);hudX.font=T(UI.label,true);hudX.textAlign='center';hudX.fillText('黒龍 GUNSHIP '+d+'m',0,30);
+      const s=aim&&(now/90|0)%2?1.35:1;hudX.scale(s,s);
+      hudX.beginPath();hudX.moveTo(0,-17);hudX.lineTo(12,10);hudX.lineTo(0,3);hudX.lineTo(-12,10);hudX.closePath();hudX.fill();
+      hudX.rotate(-ang);hudX.font=T(UI.label,true);hudX.textAlign='center';hudX.fillText(d+'m',0,26);
     }
     hudX.restore();hudX.lineWidth=1;hudX.textAlign='left';
   });
@@ -8265,10 +8182,15 @@ function drawHUD(now){
     hudX.fillStyle=col;hudX.font=T(UI.body,true);hudX.textAlign='center';
     hudX.fillText(txt,cx,cauY);cauY+=18;hudX.textAlign='left';
   };
-  if(zombies.some(z=>z.m.position.distanceTo(heli.position)<30)&&(now/220|0)%2)caution('⚠ HOSTILES CLOSE',UI.alert);
-  if(hp<30&&hp>0&&(now/200|0)%2)caution('⚠ HULL CRITICAL',UI.alert);
-  if(guidedWpn&&!(LK&&LK.target)&&(now/260|0)%2)caution('NO TARGET',UI.dim);
-  if(window.__deckState)caution('▼ '+window.__deckState,UI.warn);
+  if(hp<30&&hp>0){if((now/250|0)%2)caution('HULL CRITICAL',UI.alert);say('low');}
+  if(LEG.heat>0.02&&!LEG.seen){                          // in the beam: how long until they are sure
+    caution(LEG.lit?'IN THE LIGHT':'',UI.warn);hudX.fillStyle='rgba(0,0,0,.4)';hudX.fillRect(cx-45,cauY-10,90,4);hudX.fillStyle=LEG.heat>0.6?UI.alert:UI.warn;hudX.fillRect(cx-45,cauY-10,90*LEG.heat,4);}
+  // hits you land tick the reticle; hits you take paint an arc on the side they came from
+  {const k=1-(now-hitT)/140;if(k>0){hudX.strokeStyle='rgba(255,255,255,'+k.toFixed(2)+')';hudX.lineWidth=2;hudX.beginPath();
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>{hudX.moveTo(cx+a*7,cy+b*7);hudX.lineTo(cx+a*12,cy+b*12);});hudX.stroke();}
+   for(const D of dmgDirs){const k2=1-(now-D.t)/900;if(k2<=0)continue;const sa=Math.atan2(D.x,-D.z)+yaw-Math.PI/2;   // D points back at the shooter
+     hudX.strokeStyle='rgba(255,77,77,'+(k2*0.9).toFixed(2)+')';hudX.lineWidth=5;hudX.beginPath();hudX.arc(cx,cy,64,sa-0.35,sa+0.35);hudX.stroke();}
+   hudX.lineWidth=1;}
 
   drawTacMap(now);
 }
@@ -8277,62 +8199,29 @@ function drawHUD(now){
 // Story: the Black Dragon (黒龍会) yakuza syndicate, fused with a rogue JSDF faction, has seized the
 // hostages. They send armed gunships to stop the extraction, and the oyabun's flagship gunboat prowls
 // the bay. Both fire back at the player and must be shot down.
-// ---- INTERIOR AMBIENCE: a low-key plucked koto/shamisen figure over a soft room tone. Starts when
-// you step inside, fades out when you leave, and ducks the helicopter rotor bed while indoors. ----
-let inAmb=null;
-const KOTO_SCALE=[0,2,3,7,9,12,14,15,19]; // hirajoshi-ish minor pentatonic, semitone offsets
-function startInteriorMusic(kind){
-  if(!AC||inAmb)return;
-  try{
-    if(AC.state==='suspended')AC.resume();   // context starts suspended until a gesture — without this the score is silent
 
-    const out=AC.createGain();out.gain.value=0;out.connect(AC.destination);
-    out.gain.linearRampToValueAtTime(kind==='fish'?0.05:0.085,AC.currentTime+1.6);
-    // warm room tone
-    const drone=AC.createOscillator();drone.type='sine';drone.frequency.value=kind==='denki'?98:73.4;
-    const dg=AC.createGain();dg.gain.value=0.055;
-    const dlp=AC.createBiquadFilter();dlp.type='lowpass';dlp.frequency.value=320;
-    drone.connect(dg);dg.connect(dlp);dlp.connect(out);drone.start();
-    // gentle plucked motif
-    const root=kind==='denki'?196:146.83;
-    let idx=0;
-    const pluck=()=>{
-      if(!inAmb)return;
-      const st=KOTO_SCALE[Math.floor(Math.random()*KOTO_SCALE.length)];
-      const f=root*Math.pow(2,st/12)*(Math.random()<0.25?2:1);
-      const o=AC.createOscillator();o.type=kind==='denki'?'square':'triangle';o.frequency.value=f;
-      const g2=AC.createGain();g2.gain.value=0;
-      const bp=AC.createBiquadFilter();bp.type='lowpass';bp.frequency.value=kind==='denki'?1800:2600;
-      o.connect(bp);bp.connect(g2);g2.connect(out);
-      const t0=AC.currentTime;
-      g2.gain.setValueAtTime(0,t0);
-      g2.gain.linearRampToValueAtTime(kind==='denki'?0.05:0.09,t0+0.012);   // sharp pluck attack
-      g2.gain.exponentialRampToValueAtTime(0.0008,t0+(kind==='denki'?0.9:1.9));
-      o.start(t0);o.stop(t0+2.1);
-      idx++;
-      const gap=(idx%4===0?1500:750)+Math.random()*900;
-      inAmb.timer=setTimeout(pluck,gap);
-    };
-    inAmb={out,drone,timer:null};
-    inAmb.timer=setTimeout(pluck,420);
-    if(rotorGainNode)rotorGainNode.gain.linearRampToValueAtTime(0.012,AC.currentTime+0.8); // muffle the rotor indoors
-  }catch(e){}
+// THE RADIO. "WHO: words". Lines queue and wait their turn, long enough to read, so two people never
+// talk over each other; `urgent` (a warning, a hoist) clears what was waiting. Crew speak with their face.
+const RADIO={q:[],until:0};
+function comRadio(text,urgent){
+  const m=/^([^:]{2,24}):\s*([\s\S]*)$/.exec(text);
+  if(urgent){RADIO.q.length=0;RADIO.until=Math.min(RADIO.until,performance.now()+250);}
+  RADIO.q.push(m?{who:m[1],t:m[2]}:{who:'',t:text});
+  if(RADIO.q.length>4)RADIO.q.shift();
 }
-function stopInteriorMusic(){
-  if(!inAmb)return;
-  const a=inAmb;inAmb=null;
-  try{
-    clearTimeout(a.timer);
-    a.out.gain.linearRampToValueAtTime(0,AC.currentTime+0.5);
-    setTimeout(()=>{try{a.drone.stop();a.out.disconnect();}catch(e){}},700);
-    if(rotorGainNode)rotorGainNode.gain.linearRampToValueAtTime(0.10,AC.currentTime+0.9);
-  }catch(e){}
+function radioPump(){
+  const sub=document.getElementById('radioSub'),now=performance.now();if(!sub)return;
+  if(gameOver&&!missionDone){RADIO.q.length=0;RADIO.until=0;sub.style.opacity=0;return;}
+  if(interiorMode||now<RADIO.until)return;             // indoors the set is in the helicopter: lines wait for you
+  const n=RADIO.q.shift();
+  if(!n){sub.style.opacity=0;return;}
+  const c=CREW.find(k=>k.call===n.who);
+  sub.innerHTML=(c?'<img alt="" src="'+crewAvatarURL(c)+'">':'')+'<span>'+(n.who?'<b>'+n.who+'</b>':'')+'<i style="font-style:normal"></i></span>';
+  sub.querySelector('i').textContent=n.t;sub.style.opacity=1;
+  const ms=Math.max(2300,1100+n.t.length*52);RADIO.until=now+ms;
+  try{speakRadio(n.t,ms);}catch(e){}
 }
-function comRadio(text){
-  const sub=document.getElementById('radioSub');
-  if(sub){sub.textContent=text;sub.style.opacity=1;clearTimeout(window.__subTimeout2);window.__subTimeout2=setTimeout(()=>{sub.style.opacity=0;},4600);}
-  try{ if(typeof speakRadio==='function') speakRadio(text); }catch(e){}
-}
+setInterval(radioPump,200);
 // self-lit gunmetal so the gunships read against the night sky WITHOUT needing per-unit point lights
 // (those were the real perf cost). Emissive carries the visibility; a warm-red under-glow reads hostile.
 const EN_DARK=new THREE.MeshStandardMaterial({color:0x3a3e49,roughness:0.55,metalness:0.4,emissive:0x2a1418,emissiveIntensity:0.9});
@@ -8412,129 +8301,357 @@ function makeBossBoat(){
 }
 const EH_TRACER=new THREE.MeshBasicMaterial({color:0xff3b3b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false});
 const EH_SHELL=new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false});
+const FR_TRACER=new THREE.MeshBasicMaterial({color:0x9dffb0,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});   // your side's guns: green
+const EH_SHELL_G=new THREE.SphereGeometry(0.75,8,8);
+// ---- what is standing where: a 40 m grid over the buildings, so cover, line of sight and terrain-following
+// cost a handful of box tests instead of a thousand ----
+let _bG=null,_bGn=-1;
+function _bldGrid(){
+  if(_bG&&_bGn===buildings.length)return _bG;
+  _bG=new Map();_bGn=buildings.length;
+  buildings.forEach(b=>{const p=b.m.position;for(let i=Math.floor((p.x-b.w/2-20)/40);i<=Math.floor((p.x+b.w/2+20)/40);i++)for(let j=Math.floor((p.z-b.d/2-20)/40);j<=Math.floor((p.z+b.d/2+20)/40);j++){
+    const k=i*1000+j;let a=_bG.get(k);if(!a)_bG.set(k,a=[]);a.push({x:p.x,z:p.z,w:b.w/2,d:b.d/2,h:b.h});}});
+  return _bG;
+}
+function bldTop(x,z,pad){pad=pad||0;const a=_bldGrid().get(Math.floor(x/40)*1000+Math.floor(z/40));let h=0;
+  if(a)for(const b of a)if(b.h>h&&Math.abs(x-b.x)<b.w+pad&&Math.abs(z-b.z)<b.d+pad)h=b.h;return h;}
+function losClear(A,B){const n=Math.ceil(A.distanceTo(B)/9);
+  for(let i=1;i<n;i++){const k=i/n;if(bldTop(A.x+(B.x-A.x)*k,A.z+(B.z-A.z)*k,0)>A.y+(B.y-A.y)*k)return false;}return true;}
+
+// ---- YOUR OWN VELOCITY, measured, so gunners can lead you and so changing course beats them ----
+const PV=new THREE.Vector3(),_pvLast=new THREE.Vector3();let _pvInit=false;
+function trackPlayer(dt){if(!_pvInit||dt<=0||heli.position.distanceTo(_pvLast)>12){_pvLast.copy(heli.position);_pvInit=true;return;}
+  PV.lerp(_segV.subVectors(heli.position,_pvLast).multiplyScalar(1/dt),Math.min(1,dt*6));_pvLast.copy(heli.position);}
+const _segV=new THREE.Vector3();
+
+// ---- HOW THE ENEMY SHOOTS. Move -> AIM (a second in which a red glint grows on his nose, a tone climbs and a
+// ring closes on him on the HUD) -> BURST along one fixed line, led by where you were heading when he fired.
+// Hold your course and it walks onto you; turn, climb, drop, or put a building between you and it misses.
+// Only one of them aims at a time (two at the end), so there is always an answer to give.
+const AIM_T=1.05;
+function aimers(){return enemies.reduce((n,e)=>n+(e.st==='aim'||e.st==='burst'?1:0),0);}
+function muzzleOf(e){
+  if(e.kind==='boat')return e.m.position.clone().add(new THREE.Vector3(0,6,0));
+  if(e.kind==='truck')return e.m.position.clone().add(new THREE.Vector3(0,3.1,0));
+  return new THREE.Vector3(0,-0.62,-5.2).applyQuaternion(e.m.quaternion).add(e.m.position);
+}
+const _glints=[];
+function glintFor(e){                 // pooled sprites on the scene: no per-shot materials
+  if(e.gl)return e.gl;
+  let s=_glints.pop();if(!s)s=new THREE.Sprite(new THREE.SpriteMaterial({map:coreTex,color:0xff5a48,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  scene.add(s);return e.gl=s;
+}
+function dropGlint(e){if(e.gl){scene.remove(e.gl);_glints.push(e.gl);e.gl=null;}}
+function gunnery(e,dt,dist){
+  const boat=e.kind==='boat';
+  if(e.st==='aim'){
+    e.stT-=dt;
+    const k=1-Math.max(0,e.stT)/e.aimT,g=glintFor(e);g.position.copy(muzzleOf(e));const sc=(boat?3:1)*(0.6+k*2.6);g.scale.set(sc,sc,1);g.material.opacity=0.35+0.65*k;
+    if(!losClear(g.position,heli.position)){e.st='move';e.fireCd=0.7;dropGlint(e);return;}       // you broke his line: he has to start again
+    if(e.stT<=0){
+      e.st='burst';e.shots=boat?2:7;e.stT=0;
+      const lead=heli.position.clone().addScaledVector(PV,dist/(boat?95:150)*0.9);
+      e.line=lead.sub(g.position).normalize();
+    }
+    return;
+  }
+  if(e.st==='burst'){
+    e.stT-=dt;if(e.gl){e.gl.position.copy(muzzleOf(e));e.gl.material.opacity=0.6+Math.random()*0.4;}
+    while(e.stT<=0&&e.shots>0){e.shots--;e.stT+=boat?0.55:0.085;enemyFire(e);}
+    if(e.shots<=0){e.st='move';e.fireCd=e.fireRate*(0.8+Math.random()*0.5);dropGlint(e);}
+    return;
+  }
+  e.fireCd-=dt;
+  if(e.fireCd<=0&&dist<(boat?420:175)&&!window.__down&&aimers()<(stage>=4?2:1)){
+    if(!losClear(e.m.position,heli.position)){e.fireCd=0.35;return;}
+    e.st='aim';e.aimT=e.stT=(boat?1.5:AIM_T)*(hasCrew('DUSTY')?1.2:1);
+    sfxAim(e.aimT,dist);
+    if(!boat)callThreat(e);
+  }
+}
 function enemyFire(e){
   if(gameOver)return;
-  const boat=e.kind==='boat';
-  let muzzle;
-  if(boat){ muzzle=e.m.position.clone().add(new THREE.Vector3(0,6,0)); }
-  else { // fire from the NOSE chin gun at the front (the gunship faces the player)
-    const fwd=heli.position.clone().sub(e.m.position).setY(0).normalize();
-    muzzle=e.m.position.clone().add(fwd.multiplyScalar(5.4)).add(new THREE.Vector3(0,-1.2,0));
-  }
-  const aim=heli.position.clone().add(new THREE.Vector3(0,1.4,0)).sub(muzzle); aim.normalize();
-  const jit=boat?0.02:0.05; aim.x+=(Math.random()-.5)*jit;aim.y+=(Math.random()-.5)*jit;aim.z+=(Math.random()-.5)*jit; aim.normalize();
-  const spd=boat?100:135;
-  const b=new THREE.Mesh(boat?new THREE.SphereGeometry(0.75,8,8):tracerG, boat?EH_SHELL:EH_TRACER);
-  b.position.copy(muzzle);
-  if(!boat){b.lookAt(b.position.clone().add(aim));b.rotateX(Math.PI/2);b.scale.set(1.7,1.7,1.7);}
+  const boat=e.kind==='boat',mz=muzzleOf(e),aim=(e.line||heli.position.clone().sub(mz)).clone().normalize(),j=boat?0.02:0.028;
+  aim.x+=(Math.random()-.5)*j;aim.y+=(Math.random()-.5)*j;aim.z+=(Math.random()-.5)*j;aim.normalize();
+  const b=new THREE.Mesh(boat?EH_SHELL_G:tracerG,boat?EH_SHELL:EH_TRACER);
+  b.position.copy(mz);
+  if(!boat){b.lookAt(b.position.clone().add(aim));b.rotateX(Math.PI/2);b.scale.set(1.5,1.7,1.5);}else b.scale.setScalar(1.5);
   scene.add(b);
-  hostileBullets.push({m:b,v:aim.multiplyScalar(spd),t:5,dmg:boat?16:6,r:boat?7:3,boat});
-  sfx(0.05,0.05,boat?170:820,boat?110:520);
+  hostileBullets.push({m:b,v:aim.multiplyScalar(boat?95:150),t:boat?6:2.6,dmg:boat?17:5,r:boat?4:1.1,boat});
+  sfxEnemyGun(boat,heli.position.distanceTo(mz));
 }
 const MAX_EHELI=3; // hard cap on concurrent gunships — keep pressure light and the frame-rate high
-function spawnEnemyHeli(){
-  if(enemies.reduce((n,e)=>n+(e.kind==='heli'?1:0),0)>=MAX_EHELI)return;
+// o: {x,y,z} where · mode 'chase' (gets on your tail) or 'orbit' (circles o.c, or you)
+function spawnEnemyHeli(o){
+  o=o||{};
+  if(enemies.reduce((n,e)=>n+(e.kind==='heli'&&!e.leaving?1:0),0)>=MAX_EHELI)return;
   const em=makeEnemyHeli();
-  const ang=Math.random()*Math.PI*2,r=180+Math.random()*90;
-  em.g.position.set(heli.position.x+Math.cos(ang)*r,Math.max(38,heli.position.y+8+Math.random()*20),heli.position.z+Math.sin(ang)*r);
+  let x=o.x,z=o.z;
+  if(x===undefined){const a=yaw+(Math.random()-.5)*1.6,r=165;x=heli.position.x+Math.sin(a)*r;z=heli.position.z+Math.cos(a)*r;}   // from behind you, never out of thin air in front
+  em.g.position.set(x,Math.max(o.y||0,bldTop(x,z,10)+14,40),z);
   scene.add(em.g);
-  enemies.push({m:em.g,rotor:em.rotor,trotor:em.trotor,kind:'heli',hp:120,spd:24,standoff:66,fireCd:1.2+Math.random()*1.6,fireRate:1.5,score:600,t:0});
+  const e={m:em.g,rotor:em.rotor,trotor:em.trotor,kind:'heli',hp:240,hpMax:240,spd:o.spd||38,mode:o.mode||'orbit',c:o.c||null,ang:o.ang!==undefined?o.ang:Math.random()*6.28,dirn:Math.random()<.5?1:-1,
+    v:new THREE.Vector3(),st:'move',fireCd:1.6+Math.random()*1.4,fireRate:2.7,score:600,t:Math.random()*9};
+  enemies.push(e);return e;
+}
+function spawnTruck(x,z,a){                       // Black Dragon men on the back of a truck: a gun in the street
+  const K=window.__carKit,g=new THREE.Group(),bodyG=K&&(K.CAR_GEOS.boxtruck||K.CAR_GEOS.minivan);
+  if(bodyG){const src=bodyG.index?bodyG:bodyG,m=new THREE.Mesh(src,EN_DARK);g.add(m);}
+  const gun=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,1.7),EN_STEEL);gun.position.set(0,3.1,0);g.add(gun);
+  const man=inPerson(0x1c1d22,0x15161a,0,0,0,1.7);man.position.set(0,1.75,0.7);g.add(man);
+  g.position.set(x,0,z);g.rotation.y=a;scene.add(g);
+  const e={m:g,gun,kind:'truck',hp:110,hpMax:110,st:'move',fireCd:0.6+Math.random()*1.5,fireRate:2.4,score:350,t:0};
+  enemies.push(e);return e;
 }
 function spawnBossBoat(){
-  if(window.__bossAlive)return;
+  if(window.__bossAlive||window.__bossDead)return;
   const bb=makeBossBoat();
-  bb.g.position.set(-360,0.3,760);bb.g.rotation.y=Math.PI*0.12;
+  bb.g.position.set(-250,0.3,690);bb.g.rotation.y=-Math.PI/2;
   scene.add(bb.g);
-  enemies.push({m:bb.g,turret:bb.turret,kind:'boat',hp:1400,spd:5,fireCd:2.4,fireRate:2.2,score:5000,t:0,boss:true});
+  enemies.push({m:bb.g,turret:bb.turret,kind:'boat',hp:1000,hpMax:1000,st:'move',fireCd:2.4,fireRate:3.0,score:5000,t:0,boss:true});
   window.__bossAlive=true;
-  flashMsg('黒龍会 FLAGSHIP INBOUND — SINK THE OYABUN’S GUNBOAT',UI.alert);
-  comRadio('COMMAND: THE BLACK DRAGON OYABUN IS ON THAT GUNBOAT. SINK IT AND END THE SYNDICATE.');
 }
+// every hit on an enemy goes through here: the reticle ticks, the metal rings, sparks where it landed
+let hitT=-1e9;
+function hitEnemy(e,dmg,at){
+  if(e.hp<=0||e.fall)return;
+  e.hp-=dmg;hitT=performance.now();e.hitT=hitT;
+  if(at&&Math.random()<0.5){const s=sparkSprite();s.position.copy(at);pushFX({m:s,v:new THREE.Vector3((Math.random()-.5)*6,Math.random()*4,(Math.random()-.5)*6),t:0.16,ember:true});scene.add(s);}
+  sfxHit(e.hp<=0);
+}
+const _spk=[];let _spkI=0;
+function sparkSprite(){if(_spk.length<14)_spk.push(new THREE.Sprite(new THREE.SpriteMaterial({map:coreTex,color:0xffd9a0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+  const s=_spk[_spkI++%_spk.length];s.scale.set(1.5,1.5,1);s.material.opacity=1;const i=explosions.findIndex(x=>x.m===s);if(i>=0)explosions.splice(i,1);return s;}
+function puff(p,dark,sc,t){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dark?blackSmokeTex:fireTex,transparent:true,opacity:.8,depthWrite:false,blending:dark?THREE.NormalBlending:THREE.AdditiveBlending}));
+  s.scale.set(sc,sc,1);s.position.copy(p);scene.add(s);pushFX({m:s,v:new THREE.Vector3((Math.random()-.5),1.5+Math.random(),(Math.random()-.5)),t,lifeMax:t,smoke:dark,fire:!dark});}
+const _tgt=new THREE.Vector3(),_want=new THREE.Vector3();
 function updateEnemies(dt,now){
+  trackPlayer(dt);downTick(dt);legTick(dt,now);friendlyGuns(dt);
   for(let i=enemies.length-1;i>=0;i--){
-    const e=enemies[i];
-    if(e.hp<=0){
-      explode(e.m.position.clone().add(new THREE.Vector3(0,e.kind==='boat'?8:0,0)),e.kind==='boat'?30:13,0,true);
-      if(e.kind==='boat'){for(let k=0;k<6;k++)setTimeout(()=>{if(!gameOver)explode(e.m.position.clone().add(new THREE.Vector3((Math.random()-.5)*20,4+Math.random()*8,(Math.random()-.5)*40)),12,0,true);},k*180);}
-      scene.remove(e.m);enemies.splice(i,1);
+    const e=enemies[i],P=e.m.position;
+    if(e.hp<=0&&!e.fall){
+      dropGlint(e);e.st='dead';
       kills++;bumpStreak();killPopT=now;addScore(e.score||400);
-      if(e.boss){window.__bossAlive=false;flashMsg('BOSS DOWN — 黒龍会 SYNDICATE CRIPPLED! +5000',UI.warn);comRadio('COMMAND: FLAGSHIP DESTROYED. OUTSTANDING WORK, PILOT — YOUR CREW HAS A CHANCE NOW.');}
-      else flashMsg('ENEMY GUNSHIP DOWN',UI.ui);
-      continue;
+      if(e.kind==='heli'){gunshipKills++;e.fall=0.001;e.spin=(Math.random()<.5?-1:1)*(4+Math.random()*3);explode(P,6,0,false);say('kill');}
+      else{
+        explode(P.clone().add(new THREE.Vector3(0,e.boss?8:1.5,0)),e.boss?30:11,0,!!e.boss);
+        if(e.boss){for(let k=0;k<6;k++)setTimeout(()=>{if(!gameOver)explode(P.clone().add(new THREE.Vector3((Math.random()-.5)*40,4+Math.random()*8,(Math.random()-.5)*14)),12,0,true);},k*220);
+          window.__bossAlive=false;window.__bossDead=true;flashMsg('THE DRAGON IS SUNK',UI.warn);comRadio('SPARKS: She\'s going down! Did you SEE that?',true);}
+        scene.remove(e.m);enemies.splice(i,1);continue;
+      }
     }
     e.t+=dt;
-    const toH=heli.position.clone().sub(e.m.position);const dist=toH.length();
+    if(e.fall){                                    // a kill you can watch: he loses the tail, burns, and goes in
+      e.fall+=dt;e.v.y-=16*dt;e.v.multiplyScalar(1-0.2*dt);P.addScaledVector(e.v,dt);e.m.rotation.y+=e.spin*dt;e.m.rotation.z+=0.5*dt;e.rotor.rotation.y+=9*dt;
+      e.pf=(e.pf||0)-dt;if(e.pf<=0){e.pf=0.07;puff(P,true,2.4,1.1);puff(P,false,2.0,0.35);}
+      if(P.y<bldTop(P.x,P.z,0)+1.2||e.fall>6){P.y=Math.max(P.y,1);explode(P,14,80,true);scene.remove(e.m);enemies.splice(i,1);}
+      continue;
+    }
+    const dist=heli.position.distanceTo(P);
     if(e.kind==='heli'){
-      if(e.rotor)e.rotor.rotation.y+=34*dt;
-      if(e.trotor)e.trotor.rotation.x+=48*dt;
+      e.rotor.rotation.y+=34*dt;e.trotor.rotation.x+=48*dt;
       if(e.leaving){                                   // hunt called off: climb out and go
-        const away=toH.clone().setY(0).normalize().multiplyScalar(-e.spd*1.5*dt);
-        e.m.position.add(away);
-        e.m.position.y+=22*dt;
-        e.m.rotation.y=Math.atan2(e.m.position.x-heli.position.x,e.m.position.z-heli.position.z);
-        if(dist>320||e.m.position.y>190){scene.remove(e.m);enemies.splice(i,1);}
+        dropGlint(e);_want.subVectors(P,heli.position).setY(0).normalize().multiplyScalar(44);_want.y=16;
+        e.v.lerp(_want,Math.min(1,dt*1.2));P.addScaledVector(e.v,dt);
+        e.m.rotation.y=Math.atan2(-e.v.x,-e.v.z);e.m.rotation.x=-0.16;
+        if(dist>330||P.y>190){scene.remove(e.m);enemies.splice(i,1);}
         continue;
       }
-      const dir=dist>e.standoff?1:(dist<e.standoff*0.7?-1:0);
-      const flat=toH.clone().setY(0).normalize();
-      e.m.position.add(flat.multiplyScalar(dir*e.spd*dt));
-      const wantY=Math.max(26,heli.position.y+Math.sin(e.t*0.7)*7);
-      e.m.position.y+=(wantY-e.m.position.y)*Math.min(1,dt*1.3);
-      // face the player so the NOSE (local -Z) points at them — the gun fires from the front
-      e.m.rotation.y=Math.atan2(e.m.position.x-heli.position.x,e.m.position.z-heli.position.z);
-      e.m.rotation.z=Math.sin(e.t*1.1)*0.1;
-      e.m.rotation.x=-0.08; // slight nose-down attack attitude
-      e.fireCd-=dt;
-      if(e.fireCd<=0&&dist<170){e.fireCd=e.fireRate;enemyFire(e);}
-    }else{ // boat
-      if(e.turret){const a=Math.atan2(heli.position.x-e.m.position.x,heli.position.z-e.m.position.z);e.turret.rotation.y=a;}
-      e.m.position.y=0.3+Math.sin(e.t*0.5)*0.4;
-      e.m.rotation.z=Math.sin(e.t*0.4)*0.02;
-      e.fireCd-=dt;
-      if(e.fireCd<=0){e.fireCd=e.fireRate;enemyFire(e);}
+      // where he wants to be: on your tail, or on a circle round the man on the roof (or round you)
+      if(e.mode==='chase'&&PV.lengthSq()>60){const l=Math.hypot(PV.x,PV.z)||1;_tgt.set(heli.position.x-PV.x/l*58-PV.z/l*Math.sin(e.t*0.7)*22,0,heli.position.z-PV.z/l*58+PV.x/l*Math.sin(e.t*0.7)*22);}
+      else{const c=e.c&&Math.hypot(heli.position.x-e.c.x,heli.position.z-e.c.z)<150?e.c:(e.c&&dist>230?e.c:heli.position);
+        e.ang+=e.dirn*0.42*dt;_tgt.set(c.x+Math.sin(e.ang)*62,0,c.z+Math.cos(e.ang)*62);}
+      _want.subVectors(_tgt,P).setY(0);const far=_want.length();_want.multiplyScalar(Math.min(e.spd,far*0.9)/(far||1));
+      e.v.x+=(_want.x-e.v.x)*Math.min(1,dt*1.7);e.v.z+=(_want.z-e.v.z)*Math.min(1,dt*1.7);
+      // terrain following: look a second ahead, stay above the roofs, otherwise near your height
+      const roof=Math.max(bldTop(P.x,P.z,8),bldTop(P.x+e.v.x*0.7,P.z+e.v.z*0.7,8),bldTop(P.x+e.v.x*1.4,P.z+e.v.z*1.4,8));
+      const wy=Math.min(178,Math.max(roof+8,heli.position.y+5+Math.sin(e.t*0.8)*5,20));
+      e.v.y+=(THREE.MathUtils.clamp((wy-P.y)*1.6,-14,30)-e.v.y)*Math.min(1,dt*3);
+      P.addScaledVector(e.v,dt);{const h=bldTop(P.x,P.z,2);if(P.y<h+3)P.y=h+3;}
+      // nose on you (the gun fires from the front), banking into his own turns
+      const wantYaw=Math.atan2(P.x-heli.position.x,P.z-heli.position.z);let dy=wantYaw-e.m.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));
+      e.m.rotation.y+=dy*Math.min(1,dt*3.2);
+      const lat=e.v.x*Math.cos(e.m.rotation.y)-e.v.z*Math.sin(e.m.rotation.y),fw=-e.v.x*Math.sin(e.m.rotation.y)-e.v.z*Math.cos(e.m.rotation.y);
+      e.m.rotation.z+=(-lat*0.014-e.m.rotation.z)*Math.min(1,dt*3);e.m.rotation.x+=(-fw*0.007-e.m.rotation.x)*Math.min(1,dt*3);
+      if(e.hp<e.hpMax*0.5){e.pf=(e.pf||0)-dt;if(e.pf<=0){e.pf=0.14;puff(P,true,1.6,0.9);}}      // hurt and trailing
+      gunnery(e,dt,dist);
+    }else if(e.kind==='truck'){
+      e.gun.rotation.set(-Math.atan2(heli.position.y-3,Math.hypot(heli.position.x-P.x,heli.position.z-P.z)),Math.atan2(heli.position.x-P.x,heli.position.z-P.z)-e.m.rotation.y,0,'YXZ');
+      gunnery(e,dt,dist);
+    }else{ // the flagship: steams across the mouth of the bay between you and the ship
+      if(e.turret)e.turret.rotation.y=Math.atan2(P.x-heli.position.x,P.z-heli.position.z)-e.m.rotation.y;
+      if(P.x<-150)P.x+=5*dt;
+      P.y=0.3+Math.sin(e.t*0.5)*0.4;e.m.rotation.z=Math.sin(e.t*0.4)*0.02;
+      gunnery(e,dt,dist);
     }
   }
 }
+// where the last hits came from, for the arc round the reticle
+const dmgDirs=[];
 function updateHostileBullets(dt,now){
   for(let i=hostileBullets.length-1;i>=0;i--){
-    const b=hostileBullets[i];
-    const prev=b.m.position.clone();
-    b.m.position.add(b.v.clone().multiplyScalar(dt));b.t-=dt;
+    const b=hostileBullets[i],bp=b.m.position;
+    const prev=bp.clone();
+    bp.addScaledVector(b.v,dt);b.t-=dt;
     let hit=false;
-    if(!gameOver&&heli.visible&&distToSeg(heli.position,prev,b.m.position)<b.r+2.4){
-      hp-=b.dmg*perkArmour();shake=Math.min(1,shake+(b.boat?0.8:0.42));hit=true;
-      flashMsg(b.boat?'DIRECT HIT!':'TAKING FIRE',UI.alert);sfx(0.22,0.2,190,120);
+    if(!gameOver&&!window.__down&&distToSeg(heli.position,prev,bp)<b.r+2.4){
+      hp-=b.dmg*perkArmour();shake=Math.min(1,shake+(b.boat?0.8:0.16));hit=true;
+      dmgDirs.push({x:-b.v.x,z:-b.v.z,t:now});if(dmgDirs.length>5)dmgDirs.shift();
+      sfxHullHit(b.boat);say('hurt');
       if(hp<=0){hp=0;endRun();}
-    }
-    if(b.m.position.y<=0.2)hit=true;
+    }else if(b.t<2.4&&!b.near&&distToSeg(heli.position,prev,bp)<9){b.near=true;sfxWhip();}      // a near miss is a sound, not a number
+    if(bp.y<=0.2||bldTop(bp.x,bp.z,0)>bp.y)hit=true;                                              // walls stop bullets: use them
     if(hit||b.t<=0){
-      if(hit){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:coreTex,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.set(b.boat?3.4:2,b.boat?3.4:2,1);s.position.copy(b.m.position);scene.add(s);pushFX({m:s,v:new THREE.Vector3(),t:0.25});}
+      if(hit){const s=sparkSprite();s.scale.set(b.boat?5:2,b.boat?5:2,1);s.position.copy(prev);scene.add(s);pushFX({m:s,v:new THREE.Vector3(),t:0.2,ember:true});}
       scene.remove(b.m);hostileBullets.splice(i,1);
     }
   }
 }
-// Interception: launched when a crewman comes off the hoist, stood down once the
-// deck is clear. The flight grows as the night goes on, and the oyabun's flagship
-// comes out for the last run.
+
+// ================= THE FIVE LEGS: each rescue is a different problem ==========================================
+//  1 DUSTY   quiet hoist off a roof at sunset; then one gunship on your tail all the way to the pad: THE CHASE
+//  2 SPARKS  two gunships already circling his roof, and him shooting back at them: THE ROOF UNDER FIRE
+//  3 BULL    searchlights on the towers. Stay out of the beams and nobody comes: THE SEARCHLIGHTS
+//  4 ROSIE   two trucks are on their way to her. Get there first: THE CLOCK
+//  5 DOC     the Dragon's flagship is in the bay, the rooftop pads are under its guns: THE RUN TO THE SHIP
+const LEG={clock:0,late:false,heat:0,seen:false,beams:[],lit:0,warned:0,spk:0,shipOnly:false};
 let intercepting=false;
-function startInterception(){
-  if(intercepting||gameOver||missionDone)return;
-  intercepting=true;
-  const recovered=CREW.filter(c=>c.rescued).length;
-  const n=Math.min(MAX_EHELI,1+Math.floor((recovered+1)/2));   // 1 -> 2 -> 3 across the night
-  const last=(recovered+aboard.length)>=CREW.length;           // final run home
-  flashMsg('⚠ GUNSHIPS SCRAMBLED — RUN FOR THE SHIP',UI.alert);
-  comRadio('COMMAND: THEY SAW THE HOIST. '+n+' GUNSHIP'+(n>1?'S':'')+' INBOUND — GET YOUR PEOPLE TO THE DECK.');
-  for(let k=0;k<n;k++)setTimeout(()=>{if(!gameOver&&intercepting)spawnEnemyHeli();},1200+k*2200);
-  if(last&&!window.__bossAlive&&!window.__bossDead)setTimeout(()=>{if(!gameOver&&intercepting)spawnBossBoat();},7000);
+function legReset(){
+  LEG.clock=0;LEG.late=LEG.seen=LEG.shipOnly=LEG.near=false;LEG.heat=0;LEG.ghost=false;LEG.beams.forEach(b=>{scene.remove(b.g);scene.remove(b.pool);});LEG.beams.length=0;
 }
-// Deck reached: call off the hunt so the next shop leg is quiet again. Gunships
+// called when a shop gives up its location, and again when you come back after being shot down
+function legStart(){
+  legReset();const c=stagePendingCrew()[0];if(!c)return;
+  if(stage===1){for(let k=0;k<2;k++)spawnEnemyHeli({x:c.x+Math.sin(k*3.1+1)*62,z:c.z+Math.cos(k*3.1+1)*62,mode:'orbit',c:{x:c.x,z:c.z},ang:k*3.1+1,spd:30});}
+  if(stage===2)buildBeams(c);
+  if(stage===3)LEG.clock=50;
+  const L=['DUSTY: '+pilotName+'? Is that you? I can hear you. '+(c.roof?"I'm on a roof, waving like an idiot.":"I'm in the street, waving like an idiot."),
+    "SPARKS: Two birds circling me. I've got half a belt left. Any time now.",
+    'BULL: Big lights up on the towers. Keep out of them and we walk away clean.',
+    'ROSIE: I can hear trucks. '+pilotName+", if you're coming, come now.",
+    'DOC: There is a warship in the bay. It is not one of ours.'][stage];
+  comRadio(L,true);
+}
+function legLine(){                    // the few words of pressure beside the objective
+  if(stage===3&&LEG.clock>0&&!aboard.length)return 'TRUCKS IN 0:'+String(Math.ceil(LEG.clock)).padStart(2,'0');
+  if(stage===2&&LEG.beams.length&&!LEG.seen)return aboard.length?'':'STAY OUT OF THE LIGHT';
+  if(LEG.shipOnly&&aboard.length)return 'PADS UNDER FIRE';
+  return '';
+}
+const beamTex=tex((g,w,h)=>{const a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(235,244,255,.75)');a.addColorStop(.35,'rgba(225,238,255,.28)');a.addColorStop(1,'rgba(215,232,255,.06)');g.fillStyle=a;g.fillRect(0,0,w,h);},8,128);
+const beamMat=new THREE.MeshBasicMaterial({map:beamTex,transparent:true,opacity:0.5,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+const poolMat=new THREE.MeshBasicMaterial({map:coreTex,color:0xdfeaff,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false});
+const beamGeo=(()=>{const g=new THREE.CylinderGeometry(0.06,1,1,28,1,true);g.translate(0,-0.5,0);return g;})();      // apex at the lamp, 1 m radius 1 m away: scaled to fit
+function buildBeams(c){
+  const near=buildings.map(b=>({x:b.m.position.x,z:b.m.position.z,h:b.h,d:Math.hypot(b.m.position.x-c.x,b.m.position.z-c.z)})).filter(b=>b.d>28&&b.d<150&&b.h>28).sort((a,b)=>b.h-a.h);
+  const used=[];for(const b of near){if(used.length>=4)break;if(used.every(u=>Math.hypot(u.x-b.x,u.z-b.z)>50))used.push(b);}
+  while(used.length<3){const a=used.length*2.1;used.push({x:c.x+Math.sin(a)*70,z:c.z+Math.cos(a)*70,h:70});}
+  used.forEach((u,i)=>{
+    const g=new THREE.Mesh(beamGeo,beamMat);g.position.set(u.x,u.h+3,u.z);g.renderOrder=4;scene.add(g);
+    const pool=new THREE.Mesh(new THREE.PlaneGeometry(1,1),poolMat);pool.rotation.x=-Math.PI/2;pool.renderOrder=4;scene.add(pool);
+    LEG.beams.push({g,pool,src:g.position.clone(),i,ph:i*1.9,c,aim:new THREE.Vector3(c.x,0,c.z),trk:false});
+  });
+}
+const _bd=new THREE.Vector3(),_bh=new THREE.Vector3(),_down=new THREE.Vector3(0,-1,0);
+function beamTick(dt,now){
+  let lit=0;
+  LEG.beams.forEach(B=>{
+    const t=now/1000*0.42+B.ph,r=34+22*Math.sin(t*0.73+B.i);
+    _bh.set(B.c.x+Math.sin(t*(B.i%2?1:-1))*r,0,B.c.z+Math.cos(t*(B.i%2?1:-1)*0.8)*r);
+    if(LEG.seen){_bh.copy(heli.position).addScaledVector(PV,-0.25);_bh.y=0;}                         // they have you: the lights follow
+    B.aim.x+=(_bh.x-B.aim.x)*Math.min(1,dt*(LEG.seen?1.5:2));B.aim.z+=(_bh.z-B.aim.z)*Math.min(1,dt*(LEG.seen?1.5:2));
+    _bd.subVectors(B.aim,B.src);const L=_bd.length();_bd.multiplyScalar(1/L);
+    const R=Math.max(5,L*0.062);B.g.scale.set(R,L,R);B.g.quaternion.setFromUnitVectors(_down,_bd);
+    B.pool.position.set(B.aim.x,0.35,B.aim.z);B.pool.scale.setScalar(R*3.4);
+    const along=_segV.subVectors(heli.position,B.src).dot(_bd);
+    if(along>0&&along<L&&_segV.addScaledVector(_bd,-along).length()<R*along/L+1.6)lit++;
+  });
+  LEG.lit=lit;
+  if(!LEG.seen){
+    LEG.heat=THREE.MathUtils.clamp(LEG.heat+(lit?dt/1.1:-dt/2.2),0,1);
+    if(lit&&!LEG.wasLit)sfxAim(0.5,30);
+    if(LEG.heat>=1){LEG.seen=true;flashMsg('THEY HAVE SEEN YOU',UI.alert);comRadio('BULL: So much for quiet.',true);sfxAlarm();
+      for(let k=0;k<2;k++)setTimeout(()=>{if(!gameOver&&stage===2&&!window.__down)spawnEnemyHeli({mode:'orbit'});},1500+k*4500);}
+  }
+  LEG.wasLit=lit>0;
+}
+function legTick(dt,now){
+  if(window.__down)return;
+  if(LEG.beams.length)beamTick(dt,now);
+  const c=stagePendingCrew()[0];
+  if(stage===1&&c&&!c.aboard){                    // he is not waiting quietly
+    LEG.spk-=dt;const e=enemies.find(q=>q.kind==='heli'&&q.hp>0&&!q.fall&&Math.hypot(q.m.position.x-c.x,q.m.position.z-c.z)<140);
+    if(e&&LEG.spk<=0){LEG.spk=0.13;LEG.belt=(LEG.belt||0)+1;if(LEG.belt%16>8)LEG.spk=0.9;friendlyShot(new THREE.Vector3(c.x,(c.y||0)+1.5,c.z),e,2.2);}
+  }
+  if(stage===3&&LEG.clock>0&&c&&!c.aboard){
+    const b=Math.ceil(LEG.clock);LEG.clock-=dt;if(LEG.clock<10&&Math.ceil(LEG.clock)!==b)sfxTick();
+    if(LEG.clock<=0){
+      LEG.clock=0;LEG.late=true;flashMsg('THE TRUCKS ARE THERE',UI.alert);comRadio("ROSIE: They're here. I'm down behind a wall. Clear the street!",true);
+      let n=0;for(let k=0;k<16&&n<2;k++){const a=k*2.4+0.6,r=15+k*0.8,x=c.x+Math.sin(a)*r,z=c.z+Math.cos(a)*r;if(bldTop(x,z,2)>0)continue;spawnTruck(x,z,a);n++;}
+      if(n<2)spawnEnemyHeli({mode:'orbit'});
+    }
+  }
+}
+// ---- the friends you already brought home: their guns, from the pad you are heading for ----
+function friendlyShot(from,e,dmg){
+  const to=e.m.position.clone();to.y+=e.kind==='boat'?7:0.5;to.x+=(Math.random()-.5)*5;to.y+=(Math.random()-.5)*4;to.z+=(Math.random()-.5)*5;
+  const v=to.sub(from),d=v.length();v.normalize();
+  const b=new THREE.Mesh(tracerG,FR_TRACER);b.position.copy(from);b.lookAt(from.clone().add(v));b.rotateX(Math.PI/2);scene.add(b);
+  pushFX({m:b,v:v.multiplyScalar(260),t:d/260,tracer:true});
+  if(Math.random()<0.45)setTimeout(()=>{if(e.hp>0&&!e.fall)e.hp-=dmg*2;},d/260*1000);
+  sfxFriendGun(heli.position.distanceTo(from));
+}
+let _fg=0,_fgSaid=0;
+function friendlyGuns(dt){
+  _fg-=dt;const S=CREW[1];if(!S.rescued||_fg>0||!enemies.length)return;
+  const D=nearestDrop();if(!D||D.dist>230)return;
+  const from=D.pos.clone();from.y+=D.ship?14:2;if(!D.ship)from.x+=4;
+  const e=enemies.find(q=>q.hp>0&&!q.fall&&!q.leaving&&q.m.position.distanceTo(from)<260&&losClear(from,q.m.position));
+  if(!e){_fg=0.4;return;}
+  friendlyShot(from,e,D.ship?5:3.5);LEG.fb=(LEG.fb||0)+1;_fg=LEG.fb%14===0?1.1:0.1;
+  if(performance.now()-_fgSaid>25000){_fgSaid=performance.now();comRadio("SPARKS: I see him. Bring him past me.");}
+}
+// ---- BANTER: short, rare, and only from people who are with you ----
+const SAY={
+  kill:[['SPARKS','Scratch one!'],['BULL','That one is not getting fixed.'],['DUSTY','Splash! Nice shooting.'],['DOC','Statistically, that was very good.'],['ROSIE','Eyes up. There may be more.']],
+  hurt:[['ROSIE','You are taking hits. Get something between you and them.'],['DOC',"I've rerouted number two. Please stop doing that."],['BULL','Hey! I have to fix that!'],['DUSTY','Move, move! Turn into him!']],
+  low:[['ROSIE','Stay with me. Get behind a building, let the patches hold.'],['DUSTY','You are smoking. Break off, use the streets.']],
+  dry:[['BULL','You are out. Go to the gun.']],
+};
+const _said={};
+function say(k){const now=performance.now(),cd={kill:7000,hurt:24000,low:40000,dry:20000}[k];if(now-(_said[k]||-1e9)<cd||RADIO.q.length)return;
+  const a=SAY[k].filter(s=>hasCrew(s[0]));if(!a.length)return;_said[k]=now;const s=a[Math.floor(Math.random()*a.length)];comRadio(s[0]+': '+s[1]);}
+let _callT=0;
+function callThreat(e){                          // Dusty calls the side he is on, and he is right about it
+  const now=performance.now();if(!hasCrew('DUSTY')||now-_callT<11000)return;_callT=now;
+  let a=Math.atan2(-(e.m.position.x-heli.position.x),-(e.m.position.z-heli.position.z))-yaw;a=Math.atan2(Math.sin(a),Math.cos(a));
+  const s=Math.abs(a)>2.3?'Behind you, lining up. Break!':Math.abs(a)<0.6?'Dead ahead, he is on you. Move!':a>0?'On your left, lining up. Break right!':'On your right, lining up. Break left!';
+  comRadio('DUSTY: '+s,true);
+}
+// Interception: launched when a crewman comes off the hoist, stood down once he is delivered.
+function startInterception(){
+  if(intercepting||gameOver||missionDone||window.__down)return;
+  intercepting=true;
+  const up=enemies.filter(e=>e.kind==='heli'&&e.hp>0&&!e.leaving);
+  if(stage===0){flashMsg('GUNSHIP BEHIND YOU',UI.alert);comRadio('DUSTY: He is right on our tail. Turn when he lines up, he shoots straight!',true);spawnEnemyHeli({mode:'chase',spd:44});}
+  else if(stage===1){up.forEach(e=>{e.mode='chase';e.c=null;e.spd=42;});if(!up.length){comRadio('SPARKS: More of them. Good.');spawnEnemyHeli({mode:'chase',spd:42});}}
+  else if(stage===2){
+    if(!LEG.seen){LEG.ghost=true;addScore(2000);flashMsg('NOBODY SAW A THING  +2000',UI.ok);comRadio('BULL: Not a shot fired. That is how you do it.',true);setTimeout(()=>{if(!gameOver&&intercepting&&stage===2)spawnEnemyHeli({mode:'chase'});},11000);}
+    else up.forEach(e=>{e.mode='chase';});}
+  else if(stage===3){
+    if(!LEG.late){addScore(100*Math.ceil(LEG.clock));flashMsg('AHEAD OF THE TRUCKS  +'+100*Math.ceil(LEG.clock),UI.ok);}
+    spawnEnemyHeli({mode:'chase',spd:44});setTimeout(()=>{if(!gameOver&&intercepting&&stage===3)spawnEnemyHeli({mode:'orbit'});},5000);}
+  else{
+    LEG.shipOnly=true;flashMsg('ROOFTOP PADS UNDER FIRE — MAKE FOR THE SHIP',UI.alert);
+    comRadio("BULL: That thing is shelling the roofs. We're all on the ship. Come to us.",true);comRadio("SPARKS: They gave me the ship's gun. Come ON.");
+    if(!window.__bossDead)spawnBossBoat();spawnEnemyHeli({mode:'chase',spd:42});setTimeout(()=>{if(!gameOver&&intercepting&&stage===4)spawnEnemyHeli({mode:'orbit'});},6000);
+  }
+}
+// Pad reached: call off the hunt so the next shop leg is quiet again. Gunships
 // already in the air break off and leave rather than vanishing mid-air.
 function endInterception(){
-  if(!intercepting)return;
-  intercepting=false;
-  enemies.forEach(e=>{ if(e.kind==='heli'&&e.hp>0)e.leaving=true; });
-  if(enemies.some(e=>e.kind==='heli'&&e.hp>0))comRadio('COMMAND: THEY ARE BREAKING OFF. GOOD FLYING.');
+  intercepting=false;legReset();
+  enemies.forEach(e=>{ if(e.kind==='heli'&&e.hp>0&&!e.fall){e.leaving=true;e.st='move';dropGlint(e);} });
 }
 
 // ================= ONE NIGHT IN TOKYO — crew rescue campaign + on-foot interiors =================
@@ -8554,30 +8671,64 @@ function endInterception(){
 const CREW=[
   {id:'DUSTY', call:'DUSTY',  name:'HAYES, J.',   rank:'WO1',  rankJP:'', role:'CO-PILOT',
    x:CREW_SPOTS[0].x, z:CREW_SPOTS[0].z,  found:false, rescued:false,
-   perk:'AIRSPEED +18%',   perkNote:'takes the collective on straights',
+   perk:'AIRSPEED +18%',   perkNote:'calls your turns and your threats',
    face:{skin:'#e8bf9c', hair:'#6a4a2c', iris:'#4a5a66', style:'part', plate:'HAYES', fw:26, jw:18, chin:112, brow:2.2, ribbons:1},
-   where:'SHIBUYA — on a rooftop west of the river bend, south of the Palace.'},
+   up:'You took your time. I told that chef you were coming.',
+   home:"I'm fine. Go get Sparks. He was headed for the fish market, down by Ginza. Ask for the old man.",
+   next:"The fish market, on the Ginza side. If anybody hid Sparks, it's the old man there.",
+   where:'on a roof toward SHIBUYA, south-west of the sushi bar'},
   {id:'SPARKS', call:'SPARKS',  name:'MARTINEZ, R.',rank:'SGT',  rankJP:'', role:'GUNNER',
    x:CREW_SPOTS[1].x, z:CREW_SPOTS[1].z, found:false, rescued:false,
-   perk:'RATE OF FIRE +30%', perkNote:'works the door gun so you can fly',
+   perk:'RATE OF FIRE +30%', perkNote:'mans the gun on whatever roof you bring them to',
    face:{skin:'#c08a62', hair:'#1a120c', iris:'#2a1a12', style:'buzz', plate:'MARTINEZ', fw:28, jw:21, chin:113, brow:3.4, stache:true, ribbons:2},
-   where:'AKIHABARA — north-east, in the electric-town backstreets by the expressway.'},
+   up:"I had them right where I wanted them. Go, go!",
+   home:"There's a gun on this roof and it's mine now. Drag them past me. Bull went north, some junk electronics shop.",
+   next:"Denki-do. It's an electronics shop, north of the Palace. Bull can't walk past one.",
+   where:'on a low roof in AKIHABARA, north of the fish market'},
   {id:'BULL', call:'BULL',  name:"O'BRIEN, T.", rank:'MSGT', rankJP:'', role:'CREW CHIEF',
    x:CREW_SPOTS[2].x, z:CREW_SPOTS[2].z, found:false, rescued:false,
-   perk:'AMMO CAPACITY +50%', perkNote:'rebalances the racks mid-flight',
+   perk:'AMMO CAPACITY +50%', perkNote:'rearms you at every drop',
    face:{skin:'#e8b494', hair:'#9a5a3a', iris:'#5a6a74', style:'recede', plate:"O'BRIEN", fw:29, jw:23, chin:115, brow:2.8, stache:true, age:0.8, freckles:true, stubble:true, ribbons:3},
-   where:'SHINJUKU — far north-west, at the foot of the skyscraper cluster.'},
+   up:"Who taught you to hover? ... Good to see you, kid.",
+   home:"Your number two engine sounds like a blender. I'll fix it after. Rosie went east looking for hot water. Try the coin laundry.",
+   next:"The coin laundry out east, Sentaku 24. Rosie needed hot water for somebody.",
+   where:'at the foot of the towers in SHINJUKU, due west of Denki-do'},
   {id:'ROSIE',  call:'ROSIE',   name:'WASHINGTON, D.',rank:'CPL', rankJP:'', role:'MEDIC',
    x:CREW_SPOTS[3].x, z:CREW_SPOTS[3].z, found:false, rescued:false,
-   perk:'HULL REPAIR 1.5/s',  perkNote:'patches the airframe as you fly',
+   perk:'HULL REPAIR 1.5/s',  perkNote:'talks you through the patches',
    face:{skin:'#7c5238', hair:'#120a06', iris:'#1e120c', style:'bun', sheen:true, plate:'WASHINGTON', fw:25, jw:16, chin:110, brow:2.0, female:true, earring:true, ribbons:1},
-   where:'GINZA/MINATO — south-east, near the bay-side avenues.'},
+   up:"I'm not hurt. Are you? You're leaking something.",
+   home:"Everybody here is breathing. That leaves Doc. He kept on about a sword shop, south-west, Shibuya side. Of course he did.",
+   next:"Doc was looking for a sword shop. Muramasa, south-west, Shibuya side.",
+   where:'south of the laundry, by the bay'},
   {id:'DOC',  call:'DOC',   name:'KOWALSKI, K.',rank:'SSGT', rankJP:'', role:'ENGINEER',
    x:CREW_SPOTS[4].x, z:CREW_SPOTS[4].z, found:false, rescued:false,
    perk:'DAMAGE TAKEN -25%',  perkNote:'reroutes hydraulics around the hits',
    face:{skin:'#e6bc9a', hair:'#8a744c', iris:'#6a7a88', style:'flattop', plate:'KOWALSKI', fw:28, jw:22, chin:114, brow:1.8, glasses:true, ribbons:2},
-   where:'MINATO — due south toward the waterfront, near Tokyo Tower.'},
+   up:"I can't see a thing without my glasses. Is that you?",
+   home:"That's five. That's all of us.",
+   next:'',
+   where:'at the water in MINATO, south-east of the sword shop'},
 ];
+// Dusty and Sparks went UP, away from the street: each stands on the flat roof of a two-storey house. The
+// house is put on the nearest plot that is off the road and clear of its neighbours; if there is none he
+// is simply in the street, and every line that mentions a roof asks c.roof first.
+CREW.forEach((c,i)=>{c.y=0;c.roof=false;
+  if(i>1)return;
+  let S=11;const H2=6.6;
+  const free=(x,z)=>!roadAt(x,z,S/2+0.5)&&!corridorHit(x,z,S*0.75)&&!buildings.some(b=>Math.abs(b.m.position.x-x)<(b.w+S)/2+0.6&&Math.abs(b.m.position.z-z)<(b.d+S)/2+0.6);
+  let P=null;
+  for(S of [11,9])for(let r=0;r<=44&&!P;r+=2)for(let a=0;a<16&&!P;a++){const x=c.x+Math.cos(a*Math.PI/8)*r,z=c.z+Math.sin(a*Math.PI/8)*r;if(free(x,z))P=[x,z];}
+  if(!P)return;
+  const g=new THREE.Group(),mat=RES_POOL[i%RES_POOL.length],box=new THREE.Mesh(new THREE.BoxGeometry(S,H2,S),mat);
+  facadeUVs(box.geometry,S,H2,S,0,mat,0.37+i*0.2);box.position.y=H2/2;box.castShadow=box.receiveShadow=true;g.add(box);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(S,0.2,S),roofMats[0]);roofUVs(cap.geometry,S,S);cap.position.y=H2+0.02;cap.receiveShadow=true;g.add(cap);
+  const pm=new THREE.MeshStandardMaterial({color:0x8d8b84,roughness:0.95});
+  [[0,1],[0,-1],[1,0],[-1,0]].forEach(([dx,dz])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(dx?0.2:S,0.9,dx?S:0.2),pm);p.position.set(dx*(S/2-0.1),H2+0.5,dz*(S/2-0.1));p.castShadow=true;g.add(p);});
+  const hut=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.2,2.6),pm);hut.position.set(-S/2+1.6,H2+1.1,-S/2+1.8);hut.castShadow=true;g.add(hut);   // stair head he came up
+  g.position.set(P[0],0,P[1]);scene.add(g);buildings.push({m:g,w:S,d:S,h:H2,lz:true});
+  c.x=P[0];c.z=P[1];c.y=H2+0.12;c.roof=true;
+});
 
 // ---- CREW PERKS -------------------------------------------------------------
 // One place that answers "what is this crewman worth?". Read by the flight model,
@@ -8748,30 +8899,15 @@ function compassTo(x,z){
 // than a list of markers. `nextLine` is what the owner says about where to go next.
 const VENUES=[
   {key:'sushi', name:'SUSHI KANDA',   jp:'鮨 かんだ',       x:VENUE_SPOTS[0].x, z:VENUE_SPOTS[0].z, visited:false,
-   keeper:'THE ITAMAE', keeperJP:'大将',
-   line:'The itamae wipes his hands, then draws on a napkin — a rooftop, west of the river bend.',
-   reveals:['DUSTY'], reward:'CITY MAP + LEAD',
-   nextLine:'"Uogashi. The fish market. Ask for the old man on the ice — he hears everything off the harbour radio."'},
+   keeper:'THE SUSHI CHEF', keeperJP:'大将', gives:'THE MAP', reveals:['DUSTY'], reward:"DUSTY'S LOCATION"},
   {key:'fish',  name:'UOGASHI MARKET',jp:'魚河岸',          x:VENUE_SPOTS[1].x, z:VENUE_SPOTS[1].z, visited:false,
-   keeper:'THE FISHMONGER', keeperJP:'魚屋',
-   line:'The fishmonger has had the harbour band on all night. He knows which backstreet your gunner is in.',
-   reveals:['SPARKS'], reward:'HYDRA + HELLFIRE RESUPPLY',
-   nextLine:'"Denki-do, in Akihabara. The old man there builds scanners out of junk. He owes me."'},
+   keeper:'THE FISHMONGER', keeperJP:'魚屋', gives:'THE CHART', reveals:['SPARKS'], reward:'ROCKETS AND HELLFIRES LOADED'},
   {key:'denki', name:'DENKI-DO 1989', jp:'電気堂',          x:VENUE_SPOTS[2].x, z:VENUE_SPOTS[2].z, visited:false,
-   keeper:'THE OLD MAN', keeperJP:'店主',
-   line:'He solders a scanner together from parts on the counter and pushes it across — it has your crew chief.',
-   reveals:['BULL'], reward:'NAPALM + SCANNER',
-   nextLine:'"There is a coin laundry out east that never closes. The woman there sees every face in the ward."'},
+   keeper:'THE SHOP OWNER', keeperJP:'店主', gives:'THE SCANNER MAP', reveals:['BULL'], reward:'SCANNER TUNED · AMMO LOADED'},
   {key:'laund', name:'SENTAKU 24',    jp:'コインランドリー', x:VENUE_SPOTS[3].x, z:VENUE_SPOTS[3].z, visited:false,
-   keeper:'THE LAUNDRESS', keeperJP:'女将',
-   line:'She folds a flight suit she was never paid for. Your medic left it — and left word where she went.',
-   reveals:['ROSIE'], reward:'HULL PATCH + LEAD',
-   nextLine:'"Muramasa. The sword shop south-west. He kept your engineer out of the street — go, before they find him."'},
+   keeper:'THE LAUNDRESS', keeperJP:'女将', gives:'HER NOTE', reveals:['ROSIE'], reward:'HULL PATCHED +35'},
   {key:'sword', name:'MURAMASA TOKEN',jp:'刀剣 村正',       x:VENUE_SPOTS[4].x, z:VENUE_SPOTS[4].z, visited:false,
-   keeper:'THE SWORDSMITH', keeperJP:'刀匠',
-   line:'The smith sets down a blade he has been polishing all night, and tells you exactly where your engineer is hiding.',
-   reveals:['DOC'], reward:'FULL RESUPPLY',
-   nextLine:'"That is all of them. Go and get your people, pilot."'},
+   keeper:'THE SWORDSMITH', keeperJP:'刀匠', gives:'THE MAP', reveals:['DOC'], reward:'FULL RESUPPLY'},
 ];
 let interiorMode=false, curVenue=null, aboard=[], missionDone=false;
 // ONE OBJECTIVE AT A TIME. The night runs in stages: find the stage's shop -> get the lead ->
@@ -8793,10 +8929,7 @@ function checkStageProgress(){
     TOD.target=todForStage(stage);            // the light moves on with the story
     refreshStageMarkers();
     const nv=VENUES[stage];
-    if(nv){
-      flashMsg('NEW LEAD — '+nv.name+' '+nv.jp,UI.ui);
-      comRadio('COMMAND: NEXT CONTACT IS '+nv.name+'. A NEW PAD IS MARKED ON YOUR MAP.');
-    }
+
   }
 }
 const fp={x:0,z:6,yaw:Math.PI,pitch:0,bob:0,mdx:0,mdy:0}; // on-foot player state (mdx/mdy = mouse look delta)
@@ -9654,7 +9787,7 @@ window.__LZs=[];
   });
 }
 // every place you can hand crew over: the ship's pad and each rooftop LZ
-function dropSites(){const a=window.__LZs.slice();if(window.__navyShip)a.push({pos:window.__navyShip.padPos,label:'NAVY SHIP',ship:true});return a;}
+function dropSites(){const a=LEG.shipOnly&&window.__navyShip?[]:window.__LZs.slice();if(window.__navyShip)a.push({pos:window.__navyShip.padPos,label:'NAVY SHIP',ship:true});return a;}
 function nearestDrop(){let best=null,bd=1e9;dropSites().forEach(d=>{const k=Math.hypot(heli.position.x-d.pos.x,heli.position.z-d.pos.z);if(k<bd){bd=k;best=d;}});
   if(best)best.dist=bd;return best;}
 refreshStageMarkers();
@@ -9667,7 +9800,8 @@ function revealCrew(id){
   const ring=new THREE.Mesh(new THREE.RingGeometry(3.4,4.6,26),crewBeaconMat);ring.rotation.x=-Math.PI/2;ring.position.y=0.14;g.add(ring);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(0.7,0.7,34,10,1,true),new THREE.MeshBasicMaterial({color:0x7dff6a,transparent:true,opacity:0.13,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
   beam.position.y=17;g.add(beam);
-  const fig=inPerson(0x2f5a3a,0x22252a,0,0,0,1.76);g.add(fig);   // a US Army aviator, 1.76 m (was 2.23 m)
+  const fig=inPerson(0x5b5f3c,0x53573a,0,0,0,c.id==='ROSIE'?1.68:1.78);g.add(fig);   // olive flight suit
+  g.position.y=c.y||0;c.fig=fig;
   // (no point light here: adding one mid-game changes the light count and recompiles every shader)
   c.marker=g;scene.add(g);
 }
@@ -9697,25 +9831,20 @@ function renderIntelLog(){
 //   missionHeadline() -> the short label in the HUD's top-centre pill
 //   objectiveText()   -> the full instruction in the bottom command box
 // Showing the same sentence in both is what made the old HUD feel doubled-up.
-function missionHeadline(){
-  if(missionDone)return 'OPERATION COMPLETE';
-  if(deliverCountdown)return deliverCountdown;                 // timed delivery overrides
-  if(aboard.length)return 'DROP '+aboard.length+' AT A ROOFTOP LZ OR THE SHIP';
-  const pend=stagePendingCrew();
-  if(pend.length)return 'HOIST '+pend.map(c=>c.rank+' '+c.call).join(' & ');
+function missionHeadline(){const o=objectiveNow();return o.t;}
+function objectiveText(){const o=objectiveNow();return o.t+(o.d?' · '+o.d+' m':'');}
+// THE one source for "what now": the objective line, the steps panel and the headline all read this, so
+// they can never disagree, and nothing already done is ever asked for again.
+function objectiveNow(){
+  if(missionDone)return {t:'ALL FIVE HOME'};
+  const D=(x,z)=>Math.round(Math.hypot(heli.position.x-x,heli.position.z-z));
+  if(aboard.length){const d=nearestDrop(),n=aboard.map(c=>c.call).join(' AND ');
+    return {t:n+' TO '+(d&&d.ship?'THE SHIP':'THE ROOFTOP PAD'),d:d?Math.round(d.dist):0,w:legLine()};}
+  const c=stagePendingCrew()[0];
+  if(c)return {t:(winch.crew===c?'HOISTING ':'GET ')+c.call,d:winch.crew===c?0:D(c.x,c.z),w:legLine()};
   const v=activeVenue();
-  if(v)return 'LEAD '+(stage+1)+'/'+VENUES.length+' · '+v.name;
-  return 'SCANNING FOR CREW';
-}
-function objectiveText(){
-  if(missionDone)return 'ALL CREW RECOVERED — OPERATION COMPLETE';
-  if(aboard.length)return 'CREW ABOARD ('+aboard.length+') — SET DOWN ON THE NEAREST ROOFTOP LZ (GREEN H) OR THE NAVY SHIP';
-  const pend=stagePendingCrew();
-  if(winch.crew)return 'HOISTING '+winch.crew.call+' — '+(winch.fail?winch.fail:'HOLD STEADY')+' ('+Math.round(winch.t/EXTRACT_TIME*100)+'%)';
-  if(pend.length)return 'LEAD '+(stage+1)+'/'+VENUES.length+' — HOVER LOW AND SLOW OVER '+pend.map(c=>c.call).join(' & ')+' TO RUN THE HOIST';
-  const v=activeVenue();
-  if(v)return 'LEAD '+(stage+1)+'/'+VENUES.length+' — LAND ON THE CYAN PAD AT '+v.name+' '+v.jp+' AND PRESS E';
-  return 'SCANNING FOR CREW...';
+  if(v)return nearestVenue()?{t:v.name}:{t:'LAND AT '+v.name,d:D(v.x,v.z)};
+  return {t:''};
 }
 // ---------- GUIDANCE: action prompt + mission steps ----------
 // The pilot should never have to ask "what now?". #steps lists the whole loop for the
@@ -9767,10 +9896,10 @@ function updateGuide(){
         ['LAND ON THE CYAN PAD',''],
         ['GO INSIDE','E'],
         ['TALK TO THE OWNER','F'],
-        [(winch.crew?'HOISTING ':'HOIST ')+(who?who.call:'THE CREW'), g===4?(winch.crew?Math.round(winch.t/EXTRACT_TIME*100)+'%':'LOW · SLOW'):''],
-        ['DROP AT AN LZ OR THE SHIP', g===5&&ship?ship+' m':''],
+        [(winch.crew?'HOISTING ':'HOIST ')+(g>=4&&who?who.call:'YOUR FRIEND'), g===4?(winch.crew?Math.round(winch.t/EXTRACT_TIME*100)+'%':'LOW · SLOW'):''],
+        [(nearestDrop()||{}).ship?'SET DOWN ON THE SHIP':'SET DOWN ON A GREEN H', g===5&&ship?ship+' m':''],
       ];
-      html='<div class="hd">LEAD '+(Math.min(stage,VENUES.length-1)+1)+'/'+VENUES.length+' · '+v.name+'</div>';
+      html='<div class="hd">'+(Math.min(stage,VENUES.length-1)+1)+' OF '+VENUES.length+' · '+v.name+'</div>';
       rows.forEach((r,i)=>{
         const cls=i<g?'done':i===g?'cur':'';
         html+='<div class="r '+cls+'"><i>'+(i<g?'✓':i===g?'▶':(i+1))+'</i><span>'+r[0]+'</span>'+(r[1]&&i>=g?'<em>'+r[1]+'</em>':'')+'</div>';
@@ -9779,9 +9908,8 @@ function updateGuide(){
     if(html!==_stepsHtml){st.innerHTML=html;_stepsHtml=html;}
     if(g!==window.__lastG){window.__lastG=g;hudPeek('steps-flash',6500);}
     const ol=document.getElementById('objLine');
-    if(ol){const cur=g===6?'OPERATION COMPLETE':(['FLY TO '+v.name,'LAND ON THE PAD','GO INSIDE','TALK TO THE OWNER','HOIST '+(who?who.call:''),'DROP AT AN LZ'][g]||'');
-      const dd=g===0&&dist?dist+' m':g===5&&ship?ship+' m':'';
-      const oh='<i>'+(Math.min(stage,VENUES.length-1)+1)+'/'+VENUES.length+'</i>'+cur+(dd?'<em>'+dd+'</em>':'');
+    if(ol){const o=objectiveNow();
+      const oh=(g===6?'':'<i>'+(Math.min(stage,VENUES.length-1)+1)+'/'+VENUES.length+'</i>')+o.t+(o.d?'<em>'+o.d+' m</em>':'')+(o.w?'<em class="w">'+o.w+'</em>':'');
       if(ol.__h!==oh){ol.innerHTML=oh;ol.__h=oh;}}
     st.style.display=gameOver&&!missionDone?'none':'block';
   }
@@ -9789,16 +9917,17 @@ function updateGuide(){
   if(interiorMode)return;
   if(winch.crew){setAct(null);return;}   // he is on the cable: the HOIST card shows live status
   const nv=nearestVenue();
-  if(nv&&!nv.visited){setAct('E','GO INSIDE '+nv.name,'you are on the pad');return;}
+  if(window.__down){setAct(null);return;}
+  if(nv&&!nv.visited){setAct('E','GO INSIDE',nv.name+' '+nv.jp);return;}
   if(g===1){
     const alt=Math.round(heli.position.y);
-    setAct('▼','LAND ON THE CYAN PAD',dist>9?'line up — '+dist+' m':'descend — '+alt+' m',alt>11);return;
+    setAct('▼',dist>9?'LINE UP ON THE PAD':'COME DOWN',dist>9?dist+' m':alt+' m · land below 11 m');return;
   }
   if(g===4&&who){
     const d=Math.hypot(heli.position.x-who.x,heli.position.z-who.z);
-    if(d<70){setAct('▼','HOVER OVER '+who.call,'stay under 24 m, almost stopped — hoist runs '+EXTRACT_TIME+'s');return;}
+    if(d<70){setAct('▼','HOVER OVER '+who.call,'X stops you · under '+Math.round(EXTRACT_HI+(who.y||0))+' m · hold '+EXTRACT_TIME.toFixed(0)+' s');return;}
   }
-  if(window.__deckState){setAct('▼',window.__deckState,'set down on the H to hand over the crew',window.__deckState!=='SET DOWN');return;}
+  if(window.__deckState){setAct('▼',window.__deckState,aboard.map(c=>c.call).join(' and ')+' gets off here');return;}
   setAct(null);
 }
 function setInteriorAct(key,a,sub){setAct(key,a,sub);}
@@ -9819,7 +9948,7 @@ function enterVenue(v){
   cockpitGroup.visible=false;
   {const el=document.getElementById('intelLog');if(el)el.style.display='none';}
   startAudio();startInteriorMusic(v.key);
-  flashMsg('▼ ENTERING '+v.name+' '+v.jp,UI.ui);
+
   document.getElementById('help').style.opacity=.75;
   document.getElementById('help').textContent=HELP_FOOT;
 }
@@ -9834,33 +9963,45 @@ function exitVenue(){
   document.getElementById('help').textContent=HELP_FLY;
   stopInteriorMusic();
   renderIntelLog();
-  flashMsg('▲ BACK IN THE COCKPIT',UI.ui);
 }
-// ---- SHOPKEEPER DIALOGUE: the owner actually talks to you, hands over a map, and states in plain
-// words where each crew member is. Advance with F. The reward lands on the "receive" line. ----
+// ---- SHOPKEEPER DIALOGUE. Five people who each met exactly ONE of yours this afternoon (the Black Hawk
+// went down at 1550; it is 1626 now). Each says what your friend did here, then where he or she is.
+// The `give` line puts something on the counter; picking it up reveals the location.
 const DIALOG={
-  sushi:[
-    {who:'ITAMAE · 板前',t:'…irasshai. You have been flying all night, pilot. Sit.'},
-    {who:'ITAMAE · 板前',t:'Two of your people came through my shop before the trouble started. I drew where they went.'},
-    {who:'ITAMAE · 板前',t:'▶ RECEIVED: <span class="item">KANDA DISTRICT MAP</span> — their beacons are on your map now.',give:true},
-    {who:'ITAMAE · 板前',t:'<span class="place">DUSTY</span> is on a rooftop in <span class="place">SHIBUYA</span> — west, past the bend in the river.'},
-    {who:'ITAMAE · 板前',t:'<span class="place">SPARKS</span> went north-east to <span class="place">AKIHABARA</span>, the backstreets under the expressway.'},
-    {who:'ITAMAE · 板前',t:'Go. Fly low over the green beacon and they will run to you. Bring them to the ship.'}
+  sushi:()=>[
+    {who:'SUSHI CHEF · 大将',t:'Irasshai. ...That jacket. The boy this afternoon had the same one.'},
+    {who:'YOU',t:'Which boy?'},
+    {who:'SUSHI CHEF · 大将',t:'Burned hands, big smile. He drank my tea and paid in dollars. He said a friend was coming for him. He would not say when.'},
+    {who:'SUSHI CHEF · 大将',t:'<span class="place">DUSTY</span>. He is '+(CREW[0].roof?'on a roof':'in the street')+' south-west of here, toward <span class="place">SHIBUYA</span>. He wanted to get away from the sick ones.'},
+    {who:'SUSHI CHEF · 大将',t:'I drew it for you. Go while there is light. And tell him the tea was free.',give:true}
   ],
-  fish:[
-    {who:'FISHMONGER · 魚屋',t:'You are the helicopter. I have been listening to the harbour radio all night.'},
-    {who:'FISHMONGER · 魚屋',t:'Two of your crew are out there, and the Black Dragon boys are looking for them too.'},
-    {who:'FISHMONGER · 魚屋',t:'▶ RECEIVED: <span class="item">HARBOUR CHART + HYDRA/HELLFIRE RESUPPLY</span>',give:true},
-    {who:'FISHMONGER · 魚屋',t:'<span class="place">BULL</span> is far north-west in <span class="place">SHINJUKU</span>, at the foot of the towers.'},
-    {who:'FISHMONGER · 魚屋',t:'<span class="place">ROSIE</span> is south-east near the bay avenues, <span class="place">GINZA/MINATO</span> side.'},
-    {who:'FISHMONGER · 魚屋',t:'Take the ordnance. You will need it before the night is done.'}
+  fish:()=>[
+    {who:'FISHMONGER · 魚屋',t:'Shut the door, you are letting the cold out. So. You are the noise.'},
+    {who:'FISHMONGER · 魚屋',t:'Your gunner carried ice for me. One good arm, and he never stopped talking.'},
+    {who:'YOU',t:"That's Sparks."},
+    {who:'FISHMONGER · 魚屋',t:'When the black helicopters came he ran out and led them away from my shop. <span class="place">SPARKS</span> is north, in <span class="place">AKIHABARA</span>'+(CREW[1].roof?', on a low roof':'')+'. They are circling him.'},
+    {who:'FISHMONGER · 魚屋',t:'He left these crates. Rockets! I was gutting mackerel on them. Take the chart, take it all.',give:true}
   ],
-  denki:[
-    {who:'OWNER · 店主',t:'Hah — a customer. Nobody comes to Denki-do since the trouble.'},
-    {who:'OWNER · 店主',t:'I built you something out of the junk bin. A scanner. It hears distress beacons.'},
-    {who:'OWNER · 店主',t:'▶ RECEIVED: <span class="item">BEACON SCANNER + NAPALM</span>',give:true},
-    {who:'OWNER · 店主',t:'Your last one, <span class="place">DOC</span>, is due <span class="place">SOUTH in MINATO</span> — near the tower, by the waterfront.'},
-    {who:'OWNER · 店主',t:'That is all of them. Get your people home, pilot.'}
+  denki:()=>[
+    {who:'SHOP OWNER · 店主',t:'Closed! ...Oh. American. Then you know the big one with the red moustache.'},
+    {who:'SHOP OWNER · 店主',t:'He fixed that television. I have been losing to that television since Tuesday.'},
+    {who:'YOU',t:"That's Bull. He can't leave a broken thing alone."},
+    {who:'SHOP OWNER · 店主',t:'<span class="place">BULL</span> is due west, at the foot of the towers in <span class="place">SHINJUKU</span>. The Black Dragon has searchlights up there.'},
+    {who:'SHOP OWNER · 店主',t:'Stay out of the light and they will never know you came. Here, a scanner. He helped me build it.',give:true}
+  ],
+  laund:()=>[
+    {who:'LAUNDRESS · 女将',t:'Wipe your feet. ...You are here for the nurse.'},
+    {who:'YOU',t:'Medic. Rosie.'},
+    {who:'LAUNDRESS · 女将',t:'Nine stitches in my grandson, on that table. She washed her hands and would not take one yen.'},
+    {who:'LAUNDRESS · 女将',t:'<span class="place">ROSIE</span> is south of here, by the <span class="place">BAY</span>. Two trucks of Black Dragon men went after her just now. You have less than a minute.'},
+    {who:'LAUNDRESS · 女将',t:'My husband has patched the holes in your helicopter. Take her note. Run!',give:true}
+  ],
+  sword:()=>[
+    {who:'SWORDSMITH · 刀匠',t:'Boots off. ...No. There is no time. Keep them.'},
+    {who:'SWORDSMITH · 刀匠',t:'Your engineer sat there and asked about the steel. Good questions. I have had students who asked worse.'},
+    {who:'YOU',t:'Doc. Where is he?'},
+    {who:'SWORDSMITH · 刀匠',t:'They came to my door, so he left by the window, so they would not find him here. <span class="place">DOC</span> is south-east, at the water in <span class="place">MINATO</span>.'},
+    {who:'SWORDSMITH · 刀匠',t:'The Dragon has brought its own ship into the bay. My sons have loaded your guns. He is the last one, yes? Then go and finish it.',give:true}
   ]
 };
 let dlgLines=null,dlgIdx=0,dlgCool=0;
@@ -9869,12 +10010,12 @@ function showDialog(){
   if(!dlgLines){el.style.display='none';return;}
   const L=dlgLines[dlgIdx];
   el.style.display='block';
-  document.getElementById('dlgWho').textContent=L.who;
+  document.getElementById('dlgWho').textContent=L.who;el.classList.toggle('you',L.who==='YOU');
   document.getElementById('dlgTxt').innerHTML=L.t;
-  document.getElementById('dlgHint').textContent=(dlgIdx<dlgLines.length-1)?'▼ press F to continue':'▼ press F to finish · X to leave';
+  document.getElementById('dlgHint').textContent=document.body.classList.contains('touch')?'TAP':'F';
 }
 function startDialog(v){
-  dlgLines=DIALOG[v.key]||null;dlgIdx=0;dlgCool=0.35;
+  dlgLines=DIALOG[v.key]?DIALOG[v.key]():null;dlgIdx=0;dlgCool=0.35;
   if(!dlgLines){talkToOwner();return;}
   showDialog();
 }
@@ -9883,7 +10024,7 @@ let pendingGive=null;
 function offerGive(){
   const I=getInterior(curVenue.key);
   if(I.map&&!curVenue.visited){pendingGive=curVenue;I.map.g.visible=true;
-    flashMsg('▶ THEY PUT IT DOWN ON THE COUNTER — GO AND TAKE IT',UI.warn);sfx(0.18,0.1,540);}
+    sfx(0.18,0.1,540);}
   else talkToOwner();
 }
 function takeGive(){
@@ -9891,7 +10032,7 @@ function takeGive(){
   const v=pendingGive;pendingGive=null;
   const I=getInterior(v.key); if(I.map)I.map.g.visible=false;
   const prev=curVenue; curVenue=v; talkToOwner(); curVenue=prev;
-  flashMsg('✔ '+v.reward+' — ADDED TO YOUR MAP',UI.ok);sfx(0.3,0.16,880);
+  sfx(0.3,0.16,880);
 }
 function advanceDialog(){
   if(!dlgLines)return;
@@ -9911,14 +10052,7 @@ function talkToOwner(){
   updAmmoUI();
   if(v.marker)v.marker.visible=false;
   flashMsg(v.reward,UI.warn);
-  comRadio('INTEL: '+v.line);
-  // The owner gives up one crewman, then points at the next shop in the chain. Spaced
-  // out so the two pieces of information do not land on top of each other.
-  v.reveals.forEach((id,i)=>{
-    const c=CREW.find(m=>m.id===id); if(!c)return;
-    setTimeout(()=>{ if(!gameOver)comRadio('LEAD — '+c.rank+' '+c.call+' ('+c.role+'): '+c.where); },2600+i*4200);
-  });
-  if(v.nextLine)setTimeout(()=>{ if(!gameOver)comRadio(v.keeper+': '+v.nextLine); },2600+v.reveals.length*4200);
+  legStart();                                    // this rescue's own trouble begins
   renderIntelLog();
   addScore(750);
 }
@@ -9928,43 +10062,25 @@ function drawFootHUD(now){
   const dpr=DPR();hudX.setTransform(dpr*HUD_S,0,0,dpr*HUD_S,0,0);   // draw in logical units, scaled up
   const w=W()/HUD_S,h=H()/HUD_S;hudX.clearRect(0,0,w,h);
   hudX.textBaseline='alphabetic';
-  const pw=Math.min(360,w-24), M=UI.M;
-  hudPanel(M,M,pw,68,'ON FOOT — '+(curVenue?curVenue.name:''));
-  hudX.textAlign='left';hudX.font=T(UI.label);hudX.fillStyle=UI.dim;
-  hudX.fillText(curVenue?curVenue.jp:'',M+UI.PAD,M+38);
-  const left=CREW.filter(c=>!c.rescued).length;
-  hudX.fillStyle=UI.hi;hudX.font=T(UI.body,true);
-  hudX.fillText('CREW STILL MISSING: '+left+'/'+CREW.length,M+UI.PAD,M+56);
-  // subtle centre dot so the player has an aim/interaction reference
-  hudX.strokeStyle=UI.dim;hudX.lineWidth=1.2;
-  hudX.beginPath();hudX.arc(w/2,h*0.5,3.5,0,7);hudX.stroke();
-  // GUIDE MARKER: project the counter (or the exit, once you have the lead) so you always know where
-  // to walk inside — the rooms are small but it should never be a hunt
+  const M=UI.M;
+  hudX.save();hudX.shadowColor='rgba(0,0,0,.8)';hudX.shadowBlur=4;hudX.textAlign='left';
+  hudX.font=T(13,true);hudX.fillStyle=UI.ui;hudX.fillText(curVenue?curVenue.name+'  '+curVenue.jp:'',M+2,M+12);
+  hudX.restore();
+  if(!dlgLines){hudX.fillStyle='rgba(241,237,226,.6)';hudX.beginPath();hudX.arc(w/2,h*0.5,1.6,0,7);hudX.fill();}   // where you are looking
+  if(fp.look&&!dlgLines){                                  // something worth a second look
+    hudX.save();hudX.shadowColor='rgba(0,0,0,.9)';hudX.shadowBlur=5;hudX.textAlign='center';hudX.font=T(15);hudX.fillStyle=UI.hi;
+    const words=fp.look.t.split(' ');let line='',yy=h*0.5+34;
+    for(const wd of words){if(hudX.measureText(line+wd).width>Math.min(430,w*0.6)){hudX.fillText(line,w/2,yy);yy+=19;line='';}line+=wd+' ';}
+    hudX.fillText(line,w/2,yy);hudX.restore();hudX.textAlign='left';
+  }
+  // GUIDE ARROW: only when what you want is behind you. In view, the person and the lit counter are the guide.
   if(curVenue&&!dlgLines){
-    const I=getInterior(curVenue.key);
-    const goTalk=!curVenue.visited;
-    const t=goTalk?I.talk:I.exit;
-    const wp=new THREE.Vector3(t.x,goTalk?1.5:1.7,t.z);
-    const v=wp.clone().project(fpCam);
-    const on=v.z>-1&&v.z<1;
-    const sx=(v.x*0.5+0.5)*w, sy=(-v.y*0.5+0.5)*h;
-    const col=goTalk?UI.warn:UI.ui, lbl=goTalk?'OWNER — PRESS F':'EXIT — PRESS X';
-    hudX.save();
-    if(on&&sx>40&&sx<w-40&&sy>70&&sy<h-90){
-      hudX.strokeStyle=col;hudX.lineWidth=2;
-      hudX.beginPath();hudX.arc(sx,sy,13,0,7);hudX.stroke();
-      hudX.beginPath();hudX.moveTo(sx,sy-19);hudX.lineTo(sx-5,sy-28);hudX.lineTo(sx+5,sy-28);hudX.closePath();hudX.fillStyle=col;hudX.fill();
-      hudX.font=T(UI.body,true);hudX.textAlign='center';hudX.fillStyle=col;hudX.fillText(lbl,sx,sy+27);
-    }else{
-      // behind you: arrow at the screen edge telling you which way to turn
-      const ang=Math.atan2(t.x-fp.x,t.z-fp.z)-fp.yaw;
-      const r=Math.min(w,h)*0.3, ax=w/2+Math.sin(ang)*r, ay=h*0.5-Math.cos(ang)*r;
-      hudX.translate(ax,ay);hudX.rotate(ang);
-      hudX.fillStyle=col;hudX.beginPath();hudX.moveTo(0,-15);hudX.lineTo(10,9);hudX.lineTo(0,3);hudX.lineTo(-10,9);hudX.closePath();hudX.fill();
-      hudX.rotate(-ang);
-      hudX.font=T(UI.body,true);hudX.textAlign='center';hudX.fillStyle=col;hudX.fillText(lbl,0,24);
+    const I=getInterior(curVenue.key), t=curVenue.visited?I.exit:(pendingGive?I.mapPos:I.talk);
+    const v=new THREE.Vector3(t.x,1.4,t.z).project(fpCam);
+    if(!(v.z<1&&Math.abs(v.x)<0.95)){
+      const side=Math.sin(Math.atan2(t.x-fp.x,-(t.z-fp.z))+fp.yaw)>0?1:-1, ax=w/2+side*(w/2-34), ay=h*0.5;   // yaw 0 looks down -Z
+      hudX.fillStyle=UI.warn;hudX.beginPath();hudX.moveTo(ax+side*11,ay);hudX.lineTo(ax-side*7,ay-12);hudX.lineTo(ax-side*7,ay+12);hudX.closePath();hudX.fill();
     }
-    hudX.restore();
   }
 }
 // ---------- on-foot update ----------
@@ -10003,33 +10119,27 @@ function updateInterior(dt){
   fpCam.updateMatrixWorld(true);
   // prompts
   const dTalk=Math.hypot(fp.x-I.talk.x,fp.z-I.talk.z);
-  const dExit=Math.hypot(fp.x-I.exit.x,fp.z-I.exit.z);
-  const tp=document.getElementById('taskPanel');
   dlgCool=Math.max(0,dlgCool-dt);
   if((__frame&1)===0)updateGuide();
   if(dlgLines){
-    tp.textContent='';setAct(null);
-    // advance with F, the arrow keys, Enter or Space — whichever the player reaches for
-    const adv=keys['KeyF']||keys['ArrowRight']||keys['ArrowDown']||keys['Enter']||keys['Space'];
+    setAct(null);
+    // advance with F, the arrow keys, Enter, Space or a click, whichever the player reaches for
+    const adv=keys['KeyF']||keys['ArrowRight']||keys['ArrowDown']||keys['Enter']||keys['Space']||fp.click;
     if(adv&&dlgCool<=0){advanceDialog();dlgCool=0.28;
       ['KeyF','ArrowRight','ArrowDown','Enter','Space'].forEach(k=>keys[k]=false);}
   }else if(pendingGive&&I.mapPos){
-    const dMap=Math.hypot(fp.x-I.mapPos.x,fp.z-I.mapPos.z);
-    if(dMap<2.1){
-      tp.textContent='▶ PRESS F (or click it) — TAKE THE MAP FROM THE COUNTER';setAct('F','TAKE THE MAP','it shows where your crew is');
-      if((keys['KeyF']||fp.click)&&dlgCool<=0){takeGive();keys['KeyF']=false;fp.click=false;dlgCool=0.3;}
-    }else{tp.textContent='▶ THE MAP IS ON THE COUNTER — WALK UP AND TAKE IT';setAct('▲','WALK TO THE COUNTER','take the map the owner left');}
-    fp.click=false;
-  }else{
-    fp.click=false;
-    if(dTalk<2.4&&!curVenue.visited){tp.textContent='▶ PRESS F — TALK TO THE OWNER (they know where your crew is)';setAct('F','TALK TO THE OWNER','they know where your crew is');}
-    else if(dTalk<2.4){tp.textContent='You already have this lead. Check the INTEL panel outside.';setAct('X','GO BACK TO THE HELICOPTER','walk to the door');}
-    else if(dExit<2.2&&curVenue.visited){tp.textContent='PRESS X — STEP BACK OUT TO THE HELICOPTER';setAct('X','LEAVE','back to the helicopter');}
-    else if(curVenue.visited){tp.textContent='You have the lead — walk back to the door and press X';setAct('▼','WALK TO THE DOOR','then press X to fly');}
-    else{tp.textContent=curVenue.name+' '+curVenue.jp+' — walk to the counter (F to talk) · X to leave';setAct('▲','WALK TO THE COUNTER','arrows / WASD to walk · mouse to look');}
-    if(keys['KeyF']&&dTalk<2.4&&!curVenue.visited&&dlgCool<=0){startDialog(curVenue);keys['KeyF']=false;}
-    if(keys['KeyX']&&dExit<2.2)exitVenue();
-  }
+    if(Math.hypot(fp.x-I.mapPos.x,fp.z-I.mapPos.z)<2.3){
+      setAct('F','TAKE '+pendingGive.gives);
+      if((keys['KeyF']||fp.click)&&dlgCool<=0){takeGive();keys['KeyF']=false;dlgCool=0.3;}
+    }else setAct('▲','TAKE '+pendingGive.gives,'on the counter');
+  }else if(curVenue.visited){
+    const go=stagePendingCrew()[0];setAct('X','BACK TO THE HELICOPTER',go?go.call+' is waiting':'');
+  }else if(dTalk<2.4){
+    setAct('F','TALK TO '+curVenue.keeper);
+    if((keys['KeyF']||fp.click)&&dlgCool<=0){startDialog(curVenue);keys['KeyF']=false;}
+  }else setAct('▲','WALK TO THE COUNTER',document.body.classList.contains('touch')?'drag on the left to walk':'arrows or WASD · mouse to look');
+  fp.click=false;
+  if(keys['KeyX']){keys['KeyX']=false;exitVenue();}      // the door is always open: no walk back for a player who is done
 }
 // ---------- CREW EXTRACTION: winch hoist ------------------------------------
 // Flying near a crewman no longer picks them up. You have to hold a stable hover
@@ -10090,7 +10200,7 @@ function updateCrewRescue(dt){
   if(winch.crew!==tgt){winch.crew=tgt;winch.t=0;}
 
   // stability gates, checked in the order the pilot should fix them
-  const alt=heli.position.y;
+  const alt=heli.position.y-(tgt.y||0);               // height above HIM: a roof counts as his ground
   let ok=true;
   if(alt>EXTRACT_HI){winch.fail='DESCEND';ok=false;}
   else if(alt<EXTRACT_LO){winch.fail='CLIMB';ok=false;}
@@ -10105,9 +10215,13 @@ function updateCrewRescue(dt){
   const frac=winch.t/EXTRACT_TIME;
   winch.line.visible=winch.t>0.05;
   if(!winch.line.visible)winch.glow.intensity=0;
+  if(winch.t<=0.05&&tgt.fig)tgt.fig.position.set(0,0,0);
   if(winch.line.visible){
     const top=heli.position.y-1.2;
-    const drop=Math.max(1.5,(top-1.2)*Math.min(1,frac*1.35));
+    // the cable goes down to him in the first 40%, then brings him up: you can watch your friend come home
+    const gnd=(tgt.y||0)+1.9, reach=Math.max(1.5,top-gnd), up=Math.max(0,(frac-0.4)/0.6);
+    const drop=up>0?Math.max(1.8,reach*(1-up)):Math.max(1.5,reach*(frac/0.4));
+    if(tgt.fig){const F=tgt.fig,k=Math.min(1,up*3);F.position.set((heli.position.x-tgt.x)*k,up>0?top-drop-1.9-(tgt.y||0):0,(heli.position.z-tgt.z)*k);F.rotation.y+=dt*(up>0?1.1:0);}
     winch.cable.scale.y=drop;
     winch.cable.position.set(0,-drop/2,0);
     winch.hook.position.set(0,-drop,0);
@@ -10124,11 +10238,8 @@ function updateCrewRescue(dt){
     if(c.marker){scene.remove(c.marker);c.marker=null;}
     winch.crew=null;winch.t=0;winch.line.visible=false;winch.glow.intensity=0;
     crewBoardT=performance.now();crewBoardWho=c;hudPeek('crew-flash',7000);
-    setTimeout(()=>{if(!gameOver&&aboard.length)startInterception();},2200);   // the sky answers
-    flashMsg(c.call+' ABOARD — '+c.perk,UI.ok);
-    const BUDDY={DUSTY:'TOOK YOU LONG ENOUGH, CHIEF. I OWE YOU A BEER.',SPARKS:'HELL YEAH! GIMME THE DOOR GUN.',
-      BULL:'KNEW YOU WOULDN\'T LEAVE ME, SIR. LET\'S GO HOME.',ROSIE:'I\'M OK. YOU\'RE BLEEDING OIL, I\'LL PATCH WHAT I CAN.',DOC:'THAT\'S ALL OF US. GET US OUTTA HERE, CHIEF.'};
-    comRadio(c.call+': '+(BUDDY[c.call]||'GOOD TO SEE YOU, CHIEF.'));
+    setTimeout(()=>{if(!gameOver&&aboard.length)startInterception();},2600);   // the sky answers
+    comRadio(c.call+': '+c.up,true);sfxAboard();
     applyCrewPerks();
     addScore(1500);
     renderIntelLog();
@@ -10153,19 +10264,26 @@ function updateCrewDelivery(){
   const slow=winch.spd<16;
   window.__deckState=(d>30)?null:(!low?(D.ship?'DESCEND TO THE DECK':'DESCEND TO THE LZ'):!slow?'SLOW DOWN':d>R?'CENTRE OVER THE H':'SET DOWN');
   if(d<R&&low&&slow){
-    aboard.forEach(c=>{c.rescued=true;c.aboard=false;});
+    const who=aboard[aboard.length-1];
+    aboard.forEach((c,i)=>{c.rescued=true;c.aboard=false;
+      // he stands on the pad and watches you go; on the last night's run they are all there
+      if(c.home)scene.remove(c.homeFig);});
     const n=aboard.length;aboard=[];hudPeek('crew-flash',7000);
-    addScore(2500*n);
-    flashMsg(n+' CREW DELIVERED  +'+(2500*n),UI.warn);
+    (D.ship?CREW.filter(c=>c.rescued):[who]).forEach((c,i)=>{if(c.homeFig)scene.remove(c.homeFig);
+      const f=c.homeFig=inPerson(0x5b5f3c,0x53573a,P.x+(D.ship?-6+i*1.5:4.2),P.z+(D.ship?9:-3.6),Math.PI*(D.ship?1:-0.25),c.id==='ROSIE'?1.68:1.78);f.position.y=P.y;scene.add(f);});
+    addScore(2500*n);sfxHome();
+    // the team on the pad turns you round: patched, and nothing left empty
+    hp=Math.min(100,hp+45);for(let i=1;i<4;i++)ammo[i]=Math.max(ammo[i],Math.round(BASE_AMMO_MAX[i]*(hasCrew('BULL')?1:0.5)));
+    flashMsg(who.call+' IS HOME  +'+(2500*n),UI.ok);
     window.__deckState=null;
     endInterception();
     if(crewRemaining()===0){
       missionDone=true;
       setTimeout(showMedal,3200);
-      flashMsg('OPERATION COMPLETE — ALL CREW HOME',UI.ok);
-      comRadio('COMMAND: EVERY LAST ONE OF THEM IS ON THE DECK. OUTSTANDING NIGHT, PILOT.');
+      flashMsg('ALL FIVE HOME',UI.ok);
+      comRadio('DOC: '+CREW[4].home,true);
       addScore(10000);
-    }else comRadio('COMMAND: THEY ARE SAFE. '+crewRemaining()+' STILL OUT THERE.');
+    }else comRadio(who.call+': '+who.home,true);
     renderIntelLog();
     checkStageProgress();
   }
@@ -10189,17 +10307,16 @@ ov.innerHTML=`
     <div class="bf-memo">MEMORANDUM FOR Pilot in Command, AH-64A, Co B, 1-101st Aviation</div>
     <div class="bf-memo">SUBJECT: Personnel Recovery, Downed Aircraft RAVEN 2-1</div>
     <div class="bf-titlerow"><div class="bf-title"><small>OPERATION 黒龍 &middot; BLACK DRAGON</small>ONE NIGHT IN TOKYO</div><div class="bf-hanko">東京<br>一夜</div></div>
-    <div class="bf-p"><b>1. SITUATION.</b> AH-64A RAVEN 2-1 went down over central Tokyo at 1550 hours. Five crewmembers are unaccounted for. 黒龍会 syndicate gunships are airborne over the city. No one is ordering you in. You are going anyway. <b class="r">Leave no one behind.</b></div>
+    <div class="bf-p"><b>1. SITUATION.</b> UH-60A RAVEN 2-1 went down over central Tokyo at 1550 hours with five aboard. All five got out. They are scattered across a city with sickness in its streets and 黒龍会 (Black Dragon) gunships over its roofs. Recovery is on hold until morning. You know these five. You are not waiting. <b class="r">Leave no one behind.</b></div>
     <div class="bf-p"><b>2. EXECUTION.</b>
       <div class="bf-steps">
-        <div class="bf-step"><i>a.</i> Fly to the marked shop. Follow the cyan beam; five shops, one at a time.</div>
-        <div class="bf-step"><i>b.</i> Land on the pad, <kbd>E</kbd> to go inside, <kbd>F</kbd> to talk. The owner knows where your crewmember is.</div>
-        <div class="bf-step"><i>c.</i> Hover low and slow to hoist: four seconds over a hostile street. Drift and the cable pays out.</div>
-        <div class="bf-step"><i>d.</i> Drop them at an LZ: any rooftop helideck (green H) or the Navy ship. Gunships launch the moment someone is aboard.</div>
+        <div class="bf-step"><i>a.</i> Land at the shop under the cyan beam. <kbd>E</kbd> go in, <kbd>F</kbd> talk. The owner met one of them.</div>
+        <div class="bf-step"><i>b.</i> Hover low and still over your friend. The hoist takes four seconds.</div>
+        <div class="bf-step"><i>c.</i> Set down on a green H. They will have seen you by then.</div>
       </div></div>
     <div class="bf-p"><b>3. PERSONNEL MISSING IN ACTION.</b>
-      <div class="bf-cards">${CREW.map((c,i)=>`<div class="bf-card" style="--rt:${[-1.5,1,-0.5,1.6,-1][i]}deg"><div class="ph"><img src="${crewAvatarURL(c)}" alt=""><u>MIA</u></div><b>${c.name}</b><span>${c.rank} &middot; "${c.call}"</span><em>${c.role}</em></div>`).join('')}</div></div>
-    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>W A S D</kbd> fly &middot; <kbd>SPACE</kbd> fire &middot; <kbd>1-4</kbd> weapon &middot; <kbd>X</kbd> hover &middot; <kbd>C</kbd> cockpit &middot; <kbd>H</kbd> full HUD</div>
+      <div class="bf-cards">${CREW.map((c,i)=>`<div class="bf-card" style="--rt:${[-1.5,1,-0.5,1.6,-1][i]}deg"><div class="ph"><img src="${crewAvatarURL(c)}" alt=""><u>MIA</u></div><b>${c.name}</b><span>${c.rank} "${c.call}"</span><em>${c.role}</em></div>`).join('')}</div></div>
+    <div class="bf-row"><div class="bf-p bf-keys"><b>4. CONTROLS.</b> <kbd>W A S D</kbd> fly &middot; <kbd>SPACE</kbd> fire &middot; <kbd>1-4</kbd> weapon &middot; <kbd>X</kbd> hover &middot; <kbd>C</kbd> cockpit &middot; <kbd>M</kbd> sound</div>
     <div class="bf-sig">FOR THE COMMANDER:<i>R. J. Callahan</i>R. J. CALLAHAN<br>COL, AV, Chief of Staff</div></div>
     <div class="bf-launch">
       <label class="bf-call"><span>PILOT IN COMMAND (CALLSIGN)</span><input id="pName" maxlength="10" placeholder="PILOT" autocomplete="off"></label>
@@ -10212,16 +10329,20 @@ ov.innerHTML=`
 document.body.appendChild(ov);
 // ---------- THE MEDAL: Distinguished Flying Cross, with a citation in the pilot's name ----------
 function showMedal(){
-  if(document.getElementById('medal'))return;
+  if(document.getElementById('medal')||!missionDone)return;
+  gameOver=true;                                 // the night is over: the camera goes back to the skyline behind the certificate
+  RADIO.q.length=0;document.getElementById('radioSub').style.opacity=0;
+  hudX.setTransform(1,0,0,1,0,0);hudX.clearRect(0,0,hudCv.width,hudCv.height);
   const m=document.createElement('div');m.id='medal';
   const nm=(pilotName||'PILOT').toUpperCase();
   m.innerHTML=`<div class="md-card">
     <div class="md-top">★ DEPARTMENT OF THE ARMY ★</div>
     <canvas id="mdCross" width="240" height="300"></canvas>
     <div class="md-name">THE DISTINGUISHED FLYING CROSS</div>
-    <div class="md-cite">is awarded to <b>CW2 ${nm}</b>, Company B, 1st Battalion, 101st Aviation Regiment, for heroism while participating in aerial flight over Tokyo, Japan, on the night of 24 November 1989. Flying alone and under fire from hostile gunships, he located and personally recovered all five members of the downed aircraft RAVEN 2-1. His courage and airmanship reflect great credit upon himself, his unit, and the United States Army.</div>
-    <div class="md-crew">${CREW.map(c=>`<span><img src="${crewAvatarURL(c)}" alt="">${c.rank} ${c.call}<i>HOME</i></span>`).join('')}</div>
-    <div class="md-stats">SCORE <b>${score}</b> · KILLS <b>${kills}</b></div>
+    <div class="md-cite">is awarded to <b>CW2 ${nm}</b>, Company B, 1st Battalion, 101st Aviation Regiment, for heroism while participating in aerial flight over Tokyo, Japan, on the night of 24 November 1989. Without orders, alone and under fire, this aviator found and brought home all five members of RAVEN 2-1${downs?', and went back in after being shot down':' without the loss of an aircraft'}. These actions reflect great credit upon the pilot, the unit, and the United States Army.</div>
+    <div class="md-crew">${CREW.map(c=>`<span><img src="${crewAvatarURL(c)}" alt="">${c.call}<i>HOME</i></span>`).join('')}</div>
+    <div class="md-note">Beers are on us. All of them. Forever.</div>
+    <div class="md-stats">SCORE <b>${score}</b> · GUNSHIPS <b>${gunshipKills}</b> · AIRCRAFT LOST <b>${downs}</b></div>
     <button id="mdClose">CONTINUE</button></div>`;
   document.body.appendChild(m);
   const g=document.getElementById('mdCross').getContext('2d');
@@ -10236,7 +10357,7 @@ function showMedal(){
   for(let k=0;k<4;k++){g.save();g.translate(cx,cy);g.rotate(k*Math.PI/2);g.beginPath();g.moveTo(-10,-14);g.lineTo(-24,-62);g.lineTo(24,-62);g.lineTo(10,-14);g.closePath();g.fill();g.stroke();g.restore();}
   g.save();g.translate(cx,cy);g.rotate(Math.PI/4);for(let k=0;k<4;k++){g.rotate(Math.PI/2);g.beginPath();g.ellipse(0,-26,6,24,0,0,7);g.fillStyle='#d9a856';g.fill();g.stroke();}g.restore();
   g.beginPath();g.arc(cx,cy,9,0,7);g.fillStyle='#8a5a1e';g.fill();g.stroke();
-  document.getElementById('mdClose').addEventListener('pointerdown',e=>{e.preventDefault();m.remove();});
+  document.getElementById('mdClose').addEventListener('pointerdown',e=>{e.preventDefault();m.remove();finishRun();});
   sfx&&sfx(0.25,0.6,520);
 }
 const comboEl=document.createElement('div');
@@ -10298,6 +10419,8 @@ function resetRunState(){
   if(interiorMode)exitVenue();
   CREW.forEach(c=>{c.found=false;c.rescued=false;c.aboard=false;if(c.marker){scene.remove(c.marker);c.marker=null;}});
   VENUES.forEach(v=>{v.visited=false;if(v.marker)v.marker.visible=true;});
+  downs=0;gunshipKills=0;window.__down=null;pendingGive=null;legReset();
+  ammo[1]=BASE_AMMO_MAX[1]/2|0;ammo[2]=8;ammo[3]=3;wpn=0;
   aboard=[];missionDone=false;stage=0;TOD.target=todForStage(0);TOD.t=TOD.pinned!==null?TOD.pinned:TOD_START;runClock0=performance.now();
   winch.crew=null;winch.t=0;if(winch.line){winch.line.visible=false;winch.glow.intensity=0;}
   crewBoardWho=null;window.__deckState=null;
@@ -10321,20 +10444,57 @@ function startRun(){
   window.__throttle=0.1;
   startWave();
   // legacy free-roam hostage objective retired — startRun opens on the first shop instead
-  setTimeout(()=>{if(!gameOver)comRadio('COMMAND: FIVE OF YOURS WENT DOWN OVER TOKYO. WORK THE SHOPS, FIND THEM, HOIST THEM OUT — AND WATCH THE SKIES.');},1400);
+  RADIO.q.length=0;RADIO.until=0;
+  comRadio('ZAMA: '+pilotName+', this is Zama. You are not cleared for this flight.');
+  comRadio('ZAMA: ...Nobody here saw you leave. Start with the sushi bar in Kanda. Bring them home.');
 }
-async function endRun(){
+// SHOT DOWN. Nothing you did is lost: everyone delivered stays home, a shop you have talked to stays done, and
+// whoever was aboard gets clear and waits where you found them. A second and a half later you are back in the air.
+let downs=0,gunshipKills=0;
+const downEl=document.createElement('div');downEl.id='downed';document.body.appendChild(downEl);
+function endRun(){
+  if(window.__down||missionDone||gameOver)return;
+  downs++;hp=0;streak=0;mult=1;score=Math.max(0,score-750);
+  window.__down={t:0,p:heli.position.clone(),back:false};
+  explode(heli.position,20,0,true);
+  const who=aboard.map(c=>c.call);
+  downEl.innerHTML='<b>YOU ARE DOWN</b><span>'+(who.length?who.join(' and ')+' got clear. Go back.':stagePendingCrew().length?stagePendingCrew()[0].call+' is still out there.':'Zama has a spare aircraft. Go.')+'</span>';
+}
+function downTick(dt){
+  const D=window.__down;if(!D)return;
+  D.t+=dt;heli.visible=false;cockpitGroup.visible=false;
+  if(!D.back){heli.position.copy(D.p);window.__throttle=0;}
+  if(D.t>0.7)downEl.classList.add('on');
+  if(D.t>1.5&&!D.back){D.back=true;respawn();}
+  if(D.t>2.5){downEl.classList.remove('on');window.__down=null;heli.visible=!cockpitMode;}
+}
+function respawn(){
+  [enemies,hostileBullets,bullets].forEach(a=>{a.forEach(o=>scene.remove(o.m));a.length=0;});
+  window.__bossAlive=false;intercepting=false;
+  aboard.forEach(c=>{c.aboard=false;c.found=false;revealCrew(c.id);});aboard=[];
+  winch.crew=null;winch.t=0;window.__deckState=null;
+  hp=100;for(let i=1;i<4;i++)ammo[i]=Math.max(ammo[i],BASE_AMMO_MAX[i]/2|0);
+  const c=stagePendingCrew()[0],v=activeVenue(),t=c||v||SPAWN;
+  // come back in from the side you came from, 170 m out and above whatever is standing there, nose on the target
+  let a=Math.atan2(heli.position.x-t.x,heli.position.z-t.z),best=null;
+  for(let k=0;k<12;k++){const aa=a+(k%2?1:-1)*Math.ceil(k/2)*0.4,x=t.x+Math.sin(aa)*170,z=t.z+Math.cos(aa)*170,h=bldTop(x,z,14);
+    if(Math.abs(x)>600||z>780||z<-600)continue;if(!best||h<best.h-6)best={x,z,h};if(h<20)break;}
+  best=best||{x:SPAWN.x,z:SPAWN.z,h:20};
+  heli.position.set(best.x,Math.max(45,best.h+12),best.z);yaw=Math.atan2(heli.position.x-t.x,heli.position.z-t.z);
+  vSpeed=0;pitch=roll=0;window.__throttleTarget=1;window.__throttle=0.6;shake=0;
+  cam.position.set(heli.position.x+Math.sin(yaw)*15,heli.position.y+4.5,heli.position.z+Math.cos(yaw)*15);
+  legStart();
+}
+async function finishRun(){
   gameOver=true;
   cockpitGroup.visible=false;
   hudX.setTransform(1,0,0,1,0,0);hudX.clearRect(0,0,hudCv.width,hudCv.height);
-  explode(heli.position,20,0,true);
-  heli.visible=false;
   if(score>bestScore){bestScore=score;}
   await saveMeta();
   await submitScore();
   document.getElementById('ovStats').innerHTML=
-    '<span class="down">RAVEN 2-1 IS DOWN</span>'+
-    'SCORE <b>'+score+'</b> · KILLS <b>'+kills+'</b> · CREW HOME <b>'+CREW.filter(c=>c.rescued).length+'/5</b><br>BEST <b>'+bestScore+'</b>';
+    '<span class="down" style="color:#1f6a35">ALL FIVE HOME</span>'+
+    'SCORE <b>'+score+'</b><br>BEST <b>'+bestScore+'</b>';
   document.getElementById('startBtn').querySelector('span').textContent='FLY AGAIN';
   ov.style.display='flex';
   ov.querySelectorAll('.bf-card').forEach((el,i)=>{const c=CREW[i];const u=el.querySelector('u');
@@ -10537,7 +10697,7 @@ function loop(now){
         if(b.type===0){
           // damage every zombie/enemy whose hull is within the tracer's travel segment (+splash)
           zombies.forEach(z=>{if(z.hp<=0)return;const zc=z.m.position.clone().setY(z.m.position.y+(z.big?1.2:1.0));if(distToSeg(zc,prev,b.m.position)<b.r+(z.big?1.1:0.75)){z.hp-=b.dmg;blood(zc);}});
-          enemies.forEach(e=>{if(e.hp<=0)return;const ec=e.m.position.clone().setY(e.m.position.y+(e.kind==='boat'?6:1));if(distToSeg(ec,prev,b.m.position)<b.r+(e.kind==='boat'?10:2.6)){e.hp-=b.dmg;}});
+          enemies.forEach(e=>{if(e.hp<=0)return;const ec=e.m.position.clone().setY(e.m.position.y+(e.kind==='boat'?6:1));if(distToSeg(ec,prev,b.m.position)<b.r+(e.kind==='boat'?10:2.6))hitEnemy(e,12,ec);});
         }else explode(b.m.position,b.r,b.dmg,b.type===3);
         scene.remove(b.m);bullets.splice(i,1);
       }
@@ -10592,7 +10752,7 @@ function loop(now){
           to.normalize();const dot=lfwd.dot(to);
           if(dot>0.35){const score=dot-dist*0.001+bias;if(score>bestScore){bestScore=score;best=obj;}}
         };
-        zombies.forEach(z=>scan(z,260,0));
+        if(!enemies.length)zombies.forEach(z=>scan(z,130,0));   // with a gunship up nothing in the street is worth a lock box
         enemies.forEach(e=>scan(e,420,0.25)); // enemy gunships/boss are priority lock targets
         candidate=best;
       }
@@ -10634,6 +10794,7 @@ function loop(now){
       else if(e.smoke)e.m.material.opacity=Math.min(.85,life*0.55);
       else if(e.core)e.m.material.opacity=Math.min(1,life*7);
       else if(e.muzzle)e.m.material.opacity=Math.min(1,life*9);
+      else if(e.tracer){}                                             // shared material: leave it alone
       else e.m.material.opacity=Math.min(1,life*2);
       const growRate=e.fire?(e.residual?0.6:2.6):e.smoke?1.15:e.core?4.5:e.muzzle?-1:0.3;
       e.m.scale.multiplyScalar(1+growRate*dt);
