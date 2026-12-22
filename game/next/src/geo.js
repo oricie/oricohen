@@ -3,7 +3,7 @@
 //   geo.b[i]   {p:Float32Array[x,z,...] clockwise, e:edge codes per side, h, k:kind, gz:1 in the Ginza neon district, name, x0,x1,z0,z1, cx,cz, a:area}
 //     kind 0 pencil/zakkyo, 1 office, 2 ribbon-glass office, 3 mansion flats, 4 house, 5 temple or shrine, 6 station or shed, 7 hotel, 8 special mesh, 9 department store
 //     edge 0 party wall (blind), 1 gap or back, 2 lane, 3 street, 4 avenue
-//   geo.roads  {p, c:class, w:half width, name, br:on a deck, ow:one way}; geo.rails {p, c}; geo.areas {p, k} k 0 park 1 cemetery 2 sports or school 3 temple ground 10 water
+//   geo.roads  {p, c:class, w:half width, name, br:on a deck, ow:one way}; geo.rails {p, c, n: 1 Shinkansen 2 Tokaido 3 Yamanote 4 Keihin-Tohoku 5 monorail 0 link}; geo.areas {p, k} k 0 park 1 cemetery 2 sports or school 3 temple ground 10 water
 //   geo.top(x,z,r) highest roof within r; geo.at(x,z) roof height there; geo.los(a,b,m) clear line; geo.inside(x,z) building index or -1; geo.near(x,z,r,fn) buildings nearby; geo.road(x,z,max,classes) nearest street point
 import {buf} from './util.js';
 const RES=2;
@@ -14,7 +14,7 @@ export async function loadGeo(){const ab=await buf('assets/tokyo.bin'),dv=new Da
       for(let q=0;q+1<X.length;q+=2)for(let i=Math.max(0,Math.ceil((X[q]-X0)/RES-.5));i<W&&X0+(i+.5)*RES<=X[q+1];i++)f(j*W+i);}};G.scan=scan;
   for(let i=0;i<H.nb;i++){const c=dv.getUint8(o),k=dv.getUint8(o+1),h=dv.getUint16(o+2,true)/10;o+=4;const P=pts(c),B={i,p:P,e:new Uint8Array(ab,e,c),h,k:k&127,gz:k>>7,name:H.names[i]||'',x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,cx:0,cz:0,a:0};e+=c;
     for(let j=0,q=c-1;j<c;q=j++){const x=P[j*2],z=P[j*2+1];B.x0=Math.min(B.x0,x);B.x1=Math.max(B.x1,x);B.z0=Math.min(B.z0,z);B.z1=Math.max(B.z1,z);B.cx+=x/c;B.cz+=z/c;B.a+=(P[q*2]*z-x*P[q*2+1])/2;}B.a=Math.abs(B.a);b.push(B);const hh=Math.round(h*10);scan(P,t=>{if(hh>hm[t]){hm[t]=hh;id[t]=i;}});}
-  for(let i=0;i<H.nr+H.nt+H.na;i++){const c=dv.getUint16(r,true),k=dv.getUint8(r+4),w=dv.getUint8(r+5)/10,s=dv.getUint16(r+6,true);r+=8;const P=pts(c);if(i<H.nr)G.roads.push({p:P,c:H.classes[k&15],w,name:H.streets[s],br:!!(k&16),ow:!!(k&32)});else if(i<H.nr+H.nt)G.rails.push({p:P,c:['standard_gauge','narrow_gauge','monorail'][k&15]});else G.areas.push({p:P,k});}
+  for(let i=0;i<H.nr+H.nt+H.na;i++){const c=dv.getUint16(r,true),k=dv.getUint8(r+4),w=dv.getUint8(r+5)/10,s=dv.getUint16(r+6,true);r+=8;const P=pts(c);if(i<H.nr)G.roads.push({p:P,c:H.classes[k&15],w,name:H.streets[s],br:!!(k&16),ow:!!(k&32)});else if(i<H.nr+H.nt)G.rails.push({p:P,c:['standard_gauge','narrow_gauge','monorail'][k&15],n:s});else G.areas.push({p:P,k});}
   const ix=x=>Math.floor((x-X0)/RES),iz=z=>Math.floor((z-Z0)/RES);
   G.at=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?0:hm[j*W+i]/10;};G.inside=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?-1:id[j*W+i];};
   G.top=(x,z,r=0)=>{let h=0;const a=Math.max(0,ix(x-r)),c=Math.min(W-1,ix(x+r)),u=Math.max(0,iz(z-r)),v=Math.min(D-1,iz(z+r));for(let j=u;j<=v;j++)for(let i=a;i<=c;i++){const t=hm[j*W+i];if(t>h)h=t;}return h/10;};
