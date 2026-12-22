@@ -10414,9 +10414,11 @@ function adaptQuality(ms){
 }
 function loop(now){
   requestAnimationFrame(loop);
-  const dt=Math.min((now-last)/1000,0.05);last=now;
+  // measured BEFORE `last` moves on: it used to be read after, so it was always 0 ms, the controller saw an
+  // infinitely fast machine and only ever RAISED the resolution — the slower the computer, the worse it got
+  const ms=now-last, dt=Math.min(ms/1000,0.05);last=now;
   if((__frame++%3)===0)renderer.shadowMap.needsUpdate=true; // static city: every 3rd frame is enough
-  adaptQuality(Math.min(100,now-last));
+  adaptQuality(Math.min(100,ms));
   if(!gameOver&&interiorMode){ // ON FOOT inside a venue — the city sim is paused while you're indoors
     updateInterior(dt);
     drawFootHUD(now);
