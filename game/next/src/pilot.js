@@ -5,7 +5,7 @@ export const CRUISE=27,GEARS=[0,11,19,CRUISE,37],NORMAL=3;   // what the pilot s
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0;
 export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);const G0=GEARS[c.gear??NORMAL];let want=G0,lift=c.lift,auto=false;
-  if(m&&m.moving){const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
+  if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
   else if(m&&m.r){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz),a=Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)));auto=d<34;
     if(d<16)park=1;else if(d>26)park=0;if(c.dash)park=0;
     if(d<85){want=cl((d-1)*.5,0,G0);if(a>.5)want*=cl(1.7-a*1.35,0,1);}

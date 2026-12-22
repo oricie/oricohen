@@ -6,7 +6,7 @@
 import * as T from 'three';import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';import {U,loadImage,SIZE} from './world.js';import {buf} from './util.js';
 import {pitState,STEPS} from './pitstate.js';import {createPanels} from './panels.js';import {createVisor} from './visor.js';
 const LAYER=5,SC=2.2,FOV0=68,T0=Math.tan(FOV0*Math.PI/360),cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),RAD=Math.PI/180;
-const CSS=`.fp #st,.fp #wp,.fp #ax,.fp #ret,.fp .mk,.fp .br,.fp .th,.fp #help{display:none!important}.fp #obj::before{opacity:.55}.fp #rad{left:18px;bottom:auto;top:14px;transform:none;max-width:min(400px,31vw)}.pit #ho{bottom:39%}.pit #kp{top:55%}.touch.fp #rad{top:10px;max-width:30vw}.touch.fp #obj{top:12px}.pitc,.pitc #c{cursor:pointer}`;
+const CSS=`.fp #mn,.fp #st,.fp #wp,.fp #ax,.fp #ret,.fp .mk,.fp .br,.fp .th,.fp #help{display:none!important}.fp #obj::before{opacity:.55}.fp #rad{left:18px;bottom:auto;top:14px;transform:none;max-width:min(400px,31vw)}.pit #ho{bottom:39%}.pit #kp{top:55%}.touch.fp #rad{top:10px;max-width:30vw}.touch.fp #obj{top:12px}.pitc,.pitc #c{cursor:pointer}`;
 // front of the depth range: the room is always nearer than the town, and the screen space occlusion leaves it alone
 const NEAR='gl_Position.z=gl_Position.z*.01-gl_Position.w*.99;';
 async function model(){const z=unzlibSync(new Uint8Array(await buf('assets/pit.bin'))),n=new DataView(z.buffer,z.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(z.subarray(4,4+n)));let o=4+n;const nv=h.nv,nt=h.nt/3;

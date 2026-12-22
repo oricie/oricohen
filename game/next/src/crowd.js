@@ -40,7 +40,7 @@ export async function buildCrowd(scene){const P=await loadPeople(scene),H=P.H,B=
     if(p.near){const cx=p.X/CELL|0,cz=p.Z/CELL|0,hx=p.ax==='z'?0:p.dir,hz=p.ax==='z'?p.dir:0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let i=head[(cx+a&63)*64+(cz+b&63)];i>=0;i=next[i]){const o=ped[i];if(o===p||o.lead===p)continue;const dx=o.X-p.X,dz=o.Z-p.Z,fw=dx*hx+dz*hz;if(fw<-.1||fw>1.5||dx*dx+dz*dz>2.2)continue;const sd=p.ax==='z'?dx*p.side:dz*p.side;if(Math.abs(sd)<.62){p.lat+=(sd>0?-1:1)*dt*.7;if(fw<.75&&Math.abs(sd)<.4)v*=.45;}}
       const m=Math.min(lo(s),want)-.25;p.lat=Math.max(m,Math.min(Math.max(hi(s),want)+.1,p.lat));}
     p.v+=(v-p.v)*Math.min(1,dt*5);p.o+=p.v*p.dir*dt;p.lat+=(want-p.lat)*Math.min(1,dt*(run?1.6:.7));pos(p);}
-  const api={P,ped,room:()=>P.room(),
+  const api={P,ped,hole:null,room:()=>P.room(),
     // everyone within r of (x,z) runs from it; a few just drop where they stand
     panic(x,z,r=30){for(const p of ped){const q=p.lead||p,dx=q.X-x,dz=q.Z-z,d=dx*dx+dz*dz;if(d>r*r)continue;if(p.lead){p.fear=4;continue;}if(p.fear<2){const u=p.ax==='z'?dz:dx;if(Math.abs(u)>1)p.dir=u>0?1:-1;}p.fear=Math.max(p.fear,5+p.q*5);p.up=0;}},
     // a crewman on the ground or on the hook: set x,y,z,ry,pose ('idle' 'wave' 'wave2' 'hang' 'gun' 'run' 'walk' 'crouch'), call remove() when done
@@ -52,7 +52,7 @@ export async function buildCrowd(scene){const P=await loadPeople(scene),H=P.H,B=
               const y=p.mode==='window'?toShop(p):p.mode==='call'?toShop(p)+Math.PI:p.mode==='talk'?p.face:heading(p);const w=p.v>.3?Math.atan2(0,1):0;p.yaw+=wrap(y+w-p.yaw)*Math.min(1,dt*6);}}
         else{const q=p.lead,x=Math.cos(q.yaw)*p.off-Math.sin(q.yaw)*p.back,z=-Math.sin(q.yaw)*p.off-Math.cos(q.yaw)*p.back;p.X=q.X+x;p.Z=q.Z+z;p.yaw=q.yaw+(q.mode==='wait'||q.up>0?Math.sign(p.off)*-.5:0);p.v=q.v;p.up=q.up;p.mode=q.mode;p.fear=q.fear;p.t=q.t;p.zeb=q.zeb;}
         const d=(p.X-c.x)**2+(p.Z-c.z)**2;let cl,r;if(p.fear>0&&p.q<.14&&p.v<9&&!p.lead){cl='crouch';p.v=0;r=.3;}else if(p.v>2.2){cl='run';r=p.v/((p.run[3]||3)*p.run[2]);}else if(p.v>.25){cl='walk';r=p.v/((p.walk[3]||1.25)*p.walk[2]);}else{cl=p.up>0?'up':p.mode==='talk'&&p.q<.75?'talk':p.mode==='call'?(H[p.k].clips.wave&&p.q<.6?'wave':'look'):p.mode==='window'||p.mode==='wait'&&p.q<.4?'look':'idle';r=1/H[p.k].clips[cl][2];}p.ph+=r*dt;
-        if(d>32000||(U.vis&&!U.vis(p.X,p.Z,2))||n0()>=720)continue;const y=p.zeb>=0?.02:.16;P.put(p.k,p.X,y,p.Z,p.yaw,cl,p.ph,p.c,p.s);if(d<1300)blob(p.X,y,p.Z,p.yaw);}
+        if(d>32000||(U.vis&&!U.vis(p.X,p.Z,2))||n0()>=720)continue;const o=api.hole;if(o&&(p.X-o.x)**2+(p.Z-o.z)**2<o.r*o.r)continue;const y=p.zeb>=0?.02:.16;P.put(p.k,p.X,y,p.Z,p.yaw,cl,p.ph,p.c,p.s);if(d<1300)blob(p.X,y,p.Z,p.yaw);}
       for(const b of riders){const d=(b.X-c.x)**2+(b.Z-c.z)**2;if(d>32000||(U.vis&&!U.vis(b.X,b.Z,2)))continue;const bk=b.k==='bike',k=bk?(b.seed<.4?B.a13_obasan:b.seed<.75?B.a17_youth:B.a10_gakuran):b.seed<.5?B.a12_shopman:B.a17_youth,h=H[k];if(k===undefined)continue;const a=bk?.0:.1;P.put(k,b.X+Math.sin(b.yaw)*a,bk?.135:.29,b.Z+Math.cos(b.yaw)*a,b.yaw+Math.PI,bk?'ride':'scoot',bk?-b.ang/13.8:0,COL[k][b.seed*37%Math.max(1,COL[k].length)|0]||W);}
       for(const o of crew){o.t+=dt;const q=H[o.k].clips[o.pose]||H[o.k].clips.idle;P.put(o.k,o.x,o.y,o.z,o.ry,o.pose,o.t/q[2],null,1,2);}
       P.crowdDone(!dt);}};

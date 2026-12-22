@@ -50,7 +50,7 @@ export function createFX(scene,cam){
   const streaks=new T.Mesh(sg,sm);streaks.frustumCulled=false;streaks.renderOrder=7;streaks.visible=false;scene.add(streaks);
   // kinds: 0 spark, 1 glow, 2 ring, 3 tracer, 4 droplet
   const Sx=Array.from({length:NS},()=>({on:0,k:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:1,w:.02,r:1,g:1,b:1,len:.03,gr:9.8,drag:1,tx:0,ty:0,tz:0,d:0,s1:0,bounce:0}));let si=0;
-  const streak=(k,x,y,z,vx,vy,vz,life,w,r,g,b,len=.03,gr=9.8,drag=1)=>{let n=0;while(Sx[si].on&&n++<30)si=(si+1)%NS;const s=Sx[si];si=(si+1)%NS;s.on=1;s.k=k;s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.t=0;s.life=life;s.w=w;s.r=r;s.g=g;s.b=b;s.len=len;s.gr=gr;s.drag=drag;s.s1=0;s.bounce=.35;return s;};
+  const streak=(k,x,y,z,vx,vy,vz,life,w,r,g,b,len=.03,gr=9.8,drag=1)=>{let n=0;while(Sx[si].on&&n++<30)si=(si+1)%NS;const s=Sx[si];si=(si+1)%NS;s.on=1;s.k=k;s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.t=0;s.life=life;s.w=w;s.r=r;s.g=g;s.b=b;s.len=len;s.gr=gr;s.drag=drag;s.s1=0;s.bounce=.35;s.pure=0;return s;};
   // ---------- solids: masonry, glass, metal, paper and rocket bodies
   const dg=new T.IcosahedronGeometry(.5,0);{const p=dg.attributes.position;const J=new Map();for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();if(!J.has(k))J.set(k,.65+Math.random()*.7);const s=J.get(k);p.setXYZ(i,p.getX(i)*s,p.getY(i)*s,p.getZ(i)*s);}dg.computeVertexNormals();}
   const dm=new T.InstancedMesh(dg,lit(new T.MeshStandardMaterial({roughness:.7,metalness:.1}),{k:3.2,fall:20,key:'db'}),ND);dm.instanceMatrix.setUsage(T.DynamicDrawUsage);dm.instanceColor=new T.InstancedBufferAttribute(new Float32Array(ND*3),3);dm.frustumCulled=false;dm.count=0;dm.visible=false;scene.add(dm);
@@ -81,6 +81,7 @@ export function createFX(scene,cam){
     const nd=Math.min(16,6+s);for(let i=0;i<nd;i++){const a=rnd(6.28),v=s*rnd(1.1,3),k=rnd(.10,.42)*Math.sqrt(s/6),q=rnd(.03,.14);solid(x+bx,y+by,z+bz,Math.cos(a)*v+nx*v,rnd(.8,2.6)*s,Math.sin(a)*v+nz*v,k*rnd(.5,1.8),k*rnd(.3,1),k,rnd(4,7),q,q*.95,q*.88,0,i<4?1.6:0);}
     for(let i=0;i<9;i++)solid(x+bx+rs(2),y+by+rs(2),z+bz+rs(2),rs(s*1.6),rnd(.6,1.6)*s,rs(s*1.6),.21,.004,.297,rnd(6,10),.6,.58,.5,1);}
   function smoke(pos,size=2,c){const p=puff(pos.x,pos.y,pos.z,rs(.4)+.5,rnd(.8,1.6),rs(.4),rnd(4,7),size*.5,size*rnd(1.5,2.2),24,63,.62,rnd(.05,.10),0,O_SMOKE);if(c&&p){p.cr=c[0];p.cg=c[1];p.cb=c[2];}}
+  const flame=(x,y,z,s)=>puff(x,y,z,rs(.5),rnd(2.2,4)*s*.5,rs(.5),rnd(.6,.95),s*.55,s*rnd(.9,1.3),2,24,1,.05,rnd(2,2.6),O_FIRE);
   const fd=new T.Vector3();
   function muzzle(pos,dir,k=1){fd.copy(dir).normalize();const{x,y,z}=pos;flash(x+fd.x,y+fd.y,z+fd.z,9*k,5.2*k,2*k,5,.05);streak(1,x+fd.x*.25,y+fd.y*.25,z+fd.z*.25,0,0,0,.045,.95*k,4,2.1,.7);
     for(let i=0;i<5;i++){const l=rnd(.3,i?.6:1.3)*k,w_=i?.8:.1,sx=rs(w_),sy=rs(w_),sz=rs(w_);const s=streak(3,x+(fd.x+sx)*l,y+(fd.y+sy)*l,z+(fd.z+sz)*l,0,0,0,.04,rnd(.06,.12)*k,5,2.4,.6);s.tx=x;s.ty=y;s.tz=z;s.d=-1;}
@@ -123,7 +124,7 @@ export function createFX(scene,cam){
       if(s.k===0||s.k===4){const e=Math.exp(-s.drag*dt);s.vx*=e;s.vz*=e;s.vy=s.vy*e-s.gr*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;if(s.y<.05){if(s.k===4){s.on=0;continue;}s.y=.05;s.vy=Math.abs(s.vy)*s.bounce;s.vx*=.6;s.vz*=.6;}f=s.k===4?.5:(1-q)*(1-q*.4)*(.7+Math.random()*.6);a0[j]=s.x-s.vx*s.len;a0[j+1]=s.y-s.vy*s.len;a0[j+2]=s.z-s.vz*s.len;a0[j+3]=s.w;a1[j]=s.x;a1[j+1]=s.y;a1[j+2]=s.z;a1[j+3]=0;}
       else if(s.k===3){if(s.d<0){f=1-q;a0[j]=s.tx;a0[j+1]=s.ty;a0[j+2]=s.tz;a1[j]=s.x;a1[j+1]=s.y;a1[j+2]=s.z;}else{const h=Math.min(s.t,s.life),b=Math.max(0,s.t-s.len);a0[j]=s.x+s.vx*b;a0[j+1]=s.y+s.vy*b;a0[j+2]=s.z+s.vz*b;a1[j]=s.x+s.vx*h;a1[j+1]=s.y+s.vy*h;a1[j+2]=s.z+s.vz*h;}a0[j+3]=s.w;a1[j+3]=0;}
       else{const e=1-Math.pow(1-q,2.2);a0[j]=a1[j]=s.x;a0[j+1]=a1[j+1]=s.y;a0[j+2]=a1[j+2]=s.z;a0[j+3]=s.k===2?s.w+(s.s1-s.w)*e:s.w*(1-.25*q);a1[j+3]=s.k===2?2:1;f=(1-q)*(1-q);}
-      aC[c]=s.r*f;aC[c+1]=s.g*f*(s.k===0?1-q*.55:1);aC[c+2]=s.b*f*(s.k===0?1-q*.8:1);m++;}
+      aC[c]=s.r*f;aC[c+1]=s.g*f*(s.k===0&&!s.pure?1-q*.55:1);aC[c+2]=s.b*f*(s.k===0&&!s.pure?1-q*.8:1);m++;}
     // rocket motors: white core, orange plume, glow
     for(let i=0;i<RK.length;i++){const h=RK[i];if(!h.alive||m>NS-3)continue;V.copy(h.vel).normalize();const fl=.8+Math.random()*.4;for(let k=0;k<3;k++){const j=m*4,c=m*3,l=(k?1.1:3.4)*fl;a0[j]=h.pos.x-V.x*(.8+l);a0[j+1]=h.pos.y-V.y*(.8+l);a0[j+2]=h.pos.z-V.z*(.8+l);a0[j+3]=k===2?1.7:k?.10:.20;a1[j]=h.pos.x-V.x*.7;a1[j+1]=h.pos.y-V.y*.7;a1[j+2]=h.pos.z-V.z*.7;a1[j+3]=k===2?1:0;if(k===2){a0[j]=a1[j];a0[j+1]=a1[j+1];a0[j+2]=a1[j+2];}aC[c]=k===1?16:k?1.5:8;aC[c+1]=k===1?12:k?.62:3;aC[c+2]=k===1?7:k?.2:.7;m++;}}
     sg.instanceCount=m;streaks.visible=m>0;if(m)for(const k of SK){const a=sg.attributes[k];a.clearUpdateRanges();a.addUpdateRange(0,m*a.itemSize);a.needsUpdate=true;}
@@ -138,4 +139,4 @@ export function createFX(scene,cam){
   const PK=['aP','aQ','aT','aW'],SK=['a0','a1','aC'];
   // compile everything while the loading screen is up
   const all=[puffs,streaks,dm,marks];for(const m of all)m.visible=true;const warm=()=>{for(const m of all)m.visible=false;};setTimeout(warm,1500);
-  return{spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
+  return{flame,star:streak,spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
