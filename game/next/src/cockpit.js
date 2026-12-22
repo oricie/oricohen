@@ -120,7 +120,12 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   // ---------- what the helmet shows ----------
   const pr=V();let sx=0,sy=0,back=false;const proj=(cam,x,y,z)=>{pr.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);back=pr.z>-.5;const f=1/Math.tan(cam.fov*Math.PI/360),d=Math.max(.5,Math.abs(pr.z));sx=pr.x*f/d*360;sy=-pr.y*f/d*360;};
   const CARD=['N','03','06','E','12','15','S','21','24','W','30','33'],PX=Array.from({length:22},()=>({t:0,x:0,y:0,vx:0,vy:0}));
-  function symbols(cam,dt){const v=vis,G=st.G;v.begin(cam.aspect);const W=v.W,EX=innerHeight<500?350:Math.min(W-34,W*.93),wide=Math.min(1,W/520);
+  // our own tracers seen from the nose: they climb from under the chin to the cross. The ones in the world are thinner than a pixel from here.
+  const TB=Array.from({length:6},()=>({t:9,x:0,y:0,z:0,dx:0,dy:0,dz:0,d:0}));let tbT=0,tbN=0;
+  const seg=(cam,b,a,c,w,k)=>{proj(cam,b.x+b.dx*a,b.y+b.dy*a,b.z+b.dz*a);if(back)return;const x=sx,y=sy;proj(cam,b.x+b.dx*c,b.y+b.dy*c,b.z+b.dz*c);if(back)return;vis.rgb(5,1.9,.5,k);vis.line(x,y,sx,sy,w);};
+  function rounds(cam,dt,G,low){tbT-=dt;if(I.fire&&st.wp===1&&st.armed&&!G.over&&G.aim&&tbT<=0){tbT=.1;const b=TB[tbN=(tbN+1)%6],m=H.g.matrixWorld.elements;b.t=0;b.x=m[12]-m[4]*1.55-m[8]*3.4;b.y=m[13]-m[5]*1.55-m[9]*3.4;b.z=m[14]-m[6]*1.55-m[10]*3.4;const x=G.aim.x-b.x,y=G.aim.y-b.y,z=G.aim.z-b.z;b.d=Math.hypot(x,y,z)||1;b.dx=x/b.d;b.dy=y/b.d;b.dz=z/b.d;}
+    for(let i=0;i<6;i++){const b=TB[i];if(b.t>1)continue;const u=low+6+b.t*240,h=Math.min(b.d,u),q=Math.max(low,u-14);b.t+=dt;if(q>=b.d-1){b.t=9;continue;}const m=q+(h-q)*.35,f=Math.min(1,.45+b.t*6);seg(cam,b,q,m,cl(22/q,1.2,4),f*.45);seg(cam,b,m,h,cl(44/m,1.8,4),f);}}
+  function symbols(cam,dt){const v=vis,G=st.G;v.begin(cam.aspect);rounds(cam,dt,G,room01>.5?14:4);const W=v.W,EX=innerHeight<500?350:Math.min(W-34,W*.93),wide=Math.min(1,W/520);
     // heading
     const hy=innerHeight<500?-203:-250,hw=170*wide,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=(a-hd)/28*hw,q=((a%360)+360)%360,f=1-Math.abs(x/hw)**3;v.ink(0,.9*f);v.line(x,hy,x,hy-(q%10?5:9),1.5);if(q%30===0)v.text(CARD[q/30],x,hy-20,18,.5);}v.ink(0);v.tri(0,hy+9,6,0,1.6);v.shade(0,hy+26,26,14);v.ink(3);v.num(hd%360,0,hy+26,18,.5,3);
     const m=st.mark;if(m){const b=Math.atan2(Math.sin(S.yaw-Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z))),Math.cos(S.yaw-Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z)))),x=cl(b/RAD/28,-1,1)*hw;v.ink(1);v.tri(x,hy+8,7,Math.PI,2.4);}
@@ -190,4 +195,4 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     if(st.aimed!==aim0){aim0=st.aimed;if(aim0&&aim0.volley)snd('alarm');}
     if(seat===1)shown=0;else if(st.hoist&&!shown){shown=1;pan.show(2);}else if(!st.hoist&&shown){shown=0;pan.show(0);}
     const vw=seat===1&&rm<.5;sight(dt,vw&&!TL[2].on);vis.mesh.visible=Math.abs(ly)<.32&&Math.abs(lx)<.6;uS.value=pan.sightSlot;pan.tick(dt,vw?(TL[2].on?0:1)|(TL[3].on?0:2):0);symbols(cam,dt);return true;}
-  const api={g,view:viewer,st,pan,act,cycle,tiles:TL,hit:()=>({n:hitc.c&&hitc.c.n,u:hitc.u,v:hitc.v}),ctl:C,scr:h.scr,get k(){return k;},skip(){k=1;room01=seat===2?1:0;}};if(window.G3)window.G3.pit=api;return api;}
+  const api={g,view:viewer,st,pan,act,cycle,tiles:TL,rounds:TB,hit:()=>({n:hitc.c&&hitc.c.n,u:hitc.u,v:hitc.v}),ctl:C,scr:h.scr,get k(){return k;},skip(){k=1;room01=seat===2?1:0;}};if(window.G3)window.G3.pit=api;return api;}

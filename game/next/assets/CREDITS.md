@@ -19,3 +19,4 @@ Rendered for this game in Blender Cycles; sources in tools/dossier.
 
 ## The plan of Tokyo (tokyo.bin)
 Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
+- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py.
