@@ -16,3 +16,6 @@ Rendered for this game in Blender Cycles; sources in tools/dossier.
 - Paper and card scans: ambientCG (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
 - People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real.
 - Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP (OFL and Apache 2.0, via Fontsource).
+
+## The plan of Tokyo (tokyo.bin)
+Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
