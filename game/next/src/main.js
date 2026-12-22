@@ -30,22 +30,25 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   // ---------- adaptive resolution: a pixel budget first, then steps by measured frame time ----------
   const Q={s:1,acc:0,n:0,cool:2};const resize=()=>{const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,Math.sqrt(2.6e6/(w*h)))*Q.s;ren.setPixelRatio(d);comp.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();mir.size(w*d*.5,h*d*.5);GP.m.uniforms.h.value=h*d*.5;};addEventListener('resize',resize);resize();ren.toneMappingExposure=1;
   const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
-  const S={p:new T.Vector3(0,17,190),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(0,22,212),look:new T.Vector3(),free:null};window.S=S;window.G3={T,ren,scene,cam,U,buildings,comp,ao,moon,H,Q,SX,SZ,C};
+  const S={p:new T.Vector3(0,17,190),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(0,22,212),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:true,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,ren,scene,cam,U,buildings,comp,ao,moon,H,Q,SX,SZ,C};
   const fwd=new T.Vector3(),rt=new T.Vector3(),tmp=new T.Vector3();
   const hit=(p,r)=>buildings.find(b=>p.y<b.h+1.6&&p.x>b.x0-r&&p.x<b.x1+r&&p.z>b.z0-r&&p.z<b.z1+r);
-  function step(dt){const a=(k1,k2)=>(K[k1]?1:0)-(K[k2]?1:0);const thr=Math.max(-1,Math.min(1,a('KeyW','KeyS')+a('ArrowUp','ArrowDown'))),turn=Math.max(-1,Math.min(1,a('KeyA','KeyD')+a('ArrowLeft','ArrowRight'))),lift=a('Space','ShiftLeft')||a('KeyE','KeyQ'),boost=K.ShiftRight||K.KeyF?1.6:1;
-    const e=k=>1-Math.exp(-k*dt);S.v+=((thr>0?46*boost:thr<0?-14:0)-S.v)*e(thr?1.1:.7);S.vy+=(lift*17-S.vy)*e(2.6);S.yaw+=turn*(1.35-.5*Math.min(1,Math.abs(S.v)/50))*dt;
+  function step(dt){if(S.off)return;const {thr,turn,lift,boost}=S.in;   // game.js fills S.in from keys, touch or the test bot
+    const e=k=>1-Math.exp(-k*dt);S.v+=((thr>0?46*boost*thr:14*thr)-S.v)*e(thr?1.1:.7);S.vy+=(lift*17-S.vy)*e(2.6);S.yaw+=turn*(1.35-.5*Math.min(1,Math.abs(S.v)/50))*dt;
     S.pitch+=((-thr*.24-S.v*.002)-S.pitch)*e(2.6);S.roll+=(turn*(.16+Math.abs(S.v)*.0085)-S.roll)*e(3);
     fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));const o=S.p.clone();S.p.addScaledVector(fwd,S.v*dt);S.p.y=Math.max(3.2,Math.min(230,S.p.y+S.vy*dt));S.p.x=Math.max(-430,Math.min(430,S.p.x));S.p.z=Math.max(-440,Math.min(440,S.p.z));
-    const b=hit(S.p,3.4);if(b){tmp.set(S.p.x,S.p.y,o.z);if(!hit(tmp,3.4))S.p.z=o.z;else{tmp.set(o.x,S.p.y,S.p.z);if(!hit(tmp,3.4))S.p.x=o.x;else if(o.y>=b.h+1.5)S.p.y=Math.max(S.p.y,b.h+1.7);else S.p.copy(o);}S.v*=Math.exp(-3*dt);}
+    const b=hit(S.p,3.4);if(b){S.bump=Math.max(S.bump,Math.abs(S.v));tmp.set(S.p.x,S.p.y,o.z);if(!hit(tmp,3.4))S.p.z=o.z;else{tmp.set(o.x,S.p.y,S.p.z);if(!hit(tmp,3.4))S.p.x=o.x;else if(o.y>=b.h+1.5)S.p.y=Math.max(S.p.y,b.h+1.7);else S.p.copy(o);}S.v*=Math.exp(-3*dt);}
     H.g.position.copy(S.p);H.g.position.y+=Math.sin(U.time.value*1.3)*.07;H.g.rotation.set(S.pitch,S.yaw,S.roll,'YXZ');H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;H.st.visible=U.time.value%1.2<.09;
     const sp=Math.min(1,Math.abs(S.v)/60),back=15.5+sp*3.5;tmp.copy(S.p).addScaledVector(fwd,-back);tmp.y+=5.1-sp*.9;for(let i=0;i<8&&hit(tmp,1);i++)tmp.lerp(S.p,.14);S.cam.lerp(tmp,e(5.5));tmp.copy(S.p).addScaledVector(fwd,9);tmp.y+=1.1;S.look.lerp(tmp,e(8));cam.position.copy(S.cam);cam.up.set(Math.sin(S.roll*.18)*Math.cos(S.yaw),1,-Math.sin(S.roll*.18)*Math.sin(S.yaw)).normalize();cam.lookAt(S.look);const f=57+sp*13;if(Math.abs(cam.fov-f)>.05){cam.fov+=(f-cam.fov)*e(3);cam.updateProjectionMatrix();}}
   S.look.copy(S.p);let last=performance.now(),fr=0;
-  function frame(now){requestAnimationFrame(frame);const ms=now-last;last=now;let dt=Math.min(ms/1000,.25);
+  // one tick of the world without drawing it: the test bot runs the whole campaign on this
+  function tick(dt){U.time.value+=dt;for(let k=dt;k>0;k-=.033)step(Math.min(k,.033));U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));game.update(dt,U.time.value);}
+  window.G3.tick=tick;
+  function frame(now){requestAnimationFrame(frame);if(window.__bot){last=now;return;}const ms=now-last;last=now;let dt=Math.min(ms/1000,.25);
     Q.acc+=ms;Q.n++;if(Q.acc>1200&&Q.n>8&&!window.__shot){const a=Q.acc/Q.n;Q.acc=Q.n=0;const o=Q.s;if(a>24)Q.s=Math.max(.55,Q.s*.86);else if(a<14.5)Q.s=Math.min(1,Q.s*1.07);if(a>30&&Q.s<.7)ao.enabled=false;if(Math.abs(o-Q.s)>.01)resize();}
-    U.time.value+=dt;for(let k=dt;k>0;k-=.033)step(Math.min(k,.033));U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));game.update(dt,U.time.value);GP.update();
+    if(S.hold)dt=0;tick(dt);GP.update();
     if(S.free){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
-    cam.updateMatrixWorld();U.heli.value.copy(S.p);moon.target.position.copy(S.free?cam.position:S.p);moon.position.copy(moon.target.position).add(tmp.set(260,150,-150));if(fr++%2===0)ren.shadowMap.needsUpdate=true;
+    if(S.view)S.view(cam,dt);cam.updateMatrixWorld();U.heli.value.copy(S.p);moon.target.position.copy(S.free?cam.position:S.p);moon.position.copy(moon.target.position).add(tmp.set(260,150,-150));if(fr++%2===0)ren.shadowMap.needsUpdate=true;
     ren.info.reset();if(cam.position.y<120)mir.render(cam);comp.render(dt);
     if(fr%10===0){$('spd').textContent=Math.round(Math.abs(S.v)*3.6);$('alt').textContent=Math.round(S.p.y);$('fps').textContent=Math.round(1000/Math.max(1,ms))+' fps · '+ren.info.render.calls+' calls';}window.__frames=fr;}
   const game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,buildings,SX,SZ,hit,world:C});window.G3.game=game;
