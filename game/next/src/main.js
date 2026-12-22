@@ -20,7 +20,11 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const moon=new T.DirectionalLight(0x9db0dc,.55);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x6f7fc0,0x5a3a26,.5));
   await bar('BUILDINGS',25);const C=await buildCity(scene,ren);await bar('STREETS',50);const G=await buildGround(scene,ren,C.slab,C.box);finishLight();
   const city=new City(scene);
-  await bar('AIRCRAFT',65);const H=await buildHeli(scene);const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
+  await bar('AIRCRAFT',65);const H=await buildHeli(scene);
+  // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
+  const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
+  const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
+  const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
   await bar('PEOPLE',75);const had=scene.children.length,PP=await buildCrowd(scene),folk=scene.children.slice(had);
   const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam);
   // ---------- quality and size ----------
@@ -38,7 +42,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const FL=createFlight({S,K,H,U,cam,buildings}),hit=FL.hit;window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null;
-  function draw(dt,mark){ // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
+  function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
     const c=Q.c,first=!drawn;cam.updateMatrixWorld();if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
