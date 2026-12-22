@@ -6,4 +6,5 @@
 | pavers-*.webp | Poly Haven patterned_concrete_pavers | CC0 |
 | sky.webp | Poly Haven belfast_sunset_puresky | CC0 |
 | people.bin | MakeHuman characters via ara3d (MIT tool, CC0 characters); walk retargeted from mocap.cs.cmu.edu (NSF EIA-0196217) | CC0 / free use |
-| heli.json | made for this game | own |
+| heli.bin | modelled for this game (tools/heli-model.mjs) | own |
+| smoke.webp | fluid simulation made for this game (tools/bake-smoke.py) | own |

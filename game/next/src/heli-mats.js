@@ -1,0 +1,2 @@
+// written by tools/heli-model.mjs
+export const MATS=["olive","olive2","black","tyre","iron","chrome","burnt","duct","lens","missile","yellow","brown","helmet","suit","skin","visor","vest","navR","navG","navW","strip","crt","amber","lamp","inside","seat","tube","ir","brass","steelw","foeA","foeB","foeRed","foeGlow","foeGlass","eye","blade","bladeTip","rocket","grey"],HUB=[0,1.84,0.25],TAIL=[-0.42,1.34,9.15],EHUB=[0,1.49,0.25],ETAIL=[0.2,1.05,8];
