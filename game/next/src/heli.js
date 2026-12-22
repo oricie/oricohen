@@ -1,7 +1,7 @@
 import * as T from 'three';import {U,lit,SX,SZ,R,Inst,loadImage} from './world.js';import {buf,vcol} from './util.js';
 export async function buildHeli(scene){
   const d=JSON.parse(new TextDecoder().decode(await buf('assets/heli.json')));const H=new T.Group(),geo=k=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(d.G[k].p,3));g.setAttribute('normal',new T.Float32BufferAttribute(d.G[k].n,3));g.setAttribute('color',new T.Float32BufferAttribute(d.G[k].c,3));return g;};
-  const wear=lit(new T.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.52,metalness:.25,envMapIntensity:1.9}),{k:3,fall:26,key:'h',spec:.8});
+  const wear=lit(new T.MeshStandardMaterial({vertexColors:true,color:0xffffff,side:T.DoubleSide,shadowSide:T.DoubleSide,roughness:.52,metalness:.25,envMapIntensity:1.9}),{k:3,fall:26,key:'h',spec:.8});
   vcol(wear,s=>{s.vertexShader='varying vec3 vL;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvL=position;');
     s.fragmentShader='varying vec3 vL;float hq(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=0.;for(int k=0;k<8;k++){vec3 o=vec3(k&1,(k>>1)&1,(k>>2)&1);a+=hq(i+o)*mix(1.-f.x,f.x,o.x)*mix(1.-f.y,f.y,o.y)*mix(1.-f.z,f.z,o.z);}return a;}\nfloat wq;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {vec2 g=vec2(vL.z,vL.y*1.0);vec2 c=abs(fract(g/vec2(.78,.52))-.5);vec2 aw=fwidth(g/vec2(.78,.52));float seam=1.-min(smoothstep(.0,.012+aw.x,.5-c.x),smoothstep(.0,.016+aw.y,.5-c.y));
