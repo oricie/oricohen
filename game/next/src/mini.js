@@ -23,7 +23,7 @@ export function createMini({buildings}){const el=(t,p,id)=>{const e=document.cre
       g.save();g.fillStyle='#f1ede2';g.font='700 15px sans-serif';g.textAlign='center';g.translate(0,-N/2+13);g.rotate(-yaw);g.fillText('N',0,5);g.restore();
       g.rotate(-yaw);g.fillStyle='#f1ede2';g.strokeStyle='#14100a';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(8,9);g.lineTo(0,5);g.lineTo(-8,9);g.closePath();g.stroke();g.fill();g.restore();
       const t=d?d.name:'',m=d?Math.round(d.dist/5)*5:-1;if(t!==lt){lt=t;tx.firstChild.textContent=t;}if(m!==ld){ld=m;tx.lastChild.textContent=m<0?'':m+' m';}},
-    say(a,b,c,ok){q.push([a,b,c,ok]);if(q.length>2)q.shift();},clear(){q.length=0;hold=0;card.className='';},
+    say(a,b,c,ok){if(ok){q.length=0;hold=0;}q.push([a,b,c,ok]);if(q.length>2)q.shift();},clear(){q.length=0;hold=0;card.className='';},
     tick(dt){if(hold>0){hold-=dt;if(hold<=.35)card.classList.remove('on');return;}if(!q.length)return;const [a,b,c,ok]=q.shift();card.children[0].textContent=a;card.children[1].textContent=b;card.children[2].textContent=c;card.className='on'+(ok?' ok':'');hold=ok?1.9:3.4;}};return api;}
 // the stages as a list, for the paper map and the pause sheet
 export const stageList=(L,row)=>'<ul class="stl'+(row?' row':'')+'">'+L.map(s=>`<li class="${s.done?'ok':s.now?'now':''}"><i>${s.done?'\u2713':s.n}</i>${row?`<span>${s.name}</span>`:s.name+', '+s.place}</li>`).join('')+'</ul>';
