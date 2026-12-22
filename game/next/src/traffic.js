@@ -17,9 +17,9 @@ const CAN=`uniform vec4 uSt;float hc(vec2 p){p=fract(p*vec2(123.34,456.21));p+=d
     vec3 L=texture2D(uLF,w/1000.+.5).rgb;float fw=fwidth(u)+fwidth(y)*.5,a=smoothstep(3.,.4,fw);vec3 c=vec3(0.);
     float bay=smoothstep(.0,.06,abs(fract(u/2.6)-.5)-.03);c+=(L*2.2+vec3(.75,.62,.42)*dot(L,vec3(.5)))*smoothstep(.25,.6,y)*(1.-smoothstep(2.8,3.2,y))*mix(.8,bay,a);
     c+=(L*2.+.12)*smoothstep(3.2,3.35,y)*(1.-smoothstep(4.1,4.25,y))*1.2;
-    vec2 q=vec2(u/3.1,(y-4.6)/5.2),k=floor(q),f=abs(fract(q)-.5);float s=step(.55,hc(k))*step(0.,q.y)*step(q.y,4.);vec3 hue=.55+.45*cos(6.283*(hc(k+7.)+vec3(0.,.33,.67)));c+=(L*2.6+.10)*hue*1.5*s*mix(.35,smoothstep(.36,.30,f.x)*smoothstep(.48,.42,f.y),a);
+    vec2 q=vec2(u/3.1,(y-4.6)/5.2),k=floor(q),f=abs(fract(q)-.5);float s=step(.55,hc(k))*step(0.,q.y)*step(q.y,4.);vec3 hue=.72+.28*cos(6.283*(hc(k+7.)+vec3(0.,.33,.67)));c+=(L*2.6+.10)*hue*1.5*s*mix(.35,smoothstep(.36,.30,f.x)*smoothstep(.48,.42,f.y),a);
     vec2 v=vec2(u/2.4,y/3.4);c+=vec3(.62,.60,.50)*.34*step(.62,hc(floor(v)+3.))*step(4.4,y)*step(y,38.)*mix(.4,step(abs(fract(v.x)-.5),.36)*step(abs(fract(v.y)-.5),.28),a);
-    if(d.y<0.){float g=-P.y/d.y;if(g<t){vec3 G=texture2D(uLF,(P.xz+d.xz*g)/1000.+.5).rgb;c=G*.28;}}return c*exp(-t*.006);}`;
+    if(d.y<0.){float g=-P.y/d.y;if(g<t){vec3 G=texture2D(uLF,(P.xz+d.xz*g)/1000.+.5).rgb;c=G*.28;}}return c*exp(-t*.022);}`;
 const PV=`uniform sampler2D tD;varying vec4 vS;`;
 export function buildTraffic(scene){
   const atlas=paintAtlas(),K=build(),names=Object.keys(K),MAX=1000,GM=90;let nv=0,ni=0,gv=0,gi=0;for(const n of names){for(const l of ['far','near']){nv+=K[n][l].attributes.position.count;ni+=K[n][l].index.count;}if(K[n].glass){gv+=K[n].glass.attributes.position.count;gi+=K[n].glass.index.count;}}
@@ -34,7 +34,7 @@ export function buildTraffic(scene){
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gr;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gm;')
       .replace('varying vec3 vWp;uniform sampler2D uLF;','varying vec3 vWp;uniform sampler2D uLF;'+CAN.replace('uniform vec4 uSt;',''))
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-        {vec3 V=normalize(cameraPosition-vWp),wn=inverseTransformDirection(normal,viewMatrix);if(vK<5||vK==12||vK==5||vK==6){float f=pow(1.-clamp(dot(V,wn),0.,1.),4.);float k=vK<2?.075+.70*f:vK==3?.75:vK==12?.12+.8*f:vK==4?.03+.28*f:vK>4?.08+.4*f:0.;if(k>.01)totalEmissiveRadiance+=canyon(vWp,reflect(-V,wn),vS)*k*(vK==3?tx:vec3(1.))*(vK<2?1.-.6*(1.-smoothstep(.2,.5,vL.y)):1.)*(gl_FrontFacing||vK!=2?1.:0.);}
+        {vec3 V=normalize(cameraPosition-vWp),wn=inverseTransformDirection(normal,viewMatrix);if(vK<5||vK==12||vK==5||vK==6){float f=pow(1.-clamp(dot(V,wn),0.,1.),4.);float k=vK<2?.075+.70*f:vK==3?.75:vK==12?.12+.8*f:vK==4?.03+.28*f:vK>4?.08+.4*f:0.;if(k>.01)totalEmissiveRadiance+=canyon(vWp,reflect(-V,wn),vS)*k*(vK==3?tx:vec3(1.))*(vK<2?(1.-.6*(1.-smoothstep(.2,.5,vL.y)))*(1.-.86*smoothstep(.45,.85,wn.y)):1.)*(gl_FrontFacing||vK!=2?1.:0.);}
          vec3 e=vec3(0.);if(vK==5&&on(8))e=tx*tx*vec3(1.,.87,.64)*9.;if(vK==6)e=tx*tx*(on(1)?5.5:on(8)?1.5:.05);if(vK==7||vK==8)e=tx*(on(vK==7?2:4)?6.:.05);if(vK==9)e=tx*(on(8)||vSt<.5?1.35:1.35);if(vK==10)e=on(16)?tx*3.6:tx*.06;if(vK==11)e=vec3(1.,.03,.02)*(on(32)?(vL.x>0.?1.:0.)*9.:on(64)?(vL.x>0.?0.:1.)*9.:.06);
          if(vK>=13){int b=1<<(vK-13);vec3 lc=vK==13||vK==16||vK==18||vK==20?vec3(.02,1.,.55):vK==14?vec3(1.,.55,.03):vec3(1.,.05,.02);e=on(b)?lc*tx*5.:tx*lc*.03;}
          totalEmissiveRadiance+=e;}`);});m.customProgramCacheKey=()=>'car';
