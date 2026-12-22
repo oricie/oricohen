@@ -41,7 +41,7 @@ export function createPanels({S,buildings,SX,SZ},st){
     // nails and fireworks ride on the wing tips when you have them
     for(const [i,s] of [[3,-1],[4,1]]){const q=W[i];if(!q.have)continue;const x=s*41*U;g.strokeStyle=q.count?GR:DK;g.lineWidth=U;g.strokeRect(x-2.6*U,-4*U,5.2*U,9*U);g.fillStyle=st.wp===q.n?HI:GR;const f=q.count/q.full;g.fillRect(x-1.6*U,4*U-7*U*f,3.2*U,7*U*f);box(x,.5*U,8*U,12*U,st.wp===q.n);}
     // the gun: it glows as it heats
-    {const c=st.over?RD:st.heat>.7?AM:st.wp===1?HI:GR;g.strokeStyle=c;g.lineWidth=1.9*U;g.beginPath();g.moveTo(-3*U,13*U);g.lineTo(3*U,13*U);g.moveTo(0,13*U);g.lineTo(0,20.5*U);g.stroke();box(0,16*U,9*U,12*U,st.wp===1);}g.restore();
+    {const c=st.over?RD:st.heat>.7?AM:st.wp===1?HI:GR;g.strokeStyle=c;g.lineWidth=1.9*U;g.beginPath();g.moveTo(-3.4*U,11.4*U);g.lineTo(-2*U,14.5*U);g.moveTo(3.4*U,11.4*U);g.lineTo(2*U,14.5*U);g.stroke();g.beginPath();g.arc(0,16.6*U,2.9*U,0,TAU);g.stroke();g.fillStyle=c;g.beginPath();g.arc(0,16.6*U,1.1*U,0,TAU);g.fill();box(0,15.6*U,10.5*U,11.5*U,st.wp===1);}g.restore();
     // name, count, and one bar that says how ready it is
     const heat=v.kind==='gun',hell=v.kind==='hell',c=!st.armed?AM:v.count===0||st.over?RD:HI;txt(g,st.armed?v.name:'SAFE',5*u,h*.66,12.5*u,c,'left',700);txt(g,v.count===Infinity?'∞':String(v.count),w-5*u,h*.66,v.count===Infinity?19*u:15*u,c,'right',700);
     const b=heat?st.heat:hell?st.lock:v.count/v.full,bc=heat?(st.over||b>.75?RD:b>.5?AM:GR):hell?(b>=1?HI:AM):GR,by=h*.745;g.fillStyle='#0b2d18';g.fillRect(5*u,by,w-10*u,4.6*u);g.fillStyle=bc;g.fillRect(5*u,by,(w-10*u)*cl(b,0,1),4.6*u);if(heat||hell)txt(g,heat?(st.over?'TOO HOT':'HEAT'):b>=1?'LOCKED':'LOCK',w*.68,h*.665,8*u,heat?(st.over?RD:MD):b>=1&&st.t*6%2<1?HI:MD,'center',700);
@@ -63,7 +63,7 @@ export function createPanels({S,buildings,SX,SZ},st){
     if(st.msl)txt(g,'MISSILE',0,r*.42,34,fl?RD:HI,'center',700);else if(a&&fl)txt(g,'BREAK',0,r*.42,34,RD,'center',700);g.restore();return true;}
   function lamps(){const p=st.hp,on=want,any=st.t*4%2<1.2;on[0]=p<18?2:0;on[1]=p<9?2:0;on[2]=p<62?1:0;on[3]=p<45?1:0;on[4]=p<32?1:0;on[5]=st.over||st.heat>.8?1:0;on[6]=st.w.count===0?1:0;on[7]=st.hoist?3:0;on[8]=st.lock>0?3:0;on[9]=on[10]=on[13]=0;on[11]=p<25?1:0;on[12]=0;on[14]=st.lampOn?3:0;on[15]=(p<45&&!st.ack||!st.armed)?(any?1:4):0;on[16]=st.msl||st.aimed?(st.t*8%2<1?2:5):0;
     let ch=false;for(let i=0;i<17;i++)if(on[i]!==lit[i]){ch=true;lit[i]=on[i];}if(!ch)return false;const g=aux,box=(x,y,w,h,s,v,px)=>{g.fillStyle=v===1?AM:v===2?RD:v===3?'#59e38a':v===4?'#4a300c':v===5?'#4a120a':'#0b0906';g.fillRect(x,y,w,h);txt(g,s,x+w/2,y+h/2+1,px,v&&v<4?'#160800':'#4d4128','center',700);};
-    for(let i=0;i<15;i++)box(257+(i%5)*51,1+(i/5|0)*32,50,30,LAMPS[i],on[i],13);box(258,104,124,36,'CAUTION',on[15],30);box(384,104,126,36,st.msl?'MISSILE':'THREAT',on[16],30);return true;}
+    for(let i=0;i<15;i++)box(257+(i%5)*51,1+(i/5|0)*32,50,30,LAMPS[i],on[i],11.5);box(258,104,124,36,'CAUTION',on[15],30);box(384,104,126,36,st.msl?'MISSILE':'THREAT',on[16],30);return true;}
   // ---------- printed faces: one atlas, painted at start-up
   const PA=1024,pr=cv(PA,PA),ptex=tex(pr);ptex.flipY=false;let px=8,py=0,ph=8;
   const INK='#d9d6c6';const face={

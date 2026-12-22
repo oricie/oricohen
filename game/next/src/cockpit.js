@@ -11,13 +11,13 @@ async function model(){const z=unzlibSync(new Uint8Array(await buf('assets/pit.b
   const p16=(m,s,q,k)=>{let v=0;for(let i=0;i<m;i++){v=v+z[o+i]+z[o+m+i]*256&65535;q[i*s+k]=v;}o+=2*m;},p8=(m,s,q,k)=>{let v=0;for(let i=0;i<m;i++){v=v+z[o+i]&255;q[i*s+k]=v<<24>>24;}o+=m;};
   const p=new Uint16Array(nv*3),u=new Uint16Array(nv*2),k=new Int8Array(nv*4),m=new Uint8Array(nv),a=new Uint16Array(nt),b=new Uint16Array(nt),c=new Uint16Array(nt),ix=new Uint16Array(nt*3);for(let i=0;i<3;i++)p16(nv,3,p,i);for(let i=0;i<2;i++)p16(nv,2,u,i);for(let i=0;i<3;i++)p8(nv,4,k,i);for(let i=0;i<nv;i++)k[i*4+3]=z[o+i];o+=nv;m.set(z.subarray(o,o+nv));o+=nv;p16(nt,1,a,0);p16(nt,1,b,0);p16(nt,1,c,0);for(let i=0;i<nt;i++){ix[i*3]=a[i];ix[i*3+1]=a[i]+b[i]-32768;ix[i*3+2]=a[i]+c[i]-32768;}
   return{h,p,u,k,m,ix};}
-export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buildings}=ctx,st=pitState(ctx),pan=createPanels(ctx,st),vis=createVisor();const css=document.createElement('style');css.textContent=CSS;document.head.append(css);
+export async function createCockpit(scene,ctx){await Promise.race([Promise.all(['600','700'].map(w=>document.fonts.load(w+' 20px "Barlow Semi Condensed"'))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});const{S,I,au,H,ren,cam:view0,buildings}=ctx,st=pitState(ctx),pan=createPanels(ctx,st),vis=createVisor();const css=document.createElement('style');css.textContent=CSS;document.head.append(css);
   const g=new T.Group();g.visible=false;scene.add(g);view0.layers.enable(LAYER);
   const[D,ic,il]=await Promise.all([model(),loadImage('assets/pit-c.webp'),loadImage('assets/pit-l.webp')]),h=D.h,PN={};h.parts.forEach((p,i)=>{PN[p.n]=i;});
   const tm=(i,srgb)=>{const t=new T.Texture(i);t.flipY=false;t.anisotropy=4;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.needsUpdate=true;return t;};
   // ---------- the room ----------
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(D.p,3,true));geo.setAttribute('uv',new T.BufferAttribute(D.u,2,true));geo.setAttribute('nk',new T.BufferAttribute(D.k,4,false));geo.setAttribute('mt',new T.BufferAttribute(D.m,1,false));const u2=new Uint16Array(h.nv*2),q16=v=>Math.round(cl(v,0,1)*65535);
-  for(const d of h.dec){const c=pan.place(d.n,d.w,d.h);d.i.forEach((v,j)=>{u2[v*2]=q16((c.x+(j===1||j===2?c.w-.5:.5))/pan.PA);u2[v*2+1]=q16((c.y+(j>1?.5:c.h-.5))/pan.PA);});}
+  for(const d of h.dec){const c=pan.place(d.n,d.w,d.h);d.i.forEach((v,j)=>{u2[v*2]=q16((c.x+(j%2?c.w-.5:.5))/pan.PA);u2[v*2+1]=q16((c.y+(j>1?.5:c.h-.5))/pan.PA);});}
   {const c=pan.ball(),b=h.parts[PN.ball],nz=V(...b.a),nx=V(0,1,0).cross(nz).normalize(),ny=nz.clone().cross(nx),d=V();for(let i=0;i<h.nv;i++)if(D.m[i]===7){d.set(...[0,1,2].map(k=>D.p[i*3+k]/65535*(h.hi[k]-h.lo[k])+h.lo[k]-b.p[k]));const x=d.dot(nx),y=d.dot(ny),z=d.dot(nz)*1.3,l=Math.hypot(x,y,z)||1;u2[i*2]=q16((c.x+(.5+x/l*.42)*c.w)/pan.PA);u2[i*2+1]=q16((c.y+cl(.5-Math.asin(cl(y/l,-1,1))/Math.PI,.02,.98)*c.h)/pan.PA);}}
   geo.setAttribute('uv2',new T.BufferAttribute(u2,2,true));geo.setIndex(new T.BufferAttribute(D.ix,1));
   const NP=h.parts.length,B=h.parts.map(()=>new T.Matrix4()),uL=V(),uR=V(),uF=V(),uFd=V(0,.2,-1),uP={value:0},time={value:0},dmg={value:0};const L3={uL:{value:uL},uR:{value:uR},uF:{value:uF},uFd:{value:uFd},uP};
@@ -32,7 +32,7 @@ export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buil
         // painted steel has a fine crinkle: it breaks the highlights up
         if(m<.5||m>3.5&&m<4.5){vec3 q=o*(m<.5?620.:380.);float f=1./(1.+length(fwidth(q))*1.2);vec3 b=vec3(ns(q),ns(q+7.),ns(q+13.))-.5;N=normalize(N+b*f*.75);}
         vec3 A=l.r*uL+l.g*uR,dl=normalize(vec3(-.80,.50,-.34)),dr=normalize(vec3(.80,.50,-.34)),dp=normalize(vec3(0.,.93,.36));
-        vec3 r=c*(A*1.5+l.b*uP*vec3(.34,1.,.62)*1.25);
+        vec3 r=c*(A*1.95+l.b*uP*vec3(.34,1.,.62)*1.25);
         float f=.35+.65*pow(1.-max(dot(N,E),0.),4.)*3.;float gn=(gl+8.)*.125;
         r+=sp*f*gn*(uL*sqrt(l.r)*pow(max(dot(N,normalize(dl+E)),0.),gl)+uR*sqrt(l.g)*pow(max(dot(N,normalize(dr+E)),0.),gl)+uP*vec3(.3,1.,.6)*.35*l.b*pow(max(dot(N,normalize(dp+E)),0.),gl));
         float fl=max(dot(N,uFd),0.);r+=uF*(c*(fl*.9+.10)+sp*f*gn*pow(max(dot(N,normalize(uFd+E)),0.),gl))*(l.r+l.g+.04);
@@ -49,7 +49,7 @@ export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buil
     fragmentShader:`uniform sampler2D tA,tB,tD,tX,tS;uniform float uS,uG,uN,uP,t;uniform vec3 uL,uR;varying vec2 u,w;varying float s;float hs(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
       void main(){vec3 a=texture2D(tA,u).rgb,b=texture2D(tB,u).rgb,d=texture2D(tD,u).rgb,x=texture2D(tX,w).rgb,c=s<.5?a:s<1.5?b:s<2.5?d:x;float k=1.;vec2 q=u*2.-1.;
         if(s<2.5||s<3.5&&s>2.5){float ln=s<.5?150.:120.,fw=fwidth(u.y*ln);k=1.-.30*(1.-smoothstep(.25,.6,fw))*(.5+.5*cos(u.y*ln*6.2832));
-          if(abs(s-uS)<.1){vec3 e=texture2D(tS,u).rgb;float l=dot(e,vec3(.32,.6,.12));l=1.-exp(-l*uG);l=pow(l,.62);l+=(hs(floor(u*vec2(288.,256.))+uN)-.5)*(.05+.10*l);l*=1.-.35*dot(q,q)*.5;c+=max(l,0.)*mix(vec3(.10,.62,.24),vec3(.55,1.,.68),l*l)*.78;}
+          if(abs(s-uS)<.1){vec3 e=texture2D(tS,u).rgb;float l=dot(e,vec3(.32,.6,.12));l=1.-exp(-l*uG);l=pow(l,.62);l+=(hs(floor(u*vec2(288.,256.))+uN)-.5)*(.05+.10*l);l*=1.-.35*dot(q,q)*.5;l*=abs(q.y)>.74?.22:1.;c+=max(l,0.)*mix(vec3(.10,.62,.24),vec3(.55,1.,.68),l*l)*.78;}
           float e=s<2.5?pow(abs(q.x),14.)+pow(abs(q.y),14.):smoothstep(.94,1.,length(q))*1.2;c=c*k*(1.-.18*dot(q,q)*.5)*max(0.,1.-e);
           // curved glass: a soft shine of the street on its shoulder
           float r=smoothstep(.25,1.,q.y*.6-q.x*.55)*.5,v=smoothstep(.25,1.,q.y*.6+q.x*.55)*.5;c=c*(.62+.62*uP)+(uL*r+uR*v)*.028+vec3(.0012,.0022,.0016);}
@@ -69,7 +69,7 @@ export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buil
         float ed=abs(sd)<.5?smoothstep(.35,1.05,x):.8,s=n1(q.x*2.3+q.y*1.1+go*.05)*n1(q.x*5.+q.y*2.6-go*.09+4.);o+=A*s*s*(.012+.085*ed);
         o+=uP*vec3(.10,1.,.42)*.010*smoothstep(.34,.0,q.y)*(1.-ed*.6);                          // the green of the panel, low in the glass
         // rain: small beads that sit, larger ones that run back with the wind; a wiper keeps the middle nearly clean
-        float cl=abs(sd)<.5?mix(.10,1.,smoothstep(.42,.80,x)):1.;vec4 b=bead(q,.0150,.42*cl,.27);if(b.w==0.)b=bead(q*1.13+3.1,.0062,.22*cl,.32);
+        float cl=abs(sd)<.5?mix(.10,1.,smoothstep(.42,.80,x)):1.;vec4 b=bead(q,.0230,.40*cl,.21);if(b.w==0.)b=bead(q*1.13+3.1,.0110,.20*cl,.26);
         vec2 w=q;float col=floor(w.x/.030);vec4 cr=hs(vec2(col,7.));w.y+=(cr.x*3.+t*(.03+.12*cr.y+vl*.35));w.x+=sin(w.y*21.+cr.z*9.)*.0035;vec4 d=bead(w*vec2(1.,.52),.030,.16*cl,.105);if(d.w>0.)b=d;
         if(b.w>0.){vec3 z=mix(uL,uR,.5+.5*b.y);o+=(z*(.02+.20*b.x*b.x)+(uL+uR)*.16*b.z+uF*.12*b.x)*b.w;al+=.30*b.w*(1.-b.x*.5);}
         // hits star the glass near its edges
@@ -100,15 +100,15 @@ export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buil
   const CARD=['N','03','06','E','12','15','S','21','24','W','30','33'],PX=Array.from({length:22},()=>({t:0,x:0,y:0,vx:0,vy:0}));
   function symbols(cam,dt){const v=vis,G=st.G;v.begin(cam.aspect);const W=v.W,EX=Math.min(W-34,W*.93),wide=Math.min(1,W/520);
     // heading
-    const hy=-250,hw=170*wide,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=(a-hd)/28*hw,q=((a%360)+360)%360,f=1-Math.abs(x/hw)**3;v.ink(0,.9*f);v.line(x,hy,x,hy-(q%10?5:9),1.5);if(q%30===0)v.text(CARD[q/30],x,hy-20,18,.5);}v.ink(0);v.tri(0,hy+9,6,0,1.6);v.ink(3);v.num(hd%360,0,hy+26,18,.5,3);
+    const hy=-250,hw=170*wide,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=(a-hd)/28*hw,q=((a%360)+360)%360,f=1-Math.abs(x/hw)**3;v.ink(0,.9*f);v.line(x,hy,x,hy-(q%10?5:9),1.5);if(q%30===0)v.text(CARD[q/30],x,hy-20,18,.5);}v.ink(0);v.tri(0,hy+9,6,0,1.6);v.shade(0,hy+26,26,14);v.ink(3);v.num(hd%360,0,hy+26,18,.5,3);
     const m=st.mark;if(m){const b=Math.atan2(Math.sin(S.yaw-Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z))),Math.cos(S.yaw-Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z)))),x=cl(b/RAD/28,-1,1)*hw;v.ink(1);v.tri(x,hy+8,7,Math.PI,2.4);}
     // horizon and flight path, true to the world outside
     eul.setFromQuaternion(cam.quaternion,'YXZ');const f=360/Math.tan(cam.fov*Math.PI/360),h0=Math.tan(eul.x)*f,cr=Math.cos(eul.z),sr=Math.sin(eul.z),hz=(a,b)=>{const x0=a,x1=b;v.line(x0*cr+h0*sr,h0*cr-x0*sr,x1*cr+h0*sr,h0*cr-x1*sr,1.5);};if(Math.abs(h0)<230){v.ink(0,.55);const i=130*wide,j=205*wide;hz(-j,-i);hz(i,j);v.ink(0,.35);for(let q=0;q<4;q++){hz(i-14-q*16,i-6-q*16);hz(-i+6+q*16,-i+14+q*16);}}
     // speed left, height right
-    const X=252*wide,sY=-6;v.ink(0);v.num(st.kmh,-X,sY,25,1);v.ink(0,.7);v.text('KM/H',-X,sY+21,12.5,1);v.ink(st.gnd<5&&S.vy<-3?1:0);v.num(S.p.y,X,sY,25,0);v.ink(0,.7);v.text('M',X,sY+21,12.5,0);
+    const X=252*wide,sY=-6;v.shade(-X-22,sY+8,34,28);v.shade(X+16,sY+8,30,28);v.ink(0);v.num(st.kmh,-X,sY,25,1);v.ink(0,.7);v.text('KM/H',-X,sY+21,12.5,1);v.ink(st.gnd<5&&S.vy<-3?1:0);v.num(S.p.y,X,sY,25,0);v.ink(0,.7);v.text('M',X,sY+21,12.5,0);
     const tx=X+62,tb=70;v.line(tx,-tb,tx,tb,1.2);for(let i=0;i<=5;i++)v.line(tx,tb-i*28,tx+6,tb-i*28,1.2);v.ink(3);const gy=tb-cl(st.gnd/50,0,1)*140;v.line(tx-5,gy,tx+5,gy,3.4);v.ink(0,.8);const vq=cl(S.vy/15,-1,1)*50;if(Math.abs(vq)>3)v.line(tx-9,0,tx-9,-vq,2.4);
     // the next step: a diamond on it, or a chevron on the edge that says which way to turn
-    const top=-196,bot=70;if(m){proj(cam,m.x,(m.y||0)+2.6,m.z);v.ink(1);const p=1+.12*Math.sin(tt*5);if(!back&&Math.abs(sx)<EX-30&&sy>top&&sy<330){const s=9*p;v.line(sx,sy-s,sx+s,sy,2);v.line(sx+s,sy,sx,sy+s,2);v.line(sx,sy+s,sx-s,sy,2);v.line(sx-s,sy,sx,sy-s,2);if(sy<150)v.num(m.d||0,sx-6,sy+24,16,.5);if(sy<150)v.text('M',sx+16,sy+24,12,0);}
+    const top=-196,bot=70;if(m){proj(cam,m.x,(m.y||0)+2.6,m.z);v.ink(1);const p=1+.12*Math.sin(tt*5);if(!back&&Math.abs(sx)<EX-30&&sy>top&&sy<330){const s=9*p;v.line(sx,sy-s,sx+s,sy,2);v.line(sx+s,sy,sx,sy+s,2);v.line(sx,sy+s,sx-s,sy,2);v.line(sx-s,sy,sx,sy-s,2);if(sy<150)v.shade(sx,sy+24,30,12);v.ink(1);if(sy<150)v.num(m.d||0,sx-6,sy+24,16,.5);if(sy<150)v.text('M',sx+16,sy+24,12,0);}
       else{const s=(back?pr.x:sx)>0?1:-1,y=cl(back?0:sy,top+30,bot);if(back||Math.abs(sx)>EX-30){const q=EX-4+4*Math.sin(tt*6);for(let i=0;i<3;i++){v.ink(1,1-i*.28);const a=s*(q-i*12);v.line(a-s*10,y-15,a,y,2.8);v.line(a,y,a-s*10,y+15,2.8);}v.ink(1);v.num(m.d||0,s*(q-42),y-1,19,s>0?1:0);}else{v.tri(cl(sx,-EX+40,EX-40),top,10,0,2.4);}}}
     // every gunman gets a caret; the one you point at gets the box; one that aims at you calls for a break turn
     for(let i=0;i<st.foes.length;i++){const e=st.foes[i];if(e.hp<=0||e.gone||e.leave||e.k==='van'&&e.hold)continue;const am=e.st==='aim'||e.st==='fire';proj(cam,e.p.x,e.p.y,e.p.z);const on=!back&&Math.abs(sx)<W&&Math.abs(sy)<345;if(on&&e.d<340){const r=cl((e.size||9)*360/Math.max(6,e.d)*.75,13,70);if(e===st.sel){v.ink(st.lock>=1?2:3);v.corners(sx,sy,r,r*.42,2.1);v.num(e.d,sx+r+7,sy-r+7,15,0);if(st.lock>0&&st.lock<1){v.ink(0);v.circle(sx,sy,r+8+(1-st.lock)*46,1.6,32);}else if(st.lock>=1&&tt*7%2<1.4){v.ink(2);v.circle(sx,sy,r+9,2.2,32);}}else{v.ink(2,.9);v.tri(sx,sy-r-10,6.5,Math.PI,2);}if(am&&tt*9%2<1.2){v.ink(2);v.corners(sx,sy,r+7,r*.5,3);}}
@@ -147,7 +147,7 @@ export async function createCockpit(scene,ctx){const{S,I,au,H,ren,cam:view0,buil
     const c=sm(cl(k/.55,0,1));if(c<1){cam.position.lerp(eye,c);cam.quaternion.slerp(cq,c);}else{cam.position.copy(eye);cam.quaternion.copy(cq);}const fo=cam.fov+(fv-cam.fov)*c;if(Math.abs(cam.fov-fo)>.01){cam.fov=fo;cam.updateProjectionMatrix();}
     const now=k>.42;if(now!==inside)enter(now);if(!now)return false;cam.updateMatrixWorld();g.updateMatrixWorld();
     // ---- light ----
-    night+=(1-night)*e(1.1);const fz=Math.random()<.03&&st.hp<30?.4:1;uP.value=lum*night*fz*(.92+.08*q)*.78;const cy=Math.cos(S.yaw),sy_=Math.sin(S.yaw);wash(sideL,-cy,sy_,e(9));wash(sideR,cy,-sy_,e(9));uL.copy(sideL);uR.copy(sideR);
+    night+=(1-night)*e(1.1);const fz=Math.random()<.03&&st.hp<30?.4:1;uP.value=lum*night*fz*(.92+.08*q)*.96;const cy=Math.cos(S.yaw),sy_=Math.sin(S.yaw);wash(sideL,-cy,sy_,e(9));wash(sideR,cy,-sy_,e(9));uL.copy(sideL);uR.copy(sideR);
     flash.multiplyScalar(Math.exp(-26*dt));fd.set(0,.15,-.4);if(U.fln.value)for(let i=0;i<4;i++){const f=U.fl.value[i],w=U.flc.value[i];if(w.x+w.y<=0)continue;d1.set(f.x-eye.x,f.y-eye.y,f.z-eye.z);const r2=d1.lengthSq(),a=.55/(1+r2*f.w*.6);if(a<.002)continue;qa.copy(pq).invert();d1.applyQuaternion(qa).multiplyScalar(1/Math.sqrt(r2+.1));flash.x=Math.max(flash.x,w.x*a);flash.y=Math.max(flash.y,w.y*a);flash.z=Math.max(flash.z,w.z*a);fd.addScaledVector(d1,a*w.x);}
     if(I.fire&&st.armed&&!st.over)shotT=0;else shotT+=dt;uF.copy(flash).multiplyScalar(.34);uF.x=Math.min(uF.x,3);uF.y=Math.min(uF.y,1.9);uF.z=Math.min(uF.z,1.2);uFd.copy(fd).normalize();
     if(st.hp<lastHp-2.5){hit=1;sparks();st.ack=false;}lastHp=st.hp;hit*=Math.exp(-3*dt);const al=st.hp<30?Math.max(0,Math.sin(tt*6))*.10:0;room.material.uniforms.uW.value.set(al+hit*.5,al*.05+hit*.12,0);dmg.value+=(cl((78-st.hp)/70,0,1)-dmg.value)*e(9);go+=st.kmh/3.6*dt*.25+yr*dt*6;gm.uniforms.go.value=go%4000;gm.uniforms.vl.value=sp01;
