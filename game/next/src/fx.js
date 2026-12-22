@@ -81,6 +81,7 @@ export function createFX(scene,cam){
     const nd=Math.min(16,6+s);for(let i=0;i<nd;i++){const a=rnd(6.28),v=s*rnd(1.1,3),k=rnd(.10,.42)*Math.sqrt(s/6),q=rnd(.03,.14);solid(x+bx,y+by,z+bz,Math.cos(a)*v+nx*v,rnd(.8,2.6)*s,Math.sin(a)*v+nz*v,k*rnd(.5,1.8),k*rnd(.3,1),k,rnd(4,7),q,q*.95,q*.88,0,i<4?1.6:0);}
     for(let i=0;i<9;i++)solid(x+bx+rs(2),y+by+rs(2),z+bz+rs(2),rs(s*1.6),rnd(.6,1.6)*s,rs(s*1.6),.21,.004,.297,rnd(6,10),.6,.58,.5,1);}
   function smoke(pos,size=2,c){const p=puff(pos.x,pos.y,pos.z,rs(.4)+.5,rnd(.8,1.6),rs(.4),rnd(4,7),size*.5,size*rnd(1.5,2.2),24,63,.62,rnd(.05,.10),0,O_SMOKE);if(c&&p){p.cr=c[0];p.cg=c[1];p.cb=c[2];}}
+  const flame=(x,y,z,s)=>puff(x,y,z,rs(.5),rnd(2.2,4)*s*.5,rs(.5),rnd(.6,.95),s*.55,s*rnd(.9,1.3),2,24,1,.05,rnd(2,2.6),O_FIRE);
   const fd=new T.Vector3();
   function muzzle(pos,dir,k=1){fd.copy(dir).normalize();const{x,y,z}=pos;flash(x+fd.x,y+fd.y,z+fd.z,9*k,5.2*k,2*k,5,.05);streak(1,x+fd.x*.25,y+fd.y*.25,z+fd.z*.25,0,0,0,.045,.95*k,4,2.1,.7);
     for(let i=0;i<5;i++){const l=rnd(.3,i?.6:1.3)*k,w_=i?.8:.1,sx=rs(w_),sy=rs(w_),sz=rs(w_);const s=streak(3,x+(fd.x+sx)*l,y+(fd.y+sy)*l,z+(fd.z+sz)*l,0,0,0,.04,rnd(.06,.12)*k,5,2.4,.6);s.tx=x;s.ty=y;s.tz=z;s.d=-1;}
@@ -138,4 +139,4 @@ export function createFX(scene,cam){
   const PK=['aP','aQ','aT','aW'],SK=['a0','a1','aC'];
   // compile everything while the loading screen is up
   const all=[puffs,streaks,dm,marks];for(const m of all)m.visible=true;const warm=()=>{for(const m of all)m.visible=false;};setTimeout(warm,1500);
-  return{star:streak,spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
+  return{flame,star:streak,spark:p=>spatter(p.x,p.y,p.z),tracer,muzzle,rocket,explode,smoke,beam,update,flash,steam:holes};}
