@@ -1,7 +1,7 @@
 // The easy way to fly: arrows only. Left and right turn, up and down change height. The aircraft flies forward by itself,
 // eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
-export const CRUISE=27;
+export const CRUISE=23.5;
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0;
 export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let want=CRUISE,lift=c.lift,auto=false;
   if(m&&m.moving){const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
@@ -16,4 +16,4 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
   if(!park){const v=Math.max(9,S.v);let h=0,near=0;for(let k=1;k<=5;k++){const r=k*v*.42+4,t=o.top(p.x+fx*r,p.z+fz*r,5);if(t>h)h=t;if(k<=2&&t>near)near=t;}
     const need=h+6-p.y,nn=near+3.5-p.y;if(need>0&&c.lift>=0){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,CRUISE));}
   if(c.stop)want=0;if(c.dash&&!park)want=99;
-  const e=want-S.v;u.thr=park&&!c.stop?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=c.turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.6:1)*c.boost;return park;}
+  const e=want-S.v;u.thr=park&&!c.stop?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=c.turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.42:1)*c.boost;return park;}
