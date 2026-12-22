@@ -1,0 +1,16 @@
+// The plan comes from footprints of today; where a block was cleared since, 1989 had houses. Plots along the streets that stand empty
+// get a building of the kind and height of their neighbours. Streets, railways, parks, the freight yard, the market and the landmarks stay free.
+import {rng} from './tokyo.js';
+const RANK={motorway:9,trunk:4,primary:4,secondary:4,tertiary:3,service:1};
+export function fillPlots(geo,solids=[]){const RES=2,W=geo.W,D=geo.D,oc=new Uint8Array(W*D),r=rng(4711),rr=(a,b)=>a+r()*(b-a),ix=x=>Math.floor((x-geo.X0)/RES),iz=z=>Math.floor((z-geo.Z0)/RES);
+  const capsule=(ax,az,bx,bz,R,v)=>{const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1;for(let j=Math.max(0,iz(Math.min(az,bz)-R));j<=Math.min(D-1,iz(Math.max(az,bz)+R));j++)for(let i=Math.max(0,ix(Math.min(ax,bx)-R));i<=Math.min(W-1,ix(Math.max(ax,bx)+R));i++){const x=geo.X0+(i+.5)*RES,z=geo.Z0+(j+.5)*RES,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l)),e=ax+dx*t-x,f=az+dz*t-z;if(e*e+f*f<R*R)oc[j*W+i]=Math.max(v,oc[j*W+i]);}};
+  for(const a of geo.areas)geo.scan(a.p,t=>{oc[t]=9;});for(const q of [geo.H.yard,geo.H.market])if(q)geo.scan(q.flat(),t=>{oc[t]=9;});
+  for(const q of geo.rails)for(let i=0;i+3<q.p.length;i+=2)capsule(q.p[i],q.p[i+1],q.p[i+2],q.p[i+3],q.c==='monorail'?6:10,9);
+  for(const q of geo.roads){const k=RANK[q.c]||2;for(let i=0;i+3<q.p.length;i+=2)capsule(q.p[i],q.p[i+1],q.p[i+2],q.p[i+3],q.w+(k===9?2:k>=3?4.1:.9),k===9?9:k>=3?3:2);}
+  for(const [n,x,z] of geo.landmarks)capsule(x,z,x,z,n==='TOWER'?62:/STN|MARKET/.test(n)?60:26,9);for(const s of solids)if(s.x1-s.x0<400)for(let j=Math.max(0,iz(s.z0-2));j<=Math.min(D-1,iz(s.z1+2));j++)for(let i=Math.max(0,ix(s.x0-2));i<=Math.min(W-1,ix(s.x1+2));i++)oc[j*W+i]=9;
+  const full=(x,z)=>{const i=ix(x),j=iz(z);return i<1||j<1||i>=W-1||j>=D-1?9:oc[j*W+i]||(geo.id[j*W+i]>=0?8:0);},n0=geo.b.length;
+  for(const q of geo.roads.filter(q=>!q.br&&q.c!=='motorway'&&q.c!=='service').sort((a,b)=>b.w-a.w)){const k=RANK[q.c]||2;for(let j=0;j+3<q.p.length;j+=2){const ax=q.p[j],az=q.p[j+1],L=Math.hypot(q.p[j+2]-ax,q.p[j+3]-az),dx=(q.p[j+2]-ax)/(L||1),dz=(q.p[j+3]-az)/(L||1);for(const sd of [-1,1]){const nx=-dz*sd,nz=dx*sd;let s=1;while(s<L-5){let w=k>=3?rr(11,24):rr(6.5,14),d=rr(12,k>=3?24:17);if(s+w>L)w=L-s;const o=q.w+(k>=3?4.3:1.1);let ok=false;if(w>5)for(const f of [1,.7]){const e=d*f;ok=true;for(let a=.6;ok&&a<w;a+=Math.min(1.9,Math.max(.6,(w-1.2)/2)))for(let b=.7;b<e;b+=1.9)if(full(ax+dx*(s+a)+nx*(o+b),az+dz*(s+a)+nz*(o+b))){ok=false;break;}if(ok){d=e;break;}}
+          if(!ok){s+=2.2;continue;}const at=(a,b)=>[ax+dx*a+nx*b,az+dz*a+nz*b],P=[at(s+.12,o),at(s+w-.12,o),at(s+w-.12,o+d),at(s+.12,o+d)],[cx,cz]=at(s+w/2,o+d/2);const N=[];geo.near(cx,cz,55,B=>{if(B.k<5&&B.h<70)N.push(B);});const gz=N.length&&N.filter(B=>B.gz).length>N.length/2?1:0;if(!gz&&r()<.13){s+=w;continue;}
+          N.sort((a,b)=>a.h-b.h);const m=N.length?N[N.length>>1].h:14,T=N.length?N[r()*N.length|0]:{k:0},kd=T.k===4&&w*d>150?1:T.k,h=Math.round(Math.max(kd===4?6.2:gz?16:8,Math.min(gz?31:44,(kd===4?7:m)*rr(.72,1.3)*(k>=4?1.15:1)))*10)/10;
+          const side=a=>{for(let b=2;b<d;b+=4){const [x,z]=at(a,o+b),v=full(x,z);if(v===3)return 3;if(v===2)return 2;}return 0;};geo.add({p:new Float32Array(P.flat()),e:new Uint8Array([k>=4?4:k===3?3:2,side(s+w+2.4),1,side(s-2.4)]),h,k:kd,gz,name:''});s+=w+.1;}}}}
+  return geo.b.length-n0;}

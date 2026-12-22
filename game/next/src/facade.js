@@ -83,7 +83,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
           vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);vec3 em=rm*(home?1.9:2.1)*(.65+.7*w3);
           // curtains and blinds, lit from behind
           float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*.62*(.7+.5*w3),dr);col=mix(col,mix(col,cc*.35*fo,dr),gl);}
-          else if(cu<vE.z*.6){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*.75,b);col=mix(col,vec3(.42,.41,.37)*sl2*.5,b*gl);}
+          else if(cu<vE.z*.42){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*.75,b);col=mix(col,vec3(.42,.41,.37)*sl2*.5,b*gl);}
           vec3 tint=home?mix(vec3(1.,.80,.55),vec3(.92,1.,.96),step(.72,wn)):mix(vec3(.93,1.,.97),vec3(1.,.88,.68),step(.70,tn));
           gEm=em*tint*gl*on*.95;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
@@ -105,7 +105,7 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
     s.vertexShader='attribute vec2 aU,aI;attribute vec3 aT;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aI;vT=aT*aT;vU=aU;vLn=normal;');
     s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo;
       float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
-      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.60,.70,vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*step(k,5.5);
+      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.62,.70,(a.r-.5)*.12+vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*step(k,5.5);
       if(k<.5){c*=.45+1.1*mix(.5,d.g,exp(-fp*6.));gNm=normalize(vec3((d.g-.5)*1.2,(a.g-.5)*1.2,1.));gRo=.9;pond*=.5;}
       else if(k<2.5||k>3.5&&k<5.5){vec2 j=abs(fract(w/vec2(1.02,7.5))-.5)*vec2(1.02,7.5);float jl=max(1.-smoothstep(0.,.03+fp,.51-j.x),1.-smoothstep(0.,.04+fp,3.75-j.y));c*=(.62+.75*a.r)*(1.-.28*jl/(1.+fp*14.));float pt=h2(floor(w/vec2(4.1,3.3))+sd*9.);if(pt>.88)c=mix(c,vec3(.12,.12,.13),.6);else if(pt<.08)c=mix(c,vec3(.34,.34,.33),.5);c*=.5+1.05*b.r;gRo=k<1.5?.45:.6;}
       else if(k<3.5){vec2 t=w/.5,j=(.5-abs(fract(t)-.5))*.5;float jl=1.-smoothstep(.008,.02+fp,min(j.x,j.y));c*=(1.+(h2(floor(t)*.17+sd)-.5)*.4*exp(-fp*3.))*(1.-.55*jl/(1.+fp*16.))*(.55+.9*b.r);}
