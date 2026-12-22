@@ -6,13 +6,13 @@ const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.c
 const box=(w,h,d,x,y,z,c,r)=>paint((r?new RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)).translate(x,y,z),c);
 const limb=(r,l,x,y,z,c,tilt=0,s=[1,1,1])=>paint(new T.CapsuleGeometry(r,l,5,12).scale(...s).rotateZ(tilt).translate(x,y,z),c);
 // vertex colours brighter than 1.5 are lamps
-const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
+const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,fall:70,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
 
 // a flyer in a CWU-27 suit, survival vest and SPH-4 helmet; the arms are separate so he can wave, hang on a hook or hold a gun
 function flyer(){const S='#4c5236',B='#15130f',Vv='#33382a',K='#c79a78',H='#c9c8bd';
   const L=[];for(const s of [-1,1]){L.push(limb(.085,.34,s*.11,.28,.0,S,s*.03),limb(.105,.34,s*.105,.68,0,S,s*.05),box(.11,.1,.28,s*.115,.05,-.04,B,.03));}
   L.push(limb(.17,.3,0,1.17,0,S,0,[1,1,.72]),limb(.185,.2,0,1.2,0,Vv,0,[1,1,.78]),box(.34,.06,.25,0,.96,0,B,.02));for(const s of [-1,1])L.push(box(.11,.13,.07,s*.1,1.13,-.155,Vv,.02),limb(.07,.04,s*.19,1.36,0,S));
-  L.push(limb(.055,.08,0,1.5,0,K),paint(new T.SphereGeometry(.1,14,10).scale(.86,1.1,.95).translate(0,1.62,-.01),K),paint(new T.SphereGeometry(.138,16,10,0,6.3,0,1.75).scale(.95,1.02,1.08).translate(0,1.645,.012),H),box(.2,.055,.03,0,1.64,-.118,'#0a0c0e',.015),box(.035,.03,.07,.05,1.55,-.12,B));return mergeGeometries(L);}
+  L.push(limb(.055,.08,0,1.5,0,K),paint(new T.SphereGeometry(.1,14,10).scale(.86,1.1,.95).translate(0,1.62,-.01),K),paint(new T.SphereGeometry(.138,16,10,0,6.3,0,1.75).scale(.95,1.02,1.08).translate(0,1.645,.012),H),box(.2,.055,.03,0,1.64,-.118,'#0a0c0e',.015));return mergeGeometries(L);}
 const arm=()=>mergeGeometries([limb(.062,.22,0,-.14,0,'#4c5236'),limb(.052,.22,0,-.42,0,'#4c5236'),paint(new T.SphereGeometry(.052,8,6).translate(0,-.6,0),'#23221c')]);
 export function createFigures(scene,N=20){const m=lampMat({roughness:.8}),b=new T.InstancedMesh(flyer(),m,N),a=new T.InstancedMesh(arm(),m,N*2),W=new T.Color(1,1,1),P=new T.Matrix4(),q=new T.Matrix4(),e=new T.Euler();for(const i of [b,a]){i.frustumCulled=false;i.count=0;i.castShadow=true;scene.add(i);}for(let i=0;i<N;i++)b.setColorAt(i,W);for(let i=0;i<N*2;i++)a.setColorAt(i,W);
   let n=0;return{begin(){n=0;},add(x,y,z,ry,pose,t,c=W,s=1){if(n>=N)return;O.position.set(x,y,z);O.rotation.set(0,ry,0);O.scale.setScalar(s);O.updateMatrix();b.setMatrixAt(n,O.matrix);b.setColorAt(n,c);P.copy(O.matrix);
