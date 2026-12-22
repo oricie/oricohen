@@ -6,7 +6,9 @@ const CSS=`
 #ax p { margin:4px 0 0; padding:0 7px; text-align:right; font-size:12px; letter-spacing:.06em; color:var(--dim); } #ax p b { min-width:0; font-size:13px; } #ax p kbd { font:600 11px var(--f); border:1px solid rgba(241,237,226,.4); border-radius:2px; padding:0 5px; margin-left:5px; }
 .touch #ax { bottom:auto; top:108px; right:12px; width:auto; z-index:13; pointer-events:auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px; } .touch #ax div { background:rgba(9,9,11,.4); padding:7px 10px; min-height:20px; } .touch #ax div span { display:none; } .touch #ax .on span { display:block; } .touch #ax p { display:none; }
 .tm { position:absolute; display:none; z-index:13; width:46px; height:46px; border:1.5px solid rgba(241,237,226,.5); background:rgba(9,9,11,.4); align-items:center; justify-content:center; font-size:12px; letter-spacing:.05em; border-radius:4px; pointer-events:auto; } .touch.fly .tm { display:flex; }
-@media (max-height:430px) { .touch #ax div { padding:3px 9px; } .touch #ax { top:104px; gap:2px; } }`;
+@media (max-height:430px) { .touch #ax div { padding:3px 9px; } .touch #ax { gap:2px; } }
+.touch #ax { left:14px; right:auto; top:92px; bottom:auto; align-items:flex-start; }
+@media (max-width:600px) { .touch #obj { top:112px; } .touch #rad { top:178px; } .touch #ax { top:262px; } }`;
 export const ARMS=['','30 MM','HYDRA','HELLFIRE','NAILS 釘','HANABI 花火'];
 // damage multipliers: [gun, rocket, hellfire, nails]
 export const BITE={light:[1,.7,.8,2.1],heli:[1,1,1,.8],truck:[1,1.15,1,.7],armour:[.22,1.15,1,.15],lamp:[1.4,1,1,1],part:[1,.95,1.1,.55],boss:[.45,.5,.75,.2],van:[1,.12,.2,.3]};
