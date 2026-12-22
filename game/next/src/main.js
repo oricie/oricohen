@@ -15,9 +15,9 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
 (async()=>{
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);U.view=new T.Vector3(0,22,212);
-  await bar('SKY',8);buildSky(scene,ren);scene.fog=new T.FogExp2(0x2c2638,.0017);
+  await bar('SKY',8);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0x9db0dc,.55);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x6f7fc0,0x5a3a26,.5));
+  const moon=new T.DirectionalLight(0x8fc4cc,.42);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3f8a94,0x6a4a22,.42));
   await bar('BUILDINGS',25);const C=await buildCity(scene,ren);await bar('STREETS',50);const G=await buildGround(scene,ren,C.slab,C.box);finishLight();
   const city=new City(scene);
   await bar('AIRCRAFT',65);const H=await buildHeli(scene);
@@ -47,7 +47,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game
-  function tick(dt){U.time.value+=dt;if(!game||!game.G){const u=S.in;u.thr=ax('KeyW','ArrowUp','KeyS','ArrowDown');u.turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight');u.lift=ax('Space','KeyE','ShiftLeft','KeyQ');u.boost=K.ShiftRight||K.KeyF?1.6:1;}
+  function tick(dt){dt*=S.tm||1;U.time.value+=dt;if(!game||!game.G){const u=S.in;u.thr=ax('KeyW','ArrowUp','KeyS','ArrowDown');u.turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight');u.lift=ax('Space','KeyE','ShiftLeft','KeyQ');u.boost=K.ShiftRight||K.KeyF?1.6:1;}
     city.cull(cam);FL.step(dt);U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);U.heli.value.copy(S.p);
     if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));C.update(dt,U.time.value);if(game)game.update(dt,U.time.value);}
   window.G3.tick=tick;
