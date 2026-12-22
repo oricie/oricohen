@@ -1,6 +1,7 @@
 // Blue hour over Tokyo: the sky is painted once into a texture (gradient, ember line in the west, clouds lit from below), so it costs one read per pixel.
 // Also here: the shared air (height fog lit by the city) and cheaper light loops, patched into three's shader chunks before anything compiles.
 import * as T from 'three';
+export const HORIZON=`vec3 skyH(vec3 r){float ww=dot(normalize(r.xz+1e-5),normalize(vec3(-.985,0.,.17).xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);return(vec3(.060,.085,.215)+vec3(.082,.043,.036)+vec3(.22,.075,.085)*a1*a1+vec3(.85,.24,.05)*a2+vec3(1.1,.26,.035)*a2*a2+vec3(.30,.105,.060)*smoothstep(-.35,.6,ww)+vec3(.040,.026,.050)*(1.-a1))*.94;}`;
 const WEST='vec3(-.985,0.,.17)';
 const C=T.ShaderChunk;
 // lamps out of range and faces turned away from a light skip the whole BRDF (and the shadow reads)
@@ -33,8 +34,8 @@ vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.0
   float w=max(dot(r,${WEST}),0.);vec3 c=fogColor*(vec3(.50,.56,.86)+vec3(1.5,.55,.18)*w*w*exp(-max(r.y,0.)*9.));
   vec3 m=o+d*min(1.,90./max(L,1.));
   #ifdef LFOG
-  if(uLFs.y>0.){float ww=dot(normalize(r.xz+1e-5),normalize(${WEST}.xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);c=(vec3(.060,.085,.215)+vec3(.082,.043,.036)+vec3(.22,.075,.085)*a1*a1+vec3(.85,.24,.05)*a2+vec3(1.1,.26,.035)*a2*a2+vec3(.30,.105,.060)*smoothstep(-.35,.6,ww)+vec3(.040,.026,.050)*(1.-a1))*mix(.80,.96,smoothstep(1500.,6000.,L));
-    float q=L/2500.;f=1.-exp(-low*.34-q*q-L*3e-5);low+=1e-4;vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}c+=g*FOGK*exp(-L/1600.);return mix(col,c,f);}
+  if(uLFs.y>0.){float ww=dot(normalize(r.xz+1e-5),normalize(${WEST}.xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);c=(vec3(.060,.085,.215)+vec3(.082,.043,.036)+vec3(.22,.075,.085)*a1*a1+vec3(.85,.24,.05)*a2+vec3(1.1,.26,.035)*a2*a2+vec3(.30,.105,.060)*smoothstep(-.35,.6,ww)+vec3(.040,.026,.050)*(1.-a1))*mix(vec3(.52,.60,.80),vec3(.96),smoothstep(700.,5000.,L));
+    float q=L/2850.;f=1.-exp(-low*.20-q*q-L*1.5e-5);low+=1e-4;vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}c+=g*FOGK*exp(-L/1600.);return mix(col,c,f);}
   #endif
   float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.075,.043,.042)*(low/(low+hi+1e-5))*(.45+1.7*av);
   return mix(col,c,f);}

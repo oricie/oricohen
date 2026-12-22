@@ -1,9 +1,12 @@
 // Beyond the map: the plain with its lights, the bay with ships, Shinjuku, Ikebukuro, mountains. Two draws. True places, but with a haze of its own: it fades into whatever sky stands behind it, and nothing is cut by the far plane.
-import * as T from 'three';import {U} from './world.js';import {rng,NOISE,stickUniforms} from './lm-kit.js';
+import * as T from 'three';import {U} from './world.js';import {HORIZON} from './sky.js';import {rng,NOISE,stickUniforms} from './lm-kit.js';
 const R=rng(35),rr=(a,b)=>a+R()*(b-a);
 const sea=(x,z)=>Math.min(x-(380-.28*(z-1500)),z-(900+.45*Math.max(0,x-1780)),x>1000?1e9:z-1500);   // > 0 on the water
 const SEA='float sea(vec2 p){return min(min(p.x-(380.-.28*(p.y-1500.)),p.y-(900.+.45*max(0.,p.x-1780.))),p.x>1000.?1e9:p.y-1500.);}';
-const HAZE=`uniform vec3 fogColor;uniform float uD;float vis(float d){float a=d*uD;return max(exp(-a*a),.26*exp(-d*.00010));}`;
+// same haze as sky.js cityAir, so the edge of the map does not show
+const HAZE=`uniform float uD;${HORIZON}
+#define fogColor skyH(w-cameraPosition)
+float vis(float d){float a=d/2850.;return max(exp(-a*a-d*1.5e-5),.10*exp(-d*.00010));}`;
 const FAR='gl_Position.z=min(gl_Position.z,gl_Position.w*.99998);';
 export function buildHorizon(scene){const un={t:U.time,uPx:stickUniforms.uPx,fogColor:{value:scene.fog?scene.fog.color:new T.Color(.02,.02,.04)},uD:{value:.00062}};
   // ---- the plain and the sea
