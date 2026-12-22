@@ -38,16 +38,16 @@ export const LOCALS=Object.keys(WHO);
 // where each of them stands, and the composed shot: x,y,z person, cam, look, fov; hi = how low you must be to be heard
 export function findPlaces({shops,SHOP,HOME,top,SX,SZ,ave}){
   const shop=(t,cost)=>{const i=SHOPS.indexOf(t);let b=null,bc=1e9;for(const s of shops){if(s.t!==i||Math.abs(s.x)>380||Math.abs(s.z)>380)continue;const c=cost(s);if(c<bc){bc=c;b=s;}}return b;};
-  const front=(s,out,side)=>{const tx=s.nz,tz=-s.nx,x=s.x+s.nx*out+tx*.5*side,z=s.z+s.nz*out+tz*.5*side;return{x,y:.16,z,cam:[x+s.nx*2.75-tx*1.5*side,1.62,z+s.nz*2.75-tz*1.5*side],look:[x-tx*.5*side-s.nx*.6,1.38,z-tz*.5*side-s.nz*.6],fov:44};};
+  const front=(s,out,side)=>{const tx=s.nz,tz=-s.nx,x=s.x+s.nx*out+tx*.5*side,z=s.z+s.nz*out+tz*.5*side;return{x,y:.16,z,mx:x+s.nx*6,mz:z+s.nz*6,cam:[x+s.nx*2.75-tx*1.5*side,1.62,z+s.nz*2.75-tz*1.5*side],look:[x-tx*.5*side-s.nx*.6,1.38,z-tz*.5*side-s.nz*.6],fov:44};};
   const P={},wide=v=>SX.some(q=>q!==ave&&q.w>5&&Math.abs(v-q.p)<q.w+q.s+1);
   P.GENZO=front(shop('ramen',s=>Math.abs(s.x-196)*.6+Math.abs(s.z-215)*.6+(wide(s.x)&&s.nx?0:160)),1.15,1);
   P.ONIZUKA=front(shop('pachinko',s=>Math.abs(s.z+310)),1.3,-1);
   const jz=SZ.reduce((a,q)=>q.w>5&&Math.abs(q.p-14)<Math.abs(a.p-14)?q:a),kx=ave.p+ave.w,kz=jz.p+jz.w+jz.s;
-  P.KEN={x:kx+1.15,y:.16,z:kz+5.4,cam:[kx+3.6,1.5,kz+8.4],look:[kx+.35,1.34,kz+4.4],fov:46,cab:[kx-1.05,kz+7.4,0]};
+  P.KEN={x:kx+1.15,y:.16,z:kz+5.4,mx:kx-5,mz:kz+5.4,cam:[kx+3.6,1.5,kz+8.4],look:[kx+.35,1.34,kz+4.4],fov:46,cab:[kx-1.05,kz+7.4,0]};
   {const e=SHOP.s/2;P.MINA={x:SHOP.x+e-1.7,y:SHOP.y,z:SHOP.z+e-2.6,cam:[SHOP.x+e-4.5,SHOP.y+1.6,SHOP.z+e-1.4],look:[SHOP.x+e-1.2,SHOP.y+1.42,SHOP.z+e-3.6],fov:46,deck:1};}
   {const a=SX[2],b=SX[3],c=SZ[4],cx=(a.p+a.w+a.s+b.p-b.w-b.s)/2,z0=c.p+c.w+c.s;P.SAYO={x:cx+.75,y:.16,z:z0+23.5,cam:[cx-.9,1.5,z0+27],look:[cx+.35,1.46,z0+22],fov:48,cx,cz:z0+18};}
   {const a=SX[5],b=SX[6],c=SZ[2],d=SZ[3],cx=(a.p+a.w+a.s+b.p-b.w-b.s)/2,cz=(c.p+c.w+c.s+d.p-d.w-d.s)/2;P.KURODA={x:cx+18.5,y:.16,z:cz+28.4,cam:[cx+20.4,1.25,cz+31.3],look:[cx+17.6,1.72,cz+26.6],fov:50,cx,cz,frame:{x:cx-4,y:28.3,z:cz},pick:{x:cx+12,y:.16,z:cz+20}};}
-  for(const k in P){const p=P[k],w=WHO[k];p.id=k;p.r=9;p.hi=p.deck?p.y+4.4:Math.max(20,Math.min(34,top(p.x,p.z,10)*.6+8));p.ry=Math.atan2(p.cam[0]-p.x,p.cam[2]-p.z);p.w=w;
+  for(const k in P){const p=P[k],w=WHO[k];p.id=k;p.r=9;if(p.mx===undefined){p.mx=p.x;p.mz=p.z;}p.hi=p.deck?p.y+4.4:Math.max(20,Math.min(34,top(p.x,p.z,10)*.6+8));p.ry=Math.atan2(p.cam[0]-p.x,p.cam[2]-p.z);p.w=w;
     // where the aircraft waits while you talk: up and behind the lens
     const dx=p.cam[0]-p.x,dz=p.cam[2]-p.z,l=Math.hypot(dx,dz);p.park=p.deck?{x:p.x-9,y:p.y+1.95,z:p.z-1}:{x:p.cam[0]+dx/l*7,y:0,z:p.cam[2]+dz/l*7};if(!p.deck)p.park.y=Math.max(17,top(p.park.x,p.park.z,7)+5);}
   return P;}
