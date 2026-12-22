@@ -18,5 +18,5 @@ export async function buildCrowd(scene){
     vcol(m,vs);m.customProgramCacheKey=()=>'ped';const im=new T.InstancedMesh(g,m,Math.max(1,l.length));im.frustumCulled=false;im.count=0;scene.add(im);return{im,l,dur:h.dur||1.1};});
   const mt=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),v=new T.Vector3(),s=new T.Vector3();
   return{update(dt){const c=U.eye.value;for(const {im,l,dur} of M){let n=0;const A=im.geometry.attributes.aA,Q=im.geometry.attributes.aS;for(const p of l){if(!p.st){p.o+=p.v*p.dir*dt;if(p.o>390)p.o=-390;if(p.o<-390)p.o=390;p.ph+=dt*p.v/1.25/dur;}
-      const X=p.ax==='z'?p.p:p.o,Z=p.ax==='z'?p.o:p.p;if((X-c.x)**2+(Z-c.z)**2>22500)continue;const y=p.st?p.yaw:p.ax==='z'?(p.dir>0?0:Math.PI):(p.dir>0?Math.PI/2:-Math.PI/2);mt.compose(v.set(X,.16,Z),q.setFromEuler(e.set(0,y,0)),s.setScalar(p.s));im.setMatrixAt(n,mt);A.setXYZW(n,p.c.r,p.c.g,p.c.b,p.ph%1);Q.setX(n,p.st);n++;}
+      const X=p.ax==='z'?p.p:p.o,Z=p.ax==='z'?p.o:p.p;if((X-c.x)**2+(Z-c.z)**2>22500||(U.vis&&!U.vis(X,Z,2)))continue;const y=p.st?p.yaw:p.ax==='z'?(p.dir>0?0:Math.PI):(p.dir>0?Math.PI/2:-Math.PI/2);mt.compose(v.set(X,.16,Z),q.setFromEuler(e.set(0,y,0)),s.setScalar(p.s));im.setMatrixAt(n,mt);A.setXYZW(n,p.c.r,p.c.g,p.c.b,p.ph%1);Q.setX(n,p.st);n++;}
       im.count=n;im.instanceMatrix.needsUpdate=A.needsUpdate=Q.needsUpdate=true;}}};}
