@@ -20,9 +20,9 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
-  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
+  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x100e18,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0x8fc4cc,.58);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3f8a94,0x6a4a22,.5));
+  const moon=new T.DirectionalLight(0x8f98cc,.58);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x4a4c7a,0x33242a,.26));
   await bar('TOKYO',9);const geo=await loadGeo(),C=await buildTokyo(scene,ren,geo,{bar:k=>bar('TOKYO',10+k*62),landmarks:buildLandmarks,ctx:{ren,cam}}),city=C.city,town=createTown(C,geo);
   await bar('AIRCRAFT',74);const H=await buildHeli(scene);
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
@@ -40,7 +40,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.append(tip);let tipT=0;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
-  const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
+  const K={};const free=e=>{if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;};addEventListener('pointermove',free);addEventListener('pointerdown',free);addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey){for(const k in K)K[k]=0;return;}K[e.code]=1;if(!/^Shift/.test(e.code))free(e);if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;free(e);if(/^(Meta|OS)/.test(e.code))for(const k in K)K[k]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
   const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
   const FL=createFlight({S,K,H,U,cam,town});window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}

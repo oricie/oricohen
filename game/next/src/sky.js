@@ -1,7 +1,7 @@
 // Blue hour over Tokyo: the sky is painted once into a texture (gradient, ember line in the west, clouds lit from below), so it costs one read per pixel.
 // Also here: the shared air (height fog lit by the city) and cheaper light loops, patched into three's shader chunks before anything compiles.
 import * as T from 'three';import './surface.js';
-export const HORIZON=`vec3 skyH(vec3 r){float ww=dot(normalize(r.xz+1e-5),normalize(vec3(-.985,0.,.17).xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);return(vec3(.030,.066,.076)+vec3(.050,.040,.018)+vec3(.045,.026,.012)*a1*a1+vec3(.42,.115,.016)*a2+vec3(.95,.20,.018)*a2*a2)*.96;}`;
+export const HORIZON=`vec3 skyH(vec3 r){float ww=dot(normalize(r.xz+1e-5),normalize(vec3(-.985,0.,.17).xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);return(vec3(.020,.017,.029)+vec3(.025,.017,.022)+vec3(.030,.013,.020)*a1*a1+vec3(.075,.032,.034)*a2+vec3(.20,.055,.030)*a2*a2)*.96;}`;
 const WEST='vec3(-.985,0.,.17)';
 const C=T.ShaderChunk;
 // lamps out of range and faces turned away from a light skip the whole BRDF (and the shadow reads)
@@ -13,7 +13,7 @@ C.envmap_physical_pars_fragment=C.envmap_physical_pars_fragment
   .replace('vec4 envMapColor = textureLod( envMap, envMapRotation * worldNormal, ENVMAP_MAX_LOD );','vec4 envMapColor = vec4( skyAmb( worldNormal ), 1. );')
   .replace('vec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );','if ( roughness > .74 ) return skyAmb( reflectVec ) * envMapIntensity;\n\t\t\tvec4 envMapColor = textureLod( envMap, envMapRotation * reflectVec, roughnessToMip( roughness ) );')
   .replace('vec3 getIBLIrradiance(',`vec3 skyAmb( vec3 n ) { float w = max( dot( n, ${WEST} ), 0. );
-		return mix( vec3( .050, .040, .028 ), vec3( .017, .046, .058 ), smoothstep( -.7, .8, n.y ) ) + vec3( .13, .042, .014 ) * w * w * ( 1. - abs( n.y ) ); }
+		return mix( vec3( .026, .019, .022 ), vec3( .014, .014, .027 ), smoothstep( -.7, .8, n.y ) ) + vec3( .040, .015, .014 ) * w * w * ( 1. - abs( n.y ) ); }
 	vec3 getIBLIrradiance(`);
 // air: thin haze everywhere, a warm layer that hugs the streets and glows over the avenue, embers towards the west
 C.fog_pars_vertex='#ifdef USE_FOG\nvarying vec4 vFogP;\n#define vFogDepth vFogP.w\n#endif';
@@ -31,10 +31,10 @@ uniform float fogNear;uniform float fogFar;
 #endif
 vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.001);float y=d.y/26.;y=abs(y)<.001?.001:y;
   float low=exp(-max(o.y,0.)/26.)*clamp((1.-exp(-y))/y,0.,8.)*L*.0026*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
-  float w=max(dot(r,${WEST}),0.);vec3 c=vec3(.010,.021,.025)+vec3(.040,.013,.003)*w*w*exp(-max(r.y,0.)*9.);
+  float w=max(dot(r,${WEST}),0.);vec3 c=vec3(.012,.010,.019)+vec3(.024,.009,.008)*w*w*exp(-max(r.y,0.)*9.);
   vec3 m=o+d*min(1.,90./max(L,1.));
   #ifdef LFOG
-  if(uLFs.y>0.){float ww=dot(normalize(r.xz+1e-5),normalize(${WEST}.xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);c=(vec3(.030,.066,.076)+vec3(.050,.040,.018)+vec3(.045,.026,.012)*a1*a1+vec3(.42,.115,.016)*a2+vec3(.95,.20,.018)*a2*a2)*mix(.70,.96,smoothstep(900.,5000.,L));
+  if(uLFs.y>0.){float ww=dot(normalize(r.xz+1e-5),normalize(${WEST}.xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);c=(vec3(.020,.017,.029)+vec3(.025,.017,.022)+vec3(.030,.013,.020)*a1*a1+vec3(.075,.032,.034)*a2+vec3(.20,.055,.030)*a2*a2)*mix(.70,.96,smoothstep(900.,5000.,L));
     float q=L/2850.;f=1.-exp(-low*.26-q*q-L*1.5e-5);low+=1e-4;vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}c+=g*FOGK*exp(-L/1600.);return mix(col,c,f);}
   #endif
   float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.075,.043,.042)*(low/(low+hi+1e-5))*(.45+1.7*av);
@@ -63,13 +63,13 @@ export function buildSky(scene,ren){
     void main(){float az=(q.x-.5)*6.2831853,e=pow(q.y,1.6)*(1.5708+${E0})-${E0};vec3 d=vec3(cos(e)*cos(az),sin(e),cos(e)*sin(az));
       float w=dot(normalize(d.xz),normalize(${WEST}.xz)),w1=pow(w*.5+.5,1.6),w2=pow(max(w,0.),3.),y=max(d.y,0.);
       // zenith to horizon: ink, cobalt, a teal breath, then rose and ember where the sun went
-      vec3 c=mix(vec3(.030,.066,.076),vec3(.0035,.0105,.0165),smoothstep(.0,.55,pow(y,.8)));
-      c+=vec3(.008,.038,.044)*w1*exp(-pow(max(y-.16,0.)*4.6,2.))*smoothstep(.0,.12,y);
-      c+=vec3(.045,.026,.012)*w1*w1*exp(-y*9.5);c+=vec3(.42,.115,.016)*w2*exp(-y*24.)+vec3(1.7,.34,.03)*w2*w2*exp(-y*66.);
+      vec3 c=mix(vec3(.022,.017,.031),vec3(.0030,.0030,.0075),smoothstep(.0,.42,pow(y,.8)));
+      c+=vec3(.010,.006,.016)*w1*exp(-pow(max(y-.16,0.)*4.6,2.))*smoothstep(.0,.12,y);
+      c+=vec3(.030,.013,.020)*w1*w1*exp(-y*9.5);c+=vec3(.075,.032,.034)*w2*exp(-y*20.)+vec3(.30,.075,.040)*w2*w2*exp(-y*60.);
                                            // earth shadow, opposite
-      c+=vec3(.050,.040,.018)*exp(-y*8.)+vec3(.010,.010,.006)*exp(-y*2.);                // the city's own glow
+      c+=vec3(.030,.017,.022)*exp(-y*8.)+vec3(.007,.004,.006)*exp(-y*2.);                // the city's own glow
       vec2 p=d.xz/(y+.10);float m=cover(p),m2=cover(p+normalize(${WEST}.xz)*.16);
-      float body=smoothstep(.0,.9,m);vec3 under=vec3(.058,.046,.024)*exp(-y*1.5)+vec3(.006,.015,.019)+vec3(.20,.045,.010)*w2*exp(-y*6.);
+      float body=smoothstep(.0,.9,m);vec3 under=vec3(.036,.021,.027)*exp(-y*1.7)+vec3(.005,.005,.010)+vec3(.06,.018,.016)*w2*exp(-y*6.);
       vec3 cl=mix(under*1.25,under*.40+vec3(.003,.007,.010),body);cl+=vec3(.42,.11,.025)*max(m-m2,0.)*w2*exp(-y*3.);
       float a=smoothstep(.10,.75,m)*.72*smoothstep(-.02,.06,d.y);c=mix(c,cl,a);
       if(d.y<0.){float w=max(dot(normalize(d),${WEST}),0.);c=mix(c,vec3(.010,.020,.023)+vec3(.030,.009,.002)*w*w,smoothstep(.0,-.085,d.y));}gl_FragColor=vec4(c,a);}`});

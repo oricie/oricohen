@@ -1,22 +1,25 @@
-# The look: SHOWA NOIR, SEEN BY AN AMERICAN PILOT
+# The look: A REAL TOKYO NIGHT, SEEN BY AN AMERICAN PILOT
 
-One sentence decides everything: **a 1989 action film shot at night in Tokyo on tungsten stock, remembered through the kit of the US Army aviator who flew it.**
+One sentence decides everything: **a 1989 action film shot at night in Tokyo, remembered through the kit of the US Army aviator who flew it.**
 Two worlds only. The CITY is film. YOU are gear. Anything that belongs to neither (plain panels, thin web lines, rounded cards, flat vector boxes) is thrown out.
 
-## 1. The city is film
-- Stock: src/post.js and src/sky.js on branch new-look are the reference. Tungsten film pushed at night: blacks sink to bottle green, lamps rise to amber, red halation round bright light, flat cyan streaks from the anamorphic lens, visible grain. Never lift the blacks to grey.
-- Pink and violet do not exist. No lilac haze, no mauve concrete, no purple sky.
-- Five lights: sodium amber #F2A23A, fluorescent green-white #DDEFD6, neon vermilion #E8391D, cyan #2FB6C4, signal yellow #F4C81E. Green neon is rare. White is never pure.
-- VERMILION is the signature. It means Black Dragon, danger and Japan: stamps, enemy marks, the title, lanterns. Use it seldom and strongly.
-- AMBER is yours: the next place, friends, your own marks.
-- Air: always wet, always smoke somewhere: steam from grates and kitchens, exhaust, searchlight shafts, light standing in mist. Backlight before front light. Wet roofs mirror neon.
-- Show the era: late Showa turned Heisei 1. Small tiles, bronze glass, rooftop beer gardens, bowling pin and golf nets, love hotel crowns, pachinko suns, hand painted film boards, snack bar lamps, CRT walls in shop windows, cassette, whisky and airline adverts, salarymen, bubble era coats, boxy sedans, green telephone boxes, cigarette machines, showroom sports cars, New Year sale banners. No LED, no smartphone, no glass tower after 1989.
+## 1. The city is a real night
+The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier bottle-green and amber look, which was wrong.
+- Photoreal and cinematic, never stylised, never oversaturated. Realism over candy neon.
+- Sky near black with a trace of desaturated purple, a little warmer at the horizon. No teal or olive wash, no green blacks.
+- High contrast, little fill. Walls and roofs away from the street are dark; only windows, signs and lamps burn. Facade colours are muted (src/facade.js).
+- Wet black asphalt is the hero: it mirrors signs in long vertical streaks (src/plan.js).
+- Warm lamps and fire against cool neon. A muted rose is allowed again, as neon only.
+- Far city sinks into haze. A person is small and alone in the picture.
+- SHARP: no motion blur, no softness from history or upscaling, no veil of glow over lettering.
+- The enemy is vermilion, your own marks are amber. Use both seldom.
+- Show the era, late Showa turned Heisei 1: small tiles, bronze glass, rooftop beer gardens, pachinko suns, hand painted film boards, snack bar lamps, CRT walls, salarymen, boxy sedans, green telephone boxes. No smartphone, no glass tower after 1989.
 
 ## 2. You are gear
 Everything the player reads is a real object of US Army aviation, about 1989, worn, lit by the same city:
 | What | Object |
 |---|---|
-| Instructions | Kneeboard: a checklist card (black type on buff, tabbed, plastic sleeve, grease pencil ticks) strapped to the thigh. One step at a time. Stencilled placards and data plates for keys, in the manner of a -10 operator's manual |
+| Instructions | In flight: a worn steel instrument from the panel with a deep window and lit characters, a real push button for the key. One step at a time. Paper belongs to the start and end screens only |
 | Objective, stages | Grease pencil and punch tape labels on the acetate over the map; stage card as a mission patch that is sewn on, stitch by stitch, when the stage is done |
 | Radio | A flight helmet earcup and a strip of tape with the call sign; portrait as a service photograph; squelch |
 | Warnings | Caution and advisory lights: engraved caps that light, MASTER CAUTION, MASTER WARNING |
@@ -32,4 +35,4 @@ Everything the player reads is a real object of US Army aviation, about 1989, wo
 ## 3. Always
 - One glance: next step is seen without searching, in the upper middle, never at the foot of the screen, over a backing that holds against neon. Smallest text 15 px at 1280 x 720. Middle 60% clear.
 - Things have weight: they snap, click, swing, wear, catch light. They come in and leave; they do not fade like a web page.
-- Fun first. Dark, wet, warm and a little cheeky; not grim.
+- Fun first. Dark, wet and a little cheeky; not grim.
