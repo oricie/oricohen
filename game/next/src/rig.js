@@ -88,8 +88,10 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         if(m<.5){vec3 q=o*900.;float f=1./(1.+length(fwidth(q))*1.2);vec3 b=vec3(n2(q.xy+q.z),n2(q.yz+7.+q.x),n2(q.zx+13.))-.5;N=normalize(N+b*f*.55);}
         float soot=0.;if(o.y<-1.1&&o.z<-.04&&mt_){float z=o.z*1000.,fz_=1./(1.+fwidth(z)*1.5),ring=n1(z*1.7)*.6+n1(z*.31+4.)*.4,mu=smoothstep(-400.,-575.,z),st=n2(vec2(atan(o.x,o.y+1.2)*6.,z*.03));N=normalize(N+vec3(0.,0.,(ring-.5)*.55*fz_));soot=mu*(.30+.40*st);
           c=mix(c,vec3(.30,.295,.26)*(.6+.75*ring),.8);c=mix(c,mix(vec3(.23,.15,.07),vec3(.07,.09,.15),smoothstep(.35,.75,mu+.3*st)),.5*smoothstep(.0,.35,mu)*(1.-soot*.5));c*=1.-.7*soot;c+=vec3(.24)*smoothstep(.74,.9,n2(vec2(z*.11,atan(o.x,o.y+1.2)*5.)))*(1.-soot);}
+        // the gun hangs outside, over the street: light from the walls on both sides, a cold sky on its back
+        bool ext=o.y<-1.1&&o.z<-.04;if(ext){l.r=max(l.r,.10+.75*pow(max(0.,-N.x*.9+.12),1.4));l.g=max(l.g,.10+.75*pow(max(0.,N.x*.9+.12),1.4));}
         vec3 A=l.r*uL+l.g*uR;A=mix(dot(A,vec3(.34,.5,.16))*vec3(1.04,1.04,.86),A,.5);if(m<.5)c*=vec3(1.02,1.10,.80);vec3 dl=normalize(vec3(-.80,.50,.40)),dr=normalize(vec3(.80,.50,.40)),R=reflect(-E,N);float oc=sqrt(clamp(l.r+l.g,0.,1.)),fz=pow(1.-max(dot(N,E),0.),4.);
-        vec3 r=c*(A*2.5+l.b*uP*vec3(1.,.80,.50)*2.0+.012)*(mt_?.55:1.);
+        vec3 r=c*(A*2.5+l.b*uP*vec3(1.,.80,.50)*2.0+.012)*(mt_?.55:1.);if(ext)r+=c*vec3(.030,.044,.046)*(.35+max(N.y,0.))+env(R,5.)*fz*.35;
         float gn=(gl+8.)*.125*.45;r+=sp*gn*(uL*sqrt(l.r)*pow(max(dot(N,normalize(dl+E)),0.),gl)+uR*sqrt(l.g)*pow(max(dot(N,normalize(dr+E)),0.),gl));
         r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1)*(1.-.75*soot);
         float fl=max(dot(N,uFd),0.);r+=uF*(c*(fl*1.1+.12)*1.6+sp*gn*pow(max(dot(N,normalize(uFd+E)),0.),gl))*(oc+.08);
@@ -119,7 +121,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         // the monocle: a faint coated glass, bright at its rim where the light runs round
         vec2 m=q-gc.xy;float r=length(m)/gc.z,ri=smoothstep(.055,.0,abs(r-1.));o.a+=.05*step(r,1.);o.rgb+=step(r,1.)*vec3(.0,.006,.003);float an2=atan(m.y,m.x);o.rgb+=ri*(uL*pow(max(0.,-cos(an2-.5)),3.)+uR*pow(max(0.,cos(an2+.4)),3.)+.05)*.13;o.a+=ri*.42;
         // hardware out of focus
-        vec2 hp=(q-lg*1.1+vec2(-sd*.10,sd*.34))*360.+vec2(420.,360.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.10+vec3(.0015)+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
+        vec2 hp=(q-lg*1.1+vec2(-sd*.10,sd*.34))*360.+vec2(420.,425.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.46+(uL+uR)*.012+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
         // brow, cheeks and chin of the helmet
         vec2 z=abs(q+lg)-vec2(asp-.36,1.-.36);float d=length(max(z,0.))+min(max(z.x,z.y),0.)-.36;d+=.030*smoothstep(.2,1.,-q.y)*0.;float k=smoothstep(-.075,.030,d);float pad=.55+.45*n2(q*9.)+.2*n2(q*60.);float lit=smoothstep(-.06,.0,d)*smoothstep(.10,.0,d);over(o,(uL*smoothstep(.0,-1.,q.x/asp)+uR*smoothstep(0.,1.,q.x/asp))*lit*.085*pad+uF*lit*.05+vec3(.0025,.0028,.0024)*pad,k);
         // danger comes in from the rim
