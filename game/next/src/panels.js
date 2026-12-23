@@ -1,22 +1,20 @@
 // The live glass of the cockpit: pages drawn on small canvases in turn, about 14 times a second each, and the printed faces, painted once.
 // Pages: 0 map, 1 weapons, 2 sight. Slots: 0 the big screen, 1 left, 2 right. The threat scope and the caution lights share one more canvas.
-import * as T from 'three';import {loadImage} from './world.js';
+import * as T from 'three';import {loadImage} from './world.js';import {Sheet} from './sheet.js';
 const GR='#62ff96',HI='#d2ffe0',MD='#2fae62',DK='#12552e',BG='#010603',AM='#ffb03a',RD='#ff4a36',F='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif',cl=(v,a,b)=>v<a?a:v>b?b:v,TAU=Math.PI*2;
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d');};
 const tex=(g,mip=true)=>{const t=new T.CanvasTexture(g.canvas);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=mip;t.minFilter=mip?T.LinearMipmapLinearFilter:T.LinearFilter;t.anisotropy=4;return t;};
 const txt=(g,s,x,y,px,c,al='left',w=600)=>{g.font=w+' '+px+'px '+F;g.textAlign=al;g.textBaseline='middle';g.fillStyle=c;g.fillText(s,x,y);};
-export function createPanels({S,buildings,SX,SZ},st){
+export function createPanels({S,town},st){
   const slot=[cv(512,402),cv(364,322),cv(364,322)],aux=cv(512,256),tx=[...slot.map(g=>tex(g)),tex(aux)],page=[0,1,2];let zoom=1,scope=260;const ZR=[130,240,460];
   // ---------- the town, painted once: height is brightness; three overlays outline whatever stands taller than you
-  const MS=1400,R=470,k=MS/2/R,X=x=>(x+R)*k,base=cv(MS,MS),TH=[14,26,42,64,95],tall=TH.map(()=>null);
-  {const g=base;g.fillStyle='#020b05';g.fillRect(0,0,MS,MS);for(const a of [SX,SZ])for(const s of a){g.fillStyle=s.w>5?'#1c6a3a':'#0f3f22';const w=(s.w+(s.w>5?1:0))*2*k,c=X(s.p);if(a===SX)g.fillRect(c-w/2,0,w,MS);else g.fillRect(0,c-w/2,MS,w);}
-    for(const b of buildings){if(b.y0||b.x1<-R||b.x0>R||b.z1<-R||b.z0>R||b.h<4)continue;const q=cl((b.h-6)/90,0,1);g.fillStyle=`rgb(${8+q*62|0},${34+q*150|0},${18+q*86|0})`;g.fillRect(X(b.x0),X(b.z0),(b.x1-b.x0)*k,(b.z1-b.z0)*k);}
-    g.strokeStyle='#d8fff0';g.globalAlpha=.22;g.lineWidth=2;for(const s of SX)if(s.w>8){g.beginPath();g.moveTo(X(s.p),0);g.lineTo(X(s.p),MS);g.stroke();}g.globalAlpha=1;}
-  const over=i=>{if(tall[i])return tall[i];const g=tall[i]=cv(MS>>1,MS>>1);g.scale(.5,.5);g.strokeStyle='#8dffb4';g.lineWidth=3.2;for(const b of buildings)if(!b.y0&&b.h>TH[i]&&b.x1>-R&&b.x0<R&&b.z1>-R&&b.z0<R)g.strokeRect(X(b.x0)+1.5,X(b.z0)+1.5,(b.x1-b.x0)*k-3,(b.z1-b.z0)*k-3);return g;};
+  const TH=[14,26,42,64,95],tall=TH.map(()=>null),RD=['#0a2c18','#0f3f22','#1c6a3a','#5fae7c'];
+  const base=new Sheet(town,{span:2000,px:1500,slack:.24,style:{land:'#04160b',park:'#06250f',temple:'#06250f',ground:'#061d0e',water:'#02121a',shore:'#2f7d86',lw:2,road:RD,wide:1.15,bld:h=>{if(h<4)return null;const q=cl((h-6)/90,0,1);return`rgb(${8+q*62|0},${34+q*150|0},${18+q*86|0})`;},rail:'#9fe8bf',tie:'#04160b',rw:5,xway:'#3f8f5f',xedge:'#a8f5c4',tower:'#d8fff0'}});
+  const over=(i,s)=>{let t=tall[i];if(t&&t.n===s.n)return t;const px=750,k=px/s.span;if(!t)t=tall[i]={g:cv(px,px),n:0};t.canvas=t.g.canvas;t.n=s.n;const g=t.g,h=s.span/2;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,px,px);g.setTransform(k,0,0,k,-(s.x-h)*k,-(s.z-h)*k);g.strokeStyle='#8dffb4';g.lineWidth=3.6;g.beginPath();for(const b of town.geo.b){if(town.gone[b.i]||b.h<=TH[i]||b.x1<s.x-h||b.x0>s.x+h||b.z1<s.z-h||b.z0>s.z+h)continue;const p=b.p;g.moveTo(p[0],p[1]);for(let q=2;q<p.length;q+=2)g.lineTo(p[q],p[q+1]);g.closePath();}g.stroke();return t;};
   const M={cx:0,cy:0,k:1,c:1,s:0,x:0,y:0,on:true},P=(x,z,w,h,m)=>{const dx=x-S.p.x,dz=z-S.p.z;let a=(dx*M.c-dz*M.s)*M.k,b=(dx*M.s+dz*M.c)*M.k;M.on=true;const l=M.cx-m,t=M.cy-m,d=h-M.cy-m,f=Math.max(Math.abs(a)/l,b<0?-b/t:b/d);if(f>1){a/=f;b/=f;M.on=false;}M.x=M.cx+a;M.y=M.cy+b;};
   const tag=(g,s,w,u)=>{g.font='700 '+7.5*u+'px '+F;};
   function map(g,w,h,big){const u=h/100;M.cx=w/2;M.cy=h*.66;M.k=h*.66/ZR[zoom];M.c=Math.cos(S.yaw);M.s=Math.sin(S.yaw);g.fillStyle=BG;g.fillRect(0,0,w,h);
-    g.save();g.translate(M.cx,M.cy);g.rotate(S.yaw);g.scale(M.k,M.k);g.translate(-S.p.x,-S.p.z);g.imageSmoothingQuality='low';g.drawImage(base.canvas,-R,-R,2*R,2*R);let i=0;while(i<TH.length&&TH[i]<S.p.y-3)i++;if(i<TH.length){g.globalAlpha=.55;g.drawImage(over(i).canvas,-R,-R,2*R,2*R);g.globalAlpha=1;}g.restore();
+    g.save();g.translate(M.cx,M.cy);g.rotate(S.yaw);g.scale(M.k,M.k);g.translate(-S.p.x,-S.p.z);g.imageSmoothingQuality='low';{const s=base.at(S.p.x,S.p.z),q=s.x-s.span/2,r=s.z-s.span/2;g.drawImage(s.canvas,q,r,s.span,s.span);let i=0;while(i<TH.length&&TH[i]<S.p.y-3)i++;if(i<TH.length){g.globalAlpha=.55;g.drawImage(over(i,s).canvas,q,r,s.span,s.span);g.globalAlpha=1;}}g.restore();
     // where you are going: a dashed line and a diamond that stays on the glass
     const m=st.mark;if(m){P(m.x,m.z,w,h,9*u);g.strokeStyle=AM;g.lineWidth=1.5*u;g.setLineDash([4*u,3*u]);g.lineDashOffset=-st.t*10*u;g.beginPath();g.moveTo(M.cx,M.cy);g.lineTo(M.x,M.y);g.stroke();g.setLineDash([]);const q=(4.6+(M.on?Math.sin(st.t*5)*.7:0))*u;g.fillStyle=AM;g.beginPath();g.moveTo(M.x,M.y-q);g.lineTo(M.x+q,M.y);g.lineTo(M.x,M.y+q);g.lineTo(M.x-q,M.y);g.fill();}
     if(st.home){P(st.home.x,st.home.z,w,h,8*u);g.strokeStyle=HI;g.lineWidth=1.3*u;g.fillStyle='#0b3a1e';g.beginPath();g.moveTo(M.x-4*u,M.y+3.4*u);g.lineTo(M.x-4*u,M.y-.6*u);g.lineTo(M.x,M.y-4.6*u);g.lineTo(M.x+4*u,M.y-.6*u);g.lineTo(M.x+4*u,M.y+3.4*u);g.closePath();g.fill();g.stroke();}
@@ -70,7 +68,7 @@ export function createPanels({S,buildings,SX,SZ},st){
   // ---------- printed faces: one atlas, painted at start-up
   const PA=1024,pr=cv(PA,PA),ptex=tex(pr);ptex.flipY=false;let px=8,py=0,ph=8;
   const INK='#d9d6c6';const face={
-    speed:(g,r)=>dial(g,r,0,350,50,10,'KM/H',v=>v),alt:(g,r)=>dial(g,r,0,250,50,10,'HEIGHT',v=>v,[['m',.34]]),torque:(g,r)=>dial(g,r,0,120,20,5,'TORQUE %',v=>v,0,[[100,120,'#c4281c'],[0,85,'#2f8f4a']]),engine:(g,r)=>dial(g,r,0,100,20,5,'HULL %',v=>v,0,[[0,25,'#c4281c'],[25,50,'#c98a1e'],[50,100,'#2f8f4a']]),rotor:(g,r)=>dial(g,r,0,120,20,5,'ROTOR %',v=>v,0,[[94,104,'#2f8f4a']]),
+    speed:(g,r)=>dial(g,r,0,200,50,10,'KNOTS',v=>v),alt:(g,r)=>dial(g,r,0,800,200,50,'100 FT',v=>v/100),torque:(g,r)=>dial(g,r,0,120,20,5,'TORQUE %',v=>v,0,[[100,120,'#c4281c'],[0,85,'#2f8f4a']]),engine:(g,r)=>dial(g,r,0,100,20,5,'HULL %',v=>v,0,[[0,25,'#c4281c'],[25,50,'#c98a1e'],[50,100,'#2f8f4a']]),rotor:(g,r)=>dial(g,r,0,120,20,5,'ROTOR %',v=>v,0,[[94,104,'#2f8f4a']]),
     clock:(g,r)=>{for(let i=0;i<60;i++){const a=i/60*TAU;tick(g,a,r*.93,i%5?r*.86:r*.78,i%5?1.4:3);if(i%5===0)txt(g,String(i/5||12),Math.sin(a)*r*.62,-Math.cos(a)*r*.62,r*.24,INK,'center',600);}}};
   const tick=(g,a,r0,r1,w)=>{g.strokeStyle=INK;g.lineWidth=w;g.beginPath();g.moveTo(Math.sin(a)*r0,-Math.cos(a)*r0);g.lineTo(Math.sin(a)*r1,-Math.cos(a)*r1);g.stroke();},ang=(v,lo,hi)=>(-135+270*(v-lo)/(hi-lo))*Math.PI/180;
   const dial=(g,r,lo,hi,st1,st2,name,f,ex,arcs)=>{for(const [a,b,c] of arcs||[]){g.strokeStyle=c;g.lineWidth=r*.075;g.beginPath();g.arc(0,0,r*.90,ang(a,lo,hi)-Math.PI/2,ang(b,lo,hi)-Math.PI/2);g.stroke();}for(let v=lo;v<=hi+.01;v+=st2){const a=ang(v,lo,hi),M=v%st1===0;tick(g,a,r*.94,M?r*.76:r*.84,M?3.4:1.8);if(M)txt(g,String(f(v)),Math.sin(a)*r*.57,-Math.cos(a)*r*.57,r*.25,INK,'center',600);}txt(g,name,0,r*.60,r*.19,INK,'center',600);};

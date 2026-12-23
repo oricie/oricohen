@@ -63,7 +63,8 @@ function build(){
     AU.duck=G(1);AU.duck.connect(AU.master);AU.dT=0;AU.dK=1;
     AU.muf=AC.createBiquadFilter();AU.muf.type='lowpass';AU.muf.frequency.value=9000;AU.muf.connect(AU.duck);          // the outside world, muffled in the cockpit and indoors
     AU.sf=AC.createBiquadFilter();AU.sf.type='lowpass';AU.sf.frequency.value=17000;AU.sf.connect(AU.master);
-    for(const [n,o] of [['beds',AU.muf],['sfx',AU.sf],['radio',AU.master],['music',AU.duck]]){const g=AU.bus[n]=G(1);g.connect(o);}
+    for(const [n,o] of [['beds',AU.muf],['sfx',AU.sf],['radio',AU.master],['music',AU.duck]]){const g=AU.bus[n]=G(n==='radio'?3.4:1);   // the voice line has to carry over the rotor: measured with feel.js sound
+      g.connect(o);}
     // the echo: two slaps from the walls either side (as far apart as the street is wide) and the block behind them
     AU.echo=G(1);AU.eL=AC.createDelay(1.2);AU.eR=AC.createDelay(1.2);AU.eL.delayTime.value=.08;AU.eR.delayTime.value=.11;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2600;AU.fb=G(.36);AU.slap=G(.5);AU.tail=G(.55);const pl=AC.createStereoPanner(),pr=AC.createStereoPanner();pl.pan.value=-.75;pr.pan.value=.75;
     AU.echo.connect(fl);fl.connect(AU.eL);AU.eL.connect(pl);AU.eL.connect(AU.eR);AU.eR.connect(pr);AU.eR.connect(AU.fb);AU.fb.connect(AU.eL);pl.connect(AU.slap);pr.connect(AU.slap);AU.slap.connect(AU.sf);

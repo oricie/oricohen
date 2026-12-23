@@ -1,25 +1,23 @@
 // The kit of the open first person view: the chart box, the armament box with its weapon drum, the target screen that jumps up, the chin gun, and the
 // flight helmet all of it is seen from. One mesh (tools/rig.py), real size: at arm's length a millimetre is a pixel of a 720 line picture.
 // The chart is a paper town in relief under acetate, drawn small and slowly into its own picture (one draw), then marked in grease pencil (one more).
-import * as T from 'three';import {U,loadImage,SIZE} from './world.js';import {createVisor} from './visor.js';
+import * as T from 'three';import {U,loadImage} from './world.js';import {Sheet} from './sheet.js';import {createVisor} from './visor.js';
 const cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),TAU=Math.PI*2,RAD=Math.PI/180,F='"Barlow Semi Condensed","Arial Narrow",Arial,sans-serif',HAND='"Segoe Script","Bradley Hand","Marker Felt",cursive';
 const PAINT='#d6cfb4',AMB='#F2A23A',VER='#E8391D';
 // ---------- the chart ----------
-export function createChart({S,ren,buildings,SX,SZ},st){
-  const R=SIZE/2,MS=1600,k=MS/SIZE,c=document.createElement('canvas');c.width=c.height=MS;const g=c.getContext('2d'),X=x=>(x+R)*k;
-  g.fillStyle='#a8966b';g.fillRect(0,0,MS,MS);for(let i=0;i<5000;i++){g.fillStyle=i&1?'rgba(70,50,20,.05)':'rgba(255,245,210,.06)';g.fillRect(Math.random()*MS,Math.random()*MS,2+Math.random()*7,1+Math.random()*4);}
-  for(const [e,f] of [[3.4,'#4c3c22'],[0,'#f3e6bf']])for(const a of [SX,SZ])for(const s of a){const w=(s.w*2+(s.w>5?2:.5)+(e?1.6:0))*k,q=X(s.p);g.fillStyle=!e&&s.w>8?'#f6c768':f;if(a===SX)g.fillRect(q-w/2,0,w,MS);else g.fillRect(0,q-w/2,MS,w);}
-  g.strokeStyle='rgba(40,60,70,.35)';g.lineWidth=1.5;for(let i=0;i<=SIZE;i+=100){g.beginPath();g.moveTo(i*k,0);g.lineTo(i*k,MS);g.moveTo(0,i*k);g.lineTo(MS,i*k);g.stroke();}
-  const paper=new T.CanvasTexture(c);paper.colorSpace=T.SRGBColorSpace;paper.anisotropy=8;paper.flipY=false;
+export function createChart({S,ren,town},st){
+  // aeronautical paper: buff ground, cream streets with a brown edge, yellow avenues, green parks, blue water
+  const paperS=new Sheet(town,{span:1500,px:1500,style:{land:'#a8966b',park:'#8b9a5c',temple:'#94945c',ground:'#a39a72',water:'#6d8d96',shore:'#3f5c66',lw:2,road:['#d8c896','#f3e6bf','#f3e6bf','#f6c768'],edge:'#4c3c22',ew:3,rail:'#2c2620',tie:'#efe2bc',rw:5,xway:'#c9803a',xedge:'#4c3c22',tower:'#b23a1e'}});let pn=-1;
+  const paper=new T.CanvasTexture(paperS.a.canvas),uS={value:new T.Vector3(0,0,1/1500)};paper.colorSpace=T.SRGBColorSpace;paper.anisotropy=8;paper.flipY=false;paper.generateMipmaps=true;
   const MAX=2600,ip=new T.InstancedBufferAttribute(new Float32Array(MAX*4),4),ih=new T.InstancedBufferAttribute(new Float32Array(MAX*2),2),bx=new T.BoxGeometry(1,1,1),geo=new T.InstancedBufferGeometry();geo.index=bx.index;geo.setAttribute('position',bx.attributes.position);geo.setAttribute('normal',bx.attributes.normal);geo.setAttribute('uv',bx.attributes.uv);geo.setAttribute('iP',ip);geo.setAttribute('iH',ih);
-  const uH={value:20},mat=new T.ShaderMaterial({uniforms:{tP:{value:paper},uH,uC:{value:new T.Vector3()},uZ:{value:1}},vertexShader:'attribute vec4 iP;attribute vec2 iH;varying vec3 w,n;varying vec4 e;varying float h;void main(){vec3 p=vec3(iP.x+position.x*iP.z,(position.y+.5)*iH.x,iP.y+position.z*iP.w);w=p;n=normal;h=iH.x;vec2 s=abs(n.y)>.5?iP.zw:abs(n.x)>.5?vec2(iP.w,iH.x):vec2(iP.z,iH.x);e=vec4(uv*s,s);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-    fragmentShader:`uniform sampler2D tP;uniform float uH,uZ;uniform vec3 uC;varying vec3 w,n;varying vec4 e;varying float h;void main(){vec3 c;if(h<.2){c=texture2D(tP,w.xz/${SIZE.toFixed(1)}+.5).rgb;}else{float q=clamp(h/110.,0.,1.),up=smoothstep(uH-4.,uH+6.,h);vec3 pc=mix(vec3(.46,.40,.27),vec3(.80,.72,.52),q);pc=mix(pc,vec3(.52,.25,.17),up*.60);
-      float l=n.y>.5?1.:n.x<-.5?.62:n.z>.5?.40:.24;c=pc*l;if(n.y<.5){c*=.55+.45*clamp(w.y/18.,0.,1.);vec2 f=abs(fract(e.xy/vec2(5.,4.))-.5);c*=1.-.28*step(f.x,.28)*step(f.y,.26)*step(uZ,1.6);}
+  const uH={value:20},mat=new T.ShaderMaterial({uniforms:{tP:{value:paper},uS:uS,uH,uC:{value:new T.Vector3()},uZ:{value:1}},vertexShader:'attribute vec4 iP;attribute vec2 iH;varying vec3 w,n;varying vec4 e;varying float h;void main(){float cs=cos(iH.y),sn=sin(iH.y);mat2 rt=mat2(cs,sn,-sn,cs);vec2 q=rt*vec2(position.x*iP.z,position.z*iP.w);vec3 p=vec3(iP.x+q.x,(position.y+.5)*iH.x,iP.y+q.y);w=p;n=normal;h=iH.x;vec2 s=abs(n.y)>.5?iP.zw:abs(n.x)>.5?vec2(iP.w,iH.x):vec2(iP.z,iH.x);e=vec4(uv*s,s);n.xz=rt*n.xz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+    fragmentShader:`uniform sampler2D tP;uniform vec3 uS;uniform float uH,uZ;uniform vec3 uC;varying vec3 w,n;varying vec4 e;varying float h;void main(){vec3 c;if(h<.2){c=texture2D(tP,(w.xz-uS.xy)*uS.z+.5).rgb;}else{float q=clamp(h/110.,0.,1.),up=smoothstep(uH-4.,uH+6.,h);vec3 pc=mix(vec3(.46,.40,.27),vec3(.80,.72,.52),q);pc=mix(pc,vec3(.52,.25,.17),up*.60);
+      float l=n.y>.5?1.:.42-.22*n.x+.10*n.z;c=pc*l;if(n.y<.5){c*=.55+.45*clamp(w.y/18.,0.,1.);vec2 f=abs(fract(e.xy/vec2(5.,4.))-.5);c*=1.-.28*step(f.x,.28)*step(f.y,.26)*step(uZ,1.6);}
       vec2 d=min(e.xy,e.zw-e.xy);float px=max(fwidth(w.x)+fwidth(w.z)+fwidth(w.y),.02);float ln=1.-smoothstep(px*.5,px*1.5,min(d.x,d.y));c=mix(c,n.y>.5?vec3(.10,.06,.02):c*.6,ln*.75);}
       float r=distance(w.xz,uC.xz)/(uZ*150.);c*=mix(1.,.30,smoothstep(.55,1.7,r));gl_FragColor=vec4(c,1.);}`});
   const mesh=new T.Mesh(geo,mat);mesh.frustumCulled=false;const mv=createVisor(true),sc=new T.Scene();sc.add(mesh,mv.mesh);const cam=new T.PerspectiveCamera(30,4/3,4,2500),rt=new T.WebGLRenderTarget(560,420,{type:T.HalfFloatType,samples:2});
   let fx=1e9,fz=1e9,fr=0,zi=1,z=1,tt=0;const ZR=[.62,1.15,2.3];
-  const fill=()=>{fx=S.p.x;fz=S.p.z;fr=ZR[zi];let n=1;ip.setXYZW(0,0,0,SIZE,SIZE);ih.setXY(0,.05,1);const far=(230*Math.max(z,ZR[zi])+60)**2;for(let i=0;i<buildings.length&&n<MAX;i++){const b=buildings[i];if(b.y0||b.h<3)continue;const x=(b.x0+b.x1)/2,q=(b.z0+b.z1)/2;if((x-fx)**2+(q-fz)**2>far)continue;ip.setXYZW(n,x,q,b.x1-b.x0,b.z1-b.z0);ih.setXY(n++,b.h,0);}geo.instanceCount=n;ip.needsUpdate=ih.needsUpdate=true;};
+  const fill=()=>{fx=S.p.x;fz=S.p.z;fr=ZR[zi];let n=1;ip.setXYZW(0,fx,fz,3000,3000);ih.setXY(0,.05,0);const far=(230*Math.max(z,ZR[zi])+60)**2;const L=town.blocks();for(let i=0;i<L.length&&n<MAX;i+=6){const x=L[i],q=L[i+1];if((x-fx)**2+(q-fz)**2>far)continue;ip.setXYZW(n,x,q,L[i+2],L[i+3]);ih.setXY(n++,L[i+5],L[i+4]);}geo.instanceCount=n;ip.needsUpdate=ih.needsUpdate=true;};
   const p=new T.Vector3(),v=mv;let sx=0,sy=0;const P=(x,y,q)=>{p.set(x,y,q).applyMatrix4(cam.matrixWorldInverse);const f=1/Math.tan(cam.fov*RAD/2)*360,d=Math.max(1,-p.z);sx=p.x*f/d;sy=-p.y*f/d;return p.z<0;};
   // a hand never draws a straight line or a true circle
   const wob=(i,s)=>Math.sin(i*2.7+s)*1.6,ringM=(x,y,r,w,s)=>{let a=x+r,b=y;for(let i=1;i<=17;i++){const q=i/16*TAU,l=r*(1+.05*Math.sin(q*2+s)+i*.004),m=x+Math.cos(q)*l,n=y+Math.sin(q)*l;v.line(a,b,m,n,w);a=m;b=n;}};
@@ -27,7 +25,7 @@ export function createChart({S,ren,buildings,SX,SZ},st){
   const api={tex:rt.texture,get z(){return zi;},zoom(d){zi=d?cl(zi-d,0,2):(zi+2)%3;},home:0,
     near(u,vv){const x=u*480,y=-vv*360;let b=null,bd=70**2;for(const t of st.places){if(t.x===undefined||!P(t.x,2,t.z))continue;edge();const d=(sx-x)**2+(sy-y)**2;if(d<bd){bd=d;b=t;}}return b;},
     draw(dt,fade,seat){tt+=dt;z+=(ZR[zi]-z)*(1-Math.exp(-7*dt));if(Math.hypot(S.p.x-fx,S.p.z-fz)>45||fr!==ZR[zi])fill();const s=Math.sin(S.yaw),co=Math.cos(S.yaw),L=235*z,tl=58*RAD;const ax=S.p.x-s*46*z,az=S.p.z-co*46*z;cam.position.set(ax+s*L*Math.cos(tl),L*Math.sin(tl)+Math.min(S.p.y,60)*.25,az+co*L*Math.cos(tl));cam.up.set(0,1,0);cam.lookAt(ax,0,az);cam.near=Math.max(4,L*.2);cam.far=L*4;cam.updateProjectionMatrix();cam.updateMatrixWorld();uH.value=S.p.y+1;mat.uniforms.uC.value.set(S.p.x,0,S.p.z);mat.uniforms.uZ.value=z;
-      v.begin(4/3);const cars=window.G3.TR&&window.G3.TR.cars;if(cars&&z<1.8)for(let i=0,n=0;i<cars.length&&n<70;i++){const c=cars[i],X=c.X,Z=c.Z,a=X-S.p.x,b=Z-S.p.z;if(a*a+b*b>(170*z)**2)continue;n++;if(!P(X,1.5,Z))continue;const w=10/Math.sqrt(z);v.rgb(1,.96,.80,.95);v.line(sx-w*.5,sy,sx+w*.5,sy,w*.8);}
+      {const s=paperS.at(S.p.x,S.p.z);if(s.n!==pn){pn=s.n;paper.image=s.canvas;paper.needsUpdate=true;uS.value.set(s.x,s.z,1/s.span);}}v.begin(4/3);const cars=window.G3.TR&&window.G3.TR.list;if(cars&&z<1.8)for(let i=0,n=0;i<cars.length&&n<70;i++){const c=cars[i],X=c.X,Z=c.Z,a=X-S.p.x,b=Z-S.p.z;if(a*a+b*b>(170*z)**2)continue;n++;if(!P(X,1.5,Z))continue;const w=10/Math.sqrt(z);v.rgb(1,.96,.80,.95);v.line(sx-w*.5,sy,sx+w*.5,sy,w*.8);}
       const m=st.mark;if(m){const dx=m.x-S.p.x,dz=m.z-S.p.z,l=Math.hypot(dx,dz)||1,n=Math.min(26,Math.max(4,Math.round(Math.min(l,300*z)/(9*z)))),st_=Math.min(l,300*z)/n;for(let i=0;i<n;i++){const a=(i+.12)*st_/l,b=(i+.80)*st_/l;P(S.p.x+dx*a,2.5,S.p.z+dz*a);const x=sx+wob(i,1),y=sy+wob(i,2);P(S.p.x+dx*b,2.5,S.p.z+dz*b);const pu=Math.max(0,1-Math.abs((tt*.8%1.25)-i/n)*7);v.rgb(1+pu*1.6,.47+pu*1.1,.04+pu*.4,1);v.line(x,y,sx+wob(i,3),sy+wob(i,4),15+pu*7);}
         // the next place: a lit pencil ring and a beam
         P(m.x,2,m.z);const x=sx,y=sy;if(!edge()){const q=tt*1.1%1;v.rgb(1.9,.80,.08,1-q);ringM(x,y,28+q*60,9,0);P(m.x,60*Math.sqrt(z),m.z);v.rgb(1.9,.85,.12,.8);v.line(x,y,sx,sy,13);}v.rgb(1.6,.62,.05,1);ringM(sx=x===sx?sx:x,y===sy?sy:cl(y,-318,318),32,12,1);}
@@ -71,7 +69,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         p=r*o+b[3].xyz;n=r*nk.xyz;if(s.y<-5.&&normalize(n).z<.885)hide=1.;u=vec2(uv.x,1.-uv.y);w=uv2;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);${NEAR}if(hide>.5)gl_Position=vec4(0.,0.,2.,1.);}`,
     fragmentShader:`uniform sampler2D tC,tL,tP,tM,tS,tO,tX;uniform vec3 uL,uR,uF,uFd;uniform float uP,go,ht,sh,hit,t,uG,uN;varying vec2 u,w;varying vec3 n,p,o;varying float m,lam;${NOISE}
       // the street as polished things see it: lamps and signs sliding by on either hand, dull sky above, wet road below
-      vec3 env(vec3 r,float k){float a=atan(r.x,-r.z+.6),s=n1(a*5.+go*.9+r.y*.6)*n1(a*11.+go*1.7+7.),b=exp(-abs(r.y-.12)*3.2);vec3 c=mix(uL,uR,smoothstep(-.7,.7,r.x));return c*(.10+b*(.35+s*s*k))+vec3(.012,.016,.018)*smoothstep(0.,1.,r.y);}
+      vec3 env(vec3 r,float k){float a=atan(r.x,-r.z+.6),s=n1(a*5.+go*.9+r.y*.6)*n1(a*11.+go*1.7+7.),b=exp(-abs(r.y-.12)*3.2);vec3 c=mix(uL,uR,smoothstep(-.7,.7,r.x));c=mix(dot(c,vec3(.34,.5,.16))*vec3(1.04,1.04,.88),c,.55);return c*(.10+b*(.35+s*s*k))+vec3(.012,.016,.018)*smoothstep(0.,1.,r.y);}
       // glass that hands have been on: greasy whorls, a wipe mark, hair scratches; seen only where it catches light
       float grease(vec2 q){float g=n2(q*3.1)*n2(q*7.+3.)*1.3;for(int i=0;i<3;i++){float f=float(i);vec2 c=vec2(.18+.33*f,.74-.27*f+.12*sin(f*5.)),d=(q-c)*vec2(1.25,1.);d=mat2(.8,.6,-.6,.8)*d;d.y*=.72;float r=length(d);g+=(.5+.5*sin(r*520.+n2(d*42.)*7.))*smoothstep(.085,.045,r)*.85;}return g;}
       float scr(vec2 q){float s=0.;for(int i=0;i<3;i++){float f=float(i);vec2 d=mat2(cos(f*1.3+.4),sin(f*1.3+.4),-sin(f*1.3+.4),cos(f*1.3+.4))*q;d.x+=n1(d.y*3.+f)*.05;vec4 h=hs(vec2(floor(d.x*46.),f));float l=abs(fract(d.x*46.)-.5);s+=smoothstep(.05,.0,l*.7)*step(.84,h.x)*smoothstep(.3*h.y,.0,abs(d.y-h.z));}return s;}
@@ -88,10 +86,14 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         if(m<.5){gl=20.;sp=.07;mr=.10;}else if(mt_){gl=42.;sp=.5;mr=1.;}else if(m<2.5){gl=26.;sp=.06;mr=.05;}else if(m<3.5){gl=5.;sp=.012;mr=.0;}else{gl=60.;sp=.08;mr=.12;}
         c=mix(c,k.rgb*.72,k.a);
         if(m<.5){vec3 q=o*900.;float f=1./(1.+length(fwidth(q))*1.2);vec3 b=vec3(n2(q.xy+q.z),n2(q.yz+7.+q.x),n2(q.zx+13.))-.5;N=normalize(N+b*f*.55);}
-        vec3 A=l.r*uL+l.g*uR,dl=normalize(vec3(-.80,.50,.40)),dr=normalize(vec3(.80,.50,.40)),R=reflect(-E,N);float oc=sqrt(clamp(l.r+l.g,0.,1.)),fz=pow(1.-max(dot(N,E),0.),4.);
-        vec3 r=c*(A*2.5+l.b*uP*vec3(1.,.80,.50)*2.0+.012)*(mt_?.55:1.);
+        float soot=0.;if(o.y<-1.1&&o.z<-.04&&mt_){float z=o.z*1000.,fz_=1./(1.+fwidth(z)*1.5),ring=n1(z*1.7)*.6+n1(z*.31+4.)*.4,mu=smoothstep(-400.,-575.,z),st=n2(vec2(atan(o.x,o.y+1.2)*6.,z*.03));N=normalize(N+vec3(0.,0.,(ring-.5)*.55*fz_));soot=mu*(.30+.40*st);
+          c=mix(c,vec3(.30,.295,.26)*(.6+.75*ring),.8);c=mix(c,mix(vec3(.23,.15,.07),vec3(.07,.09,.15),smoothstep(.35,.75,mu+.3*st)),.5*smoothstep(.0,.35,mu)*(1.-soot*.5));c*=1.-.7*soot;c+=vec3(.24)*smoothstep(.74,.9,n2(vec2(z*.11,atan(o.x,o.y+1.2)*5.)))*(1.-soot);}
+        // the gun hangs outside, over the street: light from the walls on both sides, a cold sky on its back
+        bool ext=o.y<-1.1&&o.z<-.04;if(ext){l.r=max(l.r,.10+.75*pow(max(0.,-N.x*.9+.12),1.4));l.g=max(l.g,.10+.75*pow(max(0.,N.x*.9+.12),1.4));}
+        vec3 A=l.r*uL+l.g*uR;A=mix(dot(A,vec3(.34,.5,.16))*vec3(1.04,1.04,.86),A,.5);if(m<.5)c*=vec3(1.02,1.10,.80);vec3 dl=normalize(vec3(-.80,.50,.40)),dr=normalize(vec3(.80,.50,.40)),R=reflect(-E,N);float oc=sqrt(clamp(l.r+l.g,0.,1.)),fz=pow(1.-max(dot(N,E),0.),4.);
+        vec3 r=c*(A*2.5+l.b*uP*vec3(1.,.80,.50)*2.0+.012)*(mt_?.55:1.);if(ext)r+=c*vec3(.030,.044,.046)*(.35+max(N.y,0.))+env(R,5.)*fz*.35;
         float gn=(gl+8.)*.125*.45;r+=sp*gn*(uL*sqrt(l.r)*pow(max(dot(N,normalize(dl+E)),0.),gl)+uR*sqrt(l.g)*pow(max(dot(N,normalize(dr+E)),0.),gl));
-        r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1);
+        r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1)*(1.-.75*soot);
         float fl=max(dot(N,uFd),0.);r+=uF*(c*(fl*1.1+.12)*1.6+sp*gn*pow(max(dot(N,normalize(uFd+E)),0.),gl))*(oc+.08);
         // lamps and lit print
         if(m>4.5&&m<5.5)r+=(k.a>.02||c.r+c.g<.25?k.rgb*k.a*(1.1*uP+min(lam,1.)*1.1)+(lam>1.2?vec3(1.,.09,.03):vec3(1.,.50,.12))*lam*(lam>1.2?.62:.42)*(1.-k.a):c*lam*5.5);
@@ -108,7 +110,9 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
       vec4 bead(vec2 q,float c,float dens,float sz){vec2 i=floor(q/c),f=fract(q/c)-.5;vec4 r=hs(i);if(r.x>dens)return vec4(0.);vec2 d=f-(r.yz-.5)*.6;float R=sz*(.35+.65*r.w),l=length(d)/R;if(l>1.)return vec4(0.);vec2 k=d/R;return vec4(smoothstep(.15,-.85,k.y),k.x,smoothstep(.38,.0,length(k-vec2(-.30,.42)))*r.w,1.-smoothstep(.6,1.,l));}
       void over(inout vec4 a,vec3 c,float k){a.rgb=a.rgb*(1.-k)+c*k;a.a=a.a*(1.-k)+k;}
       void main(){vec4 o=vec4(0.);vec3 A=mix(uL,uR,smoothstep(-asp*.8,asp*.8,q.x));vec2 e=abs(q)/vec2(asp,1.);float per=smoothstep(.45,1.25,length(e));
-        o.a+=.035+.10*smoothstep(.1,1.,q.y)*per;o.a+=rt*smoothstep(.35,1.,q.y)*.10;                                             // smoke tint, rotor shadow
+        o.a+=.07+.27*smoothstep(-.30,.62,q.y)+.06*per;
+        // the curved visor carries the street: two soft lamps' worth of neon run round its shoulders as she flies
+        {float ar=q.x/asp,sl=n1(ar*7.+go*.55)*n1(ar*3.-go*.3+9.);float cu=q.y+ar*ar*.42;o.rgb+=mix(uL,uR,smoothstep(-.6,.6,ar))*(smoothstep(.13,.0,abs(cu-.88))*.10+smoothstep(.03,.0,abs(cu-.74))*.05)*sl*smoothstep(.12,.75,abs(ar));}o.a+=rt*smoothstep(.35,1.,q.y)*.10;                                             // smoke tint, rotor shadow
         vec2 s=q-lg*.25;float sw=length(s-vec2(.2,1.6));vec4 h=hs(vec2(floor(sw*170.),4.));float an=atan(s.x-.2,1.6-s.y);float sc=step(.93,h.x)*smoothstep(.22*h.z,.0,abs(an-(h.y-.5)*1.7))*smoothstep(.5,.1,abs(fract(sw*170.)-.5));o.rgb+=(A*.028+uF*.03)*sc*(.35+per);
         float gm=n2(s*2.2+3.)*n2(s*6.);o.rgb+=A*(.004+.030*per)*gm+uF*.015*gm;                                                    // grime that only shows against light
         vec2 g=vec2(q.x,q.y+1.05);o.rgb+=vec3(.9,.55,.2)*uP*.012*exp(-dot(g-vec2(-asp*.62,0.),g-vec2(-asp*.62,0.))*3.)+vec3(.9,.55,.2)*uP*.012*exp(-dot(g-vec2(asp*.62,0.),g-vec2(asp*.62,0.))*3.);
@@ -117,7 +121,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         // the monocle: a faint coated glass, bright at its rim where the light runs round
         vec2 m=q-gc.xy;float r=length(m)/gc.z,ri=smoothstep(.055,.0,abs(r-1.));o.a+=.05*step(r,1.);o.rgb+=step(r,1.)*vec3(.0,.006,.003);float an2=atan(m.y,m.x);o.rgb+=ri*(uL*pow(max(0.,-cos(an2-.5)),3.)+uR*pow(max(0.,cos(an2+.4)),3.)+.05)*.13;o.a+=ri*.42;
         // hardware out of focus
-        vec2 hp=(q-lg*1.1+vec2(-sd*.10,sd*.34))*360.+vec2(420.,360.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.10+vec3(.0015)+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
+        vec2 hp=(q-lg*1.1+vec2(-sd*.10,sd*.34))*360.+vec2(420.,425.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.46+(uL+uR)*.012+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
         // brow, cheeks and chin of the helmet
         vec2 z=abs(q+lg)-vec2(asp-.36,1.-.36);float d=length(max(z,0.))+min(max(z.x,z.y),0.)-.36;d+=.030*smoothstep(.2,1.,-q.y)*0.;float k=smoothstep(-.075,.030,d);float pad=.55+.45*n2(q*9.)+.2*n2(q*60.);float lit=smoothstep(-.06,.0,d)*smoothstep(.10,.0,d);over(o,(uL*smoothstep(.0,-1.,q.x/asp)+uR*smoothstep(0.,1.,q.x/asp))*lit*.085*pad+uF*lit*.05+vec3(.0025,.0028,.0024)*pad,k);
         // danger comes in from the rim
@@ -137,7 +141,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
     update(dt,o){const e=k=>1-Math.exp(-k*dt),W0=360*o.asp,W=W0>660?660+(W0-660)*.72:W0,tc=o.touch,D_=.36/o.tv,k=tc?720/innerHeight:1,w=st.wp;
       // both boxes hang on arms: they lag the turn, dip with the climb, shake with the airframe
       const lx=-o.yr*.009,ly=cl(-S.vy*.0011,-.010,.010)+o.acc*.6;sL.x.go(lx,120,9,dt);sR.x.go(lx,105,8,dt);sL.y.go(ly,130,9,dt);sR.y.go(ly,115,8,dt);sL.r.go(-o.yr*.030+o.roll*-.05,110,8,dt);sR.r.go(-o.yr*.034+o.roll*-.05,100,7,dt);
-      const s=tc?.84:Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:0)+146*s,YL=tc?-360+103*k+200*s:360-m-122*s,XR=tc?W-98*k-150*sr:W-m-172*s,YR=tc?-360+106*k+116*sr:360-m-122*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
+      const s=tc?(W>660?1.02:.90):Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:10)+146*s,YL=tc?(W0<360?-2400:-360+103*k+200*s):360-m-122*s,XR=tc?W-98*k-150*sr:W-m-204*s,YR=tc?-2400:360-m-140*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
       lay.s=s;const set=(M,x,y,q,sy,yaw,sg,cx)=>{eu.set((-7+sy.y.x*420)*RAD+j*.3,(yaw+sy.x.x*620)*RAD,(sg*1.2)*RAD+sy.r.x,'YXZ');qu.setFromEuler(eu);v1.set(x/1000+sy.x.x+j*.0016,-y/1000+sy.y.x+j*.002,-D_);M.compose(v1,qu,v2.setScalar(q));a4.makeTranslation(-cx,0,0);M.multiply(a4);};
       set(pod[0],XL-out,YL+rise,s,sL,17,-1,-1);set(pod[1],XR+out,YR+rise,sr,sR,-17,1,1);B[PN.L].copy(pod[0]);flag(PN.L,1,st.flares<0?0:st.flares);B[PN.R].copy(pod[1]);const bar=w===1?st.heat:w===3?st.lock:st.w.count/(st.w.full||1);flag(PN.R,(w===1&&st.over||w===3&&bar>=1)?(o.tt*8%2<1.2?1:.15):.9,cl(bar,0,1)*10);
       // left: rocker keys, hull needle, caution caps

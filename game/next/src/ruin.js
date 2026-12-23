@@ -31,6 +31,6 @@ export function createRuin({S,G,fx,au,scene,TR,top}){
       let near=null,q=1e9;for(const f of FI){if(!f.on)continue;f.t-=dt;if(f.t<=0){f.on=false;if(f.w){f.w.on=false;f.w.g.visible=false;}continue;}const k=Math.min(1,f.t/5)*Math.min(1,(f.T-f.t)*2+.3),d=f.p.distanceTo(S.p);if(d>330)continue;f.e-=dt;while(f.e<=0){f.e+=.085;const r=f.r*k;fx.flame(f.p.x+rnd(-.6,.6)*r,f.p.y+rnd(.1,.5)*r,f.p.z+rnd(-.6,.6)*r,rnd(.7,1.15)*r);}f.s-=dt;while(f.s<=0){f.s+=.2;fx.smoke(a.set(f.p.x+rnd(-.5,.5)*f.r,f.p.y+f.r*1.7,f.p.z+rnd(-.5,.5)*f.r),f.r*1.7,[.028,.026,.024]);if(Math.random()<.5)fx.embers(a.x,a.y-1,a.z,2,f.r*.5);}
         if(f.pop>0&&(f.pt-=dt)<=0){f.pop--;f.pt=rnd(1.1,3.2);fx.explode(a.set(rnd(-1,1),.7,rnd(-1,1)).add(f.p),f.r*rnd(1.3,1.9));au.from(a).boom(false,d);}if(d<q){q=d;near=f;}
         // cars stop short of it
-        if(f.p.y<3)for(const c of TR.cars||[]){const dx=c.X-f.p.x,dz=c.Z-f.p.z,r2=dx*dx+dz*dz;if(r2<230&&r2>20)c.v=0;}}
+        if(f.p.y<3)for(const c of TR.list||[]){const dx=c.X-f.p.x,dz=c.Z-f.p.z,r2=dx*dx+dz*dz;if(r2<230&&r2>20)c.v=0;}}
       lit-=dt;if(near&&lit<=0&&q<200){lit=.13;const k=Math.min(1,near.t/4);fx.flash(near.p.x,near.p.y+2.2,near.p.z,(11+Math.random()*7)*k,(3.9+Math.random()*2)*k,.75*k,near.r*4.2,.3);}},
     clear(){for(const f of FI)f.on=false;for(const w of [...W.tails,...W.hulls]){w.on=false;w.g.visible=false;}}};}

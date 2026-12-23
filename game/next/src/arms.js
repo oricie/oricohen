@@ -1,14 +1,7 @@
 // The five weapons on the glass, their keys, and what each one does to each kind of target.
 const CSS=`
-#wp,.touch #wp { display:none!important; } #ax { position:absolute; right:18px; bottom:16px; width:178px; font-variant-numeric:tabular-nums; }
-#ax div { position:relative; display:grid; grid-template-columns:20px 1fr auto; align-items:baseline; gap:6px; padding:2px 7px 3px 5px; font-size:13px; letter-spacing:.05em; color:var(--dim); } #ax div.no { display:none; } #ax i { font:600 11px/1 var(--f); text-align:center; } #ax b { font-size:15px; font-weight:600; color:var(--ui); min-width:22px; text-align:right; } #ax .mt b { color:var(--red); }
-#ax .on { background:rgba(9,9,11,.62); color:var(--ui); font-size:15px; box-shadow:inset 3px 0 0 var(--am); } #ax .on b { font-size:19px; } #ax u { position:absolute; left:3px; right:0; bottom:0; height:2.5px; background:var(--am); transform-origin:0 0; transform:scaleX(0); } #ax .hot u { background:var(--red); }
-#ax p { margin:4px 0 0; padding:0 7px; text-align:right; font-size:12px; letter-spacing:.06em; color:var(--dim); } #ax p b { min-width:0; font-size:13px; } #ax p kbd { font:600 11px var(--f); border:1px solid rgba(241,237,226,.4); border-radius:2px; padding:0 5px; margin-left:5px; }
-.touch #ax { bottom:auto; top:108px; right:12px; width:auto; z-index:13; pointer-events:auto; display:flex; flex-direction:column; align-items:flex-end; gap:4px; } .touch #ax div { background:rgba(9,9,11,.4); padding:7px 10px; min-height:20px; } .touch #ax div span { display:none; } .touch #ax .on span { display:block; } .touch #ax p { display:none; }
-.tm { position:absolute; display:none; z-index:13; width:46px; height:46px; border:1.5px solid rgba(241,237,226,.5); background:rgba(9,9,11,.4); align-items:center; justify-content:center; font-size:12px; letter-spacing:.05em; border-radius:4px; pointer-events:auto; } .touch.fly .tm { display:flex; }
-@media (max-height:430px) { .touch #ax div { padding:3px 9px; } .touch #ax { gap:2px; } }
-.touch #ax { left:14px; right:auto; top:92px; bottom:auto; align-items:flex-start; }
-@media (max-width:600px) { .touch #obj { top:112px; } .touch #rad { top:178px; } .touch #ax { top:262px; } }`;
+#ax { position:absolute; font-variant-numeric:tabular-nums; } #ax div { position:relative; } #ax i { font-style:normal; } #ax u { position:absolute; transform-origin:0 0; transform:scaleX(0); }
+.tm { position:absolute; display:none; z-index:13; width:46px; height:46px; align-items:center; justify-content:center; pointer-events:auto; } .touch.fly .tm { display:flex; }`;
 export const ARMS=['','30 MM','HYDRA','HELLFIRE','NAILS 釘','HANABI 花火'];
 // damage multipliers: [gun, rocket, hellfire, nails]
 export const BITE={light:[1,.7,.8,2.1],heli:[1,1,1,.8],truck:[1,1.15,1,.7],armour:[.22,1.15,1,.15],lamp:[1.4,1,1,1],nest:[1.3,1.4,1,2],part:[1,.95,1.1,.55],boss:[.45,.5,.75,.2],van:[1,.12,.2,.3]};
