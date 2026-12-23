@@ -12,7 +12,7 @@ import {createGame} from './game.js';
 import {createFlight} from './flight.js';
 import {Post} from './post.js';
 import {Mirror,Shadow} from './scene.js';
-import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
+import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
 const $=i=>document.getElementById(i);const LT=window.__load=[];
 // progress is typed on the memo, which has been on the screen since the page opened
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY')m.textContent='PREFLIGHT '+Math.round(k)+'%';return new Promise(r=>setTimeout(r,16));};
@@ -66,5 +66,5 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
-  const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
+  await Promise.race([Promise.all([sheetsReady(),document.fonts.ready]),new Promise(r=>setTimeout(r,20000))]);const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
 })().catch(e=>{const m=document.getElementById('ovStats');if(m)m.textContent='GROUNDED: '+e.message;document.body.classList.remove('load');console.error(e);window.__err=String(e.stack||e);});

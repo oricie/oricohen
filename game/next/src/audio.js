@@ -90,7 +90,7 @@ let _cityEv=0,_hb=0;
 function audioTick(){if(!AC||AC.state!=='running')return;beds(AC.currentTime);musicTick(AC.currentTime);}
 function beds(t){
   const {menu,down,cockpit,roll,thr,alt}=ST,sp=Math.min(1.3,ST.speed/46);
-  const set=(p,v,k)=>p.setTargetAtTime(v,t,k||0.15),dn=down,duck=radioSpeaking?0.6:1;
+  const set=(p,v,k)=>{if(Number.isFinite(v))p.setTargetAtTime(v,t,k||0.15);},dn=down,duck=radioSpeaking?0.6:1;
   set(AU.rotor.gain,(menu?0.05:dn?0:0.235+0.05*thr+Math.min(.07,Math.abs(roll)*.1))*duck);set(AU.rotSrc.playbackRate,0.95+0.05*thr+Math.min(0.05,Math.abs(roll)*0.12),0.3);
   set(AU.er.g.gain,menu||dn?0:ST.er*.42*_far(ST.erD*1.5),.1);set(AU.er.s.playbackRate,1.22*Math.max(.7,Math.min(1.45,1/(1+ST.erV/340*1.8))),.08);set(AU.erF.frequency,Math.max(300,5200*Math.exp(-ST.erD/70)),.1);set(AU.erP.pan,ST.erPan,.08);
   set(AU.turb.gain,menu||dn?0:0.006+0.007*thr);AU.tw.forEach(([o,f])=>set(o.frequency,f*(0.93+0.09*thr),0.4));
