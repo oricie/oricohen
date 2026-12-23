@@ -21,7 +21,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // ---------- actors ----------
   const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=await createCockpit(scene,{S,I,K,hud,au,H,ren,cam,town});
   const ships=[0,1,2,3].map(()=>{const m=createGunship();m.g.visible=false;scene.add(m.g);return{m,busy:false};});
-  {const h=HOME.s/2,a=HOME.at(h-1.1,h-1.3),b=HOME.at(h-1.1,1.3-h);props.base.position.set(a.x,HOME.y,a.z);props.lamp.position.set(b.x,HOME.y+1.35,b.z);}
+  {const h=HOME.s/2,[b,a]=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([u,v])=>HOME.at(u*(h-1.1),v*(h-1.3))).sort((p,q)=>(p.x-q.x)*Math.sin(AT.EA)+(p.z-q.z)*Math.cos(AT.EA));props.base.position.set(a.x,HOME.y,a.z);props.lamp.position.set(b.x,HOME.y+1.35,b.z);}
   const GUN=props.base.position.clone().setY(HOME.y+1.35),LAMP=props.lamp.position;
   {const was=[];for(const o of [props.base,props.lamp,...ships.map(s=>s.m.g),pit.g]){was.push([o,o.visible]);o.visible=true;}for(const n of ['begin','end'])for(const a of [figs,vans,beams,bolts])a[n]();const rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}),old=ren.getRenderTarget();ren.setRenderTarget(rt);ren.compile(scene,cam);ren.setRenderTarget(old);rt.dispose();for(const [o,v] of was)o.visible=v;}
 

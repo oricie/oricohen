@@ -1,7 +1,6 @@
 # Credits
 | Asset | Source | Licence |
 |---|---|---|
-| facade-*.webp | ambientCG facade scans (006, 009, 017-025, 001), Concrete034/046 | CC0 |
 | asphalt-*.webp | ambientCG Asphalt031 | CC0 |
 | detail.webp | ambientCG Concrete034, PaintedPlaster017, PaintedMetal006, Fabric026, Metal038, Leather026, Rust006, CorrugatedSteel005 (relief, roughness and light packed by tools/detail.py) | CC0 |
 | pavers-*.webp | Poly Haven patterned_concrete_pavers | CC0 |
