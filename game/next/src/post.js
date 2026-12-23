@@ -60,12 +60,13 @@ export class Post{
         float al=mix(.11,.055,still);al=mix(al,.22,smoothstep(6.,40.,sp));al=mix(al,.30,smoothstep(1.5,5.,r)*(1.-still*.6));
         o=vec4(de(mix(Hc,cu,al)),z);}`,U({tC:null,tH:null,px:v2(),keep:0,...VELU()}));
     // ---- motion blur: a short shutter along each point's own path. A near, still thing (the aircraft we follow) never smears into the street behind it ----
-    this.mB=mk(`uniform sampler2D tC;uniform vec2 px;uniform float k,mxl;uniform uint fr;${VEL}out vec4 o;
-      vec2 vl(vec2 u){ivec2 p=clamp(ivec2(u/px),ivec2(0),textureSize(tD,0)-1);return vel(p,(vec2(p)+.5)*px,texelFetch(tD,p,0).r);}
+    this.mB=mk(`uniform sampler2D tC;uniform vec2 px;uniform float k,mxl;uniform uint fr;uniform vec4 own,pr;${VEL}out vec4 o;
+      // own: the player's aircraft (in view space, with its reach). It is followed by the eye and stays sharp however the camera swings
+      vec2 vl(vec2 u){ivec2 p=clamp(ivec2(u/px),ivec2(0),textureSize(tD,0)-1);if(own.w>0.&&texelFetch(tV,p,0).r<8.){float z=lz(texelFetch(tD,p,0).r);if(distance(vec3((u*2.-1.)*pr.xy,-1.)*z,own.xyz)<own.w)return vec2(0.);}return vel(p,(vec2(p)+.5)*px,texelFetch(tD,p,0).r);}
       void main(){vec4 c=textureLod(tC,uv0,0.);vec2 v=vl(uv0)*k;float l=length(v/px);if(l<1.2){o=vec4(c.rgb,1.);return;}v*=min(1.,mxl/l);l=min(l,mxl);
         float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+float(fr&7u)*5.588,vec2(.06711056,.00583715)))),w=1.;vec3 s=c.rgb/(1.+max(c.r,max(c.g,c.b))*.35);w=1./(1.+max(c.r,max(c.g,c.b))*.35);
         for(int i=0;i<TAPS;i++){float t=(float(i)+j)/float(TAPS)-.5;vec2 u=uv0+v*t;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)continue;vec4 q=textureLod(tC,u,0.);float a=1.;if(q.a<c.a*.92){float n=length(vl(u)*k/px);a=smoothstep(.25,.8,n/l);}a/=1.+max(q.r,max(q.g,q.b))*.35;s+=q.rgb*a;w+=a;}
-        o=vec4(s/w,1.);}`,U({tC:null,px:v2(),k:0,mxl:40,fr:0,...VELU()}),{TAPS:8});
+        o=vec4(s/w,1.);}`,U({tC:null,px:v2(),k:0,mxl:40,fr:0,own:new T.Vector4(),pr:new T.Vector4(),...VELU()}),{TAPS:8});
     // ---- glow: soft-knee first step (alpha carries log luminance for the exposure), five-tap down, tent up ----
     this.mD0=mk(`uniform sampler2D t;uniform vec2 px;out vec4 o;vec4 f(vec2 u){vec3 c=min(textureLod(t,u,0.).rgb,vec3(40.));float l=dot(c,vec3(.2,.7,.1)),m=max(c.r,max(c.g,c.b)),k=clamp(m-.55,0.,1.);k=max(k*k*.5,m-1.05)/max(m,1e-4);return vec4(c*k,log2(max(l,.004)))*vec4(vec3(1./(1.+m*.28)),1.);}
         void main(){vec4 s=f(uv0+px*vec2(-1,-1))+f(uv0+px*vec2(1,-1))+f(uv0+px*vec2(-1,1))+f(uv0+px*vec2(1,1));o=s*.25;}`,U({t:null,px:v2()}));
@@ -141,7 +142,7 @@ export class Post{
     if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:taa?(this.n&15)*.618034%1:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');
       u(this.mM,{tS:pic,tA:this.a1.texture,tD:D,nf,ap:v,aoK:this.aoK});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
     if(taa){const a=this.n&1?this.h0:this.h1,b=this.n&1?this.h1:this.h0;u(this.mT,{tC:pic,tH:b.texture,px:v.set(1/this.w,1/this.h),keep:this.first?0:1,...V});this.pass(this.mT,a);pic=a.texture;this.seen=a;mark&&mark('taa');
-      const k=this.still.matches?0:this.blur*.5*Math.min(2,.01667/Math.max(dt,.004));if(k>0&&!this.first&&this.go*this.h*k>1.5){u(this.mB,{tC:pic,px:v,k,mxl:this.h*.035,fr:this.n&7,...V});this.pass(this.mB,this.mb);pic=this.mb.texture;}mark&&mark('blur');}
+      const k=this.still.matches?0:this.blur*.5*Math.min(2,.01667/Math.max(dt,.004));if(k>0&&!this.first&&this.go*this.h*k>1.5){u(this.mB,{tC:pic,px:v,k,mxl:this.h*.035,fr:this.n&7,...V});const th=Math.tan(cam.fov*Math.PI/360),q=this.mB.uniforms.own.value;this.mB.uniforms.pr.value.set(th*cam.aspect,th,0,0);if(this.own){const e=this._e||(this._e=new T.Vector3());e.copy(this.own).applyMatrix4(cam.matrixWorldInverse);q.set(e.x,e.y,e.z,11);}else q.w=0;this.pass(this.mB,this.mb);pic=this.mb.texture;}mark&&mark('blur');}
     E[8]=p8;E[9]=p9;this.vq.copy(now);
     const M=this.mips,n=this.levels;const bs=this.bloomDiv*.25;u(this.mD0,{t:pic,px:v.set(bs/this.w,bs/this.h)});this.pass(this.mD0,M[0][0]);
     for(let i=1;i<n;i++){u(this.mD,{t:M[i-1][0].texture,px:v.set(1/M[i-1][0].width,1/M[i-1][0].height)});this.pass(this.mD,M[i][0]);}

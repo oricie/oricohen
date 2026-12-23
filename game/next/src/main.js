@@ -28,7 +28,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
   const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
   await bar('PEOPLE',75);const had=scene.children.length,PP=await buildCrowd(scene),folk=scene.children.slice(had);
-  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,GP.pts,...(LC?[LC]:[]),...folk]);post.motion.body(H.g);
+  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,GP.pts,...(LC?[LC]:[]),...folk]);post.motion.body(H.g,true);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;out=Math.min(DPR(),Math.sqrt(c.out/a));const d=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.round(w*out),HH=Math.round(h*out),key=W+'x'+HH;
@@ -45,7 +45,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.hold=S.seat>0||S.cockpit?2.6:0;if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game

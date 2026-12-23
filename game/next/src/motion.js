@@ -30,7 +30,7 @@ export class Motion{
     if(kind==='inst'){const n=o.instanceMatrix.count;e.d=new Float32Array(n*3);e.was=new Float32Array(n*3);e.a=new T.InstancedBufferAttribute(e.d,3);e.a.setUsage(T.DynamicDrawUsage);o.geometry.setAttribute('aStep',e.a);e.nw=0;}
     e.m=this.twin(o.material,e.uPM,timed,kind);this.list.push(e);}
   // a: aircraft and other solid groups; everything under them that writes depth
-  body(g){g.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.material.depthWrite!==false&&!o.isInstancedMesh)this.add(o);});}
+  body(g,own=false){g.traverse(o=>{if(o.isMesh&&!o.material.transparent&&o.material.depthWrite!==false&&!o.isInstancedMesh){this.add(o);if(own)this.list[this.list.length-1].own=true;}});}
   // looks for the known movers; cheap, and only when the scene has grown
   find(){const n=this.scene.children.length;if(n===this.kids&&++this.idle<90)return;this.idle=0;this.kids=n;for(const o of this.scene.children){if(this.seen.has(o))continue;if(/^(flow|walkers|expressway cars)$/.test(o.name))this.add(o,true);else if(o.name==='trains'&&o.isInstancedMesh)this.add(o);else if(o.isBatchedMesh&&o.name!=='props')this.add(o);else if(o.isGroup)this.body(o);}}
   // instances are packed anew each frame, so match them with last frame's list: the same order with a few come and gone
@@ -41,7 +41,7 @@ export class Motion{
   // cam carries the shaken projection of this frame; now and was: view-projection without the shake
   render(cam,D,now,was,time,dt){const{ren,u,rt}=this,g=ren.getContext();this.find();const old=this.t===null||time<this.t||time-this.t>.25;u.tVD.value=D;u.uVPc.value.copy(now);u.uVPp.value.copy(was);u.uT1.value=time;u.uT0.value=old?time:this.t;this.t=time;this.left=Math.max(.2,(dt*75)**2);let any=0;this.warm--;
     for(const e of this.list){const o=e.o;let vis=o.visible,p=o.parent;while(vis&&p){vis=p.visible;p=p.parent;}
-      if(e.kind==='rigid'&&!e.timed){const a=e.pm.elements,b=o.matrixWorld.elements;let d=0;for(let i=0;i<16;i++)d+=Math.abs(a[i]-b[i]);e.uPM.value.copy(e.fresh||old||d>40?o.matrixWorld:e.pm);e.pm.copy(o.matrixWorld);e.fresh=!vis;if(d<1e-6&&this.warm<=0)vis=false;}
+      if(e.kind==='rigid'&&!e.timed){const a=e.pm.elements,b=o.matrixWorld.elements;let d=0;for(let i=0;i<16;i++)d+=Math.abs(a[i]-b[i]);e.uPM.value.copy(e.fresh||old||d>40?o.matrixWorld:e.pm);e.pm.copy(o.matrixWorld);e.fresh=!vis;if(d<1e-6&&this.warm<=0&&!e.own)vis=false;}
       else{e.uPM.value.copy(o.matrixWorld);if(!e.timed&&vis)this.match(e);}
       e.go=vis;if(vis){any++;e.keep=o.material;o.material=e.m;o.layers.enable(LAYER);}}
     ren.setRenderTarget(rt);g.clearBufferfv(g.COLOR,0,this.nine);
