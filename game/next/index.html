@@ -2,15 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>One Night in Tokyo</title>
 <meta name="claude:search" content="A 3D helicopter action game in the browser. Fly a US Army Apache through neon Tokyo on one night in 1989, find five missing crew members, fight gunships and collect embroidered patches. Keyboard and touch, with a chase view, an open helmet view and a cockpit. Also: flight shooter, retro military game, three.js.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root { --ui:#f1ede2; --dim:rgba(241,237,226,.55); --am:#ffb43a; --red:#ff4a3c; --ok:#8fe0a0;
     --f:"Barlow Semi Condensed","Arial Narrow",sans-serif; --tw:"Courier Prime","Courier New",Courier,monospace; }
   html,body { margin:0; height:100%; background:#07070b; overflow:hidden; color:var(--ui); font:600 14px/1.3 var(--f); user-select:none; -webkit-user-select:none; touch-action:none; }
   #c,#c canvas { position:absolute; inset:0; width:100%!important; height:100%!important; display:block; }
-  #ld { position:absolute; inset:0; z-index:80; background:#07070b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; transition:opacity 1s; }
-  #ld.off { opacity:0; pointer-events:none; } #ld h1 { font:700 30px/1 var(--tw); letter-spacing:.08em; margin:0; }
-  #ld p { margin:0; width:220px; height:3px; background:#26242c; } #lb { height:3px; width:0; background:var(--am); display:block; } #load { font-size:11px; letter-spacing:.2em; opacity:.7; }
+  /* until the first picture of the city is ready: the same view as a small soft still, then the city itself comes up over it */
+  #c { background:#0a1512 center/cover no-repeat; } #c canvas { transition:opacity 1.3s; } .load #c canvas { opacity:0; }
   #fps { position:absolute; right:14px; bottom:4px; font-size:10px; opacity:.4; display:none; } .fps #fps { display:block; }
   /* ---- marks over the city: warm white, amber for the next step, red only for danger. The rest is the pilot's kit, kneeboard.js ---- */
   #hud { position:absolute; inset:0; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.5); font-variant-numeric:tabular-nums; opacity:0; transition:opacity .5s; z-index:10; }
@@ -45,7 +44,7 @@
   #brief kbd { font:700 .92em/1 var(--tw); border:1px solid currentColor; border-radius:2px; padding:.12em .35em 0; }
   .bf-call { position:absolute; left:calc(1.24*var(--u)); top:calc(8.78*var(--u)); width:calc(3*var(--u)); font-size:calc(.15*var(--u)); letter-spacing:.06em; }
   .bf-call input { display:block; box-sizing:border-box; width:100%; background:none; border:0; border-bottom:1.5px solid #201d1c; color:#17245e; padding:.12em 0 0; font:700 calc(.32*var(--u))/1.1 var(--tw); letter-spacing:.08em; text-transform:uppercase; outline:none; border-radius:0; } .bf-call input::placeholder { color:rgba(32,29,28,.34); } .bf-call input:focus { border-bottom-color:#b3141d; box-shadow:0 1px 0 #b3141d; }
-  .bf-meta { position:absolute; left:calc(1.24*var(--u)); top:calc(9.5*var(--u)); font-size:calc(.15*var(--u)); white-space:nowrap; } .bf-meta br { display:none; } .bf-meta b { margin-right:.7em; }
+  .bf-meta { position:absolute; right:calc(4.82*var(--u)); top:calc(8.78*var(--u)); font-size:calc(.15*var(--u)); white-space:nowrap; }
   #startBtn { position:absolute; left:calc(4.625*var(--u)); top:calc(8.755*var(--u)); width:calc(3.35*var(--u)); height:calc(.92*var(--u)); box-sizing:border-box; padding:0 0 0 calc(.36*var(--u)); transform:rotate(3deg); background:none; border:0; border-radius:3px; cursor:pointer; color:#f6efe0; font:700 calc(.46*var(--u))/1 var(--f); letter-spacing:.1em; text-shadow:0 1px 1px rgba(60,0,0,.5); transition:background .15s; }
   #startBtn:hover { background:rgba(255,190,150,.16); } #startBtn:active { background:rgba(30,0,0,.25); } #startBtn:focus-visible, #mdClose:focus-visible { outline:2px solid #ffc35a; outline-offset:2px; }
   @media (max-width:760px), (max-height:520px) { #brief { --u:calc(min(100vw - 12px, 600px)/9.06); padding:0 6px; } .bf-keys { display:none; }
@@ -60,11 +59,18 @@
   .md-stats { font:400 calc(.165*var(--u))/1.2 var(--tw); margin-bottom:calc(.09*var(--u)); white-space:nowrap; }
   #mdClose { pointer-events:auto; cursor:pointer; border:1.5px solid #201d1c; background:none; color:#201d1c; font:700 calc(.18*var(--u))/1 var(--tw); letter-spacing:.14em; padding:.5em 1.6em .4em; } #mdClose:hover { background:#201d1c; color:#efe7d2; }
   @media (max-width:760px), (max-height:520px) { #medal { --u:calc(min(100vw - 8px, 700px)/8.8); } }
-</style></head><body><div id="c"></div>
+  .load #startBtn { font-size:calc(.36*var(--u)); color:rgba(246,239,224,.72); } .load #startBtn.held { color:#ffd98a; } .load .bf-meta { color:#17245e; }
+</style></head><body class="load"><script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;document.documentElement.style.setProperty('--stamps','url("'+new URL(__asset('assets/stamps.webp'),location.href).href+'")');</script>
+<div id="c"></div><script>if(!window.__shot)document.getElementById('c').style.backgroundImage='url("'+__asset('assets/first.webp')+'")';</script>
+<!-- The memo is the first thing on the screen, before any code of the game runs. The folder, prints, clips, lighter and the red streamer are one Cycles still (9.06 x 10.2 units); live parts sit on it in the same units. -->
+<div id="brief"><div class="bf"><img class="bf-art" alt="One Night in Tokyo. Personnel recovery file, RAVEN 2-1. Five of our own went down over Tokyo today. Black Dragon gunmen are hunting them. Recovery is on hold until morning. You are not waiting. Leave no one behind.">
+<u class="bf-st" style="--i:0;--r:-13deg"></u><u class="bf-st" style="--i:1;--r:-8deg"></u><u class="bf-st" style="--i:2;--r:-15deg"></u><u class="bf-st" style="--i:3;--r:-9deg"></u><u class="bf-st" style="--i:4;--r:-12deg"></u>
+<div class="bf-keys"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>X Z</kbd> speed<br><kbd>1 to 5</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire &nbsp;<kbd>TAB</kbd> map</div>
+<label class="bf-call"><span>PILOT IN COMMAND</span><input id="pName" maxlength="10" placeholder="CALLSIGN" autocomplete="off" spellcheck="false"></label><div class="bf-meta" id="ovStats">PREFLIGHT</div>
+<button id="startBtn"><span>STAND BY</span></button></div></div>
+<script>{const B=document.getElementById('brief'),b=document.getElementById('startBtn');if(window.__shot)B.remove();else{B.querySelector('img').src=__asset('assets/brief.webp');b.onclick=window.__hold=()=>{b.classList.toggle('held');b.firstChild.textContent=b.classList.contains('held')?'CLEARED':'STAND BY';};}}</script>
 <div id="hud"><div id="hurt"></div><div id="gr"><u></u><u></u><u></u><u></u></div><div id="msg"></div></div>
 <div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
 <div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>Arrows: turn, up and down. SHIFT fast, X slower, Z faster<br>1 gun, 2 rockets, 3 missile. SPACE fires</p></div></div>
 <div id="fps"></div>
-<div id="ld"><h1>ONE NIGHT IN TOKYO</h1><p><span id="lb"></span></p><div id="load">LOADING</div></div>
-<script>window.__asset=p=>(window.__ASSETS&&window.__ASSETS[p])||p;</script>
 <script src="bundle.js"></script></body></html>

@@ -6,7 +6,7 @@ const art=p=>window.__ASSETS&&window.__ASSETS[p]||p;
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
 const facePos=id=>FACES.indexOf(id)*100/(FACES.length-1)+'% 0';
 export const face=id=>`<i class="face" style="background-position:${facePos(id)}"></i>`;
-for(const [n,p] of [['--faces','assets/faces.webp'],['--stamps','assets/stamps.webp']])document.documentElement.style.setProperty(n,`url("${new URL(art(p),location.href).href}")`);
+for(const [n,p] of [['--faces','assets/faces.webp']])document.documentElement.style.setProperty(n,`url("${new URL(art(p),location.href).href}")`);
 const $=i=>document.getElementById(i),q=(e,s)=>e.querySelector(s);
 export function createHUD(){
   const last=new Map(),set=(e,k,v)=>{let m=last.get(e);if(!m)last.set(e,m={});if(m[k]===v)return;m[k]=v;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.style[k]=v;};
@@ -43,13 +43,9 @@ export function createHUD(){
   api.weapon=()=>{};api.kit=kit;
   api.gear=n=>document.querySelectorAll('#gr u').forEach((d,i)=>d.classList.toggle('on',i<n));api.gear(3);
   // ---------- the memo ----------
-  // The folder, prints, clips, lighter and the red streamer are one Cycles still (assets/brief.webp, 9.06 x 10.2 units); live parts sit on it in the same units.
-  const B=document.createElement('div');B.id='brief';B.innerHTML=`<div class="bf"><img class="bf-art" src="${art('assets/brief.webp')}" alt="One Night in Tokyo. Personnel recovery file, RAVEN 2-1. Five of our own went down over Tokyo today. Black Dragon gunmen are hunting them. Recovery is on hold until morning. You are not waiting. Leave no one behind.">
-    ${CREW.map((c,i)=>`<u class="bf-st" style="--i:${i};--r:${[-13,-8,-15,-9,-12][i]}deg"></u>`).join('')}
-    <div class="bf-keys"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>X Z</kbd> speed<br><kbd>1 to 5</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire &nbsp;<kbd>TAB</kbd> map</div>
-    <label class="bf-call"><span>PILOT IN COMMAND</span><input id="pName" maxlength="10" placeholder="CALLSIGN" autocomplete="off" spellcheck="false"></label><div class="bf-meta" id="ovStats"></div>
-    <button id="startBtn"><span>TAKE OFF</span></button></div>`;if(!window.__shot)document.body.appendChild(B);
-  api.brief=(on,stats,home)=>{B.classList.toggle('off',!on);if(stats!==undefined&&B.isConnected){$('ovStats').innerHTML=stats;B.querySelectorAll('.bf-st').forEach(e=>{e.classList.toggle('home',!!home);e.setAttribute('aria-label',home?'home':'missing in action');});q($('startBtn'),'span').textContent=home?'FLY AGAIN':'TAKE OFF';}};
+  // its markup stands in index.html: it is on the screen before this code runs
+  const B=$('brief')||document.createElement('div');
+  api.brief=(on,stats,home)=>{B.classList.toggle('off',!on);if(stats!==undefined&&B.isConnected&&!document.body.classList.contains('load')){$('ovStats').innerHTML=stats;B.querySelectorAll('.bf-st').forEach(e=>{e.classList.toggle('home',!!home);e.setAttribute('aria-label',home?'home':'missing in action');});q($('startBtn'),'span').textContent=home?'FLY AGAIN':'TAKE OFF';}};
   // ---------- the Distinguished Flying Cross ----------
   api.medal=(o,done)=>{const m=document.createElement('div');m.id='medal';m.innerHTML=`<div class="md-card"><img class="bf-art" src="${art('assets/cert.webp')}" alt="The Distinguished Flying Cross"><div class="md-body"><div class="md-cite">is awarded to <b></b>, Zama Aviation Detachment, for heroism in aerial flight over Tokyo, Japan, on the night of 24 November 1989. Without orders, alone and under fire, this pilot brought home all five members of RAVEN 2-1${o.downs?', and went back in after being shot down':' without the loss of an aircraft'}.</div>
     <div class="md-crew">${CREW.map(c=>`<span>${face(c.id)}${c.id}</span>`).join('')}</div>
