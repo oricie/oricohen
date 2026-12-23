@@ -13,7 +13,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam,town);const boom=fx.explode;fx.explode=(p,z=6)=>{boom(p,z);if(PP&&p.y<30)PP.scare({x:p.x,z:p.z,r:12+z*4});if(PX){PX.blast(p,z,p.distanceTo(S.p));if(z>=4.5)PX.hit(p,z);}};let PX=null,RU=null,PC=null;createTouch(I);
   // ---------- the city: town.js knows walls and roofs, places.js what is where ----------
   const {top,los}=town,deck=(at,s,kind)=>town.deck(addDeck(scene,at.x,at.y+1.6,at.z,s,kind,at.yaw)),decks=town.decks;
-  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);buildSite(scene,town,AT.KURODA);
+  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);for(const k of ['GENZO','ONIZUKA','KEN'])world.near.clear.push({x:AT[k].x*.6+AT[k].cam[0]*.4,z:AT[k].z*.6+AT[k].cam[2]*.4,r:2.3});buildSite(scene,town,AT.KURODA);
   // the van's loop on the true streets: down Chuo-dori, round Shimbashi station, up Sotobori-dori and back by Harumi-dori
   const {RL}=AT,RC=[0];for(let i=0;i<RL.length;i++){const b=RL[(i+1)%RL.length];RC.push(RC[i]+Math.hypot(b[0]-RL[i][0],b[1]-RL[i][1]));}const RT=RC[RL.length];
   const raw=(s,o)=>{s=((s%RT)+RT)%RT;let i=0;while(RC[i+1]<s)i++;const a=RL[i],b=RL[(i+1)%RL.length],k=(s-RC[i])/(RC[i+1]-RC[i]);o.x=a[0]+(b[0]-a[0])*k;o.z=a[1]+(b[1]-a[1])*k;return o;},_r1=V(),_r2=V();

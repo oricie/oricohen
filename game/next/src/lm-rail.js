@@ -1,5 +1,5 @@
 // The JR viaduct from Hamamatsucho through Shimbashi to Tokyo station, on the true tracks: brick arches with bars under them, concrete bays on the Shinkansen side, girder bridges over the streets, platforms, overhead line. Trains: lm-trains.js
-import {splat} from './world.js';import {signUV} from './lm-signs.js';import {M,Path,rng,lerp,clamp} from './lm-kit.js';
+import {signUV} from './lm-signs.js';import {M,Path,rng,lerp,clamp} from './lm-kit.js';
 const R=rng(31),pick=a=>a[Math.floor(R()*a.length)],rr=(a,b)=>a+R()*(b-a);
 export const DECK=6.4,RAIL=6.62;const EXT=420;
 export const STATIONS=[{name:'浜松町',z0:1075,z1:830},{name:'新橋',z0:-120,z1:-365},{name:'有楽町',z0:-1128,z1:-1272}];
@@ -55,7 +55,7 @@ export function buildRail(geo,B,S,glow,pools,smoke,mask,solids){
     if(busy){for(let i=0;i<4;i++){const u=rr(u0,u1),k=F.p(u,0,w+rr(.5,2));B.box(k[0],0,k[2],.44,.32*Math.ceil(R()*3),.33,Math.atan2(F.t[0],F.t[1])+rr(-.2,.2),{c:pick([[.42,.22,.02],[.25,.03,.02],[.04,.09,.20],[.42,.22,.02]]),l:[.5,.26,.10]});}
       const k=F.p((u0+u1)/2+rr(-1.5,1.5),0,w+2.1);B.box(k[0],0,k[2],1.1,.72,.6,R()*3,{c:[.30,.18,.09],l:[1,.55,.22]});for(let i=0;i<3;i++){const a=R()*6;B.box(k[0]+Math.cos(a)*.95,0,k[2]+Math.sin(a)*.95,.3,.45,.3,a,{c:[.14,.03,.02],l:[.6,.3,.11]});}
       if(R()<.5){const m=F.p(rr(u0+1,u1-1),2.9,w+.7);smoke.push([m[0],m[1],m[2],R()]);const d=F.p(u1-.25,0,w+.25);S.add(d[0],1.2,d[2],d[0],6.1,d[2],  .26,[.16,.16,.16],.02);}}
-    const m=F.p((u0+u1)/2,0,w+2);splat(m[0],m[2],9,0xff9040,.42);splat(m[0],m[2],5,0xffa860,.35);pools.add(m[0],.02,m[2],7.5,[1,.46,.16],.17);const sw=Math.min(3.2,(u1-u0)*.6),su=lerp(u0,u1-sw,R());wind([F.p(su,2.98,w+.35),F.p(su+sw,2.98,w+.35),F.p(su+sw,3.76,w+.35),F.p(su,3.76,w+.35)],F,{m:M.SIGN,c:[1,1,1],e:[rr(.14,.24),0,0],uv:face(F,signUV('bar'+Math.floor(R()*12)))});};
+    const m=F.p((u0+u1)/2,0,w+2);pools.add(m[0],.02,m[2],7.5,[1,.46,.16],.17);const sw=Math.min(3.2,(u1-u0)*.6),su=lerp(u0,u1-sw,R());wind([F.p(su,2.98,w+.35),F.p(su+sw,2.98,w+.35),F.p(su+sw,3.76,w+.35),F.p(su,3.76,w+.35)],F,{m:M.SIGN,c:[1,1,1],e:[rr(.14,.24),0,0],uv:face(F,signUV('bar'+Math.floor(R()*12)))});};
   const brickBay=(sa,sb,side,bar)=>{const F=frame(sa,sb,side),L=F.L,hw=L/2-1,sp=1.75,cr=2.95,n=8,y1=DECK-.55,o={c:[brick[0]*rr(.85,1.12),brick[1]*rr(.85,1.12),brick[2]*rr(.85,1.12)],m:M.BRICK,u:sa},gl=bar?[.85,.42,.15]:[.10,.06,.03],dk=[.05,.03,.02];
     const lv=(v)=>v<2.2?gl:v<4.4?[gl[0]*.5,gl[1]*.5,gl[2]*.5]:dk;const E=(u0,v0,u1,v1)=>Q(F,u0,v0,u1,v1,0,{...o,ao:[v0<.1?.45:.9,v0<.1?.45:.9,1,1],lv:[lv(v0),lv(v0),lv(v1),lv(v1)]});E(0,0,L/2-hw,2.2);E(0,2.2,L/2-hw,y1);E(L/2+hw,0,L,2.2);E(L/2+hw,2.2,L,y1);
     const A=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;A.push([L/2-hw*Math.cos(t),sp+cr*Math.sin(t)]);}
@@ -83,7 +83,7 @@ export function buildRail(geo,B,S,glow,pools,smoke,mask,solids){
   for(const [a,b] of spans){if(b-a<1.5)continue;const L=b-a,m=Math.max(1,Math.round(L/6));for(let i=0;i<m;i++){const s0=lerp(a,b,i/m),s2=lerp(a,b,(i+1)/m);const p=at(s0,west(s0)),q=at(s0,east(s0)),r=at(s2,east(s2)),t=at(s2,west(s2));BP([[p[0],DECK-1.25,p[1]],[t[0],DECK-1.25,t[1]],[r[0],DECK-1.25,r[1]],[q[0],DECK-1.25,q[1]]],{c:[steel[0]*.6,steel[1]*.6,steel[2]*.6],n:[0,-1,0],ao:.55,l:[.12,.11,.08]});
         for(const side of[1,-1]){const F=frame(s0,s2,side);Q(F,0,DECK-1.45,F.L,DECK+.95,.12,{c:steel,m:M.PLAIN,ao:[.7,.7,1,1]});wind([F.p(0,DECK-1.45,.32),F.p(F.L,DECK-1.45,.32),F.p(F.L,DECK-1.3,.32),F.p(0,DECK-1.3,.32)],F,{c:steel});wind([F.p(0,DECK-1.3,.32),F.p(F.L,DECK-1.3,.32),F.p(F.L,DECK-1.3,.1),F.p(0,DECK-1.3,.1)],F,{c:steel,n:[0,1,0]});wind([F.p(0,DECK+.95,.3),F.p(F.L,DECK+.95,.3),F.p(F.L,DECK+.95,-.2),F.p(0,DECK+.95,-.2)],F,{c:steel,n:[0,1,0]});for(let u=.6;u<F.L;u+=1.5){const x=F.p(u,DECK-1.3,.2),y=F.p(u,DECK+.95,.2);S.add(...x,...y,.11,steel,.02);}
           if(side>0&&i===(m>>1)&&L>9){const f0=F.p(F.L/2-1.4,DECK-1.05,.16),f1=F.p(F.L/2+1.4,DECK-1.05,.16);S.add(...f0,...f1,.5,[.55,.42,.02],.10);}}
-        if(i%2===0){const g=at((s0+s2)/2,lerp(west(s0),east(s0),.3)),h=at((s0+s2)/2,lerp(west(s0),east(s0),.72));for(const k of[g,h]){S.add(k[0]-.6,DECK-1.4,k[1],k[0]+.6,DECK-1.4,k[1],.12,[.9,1,.95],1);glow.add(k[0],DECK-1.45,k[1],[.75,1,.92],.9,1.1);splat(k[0],k[1],11,0xb8e8d8,.22);pools.add(k[0],.02,k[1],8,[.55,.8,.68],.13);}}}
+        if(i%2===0){const g=at((s0+s2)/2,lerp(west(s0),east(s0),.3)),h=at((s0+s2)/2,lerp(west(s0),east(s0),.72));for(const k of[g,h]){S.add(k[0]-.6,DECK-1.4,k[1],k[0]+.6,DECK-1.4,k[1],.12,[.9,1,.95],1);glow.add(k[0],DECK-1.45,k[1],[.75,1,.92],.9,1.1);pools.add(k[0],.02,k[1],8,[.55,.8,.68],.13);}}}
     // columns at the kerbs
     if(L>14)for(const s of[a+2.6,b-2.6])for(let w=west(s)-2;w>east(s)+1;w-=6.5){const p=at(s,w);S.add(p[0],0,p[1],p[0],DECK-1.3,p[1],.42,steel,.03);B.box(p[0],0,p[1],.9,.7,.9,0,{c:[.5,.38,.05]});}}
   // ---- overhead line: portals every 48 m, two wires per track

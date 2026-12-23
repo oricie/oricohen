@@ -19,7 +19,8 @@ export async function tokyoTextures(ren,shops){const [C,N,I,Q,G]=await Promise.a
   return{tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,S,16,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uT:U.time,uQ:{value:1}};}
 const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
 // growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
-export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*4096);this.b=new Uint8Array(20*4096);this.s=new Uint16Array(2*4096);}
+export const QUADG=()=>QUAD;
+export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*96);this.b=new Uint8Array(20*96);this.s=new Uint16Array(2*96);}
   // d: {m module, v variants, alt, ap, code, wk, t:[r,g,b], lit, t2:[r,g,b], room, fh, bw, gf, par, zone, seed}
   add(x0,z0,x1,z1,y0,y1,d,es){if((this.n+1)*6>this.f.length)for(const k of ['f','b','s']){const q=new this[k].constructor(this[k].length*2);q.set(this[k]);this[k]=q;}const n=this.n++;this.f.set([x0,z0,x1,z1,y0,y1],n*6);
     this.b.set([d.m,d.alt??d.m,d.code|d.v<<4,d.wk,d.t[0],d.t[1],d.t[2],d.lit*255,d.t2[0],d.t2[1],d.t2[2],d.room|d.zone<<4,d.fh*50,d.bw*40,d.gf*40,d.par*50,(d.ap??0)*255,d.age*255,d.cloth*255,0],n*20);this.s.set([d.seed,es],n*2);}
@@ -69,7 +70,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       else if(low){ // street level
         float ns=max(1.,floor(vF.z/5.1+.5)),bw=vF.z/ns,s=min(floor(vF.x/bw),ns-1.);uint k=uh(sE,uint(s));float ty=uShop[int(zone)*16+int(k&15u)];float x=vF.x-s*bw,w=max(2.4,bw-.34),a=(x-bw*.5)/w+.5,y=(vF.y-.12)/2.9;
         col=skin*.8*grime;gNm=sn;gRo=sr;if(ty<-1.5&&ty>-2.5||ty<-2.5||ty<0.){vec2 q=vec2(a,vF.y/3.2);float ly=ty<-2.5?(zone>2.5?28.:0.):ty<-1.5?36.:35.;if(q.x>0.&&q.x<1.&&q.y<1.){vec2 dx=dFdx(q),dy=dFdy(q);float rp=floor(w/3.+.5);q.x*=rp;dx.x*=rp;dy.x*=rp;vec4 c=textureGrad(tC,vec3(q,ly),dx,dy),e=textureGrad(tN,vec3(q,ly),dx,dy);float gl=smoothstep(.8,.97,e.a);col=mix(skin*c.rgb*1.6*grime,c.rgb,smoothstep(.45,.62,e.a));gAo=e.b;gNm=vec3(e.rg*2.-1.,1.);if(gl>0.){float on=step(.45,uf(k,5u));gEm=(ty>-1.5?vec3(1.,.93,.78):vec3(1.,.78,.5))*gl*on*(ty>-1.5?.8:.35);gRo=mix(gRo,.08,gl);}}}
-        else if(a>0.&&a<1.&&y>0.&&y<1.){float sh=ty>12.5&&ty<13.5?.4:1.5;vec3 c=shop(vec2(a,y),ty,(k&64u)>0u?-1.:1.,w,V,tX,wN);gEm=c*(.7+.5*c)*sh;col=vec3(.02);gRo=.07;}
+        else if(a>0.&&a<1.&&y>0.&&y<1.){float sh=ty>12.5&&ty<13.5?.4:1.5;vec3 c=shop(vec2(a,y),ty,1.,w,V,tX,wN);gEm=c*(.7+.5*c)*sh;col=vec3(.02);gRo=.07;}
         else if(y>=1.){col=vec3(.10)+skin*.2;gRo=.4;}}
       else{
         cols=max(1.,floor(vF.z/vP.y+.5));float bw=vF.z/cols;vec2 sc=vec2(bw,fh),g=vec2(vF.x,vF.y-gf)/sc,gx=dFdx(g),gy=dFdy(g);vec2 id=floor(g);

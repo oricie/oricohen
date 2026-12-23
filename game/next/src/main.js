@@ -6,7 +6,7 @@ import {loadGeo} from './geo.js';
 import {buildTokyo} from './tokyo.js';
 import {buildLandmarks} from './landmarks.js';
 import {createTown} from './town.js';
-import {createTraffic,createCrowd} from './streets.js';
+import {createTraffic} from './traffic.js';import {createCrowd} from './crowd.js';
 import {buildHeli} from './heli.js';
 import {createGame} from './game.js';
 import {createFlight} from './flight.js';
@@ -25,7 +25,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
   const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
-  const TR=createTraffic(scene,C,{town}),PP=createCrowd(scene,C,{town});
+  const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR});
   const mir=new Mirror(ren,scene,city,[...C.ground,C.lamps,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);post.motion.body(H.g,true);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
