@@ -24,7 +24,7 @@ cyl(a+d*1.25,a+d*1.33,.36,MET);cyl(a+d*1.33,a+d*3.2,.34,BLK);curve([a+d*1.6+V((.
 curve([(1.30,-1.62,0),(1.50,-1.62,.02),(1.66,-1.78,.05)],.085,MET)
 # microphone: foam muff on a flexible boom
 bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,radius=.40,location=(-1.30,-3.42,0));o=bpy.context.object;o.scale=(1.25,.86,1);t=o.modifiers.new('d','DISPLACE');x=bpy.data.textures.new('n','CLOUDS');x.noise_scale=.05;t.texture=x;t.strength=.05;obj(o,FOAM)
-cyl((-1.72,-3.46,0),(-2.02,-3.52,0),.15,MET);curve([(-1.95,-3.50,0),(-2.5,-3.52,.05),(-3.2,-3.28,.1),(-4.4,-2.55,.1)],.085,BLK)
+cyl((-1.72,-3.46,0),(-2.02,-3.52,0),.15,MET);curve([(-1.95,-3.50,0),(-2.6,-3.60,.05),(-3.3,-3.95,.1),(-4.0,-4.9,.1)],.085,BLK)
 for i in range(16):
     t=i/15;p=V((-2.05,-3.51,0)).lerp(V((-2.75,-3.47,.06)),t);cyl(p-V((.012,0,0)),p+V((.012,0,0)),.105,MET,.004)
 def area(p,s,c,e):
