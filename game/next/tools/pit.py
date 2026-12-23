@@ -121,7 +121,7 @@ add(box(.030,.0026,.001,0),L@T_(bx-.026,by,.0165),0,8,YEL,1,0);add(box(.030,.002
 for s in(-1,1):screw(L,bx+s*.066,by-.064,.0032,.004);screw(L,bx+s*.066,by+.064,.0032,.004)
 decal('txt:ATTITUDE',L,bx,by-.0745,.05,.0075,.0045)
 W=(.75,.72,.62);OR=(.85,.30,.03)
-dial('speed',L,-.228,.040,.044,[('speed',.80,.0017,W)]);dial('alt',L,-.086,-.101,.044,[('alt1',.52,.0030,W),('alt2',.82,.0016,W)])
+dial('speed',L,-.228,.040,.044,[('speed',.80,.0017,W)]);gb=part('gear',L@V((-.228,.040,.0065)),L.to_3x3()@V((0,0,1)));b=bmesh.new();b.faces.new([b.verts.new(q) for q in((-.0042,.0432,0),(0,.0335,0),(.0042,.0432,0))]);add(b,L@T_(-.228,.040,.0068),gb,8,(1.,.40,.03),1,0,False);dial('alt',L,-.086,-.101,.044,[('alt1',.52,.0030,W),('alt2',.82,.0016,W)])
 ro=(.086,.034);r=.058;add(ring([(r*1.2,0),(r*1.2,.012),(r*1.12,.016),(r*1.0,.016),(r*.96,.010),(r*.95,.001)],36),R@T_(*ro,.004),0,0,BLK,1.2)
 b=quad(r*2,r*2,8,8,.004);b.verts.index_update();T=R@T_(*ro,.0065);SCR.append({'s':'T','n':[9,9],'p':[round(c,5) for v in b.verts for c in T@v.co],'c':[round(v,5) for v in T@V((0,0,0))]});add(b,T,0,9,(.02,.03,.02),.3,0);ctl('T',R,*ro,r*2,r*2,.01)
 decal('txt:THREAT',R,.086,-.0425,.05,.0085,.0045);knob(R,.145,-.036,.006,.010);knob(R,.027,-.036,.006,.010)
@@ -145,6 +145,10 @@ for a,c in zip(rows,rows[1:]):
 bmesh.ops.recalc_face_normals(b,faces=b.faces)
 if sum(f.normal.y for f in b.faces)<0:bmesh.ops.reverse_faces(b,faces=b.faces)
 add(b,M(),0,4,SHIELD,1.1,.25)
+b=bmesh.new();ro=[]   # dark curtain behind the instrument plates: no street through the joints
+for x in xs[::4]:zc=zp(x)-.062;ro.append([b.verts.new((x*1.06,y,zc+d)) for y,d in((-tl(x)*(-zp(x)+.062)-.012,0),(-.44,.03))])
+for a,c in zip(ro,ro[1:]):b.faces.new((a[1],c[1],c[0],a[0]))
+add(b,M(),0,4,(.02,.022,.02),1.,.1)
 for x in np.arange(-.9,.9,.0085):
     zc=zp(x)+.030;y=-tl(x)*-zc;add(quad(.0050,.0009),T_(x,y-.0225,zc+.0052),0,3,(.16,.16,.13),.4,0,False)
 # eyebrow lights in the lip

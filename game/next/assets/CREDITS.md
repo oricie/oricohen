@@ -28,3 +28,5 @@ Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
 ## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
 Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.
 - Blanket weave: ambientCG Fabric061 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
+- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py.
+- `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
