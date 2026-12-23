@@ -10,7 +10,7 @@ const VEL=`uniform highp sampler2D tD;uniform sampler2D tV;uniform mat4 uRe;unif
 const VELU=()=>({tD:null,tV:null,uRe:new T.Matrix4(),jt:new T.Vector2(),nf:new T.Vector2(),hold:0});
 const HAL=(()=>{const h=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b);}return r;};return Array.from({length:16},(_,i)=>[h(i+1,2)-.5,h(i+1,3)-.5]);})();
 export class Post{
-  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:0,hold:0});this.motion=new Motion(ren,scene);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
+  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:1,hold:0});this.motion=new Motion(ren,scene);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.q=new T.Mesh(g);this.q.frustumCulled=false;this.s=new T.Scene();this.s.matrixWorldAutoUpdate=false;this.s.add(this.q);this.c=new T.Camera();
     const v2=()=>new T.Vector2(),v4=()=>new T.Vector4();
     // ---- occlusion: spiral samples of the depth buffer around each point, normals rebuilt from depth. out: ao, linear depth in two bytes, contact shadow ----
