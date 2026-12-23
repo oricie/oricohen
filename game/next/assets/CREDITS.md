@@ -24,3 +24,7 @@ Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors 
 Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
 - Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0).
 - Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil (OFL, via Fontsource).
+
+## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
+Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.
+- Blanket weave: ambientCG Fabric061 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).

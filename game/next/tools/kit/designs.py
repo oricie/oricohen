@@ -66,7 +66,7 @@ def _():
     for x in(41,50,59):line(d,[(x+2.6*math.sin(t*1.1),46-t*2.4) for t in range(9)],1.7)
     d=p.layer(c['ye'],90,.6);[line(d,[(34+i*4,53),(36+i*4,49),(38+i*4,53)],1.6) for i in range(8)]
     d=p.layer(c['nv'],0,.7);d.pieslice([29*R,32*R,71*R,74*R],0,180,fill=255);poly(d,[(43,73),(57,73),(58,77),(42,77)]);d=p.layer(c['wh'],0,.8);poly(d,[(30,55),(70,55),(69.4,58),(30.6,58)])
-    d=p.layer(c['bf'],45,.9);line(d,[(56,55),(76,33)],1.6);line(d,[(60,55),(79,36)],1.6);names(p,'SIX BOWLS','NO RECEIPT',c['wh']);return p
+    d=p.layer(c['bf'],45,.9);line(d,[(56,55),(76,33)],1.6);line(d,[(60,55),(79,36)],1.6);names(p,'TWELVE BOWLS','NO RECEIPT',c['wh'],8.2,37.5,8.2);return p
 @reg('s3')
 def _():
     p=D(shield(),c['od'],c['ye']);d=p.layer(c['nv'],90,.3,.42,4);poly(d,[(15,28),(85,28),(83,60),(17,60)]);d=p.layer(c['ye'],30,.8);poly(d,[(55,22),(38,50),(49,50),(42,74),(66,42),(54,42),(64,22)])
@@ -107,21 +107,21 @@ def _():
     p=D(rrect(6,20,94,80,9),c['ye'],c['k']);d=p.layer(c['k'],0,.55);[poly(d,[(9+i*6,24+(i%2)*5),(15+i*6,24+(i%2)*5),(15+i*6,29+(i%2)*5),(9+i*6,29+(i%2)*5)]) for i in range(14)];text(d,'SASAKI TAXI',50,45,12);d=p.layer(c['re'],0,.6);text(d,'¥48,200',50,58,11);d=p.layer(c['k'],0,.55);text(d,'PAID IN FULL',50,70.5,7.6);return p
 @reg('MINA')
 def _():
-    p=D(rrect(12,10,88,90,8),c['cy'],c['wh']);d=p.layer(c['k'],0,.5);poly(d,rrect(24,34,76,66,3));d=p.layer(c['ye'],0,.65);poly(d,rrect(50,39,72,46,1));d=p.layer(c['gr'],45,.65);disc(d,37,50,10);d=p.layer(c['k'],45,.8);[ring(d,37,50,r,1.1) for r in(7,4)];d=p.layer(c['wh'],0,.7);disc(d,55,56,3.6);disc(d,66,56,3.6);line(d,[(70,34),(80,16)],1.2);text(d,'水野ラジオ',44,24,9.4,'jp',.4);text(d,'HEARS EVERYTHING',50,78,7);return p
+    p=D(rrect(12,10,88,90,8),c['cy'],c['wh']);d=p.layer(c['k'],0,.5);poly(d,rrect(24,34,76,66,3));d=p.layer(c['ye'],0,.65);poly(d,rrect(50,39,72,46,1));d=p.layer(c['gr'],45,.65);disc(d,37,50,10);d=p.layer(c['k'],45,.8);[ring(d,37,50,r,1.1) for r in(7,4)];d=p.layer(c['wh'],0,.7);disc(d,55,56,3.6);disc(d,66,56,3.6);line(d,[(70,34),(80,16)],1.2);text(d,'水野ラジオ',44,24,9.4,'jp',.4);text(d,'HEARS EVERYTHING',50,78,6.2,'b',.35);return p
 @reg('SAYO')
 def _():
     p=D(circle(45),c['wh'],c['re']);d=p.layer(c['re'],0,.6);poly(d,smooth([(18,30),(35,33),(65,33),(82,30),(81,36),(66,38.5),(34,38.5),(19,36)]));poly(d,[(26,43),(74,43),(74,47),(26,47)]);poly(d,[(31,38),(36,38),(35,72),(29,72)]);poly(d,[(64,38),(69,38),(71,72),(65,72)]);d=p.layer(c['bf'],0,.75);poly(d,smooth([(50,48),(57,53),(59,64),(63,68),(37,68),(41,64),(43,53)]));disc(d,50,70,2.6);d=p.layer(c['nv'],0,.65);arc(d,'NOT ONE SHOT',36.5,7.6,False);arc(d,'SAYO',36,8.4);return p
 @reg('KURODA')
 def _():
-    p=D([(50,4),(96,50),(50,96),(4,50)],c['ye'],c['k']);d=p.layer(c['k'],0,.55);poly(d,[(26,38),(74,38),(74,43),(53,43),(53,56),(74,56),(74,61),(26,61),(26,56),(47,56),(47,43),(26,43)]);line(d,[(50,38),(50,26)],1.4);line(d,[(50,26),(38,38)],1.1);line(d,[(50,26),(62,38)],1.1);text(d,'TOWER NINE',50,69.5,7.6);d=p.layer(c['re'],0,.6);text(d,'2 CM OFF',50,78.5,6.4);return p
+    p=D([(50,4),(96,50),(50,96),(4,50)],c['ye'],c['k']);d=p.layer(c['k'],0,.55);poly(d,[(27,37),(73,37),(73,42),(53,42),(53,53),(73,53),(73,58),(27,58),(27,53),(47,53),(47,42),(27,42)]);line(d,[(50,38),(50,26)],1.4);line(d,[(50,26),(38,38)],1.1);line(d,[(50,26),(62,38)],1.1);text(d,'TOWER NINE',50,68,6.8,'b',.4);d=p.layer(c['re'],0,.6);text(d,'2 CM OFF',50,76,5.6,'b',.3);return p
 @reg('ONIZUKA')
 def _():
-    p=D(circle(45),c['re'],c['ye']);d=p.layer(c['wh'],90,.4,.42,4);[poly(d,[(50+math.sin(a-.09)*29,50-math.cos(a-.09)*29),(50+math.sin(a+.09)*29,50-math.cos(a+.09)*29),(50,50)]) for a in np.linspace(0,math.tau,17)[:-1]];d=p.layer(c['gr'],45,.7);disc(d,50,50,17);d=p.layer(c['wh'],45,.85);disc(d,44,43,3.6);d=p.layer(c['k'],0,.95);text(d,'玉',50.5,51,21,'jp');names(p,'PACHINKO','WE NEVER MET',c['ye'],8.2,36);return p
+    p=D(circle(45),c['re'],c['ye']);d=p.layer(c['ye'],45,.7);[disc(d,50+math.sin(a)*24,50-math.cos(a)*24,4.4) for a in np.linspace(0,math.tau,13)[:-1]];d=p.layer(c['wh'],45,.8);[disc(d,49+math.sin(a)*24,48.8-math.cos(a)*24,1.3) for a in np.linspace(0,math.tau,13)[:-1]];d=p.layer(c['gr'],45,.7);disc(d,50,50,17);d=p.layer(c['wh'],45,.85);disc(d,44,43,3.6);d=p.layer(c['k'],0,.95);text(d,'玉',50.5,51,21,'jp');names(p,'PACHINKO','WE NEVER MET',c['ye'],8.2,36);return p
 def shell(d,x,y,k,rot):
     a,b=math.cos(rot),math.sin(rot);poly(d,[(x+(u*a-v*b)*k,y+(u*b+v*a)*k) for u,v in((-3.6,18),(3.6,18),(3.6,-4),(3,-8),(3,-12),(1.2,-20),(-1.2,-20),(-3,-12),(-3,-8),(-3.6,-4))])
 @reg('w1')
 def _():
-    p=D(shield(),c['k'],c['am']);d=p.layer(c['am'],0,.7);shell(d,38,50,1.05,.42);shell(d,62,50,1.05,-.42);shell(d,50,47,1.2,0);d=p.layer(c['wh'],0,.7);text(d,'CHAIN GANG',50,19,9.6);text(d,'30 MM',50,78,8.4);return p
+    p=D(shield(),c['k'],c['am']);d=p.layer(c['am'],0,.7);shell(d,31,51,1.1,-.32);shell(d,69,51,1.1,.32);shell(d,50,51,1.2,0);d=p.layer(c['br'],0,.75);[line(d,[(x-4.2*math.cos(r),y-4.2*math.sin(r)),(x+4.2*math.cos(r),y+4.2*math.sin(r))],1.6) for x,y,r in((50,67,0),(35.6,66,-.32),(64.4,66,.32))];d=p.layer(c['wh'],0,.7);text(d,'CHAIN GANG',50,19,9.6);text(d,'30 MM',50,78,8.4);return p
 @reg('w2')
 def _():
     p=D([(50,5),(95,88),(5,88)],c['re'],c['wh']);d=p.layer(c['wh'],90,.7)
@@ -135,7 +135,7 @@ def _():
     p=D(rrect(8,12,92,88,4),c['bf'],c['br']);d=p.layer(c['st'],45,.75)
     for s in(-1,1):
         Q=[(-15,-23),(-9,-27),(-8,-25.5),(-10.6,-23.6),(12,16),(15,24),(8.4,18.6),(-13,-21.6),(-14,-20.8)];poly(d,[(50+s*x*1.1,46+y*.95) for x,y in Q])
-    d=p.layer(c['br'],0,.6);text(d,'HARDWARE STORE',50,20,8);text(d,'15 CM. FREE DELIVERY',50,80,6.8);return p
+    d=p.layer(c['br'],0,.6);text(d,'HARDWARE STORE',50,20,8);text(d,'15 CM. FREE DELIVERY',50,80,6.2,'b',.35);return p
 @reg('w5')
 def _():
     p=D(circle(45),c['nv'],c['re'])
@@ -151,7 +151,7 @@ def _():
     p=D(circle(45),c['bf'],c['br']);d=p.layer(c['gn'],0,.7);poly(d,smooth([(32,44),(62,44),(61,60),(56,69),(38,69),(33,60)]));ring(d,64,54,8,3.4,-80,100);d=p.layer(c['br'],0,.85);disc(d,47,45,14.4,ry=3.4);d=p.layer(c['wh'],0,.6);[line(d,[(x+2*math.sin(t*1.2),39-t*2) for t in range(7)],1.6) for x in(41,48,55)];names(p,'FIFTH CUP','STILL AWAKE, SIR',c['br'],8.6,36.5,7.2);return p
 @reg('bridge')
 def _():
-    p=D(rrect(4,20,96,80,30),c['cy'],c['wh']);d=p.layer(c['gr'],90,.55,.42,4);poly(d,[(10,33),(90,33),(90,41),(10,41)]);poly(d,[(18,41),(25,41),(25,66),(18,66)]);poly(d,[(75,41),(82,41),(82,66),(75,66)]);d=p.layer(c['k'],0,.7);heli(d,49,57,.52);d=p.layer(c['nv'],0,.6);text(d,'UNDER, NOT OVER',50,27.5,6.8);text(d,'BOTH ROTORS HOME',50,73,6.2);return p
+    p=D(rrect(4,20,96,80,30),c['cy'],c['wh']);d=p.layer(c['gr'],90,.55,.42,4);poly(d,[(9,34),(91,34),(91,41),(9,41)]);poly(d,[(18,41),(25,41),(25,66),(18,66)]);poly(d,[(75,41),(82,41),(82,66),(75,66)]);d=p.layer(c['k'],0,.7);heli(d,49,57,.52);d=p.layer(c['nv'],0,.6);text(d,'UNDER, NOT OVER',50,28.4,6.3,'b',.35);text(d,'BOTH ROTORS HOME',50,71.8,5.6,'b',.3);return p
 @reg('quiet')
 def _():
     p=D(circle(45),c['nv'],c['gr']);d=p.layer(c['ye'],30,.6);disc(d,50,49,19);disc(d,59,44,17,0);d=p.layer(c['wh'],0,.6);text(d,'Z',63,52,10);text(d,'Z',70,43,8);text(d,'Z',75,35,6);names(p,'NOT A SHOT','NOBODY SAW A THING',c['wh'],8.2,36.5,6.6);return p
@@ -164,4 +164,4 @@ def _():
     poly(d,smooth([(24,42),(30,37),(38,38),(46,46),(58,36),(74,28),(84,29),(77,36),(80,40),(72,43),(74,47),(66,49),(66,53),(58,56),(66,66),(58,65),(52,60),(42,58),(34,48)]));d=p.layer(c['wh'],0,1.);disc(d,33,41,1.5);names(p,'RAVEN 2-1','ZAMA',c['wh'],9.6);return p
 @reg('tnf')
 def _():
-    p=D(shield(),c['k'],c['re']);d=p.layer(c['nv'],90,.3,.42,4);poly(d,[(15,28),(85,28),(83,62),(72,78),(50,90),(28,78),(17,62)]);d=p.layer(c['ye'],30,.5);disc(d,34,44,11);d=p.layer(c['re'],0,.6);poly(d,[(66,30),(68,30),(71,52),(77,72),(72.5,74),(67,60),(61.5,79),(57,81),(63,52)]);d=p.layer(c['wh'],0,.85);heli(d,42,58,.56);d=p.layer(c['wh'],0,.65);text(d,'TOKYO NIGHT FLIERS',50,18,7.7);text(d,'東京',49,78,9,'jp');return p
+    p=D(shield(),c['k'],c['re']);d=p.layer(c['nv'],90,.3,.42,4);poly(d,[(15,28),(85,28),(83,62),(72,78),(50,90),(28,78),(17,62)]);d=p.layer(c['ye'],30,.5);disc(d,34,44,11);d=p.layer(c['re'],0,.6);poly(d,[(66,30),(68,30),(71,52),(77,72),(72.5,74),(67,60),(61.5,79),(57,81),(63,52)]);d=p.layer(c['wh'],0,.85);heli(d,42,58,.56);d=p.layer(c['wh'],0,.65);text(d,'TOKYO NIGHT FLIERS',50,18.5,6.7,'b',.3);text(d,'東京',49,78,9,'jp');return p

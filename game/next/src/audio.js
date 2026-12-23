@@ -134,7 +134,7 @@ function sfxTick(){_tone({f:1250,d:0.05,v:0.06,type:'square',lp:2500});}
 function sfxAboard(){[67,71,74].forEach((n,i)=>_ep(n,(AC?AC.currentTime:0)+i*0.09,1.2,0.09,AU.bus.sfx));}
 function sfxHome(){[[65,69,72,76],[67,71,74,79],[72,76,79,84]].forEach((c,i)=>c.forEach(n=>_ep(n,(AC?AC.currentTime:0)+i*0.34,i===2?2.6:0.9,0.07,AU.bus.sfx)));}
 const lockBeep=()=>_tone({f:1480,d:0.045,v:0.05,type:'square',lp:3200}),lockOn=()=>_tone({f:1480,a:0.01,d:0.42,v:0.05,type:'square',lp:3200}),dry=()=>_tone({f:260,f2:200,d:0.05,v:0.08,type:'square',lp:900}),winch=()=>_noise({f:900,f2:1100,type:'bandpass',q:5,d:0.12,v:0.05});
-return{ST,start:startAudio,cycle:cycleSound,get mode(){return AU.mode;},radio:speakRadio,suspend(h){if(AC)try{h?AC.suspend():AC.resume();}catch(e){}},
+return{ST,noise:_noise,tone:_tone,start:startAudio,cycle:cycleSound,get mode(){return AU.mode;},radio:speakRadio,suspend(h){if(AC)try{h?AC.suspend():AC.resume();}catch(e){}},
   gun:sfxGunshot,rocket:sfxRocketLaunch,boom:sfxExplosion,aim:sfxAim,enemyGun:sfxEnemyGun,friendGun:sfxFriendGun,hit:sfxHit,hull:sfxHullHit,whip:sfxWhip,alarm:sfxAlarm,tick:sfxTick,aboard:sfxAboard,home:sfxHome,lockBeep,lockOn,dry,winch,
   // the great bell of the shrine, a cab horn, a mortar shell, the direction finder
   bell(){[98,196.6,247,311,523].forEach((f,i)=>_tone({f,d:4.5-i*.6,v:.13/(1+i*.5),a:.004}));_noise({f:900,f2:200,d:.12,v:.12});},horn(){[0,.2].forEach((d,i)=>[415,518].forEach(f=>_tone({f,t:AC?AC.currentTime+d:0,a:.01,d:i?.4:.12,v:.05,type:'square',lp:1400})));},

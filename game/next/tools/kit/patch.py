@@ -3,7 +3,8 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import bpy,math,numpy as np,designs as Q
 from kitlib import mat,area,V,link,P as PX
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFilter
+def binary_erosion(a,iterations):return np.asarray(Image.fromarray((a*255).astype('uint8')).filter(ImageFilter.MinFilter(iterations*2+1)))>127
 wk,out,px,sm=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]);Q.D.wk=wk;R=Q.R;os.makedirs(out,exist_ok=True)
 for name in sys.argv[5].split(','):
     rng=np.random.default_rng(sum(map(ord,name)));bpy.ops.wm.read_factory_settings(use_empty=True);p=Q.P[name]();S=[]          # strands: points, radius, colour
@@ -24,7 +25,9 @@ for name in sys.argv[5].split(','):
                     l=g-f;n=6;w=np.linspace(0,1,n);hh=min(h,.16+l*.13)*(2.3 if rng.random()<.006 else 1)*(1+rng.normal(0,.06));sl=rng.normal(0,.05);pts=np.stack([(f+l*w)*u[0]+(s+sl*w)*v[0],(f+l*w)*u[1]+(s+sl*w)*v[1],z0+hh*np.sin(np.pi*w)**.55],1);S.append((pts,pitch*.56,wob(c)))
             s+=pitch;k+=1
     if not p.twill:fill(inside,p.ground,0,.3,.42,4,.1)
-    for i,(m,col,ang,h,pitch,split) in enumerate(p.L):fill((np.asarray(m)>127)&inside,col,ang,h,pitch,split,.12+i*.07)
+    M=[np.asarray(l[0])>127 for l in p.L];up=np.zeros_like(inside)                     # what lies under later thread is left out, a hair of overlap stays
+    for i in range(len(M)-1,-1,-1):m=M[i];M[i]=m&~binary_erosion(up,iterations=3);up=up|m
+    for i,(m,(_,col,ang,h,pitch,split)) in enumerate(zip(M,p.L)):fill(m&inside,col,ang,h,pitch,split,.12+i*.07)
     # merrowed edge: heavy yarn thrown over the rim, leaning
     d=np.roll(outl,-1,0)-outl;ln=np.hypot(*d.T);cum=np.concatenate([[0],np.cumsum(ln)]);ct=outl.mean(0);c=np.array(Q.rgb(p.edge));n=int(cum[-1]/.62)
     at=lambda s:(lambda j:outl[j]+d[j]*((s%cum[-1])-cum[j])/max(ln[j],1e-6))(min(len(outl)-1,np.searchsorted(cum,s%cum[-1],'right')-1))
