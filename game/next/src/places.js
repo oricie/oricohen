@@ -57,7 +57,8 @@ export function findPlaces(town){const {top,geo,C}=town,free=(x,z,nx,nz,d)=>{for
   P.home=pad(393,-366);P.shop=pad(61,-521);P.ROOF=pad(548,-718);const cl=pad(1,-204);P.CLUB={x:cl.x,y:cl.y,z:cl.z};
   const lane=(cx,cz,dx,dz,o)=>{let hi=0;for(let k=-12;k<=12;k+=6)hi=Math.max(hi,top(cx+dx*k,cz+dz*k,8));return{x:cx-dz*o,y:0,z:cz+dx*o,cx,cz,dx,dz,hi:Math.max(24,Math.min(44,hi)+13)};};
   P.ALLEY=lane(673,-563,.652,-.758,1.4);P.FOOT=lane(-60,-104,-.344,.939,-.5);
-  const st=[A[0]+U[0]*150,A[1]+U[1]*150];P.START={x:st[0],y:19,z:st[1],yaw:Math.atan2(-U[0],-U[1])};
+  // in the very middle between the fronts, looking up the avenue
+  const mid=d=>{const x=A[0]+U[0]*d,z=A[1]+U[1]*d,q=s=>{for(let i=0;i<34;i++)if(geo.at(x-U[1]*i*s,z+U[0]*i*s)>3)return i;return 34;},m=(q(1)-q(-1))/2;return[x-U[1]*m,z+U[0]*m];},st=mid(180),to=mid(345);P.START={x:st[0],y:17,z:st[1],yaw:Math.atan2(st[0]-to[0],st[1]-to[1])};
   P.TOWER={x:-846,y:157,z:622};P.DOC={x:-835.4,y:157.05,z:611.6};P.EA=1.9;P.from={SPARKS:1.2,BULL:1.2,DOC:2.0};
   P.RL=[B,[512,-286],[454,-311],[414,-328],[406,-311],[388,-279],[350,-292],[339,-335],[334,-364],[353,-417],[381,-478],[440,-541],[592,-718],[678,-817],[756,-908],[821,-867],[880,-814]];P.vanS=260;
   P.lead={x:A[0]+U[0]*300,z:A[1]+U[1]*300};P.patrol=p=>{const t=Math.max(0,Math.min(L,(p.x-A[0])*U[0]+(p.z-A[1])*U[1])),k=t>L*.5?Math.max(40,t-170):Math.min(L-40,t+170);return{x:A[0]+U[0]*k,y:0,z:A[1]+U[1]*k};};

@@ -354,7 +354,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   let FDT=1/60;const input=dt=>{FDT=dt||1/60;const u=S.in,b=I.bot;if(G.mode!=='play'){u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=I.nl=I.fw=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
     if(b){u.thr=b.thr||0;u.turn=b.turn||0;u.lift=b.lift||0;u.boost=(b.fast?1.6:1)*fast;I.fire=b.gun;I.rkt=b.rkt;I.hf=b.hf;I.nl=b.nl;I.fw=b.fw;if(b.fl)I.fl=1;return;}
     const turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1),lift=clamp(k('ArrowUp','ArrowDown')+k('KeyW','KeyS')+k('KeyE','KeyQ')-I.ty+(I.up?1:0)-(I.dn?1:0),-1,1),mk=G.mark;if(mk)mk.moving=mk.moving||PHID()==='chase';
-    assist(S,{turn,lift,gear:I.gear??NORMAL,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top,busy:G.hot>0||G.hoistOn},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;I.nl=sp&&w===4;I.fw=sp&&w===5;if(I.pause){I.pause=0;pause(true);}};
+    assist(S,{turn,lift,gear:I.gear??NORMAL,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top,at:town.at,busy:G.hot>0||G.hoistOn},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;I.nl=sp&&w===4;I.fw=sp&&w===5;if(I.pause){I.pause=0;pause(true);}};
   I.press=(k,v)=>{if(k==='slow'||k==='quick'){if(v)shift(k==='slow'?-1:1);return;}I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
   // each control is taught once, at the moment it is needed, and goes away when it has been used
