@@ -51,7 +51,7 @@ for a,b in((16,18),(w-16,18),(16,h-16),(w-16,h-16)):stud(x+a,y+b,Z)
 slab(rr(x+30,y+7,150,24,2),Z-.5,2.2,frame,.6)               # the riveted stage plate, etched dark in the middle
 slab(rr(x+42,y+9.5,126,19,1.5),Z+1.4,.6,flat,.3)
 for a in(35.5,174.5):rivet(x+a,y+19,Z+1.7,2.6)
-cut('DONE',x+w-109,y+14,10,Z+.1);cyl(x+w-74,y+19,Z-2,9.5,2.6,frame,.8);cyl(x+w-74,y+19,Z,7.6,.8,dark,.1)
+slab(rr(x+w-134,y+8.5,49,21,1.5),Z-.5,1.8,frame,.5);slab(rr(x+w-131,y+10.5,43,17,1),Z+1,.6,wall,.2);cyl(x+w-74,y+19,Z-2,9.5,2.6,frame,.8);cyl(x+w-74,y+19,Z,7.6,.8,dark,.1)
 # ---- 2 the radio set: fixed fields of 112 left and 122 right, between them as much window as the words need
 x,y,w,h=PL['radio'];Z=16;h-=4;R=x+w
 slab([rr(x+1,y+1,w-2,h-2,7,9),rr(x+112,y+21,w-112-122,h-34,5,9)[::-1],rr(x+13,y+18,92,92,3,9)[::-1],rr(R-111,y+10,86,30,4,9)[::-1]],0,Z,cast,2.6,6)
@@ -111,11 +111,11 @@ def cap(k,kind,i):
 for i,(k,t) in enumerate((('off','o'),('amber','a'),('red','r'),('moff','o'),('mred','r'),('mamber','a'))):cap(k,t,i)
 def jewel(k,col,lit):
     x,y,w,h=PL[k];c=x+8,y+8;cyl(*c,0,7.6,4,frame,1.2);cyl(*c,3.6,5.8,.8,dark,.1);m=bpy.data.materials.new('j'+k);m.use_nodes=True;q=m.node_tree.nodes['Principled BSDF'];q.inputs['Base Color'].default_value=(*[v*(.55 if lit else .10) for v in col],1);q.inputs['Roughness'].default_value=.12;q.inputs['Coat Weight'].default_value=.6
-    if lit:q.inputs['Emission Color'].default_value=(*col,1);q.inputs['Emission Strength'].default_value=1.7
+    if lit:q.inputs['Emission Color'].default_value=(*col,1);q.inputs['Emission Strength'].default_value=.75;q.inputs['Emission Color'].default_value=(col[0],col[1]*.75,col[2]*.4,1)
     ball(*c,4,5.3,m,(1,1,.62))
 jewel('jo',(1,.45,.08),False);jewel('jn',(1,.45,.08),True);jewel('jr',(1,.10,.03),True)
 for k,l in(('flo',0),('fln',1)):
-    x,y,w,h=PL[k];slab([rr(x+.6,y+.6,18.8,10.8,2.4),rr(x+3,y+3,14,6,1.4)[::-1]],0,6,frame,1.,4);m=mat('fl'+k,(.9,.36,.03) if l else (.030,.024,.016),.3,emit=(1,.42,.06) if l else None,es=1.1,coat=.4,bump=.2);slab(rr(x+3,y+3,14,6,1.4),1,4,m,1.)
+    x,y,w,h=PL[k];slab([rr(x+.6,y+.6,18.8,10.8,2.4),rr(x+3,y+3,14,6,1.4)[::-1]],0,6,frame,1.,4);m=mat('fl'+k,(.9,.36,.03) if l else (.030,.024,.016),.3,emit=(1,.34,.03) if l else None,es=.6,coat=.4,bump=.2);slab(rr(x+3,y+3,14,6,1.4),1,4,m,1.)
 # ---- 6 armament panel (nine slices of 26), drum windows, counter, toggles
 x,y,w,h=PL['panel'];Z=12;slab(rr(x+1,y+1,w-2,h-2,6,9),0,Z,flat,2.6,6);loft([(rr(x+5,y+5,w-10,h-10,4.5,9),Z+.05),(rr(x+5.8,y+5.8,w-11.6,h-11.6,4,9),Z-.7),(rr(x+6.6,y+6.6,w-13.2,h-13.2,3.6,9),Z+.05)],wall)
 for a,b in((14,14),(w-14,14),(14,h-14),(w-14,h-14)):stud(x+a,y+b,Z,5.0)
@@ -136,7 +136,7 @@ button('key',True,False);button('keyo',False,False);button('keyd',True,True)
 # ---- 8 plate for messages and lists, round buttons for thumbs, the strip for the kill marks, a legend plate with a tab
 x,y,w,h=PL['plate'];slab([rr(x+1,y+1,w-2,h-2,6,9),rr(x+9,y+9,w-18,h-18,4,9)[::-1]],0,13,cast,2.4,6);window(x+9,y+9,w-18,h-18,13,9,5,4,((1,.55,.15),.4),'plate')
 for k,l in(('kn',0),('knd',1)):
-    x,y,w,h=PL[k];c=x+36,y+36;cyl(*c,0,35,5,frame,1.6,96);cyl(*c,4.4,30.5,1.,dark,.1,96);z=2.5 if l else 6;cyl(*c,z,29,8,knob,3.,96);torus(*c,z+8,25,.8,frame);cyl(*c,z+7.4,24,.8,mat('kf',(.60,.26,.03),.5,emit=(1,.42,.06),es=.28,bump=.3,grime=.6) if l else flat,.3,96)
+    x,y,w,h=PL[k];c=x+36,y+36;cyl(*c,0,35,5,frame,1.6,96);cyl(*c,4.4,30.5,1.,dark,.1,96);z=2.5 if l else 6;cyl(*c,z,29,8,knob,3.,96);torus(*c,z+8,25,.8,frame);cyl(*c,z+7.6,24,1.2,mat('kf',(.60,.26,.03),.5,emit=(1,.42,.06),es=.28,bump=.3,grime=.6) if l else dead('kb',(.016,.016,.016),.55,.8,bump=.25,bs=40,seed=5),.5,96)
 x,y,w,h=PL['rail'];slab(rr(x+.5,y+.5,w-1,h-1,3),0,8,flat,1.6,5);loft([(rr(x+5,y+5,w-10,h-10,2,9),8.05),(rr(x+5.6,y+5.6,w-11.2,h-11.2,1.8,9),7.4),(rr(x+6.2,y+6.2,w-12.4,h-12.4,1.6,9),8.05)],wall)
 for a in(9.5,w-9.5):
     for b in(9,h-9):rivet(x+a-(0 if a<20 else 0),y+b,8,1.6)

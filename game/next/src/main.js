@@ -12,7 +12,7 @@ import {createGame} from './game.js';
 import {createFlight} from './flight.js';
 import {Post} from './post.js';
 import {Mirror,Shadow} from './scene.js';
-import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
+import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
 const $=i=>document.getElementById(i);const LT=window.__load=[];
 // progress is typed on the memo, which has been on the screen since the page opened
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY')m.textContent='PREFLIGHT '+Math.round(k)+'%';return new Promise(r=>setTimeout(r,16));};
@@ -20,27 +20,27 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
-  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
+  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x100e18,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0x8fc4cc,.58);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3f8a94,0x6a4a22,.5));
+  const moon=new T.DirectionalLight(0x8f98cc,.58);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x4a4c7a,0x33242a,.26));
   await bar('TOKYO',9);const geo=await loadGeo(),C=await buildTokyo(scene,ren,geo,{bar:k=>bar('TOKYO',10+k*62),landmarks:buildLandmarks,ctx:{ren,cam}}),city=C.city,town=createTown(C,geo);
   await bar('AIRCRAFT',74);const H=await buildHeli(scene);
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
   const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
   const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR});
-  const mir=new Mirror(ren,scene,city,[...C.ground,C.lamps,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);post.motion.body(H.g,true,[H.rot,H.tr]);
+  const mir=new Mirror(ren,scene,city,[...C.ground,C.lamps,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
-  const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;out=Math.min(DPR(),Math.sqrt(c.out/a));const d=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.round(w*out),HH=Math.round(h*out),key=W+'x'+HH;
+  const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;const d=out=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.max(16,w*d|0),HH=Math.max(16,h*d|0),key=W+'x'+HH;
     if(key!==last){last=key;ren.setPixelRatio(1);ren.setSize(W,HH,false);}cam.aspect=w/h;cam.updateProjectionMatrix();
-    post.configure(c);post.setSize(w*d,h*d,W,HH);Q.shown=d/DPR();
+    post.configure(c);post.setSize(W,HH);Q.shown=d/DPR();
     mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;C.near.reach=c.detail>450?330:c.detail>300?260:180;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);C.lampM.uniforms.h.value=C.plan.flow.uni.h.value=h*d*.5;};
   let Q={};Q=new Quality(ren,(c,s)=>apply(c,s));apply(Q.c,Q.s);addEventListener('resize',()=>apply(Q.c,Q.s));
   const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.append(tip);let tipT=0;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
-  const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
+  const K={};const free=e=>{if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;};addEventListener('pointermove',free);addEventListener('pointerdown',free);addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey){for(const k in K)K[k]=0;return;}K[e.code]=1;if(!/^Shift/.test(e.code))free(e);if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;free(e);if(/^(Meta|OS)/.test(e.code))for(const k in K)K[k]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
   const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
   const FL=createFlight({S,K,H,U,cam,town});window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
@@ -66,5 +66,5 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
-  const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
+  await Promise.race([Promise.all([sheetsReady(),document.fonts.ready]),new Promise(r=>setTimeout(r,20000))]);const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
 })().catch(e=>{const m=document.getElementById('ovStats');if(m)m.textContent='GROUNDED: '+e.message;document.body.classList.remove('load');console.error(e);window.__err=String(e.stack||e);});

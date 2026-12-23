@@ -11,7 +11,7 @@ uniform samplerCube uPA,uPB;uniform float uPk,uPl;uniform vec4 uPa,uPb,uSsr;unif
 // the probe stands at one point; bend the ray as if the houses stood on a drum of 60 m around it, so reflections slide along as one flies
 vec3 cityProbe(vec3 r,float lod){vec3 d=(vWp-uPa.xyz)*uPa.w;d*=min(1.,.75/max(length(d),1e-3));vec3 c=textureLod(uPA,r+d,lod).rgb;if(uPk>0.){d=(vWp-uPb.xyz)*uPb.w;d*=min(1.,.75/max(length(d),1e-3));c=mix(c,textureLod(uPB,r+d,lod).rgb,uPk);}return c;}
 // uSsr: steps, reach in metres, frame, on. Steps grow with the distance; what lies behind a thing by more than a step is not hit
-vec4 walkPicture(vec3 P,vec3 r,float rough){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uSsr.z*5.588,vec2(.06711056,.00583715)))),n=uSsr.x,t0=0.,t=0.;vec4 a=uPrevM*vec4(P,1.),b=uPrevM*vec4(r,0.);
+vec4 walkPicture(vec3 P,vec3 r,float rough){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uSsr.z*5.588,vec2(.06711056,.00583715))))*.3+.35,n=uSsr.x,t0=0.,t=0.;vec4 a=uPrevM*vec4(P,1.),b=uPrevM*vec4(r,0.);
   for(float i=0.;i<n;i++){t0=t;float f=(i+.3+.7*j)/n;t=uSsr.y*f*f*f+.05+f*.5;vec4 q=a+b*t;if(q.w<.5)break;vec2 u=q.xy/q.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float d=q.w-textureLod(tPrev,u,0.).a;
     if(d>0.){if(d>(t-t0)*1.3+.25)continue;for(int k=0;k<4;k++){float m=(t0+t)*.5;q=a+b*m;u=q.xy/q.w*.5+.5;if(q.w-textureLod(tPrev,u,0.).a>0.)t=m;else t0=m;}q=a+b*t;u=q.xy/q.w*.5+.5;
       vec2 e=smoothstep(vec2(0.),vec2(.10,.14),u)*smoothstep(vec2(0.),vec2(.10,.14),1.-u);return vec4(min(textureLod(tPrev,u,0.).rgb,vec3(14.)),e.x*e.y);}}

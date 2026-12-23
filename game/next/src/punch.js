@@ -25,7 +25,7 @@ export function createPunch({S,G,fx,au,scene,world,TR,top,post}){
   const d0=V(),blast=(p,z,d)=>{const k=clamp(1-d/(60+z*13),0,1);ex=Math.min(.85,ex+k*k*z*.055*set.flash);if(z>=7&&d<260&&d>4)ring(p,z);if(z>=5)heat(p.clone?d0.copy(p).setY(p.y+z*.4):p,z*.9,z>9?3.4:1.6);if(k>0&&d>.1){d0.subVectors(S.p,p).multiplyScalar(1/d);G.kick(k*k*Math.min(2.6,z*.16),d0);S.shake=Math.max(S.shake,Math.min(.75,k*z*.05));}};
   const pv=V(),proj=(cam,p)=>{pv.copy(p).applyMatrix4(cam.matrixWorldInverse);const z=-pv.z;if(z<1)return 0;pv.applyMatrix4(cam.projectionMatrix);return z;};
   // called on the final camera
-  const picture=(cam,dt)=>{const u=post&&post.mG&&post.mG.uniforms;if(!u||!u.hz)return;u.ex.value=1+ex*.55;u.bK.value=.52+ex*.42;u.tm.value=(u.tm.value+dt)%600;const f=1/Math.tan(cam.fov*Math.PI/360)*.5;let i=0;
+  const picture=(cam,dt)=>{const u=post&&post.mG&&post.mG.uniforms;if(!u||!u.hz)return;u.ex.value=1+ex*.55;u.bK.value=.30+ex*.42;u.tm.value=(u.tm.value+dt)%600;const f=1/Math.tan(cam.fov*Math.PI/360)*.5;let i=0;
     for(const r of RG){const h=u.hz.value[i++];h.w=0;if(r.t>r.d)continue;r.t+=dt;const q=r.t/r.d,z=proj(cam,r.p);if(!z)continue;h.set(pv.x*.5+.5,pv.y*.5+.5,Math.max(.004,r.s*4.2*(1-Math.pow(1-q,2.2))*f/z),.030*(1-q)*(1-q)*Math.min(1,r.s*4/z)*Math.max(.3,set.flash));}
     for(const r of HA){const h=u.hz.value[i++];h.w=0;if(r.t<=0)continue;r.t-=dt;const z=proj(cam,r.p);if(!z||z>170)continue;h.set(pv.x*.5+.5,pv.y*.5+.5,-Math.min(.5,r.r*f/z),.0021*Math.min(1,r.t));}};
   // ---------- the city takes it: signs, tanks, cables, parked cars. Found by name in whatever district was built ----------
