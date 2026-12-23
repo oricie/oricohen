@@ -325,10 +325,10 @@ def blend(f,a,b_):
 def step(x,a,b_):
     r=nd.new('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';r.inputs[1].default_value=a;r.inputs[2].default_value=b_;lk(x,r.inputs[0]);return r.outputs[0]
 WF=mth('MINIMUM',Wr.outputs['Fac'],1.25);edge=step(mth('SUBTRACT',1,dt.outputs['Value']),.0,.20);fine=nz(240,9,.25,.75,0,1);mid=nz(46,6,.25,.75,0,1);big=nz(9,3,.3,.7,0,1)
-v_=mth('ADD',mth('MULTIPLY',mth('MULTIPLY',edge,WF),.60),mth('ADD',mth('MULTIPLY',fine,.44),mth('MULTIPLY',mid,.42)));A_=step(v_,1.02,1.05);Pm=step(v_,.95,.98);sheet_=mth('MULTIPLY',scan('PaintedMetal004',4.2,.35,.65,.4),step(mth('ADD',mth('MULTIPLY',mid,.6),mth('MULTIPLY',big,.6)),.74,.86));sheet_=mth('MULTIPLY',sheet_,mth('GREATER_THAN',WF,.35))
+v_=mth('ADD',mth('ADD',mth('MULTIPLY',mth('MULTIPLY',edge,WF),.42),mth('MULTIPLY',big,.30)),mth('ADD',mth('MULTIPLY',fine,.36),mth('MULTIPLY',mid,.45)));A_=step(v_,1.13,1.16);Pm=step(v_,1.085,1.115);sheet_=mth('MULTIPLY',scan('PaintedMetal004',4.2,.35,.65,.4),step(mth('ADD',mth('MULTIPLY',mid,.6),mth('MULTIPLY',big,.6)),.80,.92));sheet_=mth('MULTIPLY',sheet_,mth('GREATER_THAN',WF,.35))
 A_=mth('MAXIMUM',A_,sheet_);Pm=mth('MAXIMUM',Pm,A_);scr=mth('MULTIPLY',mth('MULTIPLY',scan('Scratches005',5.0,.18,.6,.8),step(mid,.35,.7)),WF)
 mul=nd.new('ShaderNodeVectorMath');mul.operation='SCALE';lk(A.outputs['Color'],mul.inputs[0]);lk(mth('MULTIPLY',nz(900,2,.3,.7,.84,1.18),nz(20,5,.3,.7,.74,1.20)),mul.inputs['Scale'])
-fad=nd.new('ShaderNodeVectorMath');fad.operation='MULTIPLY_ADD';lk(A.outputs['Color'],fad.inputs[0]);fad.inputs[1].default_value=(1.4,1.4,1.3);fad.inputs[2].default_value=(.012,.012,.010);c_=blend(mth('MULTIPLY',step(big,.4,.9),.55),mul.outputs[0],fad.outputs[0]);c_=blend(mth('MULTIPLY',scr,.55),c_,(.17,.17,.155))
+fad=nd.new('ShaderNodeVectorMath');fad.operation='MULTIPLY_ADD';lk(A.outputs['Color'],fad.inputs[0]);fad.inputs[1].default_value=(1.4,1.4,1.3);fad.inputs[2].default_value=(.012,.012,.010);c_=blend(mth('MULTIPLY',step(big,.4,.9),.55),mul.outputs[0],fad.outputs[0]);c_=blend(mth('MULTIPLY',scr,.55),c_,(.17,.17,.155));c_=blend(mth('MULTIPLY',mth('MULTIPLY',mth('MULTIPLY',edge,WF),step(mid,.1,.8)),.26),c_,(.16,.16,.145))
 c_=blend(mth('MULTIPLY',mth('MULTIPLY',scan('Fingerprints002',6.5,.2,.9,.2),.38),1),c_,(.018,.017,.014));met=mth('GREATER_THAN',WF,.35);c_=blend(mth('MULTIPLY',Pm,met),c_,(.155,.165,.055));c_=blend(mth('MULTIPLY',A_,met),c_,(.30,.30,.285));c_=blend(mth('MULTIPLY',scan('SurfaceImperfections013',4.5,.35,.9,.5),.22),c_,(.10,.088,.062))
 class _M:outputs={2:c_}
 mx=_M
