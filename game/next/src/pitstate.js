@@ -1,5 +1,5 @@
 // The one place where the cockpit reads the game. Everything the panels and the visor show comes from here; each field has a fallback,
-// so an older or newer game.js (three weapons or five, one marker or a list) works the same. ctx: {S,I,hud,H,U,buildings,SX,SZ,au}
+// so an older or newer game.js (three weapons or five, one marker or a list) works the same. ctx: {S,I,hud,H,U,town,au}
 export const STEPS=[0,11,19,27,37];   // metres a second at each speed step (pilot.js)
 const FULL=[1,38,8,14,6];
 export function pitState(ctx){const{S,I,hud}=ctx,game=()=>window.G3&&window.G3.game;
