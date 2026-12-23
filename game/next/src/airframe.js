@@ -1,8 +1,8 @@
 // Shared by the Apache and the enemy gunship: loads assets/heli.bin (written by tools/heli-model.mjs), the palette, the painted skin and the airframe material.
 import * as T from 'three';import {U,lit} from './world.js';import {buf,vcol} from './util.js';import {MATS} from './heli-mats.js';
 // linear rgb, roughness, metalness, emission, flag (0 plain, .5 cockpit interior, .75 hot duct, 1 painted skin)
-const PAL={olive:[.034,.037,.022,.41,.12,0,1],olive2:[.031,.034,.021,.47,.15,0,0],black:[.012,.012,.012,.42,.1,0,0],tyre:[.010,.010,.010,.86,0,0,0],iron:[.034,.034,.031,.40,.65,0,0],chrome:[.55,.55,.52,.16,1,0,0],burnt:[.030,.025,.020,.62,.5,0,0],duct:[.004,.004,.004,.9,0,0,.75],lens:[.006,.008,.012,.05,.2,0,0],
-  missile:[.046,.048,.031,.42,.1,0,0],yellow:[.36,.25,.02,.5,0,0,0],brown:[.10,.045,.02,.5,0,0,0],helmet:[.075,.080,.055,.34,0,0,.5],suit:[.085,.095,.060,.9,0,0,.5],skin:[.36,.20,.13,.55,0,0,.5],visor:[.008,.006,.004,.06,.3,0,.5],vest:[.045,.050,.032,.85,0,0,.5],
+const PAL={olive:[.056,.061,.030,.40,.08,0,1],olive2:[.050,.055,.029,.46,.10,0,0],black:[.012,.012,.012,.42,.1,0,0],tyre:[.010,.010,.010,.86,0,0,0],iron:[.034,.034,.031,.40,.65,0,0],chrome:[.55,.55,.52,.16,1,0,0],burnt:[.030,.025,.020,.62,.5,0,0],duct:[.004,.004,.004,.9,0,0,.75],lens:[.006,.008,.012,.05,.2,0,0],
+  missile:[.066,.070,.040,.42,.1,0,0],yellow:[.36,.25,.02,.5,0,0,0],brown:[.10,.045,.02,.5,0,0,0],helmet:[.075,.080,.055,.34,0,0,.5],suit:[.085,.095,.060,.9,0,0,.5],skin:[.36,.20,.13,.55,0,0,.5],visor:[.008,.006,.004,.06,.3,0,.5],vest:[.045,.050,.032,.85,0,0,.5],
   navR:[1,.035,.015,.3,0,1,0],navG:[.03,1,.22,.3,0,1,0],navW:[1,.93,.8,.3,0,.8,0],strip:[.26,.62,.16,.5,0,.022,0],crt:[.10,.75,.28,.3,0,.12,.5],amber:[.95,.42,.08,.3,0,.10,.5],lamp:[1,.92,.78,.2,0,.9,0],inside:[.012,.013,.013,.7,0,0,.5],seat:[.035,.036,.028,.9,0,0,.5],tube:[.002,.002,.002,.95,0,0,0],ir:[.10,.02,.015,.10,.4,.012,0],brass:[.13,.085,.045,.08,.8,0,0],steelw:[.3,.3,.3,.4,.8,0,0],
   foeA:[.0085,.0085,.011,.36,.1,0,0],foeB:[.015,.014,.016,.42,.2,0,0],foeRed:[.50,.012,.010,.36,0,.05,0],foeGlow:[1,.05,.02,.4,0,.55,0],foeGlass:[.10,.004,.004,.05,.4,.035,0],eye:[1,.06,.02,.2,0,1,0],blade:[.012,.012,.012,.55,.1,0,0],bladeTip:[.4,.3,.05,.5,0,0,0],rocket:[.12,.12,.105,.5,.1,0,0],grey:[.2,.2,.2,.5,0,0,0]};
 let cache;export const loadAir=()=>cache||(cache=buf('assets/heli.bin').then(b=>{const n=new DataView(b).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,R={};
@@ -55,7 +55,7 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
   const tx=new T.DataTexture(new Uint8Array(a.data.buffer),TW,TH,T.RGBAFormat);tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.magFilter=T.LinearFilter;tx.anisotropy=8;tx.needsUpdate=true;return tx;}
 
 // ---------- airframe material: rigid moving parts by bone index, baked occlusion, wear, strobe and cockpit glow without lights
-export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const u={tSk:{value:skin},uB:{value:Array.from({length:nb},()=>new T.Matrix4())},uSt:{value:new T.Vector4(0,1,9,0)},uCone:{value:.045}};
+export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const hero=key==='h';const u={tSk:{value:skin},uB:{value:Array.from({length:nb},()=>new T.Matrix4())},uSt:{value:new T.Vector4(0,1,9,0)},uCone:{value:.045}};
   const m=lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.1,envMapIntensity:2.1}),{k,fall:34,key:'a',spec:sp});m.userData.u=u;
   vcol(m,s=>{Object.assign(s.uniforms,u);
     s.vertexShader=`attribute vec4 aX,aM;uniform mat4 uB[${nb}];uniform float uCone;varying vec3 vL,vLn;varying vec4 vX;varying vec3 vMt;\n`+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
@@ -79,7 +79,11 @@ export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const u={tSk:{value:skin},uB:
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;').replace('#include <metalnessmap_fragment>','float metalnessFactor=gMe;')
       .replace('#include <normal_fragment_maps>','if(gNo!=vec3(0.))normal=normalize(normal+normalMatrix*gNo);')
       .replace('#include <lights_physical_fragment>',`totalEmissiveRadiance*=gAO*gAO*.75+gAO*.25;
-       {vec3 ln=normalize(vLn);float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 wn=inverseTransformDirection(normal,viewMatrix);totalEmissiveRadiance+=(vec3(.075,.060,.105)*clamp(wn.y*.6+.5,0.,1.)+vec3(.05,.028,.012)*clamp(-wn.y+.2,0.,1.))*pow(1.-nv,3.)*gAO*(1.-gRo*.6)*step(vX.z*step(vX.z,.6),.1);if(vMt.z>.001)totalEmissiveRadiance+=vColor.rgb*vMt.z*11.;
+       {vec3 ln=normalize(vLn);float nv=clamp(dot(normal,normalize(vViewPosition)),0.,1.);vec3 wn=inverseTransformDirection(normal,viewMatrix);float ot=step(vX.z*step(vX.z,.6),.1)*step(vMt.z,.001);if(uPl>0.&&ot>0.){vec3 V=normalize(cameraPosition-vWp),rr=reflect(-V,wn);
+          // the city behind it draws its edge, the city around it fills its shade, and lamps and signs slide over the wax: all three from the picture of the street that is taken around the camera
+          vec3 bk=cityProbe(normalize(wn-V*.7),max(uPl-2.6,0.)),fi=cityProbe(wn,max(uPl-1.3,0.)),st=cityProbe(rr,uPl*.36);float ed=pow(1.-nv,2.4);
+          fi=mix(vec3(dot(fi,vec3(.4,.5,.1)))*vec3(1.16,1.02,.62),fi,.32);totalEmissiveRadiance+=ot*gAO*(diffuseColor.rgb*fi*${hero?'3.3':'1.'}+(bk*${hero?'.75':'.16'}+vec3(.018,.030,.030)*clamp(wn.y+.35,0.,1.))*ed+st*${hero?'.075':'.03'}*(.35+1.9*pow(1.-nv,3.))*(1.-smoothstep(.3,.75,gRo)));}
+        if(vMt.z>.001)totalEmissiveRadiance+=vColor.rgb*vMt.z*11.;
         if(vX.z>.4&&vX.z<.6){vec3 d1=vec3(0.,.30,-3.27)-vL,d2=vec3(0.,.50,-2.33)-vL;totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.34,1.,.55)*(.16*max(dot(ln,normalize(d1)),0.)/(dot(d1,d1)+.06)+.16*max(dot(ln,normalize(d2)),0.)/(dot(d2,d2)+.06))+vec3(.5,.55,.6)*.35);}
         if(vX.z>.7&&vX.z<.8)totalEmissiveRadiance+=vec3(1.,.16,.03)*.022*(1.-smoothstep(2.5,2.85,vL.z))*step(2.2,vL.z)*step(.1,vL.y);
         if(uSt.w>0.){vec3 d=uSt.xyz-vL;float q=dot(d,d);totalEmissiveRadiance+=(diffuseColor.rgb+.01)*vec3(1.,.05,.03)*uSt.w*max(dot(ln,d/sqrt(q)),0.)/(q+.15);}}
@@ -91,8 +95,8 @@ export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const u={tSk:{value:skin},uB:
 export function blurDisc({n,r0,r1,chord,arc,cone=0,off,tip=[.5,.42,.2],gain=1}){const g=new T.RingGeometry(r0,r1,96,10).rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getZ(i));p.setY(i,(r*.55+r*r*.062)*cone);}
   const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{uLF:U.lf,uK:{value:1},uO:{value:off||Array.from({length:n},(_,i)=>i/n*Math.PI*2)}},vertexShader:'varying vec3 p,w;void main(){p=position;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
     fragmentShader:`varying vec3 p,w;uniform sampler2D uLF;uniform float uK,uO[${n}];void main(){float r=length(p.xz),a=atan(-p.z,p.x),A=0.,hot=0.;const float arc=${arc.toFixed(3)};float cv=min(1.,${chord.toFixed(3)}/(r*arc));
-      for(int i=0;i<${n};i++){float d=mod(uO[i]-a,6.2831853);float half_=${(chord*.5).toFixed(3)}/r;d=mod(d+half_,6.2831853);float s=smoothstep(0.,half_*1.6,d)*(1.-smoothstep(arc-half_*.4,arc+half_*2.6,d));A=max(A,s*cv);A=max(A,exp(-d*1.7)*.2*cv*step(half_,d));hot+=s;}
-      float R=(r-${r0.toFixed(2)})/${(r1-r0).toFixed(3)};A*=smoothstep(0.,.02,R)*(1.-smoothstep(.985,1.,R));A=max(A,.028+.02*smoothstep(.9,.97,R)*(1.-smoothstep(.985,1.,R)));
+      for(int i=0;i<${n};i++){float d=mod(uO[i]-a,6.2831853);float half_=${(chord*.5).toFixed(3)}/r;d=mod(d+half_,6.2831853);float s=smoothstep(0.,half_*1.6,d)*(1.-smoothstep(arc-half_*.4,arc+half_*2.6,d));s*=1.-.72*smoothstep(0.,arc,d);A=max(A,s*cv);A=max(A,exp(-d*1.1)*.32*cv*step(half_,d));hot+=s;}A=A/(1.+A*.7);
+      float R=(r-${r0.toFixed(2)})/${(r1-r0).toFixed(3)};A*=smoothstep(0.,.02,R)*(1.-smoothstep(.985,1.,R));A=max(A,.045+.03*smoothstep(.9,.97,R)*(1.-smoothstep(.985,1.,R)));
       vec3 V=normalize(cameraPosition-w);float gr=pow(1.-abs(V.y),3.);vec3 L=texture2D(uLF,w.xz/1000.+.5).rgb;L=L*L;float below=step(cameraPosition.y,w.y);
-      A*=1.9;vec3 c=vec3(.0055,.006,.0062)+L*mix(.015,.03,below)*exp(-max(w.y-6.,0.)/28.)+vec3(.05,.045,.07)*gr*.55;float tp=smoothstep(.955,.965,R)*(1.-smoothstep(.985,.995,R));c+=vec3(${tip.join(',')})*tp*.10*min(hot,1.);A=mix(A,min(1.,A*1.5+.05*min(hot,1.)),tp);gl_FragColor=vec4(c,A*uK*${gain.toFixed(2)});}`});
+      A*=2.7;vec3 c=vec3(.050,.056,.046)+L*mix(.10,.12,below)*exp(-max(w.y-6.,0.)/28.)+vec3(.034,.046,.042)*gr*1.3;float tp=smoothstep(.955,.965,R)*(1.-smoothstep(.985,.995,R));c+=vec3(${tip.join(',')})*tp*.34*min(hot+.25,1.);A=mix(A,min(1.,A*1.5+.05*min(hot,1.)),tp);gl_FragColor=vec4(c,A*uK*${gain.toFixed(2)});}`});
   const o=new T.Mesh(g,m);o.renderOrder=3;return o;}

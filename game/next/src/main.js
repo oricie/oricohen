@@ -28,7 +28,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
   const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
   await bar('PEOPLE',75);const had=scene.children.length,PP=await buildCrowd(scene),folk=scene.children.slice(had);
-  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,GP.pts,...(LC?[LC]:[]),...folk]);post.motion.body(H.g,true);
+  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,GP.pts,...(LC?[LC]:[]),...folk]);post.motion.body(H.g,true,[H.rot,H.tr]);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;out=Math.min(DPR(),Math.sqrt(c.out/a));const d=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.round(w*out),HH=Math.round(h*out),key=W+'x'+HH;

@@ -376,7 +376,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,buildings,SX,SZ,worl
   // ---------- every frame ----------
   const deckFloor=()=>{for(const d of decks)if(Math.abs(S.p.x-d.x)<d.s/2+.5&&Math.abs(S.p.z-d.z)<d.s/2+.5&&S.p.y>d.y-2&&S.p.y<d.y+1.95){S.p.y=d.y+1.95;if(S.vy<0)S.vy=0;}if(Math.abs(S.p.x-crew.SPARKS.x)<9&&Math.abs(S.p.z-crew.SPARKS.z)<9&&S.p.y>roofB.h-1&&S.p.y<roofB.h+1.95){S.p.y=roofB.h+1.95;if(S.vy<0)S.vy=0;}};
   // each control is taught once, at the moment it is needed, and goes away when it has been used
-  const L1={};const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?.8:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
+  const L1={};const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?5:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
     const hv=G.hoistOn&&S.p.y-SC.c.y,up=G.mark&&G.hoistOn&&hv<5;
     const w=I.wep||1,nm=k=>touchy?'MAP':k;if(G.gain){if(w===G.gain||G.t>G.gainT)G.gain=0;else{hud.prompt(touchy?'\u25B8':String(G.gain),G.gainS);return;}}
     if(!(step('gun',s&&s.k!=='lamp',I.fire,'SPACE','FIRE THE GUN','GUN')||step('msl',G.msl<140&&G.fl>=1,I.fl||G.fl<3,'G','DROP FLARES|Missile on you. Turn hard','FLR')||step('hf',s&&s.k==='heli'&&G.lock>=1&&G.hf>0,I.hf,w===3?'SPACE':'3','FIRE HELLFIRE|Locked on','HF')

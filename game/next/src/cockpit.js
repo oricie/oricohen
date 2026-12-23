@@ -83,7 +83,8 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   const glass=new T.Mesh(gg,gm);glass.renderOrder=60;glass.frustumCulled=false;g.add(glass);
   // ---------- the open view and the helmet: rig.js ----------
   const kit=await createKit(ctx,st,L3,model,NEAR,{tM:{value:chart.tex},tS:{value:srt.texture},tX:{value:pan.tx[3]},t:time,uG,uN}),kg=new T.Group();kg.add(kit.mesh);kg.visible=kit.lens.visible=vis.mesh.visible=false;scene.add(kg,kit.lens,vis.mesh);
-  for(const m of [room,scr,glass,vis.mesh,kit.mesh,kit.lens]){m.layers.set(LAYER);m.frustumCulled=false;}
+  for(const m of [room,scr,glass,vis.mesh,kit.mesh,kit.lens]){m.layers.set(8);m.frustumCulled=false;}
+  for(const m of [room,kit.mesh]){const a=m.material,s=a.vertexShader,k=new T.ShaderMaterial({defines:{...a.defines},uniforms:a.uniforms,vertexShader:s.replace('gl_Position=projectionMatrix*modelViewMatrix*',(m===room?'q.xyz':'p')+'-=normalize(n)*.005;gl_Position=projectionMatrix*modelViewMatrix*'),fragmentShader:'void main(){gl_FragColor=vec4(0.,0.,0.,1.);}'}),o=new T.Mesh(m.geometry,k);o.name='kit mask';o.layers.set(LAYER);o.frustumCulled=false;o.renderOrder=m.renderOrder;m.parent.add(o);}
   // our own shadow stays on the street while the hull is out of the picture: the mesh answers only when the shadow map asks
   {const b=H.body,L=b.layers,t0=L.test.bind(L);L.test=l=>inside?!!(window.G3&&window.G3.moon.shadow.map&&ren.getRenderTarget()===window.G3.moon.shadow.map):t0(l);}
   // ---------- light: what the street throws in from either side, read from the same map that lights the walls ----------
@@ -200,7 +201,7 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     if(st.sel&&st.sel===sel0&&st.sel.hp<hp0_-.5){hitK=1;sg_.hit=1;}if(sel0&&sel0.hp<=0&&hp0_>0){killK=1;hitK=0;sg_.kill=1.3;tvT=1.5;}sel0=st.sel&&st.sel.hp>0?st.sel:null;hp0_=sel0?sel0.hp:0;sg_.hit=Math.max(0,(sg_.hit||0)-dt*5);sg_.kill=Math.max(0,(sg_.kill||0)-dt);
     if(st.empty(dt,window.__bot||I.bot)){snd('dry');pan.all();}chart.home=st.rearm;
     if(sg_.kind==='foe'||sg_.kind==='hoist')tvT=Math.max(tvT,.5);tvT-=dt;const tvOn=tvT>0;sight(dt,open_&&!tvOn);uS.value=pan.sightSlot;uM.value=pan.page.indexOf(0);pan.tick(dt,open_?4|(tvOn?0:1):8);
-    const low=window.G3.Q&&(window.G3.Q.tier==='low'||window.G3.Q.L>4);if((chT-=dt)<=0){chart.draw(chT+(low?.12:.055),pan.fade,seat===2);chT=low?.12:.055;}
+    const low=window.G3.Q&&(window.G3.Q.tier==='low'||window.G3.Q.L>4);if((chT-=dt)<=0){const q=low?.12:.055;chart.draw(Math.min(.3,q-chT),pan.fade,seat===2);chT=q;}
     // the kit rides with the head's own frame, a little behind it
     const tv2=Math.tan(cam.fov*Math.PI/360),lu=kit.lu;don=Math.min(1,don+dt/.55);warnA+=((st.msl?1:st.aimed&&st.aimed.st==='fire'?.45:0)-warnA)*e(8);
     if(kg.visible){kg.position.copy(cam.position);kg.quaternion.copy(cam.quaternion);kg.updateMatrixWorld();let ax_=0,ay_=0;if(G.aim){pr.copy(G.aim).applyMatrix4(cam.matrixWorldInverse);if(pr.z<-1){ax_=Math.atan2(pr.x,-pr.z);ay_=Math.atan2(pr.y,-pr.z);}}
