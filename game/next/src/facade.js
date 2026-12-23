@@ -19,7 +19,8 @@ export async function tokyoTextures(ren,shops){const [C,N,I,Q,G]=await Promise.a
   return{tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,S,16,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uT:U.time,uQ:{value:1}};}
 const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
 // growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
-export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*4096);this.b=new Uint8Array(20*4096);this.s=new Uint16Array(2*4096);}
+export const QUADG=()=>QUAD;
+export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*96);this.b=new Uint8Array(20*96);this.s=new Uint16Array(2*96);}
   // d: {m module, v variants, alt, ap, code, wk, t:[r,g,b], lit, t2:[r,g,b], room, fh, bw, gf, par, zone, seed}
   add(x0,z0,x1,z1,y0,y1,d,es){if((this.n+1)*6>this.f.length)for(const k of ['f','b','s']){const q=new this[k].constructor(this[k].length*2);q.set(this[k]);this[k]=q;}const n=this.n++;this.f.set([x0,z0,x1,z1,y0,y1],n*6);
     this.b.set([d.m,d.alt??d.m,d.code|d.v<<4,d.wk,d.t[0],d.t[1],d.t[2],d.lit*255,d.t2[0],d.t2[1],d.t2[2],d.room|d.zone<<4,d.fh*50,d.bw*40,d.gf*40,d.par*50,(d.ap??0)*255,d.age*255,d.cloth*255,0],n*20);this.s.set([d.seed,es],n*2);}

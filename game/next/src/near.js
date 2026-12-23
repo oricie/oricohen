@@ -1,6 +1,6 @@
 // What only shows from close by, built cell by cell ahead of the camera within a time budget per frame: goods and stands at the shops,
 // poles and cables, railings, ladders, legs of tanks, washing, stairs on the back walls, street furniture.
-import * as T from 'three';import {SHOPS} from './signs.js';import {loadProps,Pool} from './props.js';import {Solids,K,cut} from './kit.js';import {wireMesh} from './air.js';import {inPoly,rng} from './tokyo.js';
+import * as T from 'three';import {SHOPS} from './signs.js';import {loadProps,Pool} from './props.js';import {Solids,K} from './kit.js';import {packSolids} from './store.js';import {wireMesh} from './air.js';import {inPoly,rng} from './tokyo.js';
 const CH=165,PI=Math.PI,BIKES=['#8a1c22','#2a4a7a','#d8d8d0','#3a5a40','#c8a020'],CARS=['#e8e8e4','#b8bcc0','#1c1e22','#5b1418','#28324a','#d8d4c8'];
 export class Near{
   static async create(scene,geo,o){const tex=await loadProps(),n=new Near();Object.assign(n,o,{scene,geo,live:new Map(),jobs:[],reach:310,last:new T.Vector3(1e9,0,0),used:0});
@@ -12,7 +12,7 @@ export class Near{
     for(const [x,z,s,w,k] of c.t){const e=s*rr(.95,1.15)*w/3.1;P(k?r()<.5?'ginkgo':'ginkgo2':'green',x,0,z,r()*6,[e,s,e]);if(++cnt%30===0)yield;}
     for(const [q,a,b] of c.r){this.pc=cars;this.street(q,a,b,S,P,W,r,rr,pick);if(++cnt%3===0)yield;}
     for(const [x,z,dx,dz,w,qi,s] of c.z)for(const sd of [-1,1]){const X=x-dz*(w+.7)*sd,Z=z+dx*(w+.7)*sd;if(plan.kerb(X,Z)<.2||geo.inside(X,Z)>=0)continue;P(Math.abs(dz)>Math.abs(dx)?'sigz':'sigx',X,0,Z,Math.atan2(dx*sd,dz*sd));}
-    yield;const o={H,m:[],cars};const {sm,sd}=this;for(const m of S.meshes(sm,sd)){m.frustumCulled=false;o.m.push(m);}if(W.length){const w=wireMesh(W);w.frustumCulled=false;o.m.push(w);}const [i,j]=key.split('_').map(Number);o.box=new T.Box3(new T.Vector3(i*CH-15,-1,j*CH-15),new T.Vector3((i+1)*CH+15,90,(j+1)*CH+15));for(const m of o.m){m.visible=false;this.scene.add(m);}return o;}
+    yield;const o={H,m:[],cars};const q=S.k.box;if(q.n){const p=packSolids(q),b=p.box.clone();o.b=this.store.put(b,p.size,p.words)||null;}if(W.length){const w=wireMesh(W);w.frustumCulled=false;o.m.push(w);}const [i,j]=key.split('_').map(Number);o.box=new T.Box3(new T.Vector3(i*CH-15,-1,j*CH-15),new T.Vector3((i+1)*CH+15,90,(j+1)*CH+15));for(const m of o.m){m.visible=false;this.scene.add(m);}return o;}
   building(D,S,P,r,rr,pick){const {geo}=this,drum=(x,y,z,sx,sy,sz,q,c)=>P('drum',x,y,z,q,[sx,sy,sz],(c[0]<<16)|(c[1]<<8)|c[2]),ry=Math.atan2(-D.uz,D.ux),W=(x,z,a,b)=>[x+a*D.ux-b*D.uz,z+a*D.uz+b*D.ux],G=[112,116,114];
     if(D.items)for(const [n,x,y,z,w,d,t] of D.items){
       if(n==='house'){const [a,b]=W(x,z,-w*.15,d/2+.02);P('roofdoor',a,y,b,ry);const [e,f]=W(x,z,w/2+.03,0);for(let i=0;i<Math.floor(t/.35);i++)S.box(e,y+.2+i*.35,f,.05,.03,.4,ry,G);for(const s of [-.2,.2]){const [p,q]=W(x,z,w/2+.05,s);S.box(p,y,q,.04,t+.8,.04,ry,G);}}
@@ -62,6 +62,6 @@ export class Near{
           for(const [k,o] of this.live){const [i,j]=k.split('_').map(Number);if(Math.hypot((i+.5)*CH-eye.x,(j+.5)*CH-eye.z,alt)>R+160)this.kill(k,o);}}
       const t0=performance.now(),lim=window.__shot||!this.warm?1e9:2.2;while(performance.now()-t0<lim){if(!this.job){let k;while((k=this.want.shift())&&this.live.has(k));if(!k){this.warm=true;break;}this.job={k,g:this.build(k,this.grid.get(k))};}const s=this.job.g.next();if(s.done){s.value.a=this.warm?0:1;this.live.set(this.job.k,s.value);this.job=null;}}}
     this.tk=(this.tk||0)+1;if(this.tk%8===0||window.__shot)this.pool.update(eye,this.reach>300?.62:.42);}
-  kill(k,o){for(const h of o.H)this.pool.drop(h);for(const m of o.m){this.scene.remove(m);for(const g of m.userData.lod||[m.geometry])g.dispose();if(m.name==='wires')m.material.dispose();}this.live.delete(k);}
-  cull(f,opt){const c=this.last;for(const o of this.live.values()){const v=(!opt)&&f.intersectsBox(o.box),d=v?o.box.distanceToPoint(c):0;for(const m of o.m){m.visible=v&&(m.name!=='wires'||d<170);if(v&&m.userData.size)m.visible=d<230&&cut(m,Math.max(1,d*1.6))>0;}}}
+  kill(k,o){if(o.b)this.store.drop(o.b);for(const h of o.H)this.pool.drop(h);for(const m of o.m){this.scene.remove(m);m.geometry.dispose();if(m.name==='wires')m.material.dispose();}this.live.delete(k);}
+  cull(f,opt,hid){const c=this.last;for(const o of this.live.values()){const v=!opt&&o.m.length>0&&f.intersectsBox(o.box)&&o.box.distanceToPoint(c)<170&&!hid(o.box);for(const m of o.m)m.visible=v;}}
 }
