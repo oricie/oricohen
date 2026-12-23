@@ -1,80 +1,60 @@
-# the typed sheet, prints and stamps as textures
-import numpy as np
-from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps,ImageEnhance
-rng=np.random.default_rng(9);K=340
+# the typed sheet, the folder, prints and stamps as textures.   python page.py <folder of the prints>   (in the folder that holds f/ and tex/; PYTHONPATH: tools/kit)
+# What a paper of the Army of 1989 carries, and from where we know it: tools/kit/REFERENCE.md
+import sys,math,glob,re,numpy as np,truth as T
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageOps
+T.TX='tex';PR=sys.argv[1];rng=np.random.default_rng(9);K=250
 F=lambda d,n,s:ImageFont.truetype(f'f/fontsource-{d}/package/files/{n}.woff',int(s*K))
-import glob,re
 D={re.sub(r'.*fontsource-(.*?)-5.*',r'\1',p):re.sub(r'.*fontsource-','',p) for p in glob.glob('f/fontsource-*.tgz')};D={k:v[:-4] for k,v in D.items()}
-tw=lambda s,b=0:F(D['courier-prime'],f'courier-prime-latin-{700 if b else 400}-normal',s)
+CP=lambda b=0:f"f/fontsource-{D['courier-prime']}/package/files/courier-prime-latin-{700 if b else 400}-normal.woff"
 hand=lambda s:F(D['homemade-apple'],'homemade-apple-latin-400-normal',s)
 fr=lambda s:F(D['libre-franklin'],'libre-franklin-latin-800-normal',s)
 jp=lambda s:F(D['noto-serif-jp'],'noto-serif-jp-japanese-900-normal',s)
-W,H=int(7.7*K),int(9.15*K)
-paper=ImageOps.fit(Image.open(glob.glob('tex/Paper001/*Color*')[0]).convert('RGB'),(W,H));p=np.asarray(paper,float)/255;p=p/p.mean((0,1))
-yy,xx=np.mgrid[0:H,0:W];base=np.array([.905,.872,.775])*(1+(p-1)*.8)
-ed=np.minimum(np.minimum(xx,W-xx),np.minimum(yy,H-yy))/K;base*=(1-.13*np.exp(-ed/.16)-.05*np.exp(-ed/.9))[...,None]*np.array([1,.99,.96])**(np.exp(-ed/.5)[...,None])
-def noise(r,s):
-    n=rng.normal(0,1,(H//r+2,W//r+2));return np.asarray(Image.fromarray(n.astype('float32')).resize((W,H),Image.BICUBIC))*s
-def ink(m,col,wear=.35,blur=1.2,al=1.):
+sv=lambda a,n:Image.fromarray((np.clip(a,0,1)*255).astype('uint8')).save(n)
+W,H=int(7.7*K),int(9.15*K);keep=[(.1,.15,7.3,3.6),(.4,5.3,7.3,6.0),(.4,6.1,5,8.7)]
+base=T.paper(rng,W,H,K,(.925,.905,.840),'Paper001',700,fib=.85,fox=0,grease=16,edge=.42,keep=keep)      # typed today: handled, folded, spilled on, but not old
+for f in((0,3.05*1.27,7.7,3.05*1.27+.03,.55),(7.7,8.35,6.95,9.15,1.),(0,.42,.38,0,.9)):base=T.fold(rng,base,K,*f)      # carried in a pocket, corners bent
+base=T.ring(rng,base,K,6.42,8.12,1.05,.75,.35)
+yy,xx=T.grid(W,H);xx/=K;yy/=K
+for x,y,l,a in((.42,.30,.42,.5),):                          # a staple was pulled here: two holes, its rust, its dent
+    for q in(-1,1):e=np.hypot(xx-x-q*l/2*math.cos(a),yy-y-q*l/2*math.sin(a));base=T.tint(base,np.exp(-(e/.03)**2)*.45,(.6,.55,.48));base=T.cover(base,np.clip((.016-e)*K,0,1),(.10,.07,.05))
+    t=(xx-x)*math.cos(a)+(yy-y)*math.sin(a);d=-(xx-x)*math.sin(a)+(yy-y)*math.cos(a);base=T.tint(base,np.exp(-(d/.014)**2)*(np.abs(t)<l/2)*.30,(.62,.60,.55))
+out=np.zeros((H,W));R=lambda sz,p,b=0:T.Type(rng,CP(b),sz,p,K,bool(b));B22,N20,N21,N22=R(.225,.135,1),R(.20,.119),R(.212,.125),R(.215,.117);B20=R(.215,.118,1);BIG=R(.55,.326,1)
+mid=lambda m,y,t:m.line(out,3.85-m.width(t)/2,y,t)
+mid(B22,.80,'DEPARTMENT OF THE ARMY');mid(N20,1.04,'UNITED STATES ARMY JAPAN, CAMP ZAMA')
+N21.line(out,.55,1.36,'APAJ-GC');t='24 Nov 1989';N21.line(out,7.15-N21.width(t),1.36,t);N21.line(out,.55,1.61,'SUBJECT: (S) Personnel Recovery, RAVEN 2-1')
+BIG.line(out,.52,2.17,'ONE NIGHT IN TOKYO',1.05)
+y=2.64
+for i,l in enumerate(['Five of our own went down over Tokyo today.','Black Dragon gunmen are hunting them.','Recovery is on hold until morning.','You are not waiting.']):m=B20 if i==3 else N22;m.line(out,.55,y,f'{i+1}. '+l);y+=.283
+C=[('HAYES','WO1 "DUSTY"','CO-PILOT'),('MARTINEZ','SGT "SPARKS"','GUNNER'),("O'BRIEN",'MSG "BULL"','CREW CHIEF'),('WASHINGTON','CPL "ROSIE"','MEDIC'),('KOWALSKI','SSG "DOC"','ENGINEER')]
+n1,n2=R(.215,.125,1),R(.205,.1075)
+for i,c in enumerate(C):
+    for k,t in enumerate(c):(n1 if k==0 else n2).line(out,.52+i*1.36,5.66+k*.215,t)
+out=T.smear(rng,out,K,4);gh=np.roll(out,(1,2),(0,1));base=T.cover(base,np.clip(out*.93,0,1),(.115,.108,.125))
+m=Image.new('L',(W,H));d=ImageDraw.Draw(m);d.line([(.55*K,3.68*K),(7.15*K,3.70*K)],fill=170,width=3);base=T.press(rng,base,m,(.2,.2,.2),K,.5)
+def stampin(im,x,y,rot,col,al=.92,cell=1.):                 # rubber stamp, centre x,y
     global base
-    a=np.asarray(m.filter(ImageFilter.GaussianBlur(blur)),float)/255;a=np.clip(a*(1.02+noise(3,wear*.55)+noise(40,wear*.35)),0,1)*al
-    base=base*(1-a[...,None])+base*np.array(col)*a[...,None]
-new=lambda:Image.new('L',(W,H),0)
-def typed(d,x,y,t,f,sp=0):
-    for w in t:
-        d.text((x*K+rng.normal(0,1.2),y*K+rng.normal(0,1.8)),w,font=f,fill=int(np.clip(rng.normal(238,17),170,255)));x+=f.getlength(w)/K+sp
-    return x
-def width(t,f,sp=0):return sum(f.getlength(c) for c in t)/K+sp*len(t)
-m=new();d=ImageDraw.Draw(m)
-f=tw(.2,1);t='DEPARTMENT OF THE ARMY';typed(d,3.85-width(t,f)/2,.62,t,f);f=tw(.155);t='UNITED STATES ARMY JAPAN, CAMP ZAMA';typed(d,3.85-width(t,f)/2,.88,t,f)
-f=tw(.178);typed(d,.55,1.26,'SUBJECT: Personnel Recovery, RAVEN 2-1',f);t='24 Nov 1989';typed(d,7.15-width(t,f),1.26,t,f)
-typed(d,.52,1.66,'ONE NIGHT IN TOKYO',tw(.53,1),-.005)
-y=2.46
-for l in ['Five of our own went down over Tokyo today.','Black Dragon gunmen are hunting them.','Recovery is on hold until morning.','You are not waiting.']:typed(d,.55,y,l,tw(.2,l.startswith('You')));y+=.275
-C=[("HAYES, J.",'WO1 "DUSTY"','CO-PILOT'),("MARTINEZ, R.",'SGT "SPARKS"','GUNNER'),("O'BRIEN, T.",'MSGT "BULL"','CREW CHIEF'),("WASHINGTON, D.",'CPL "ROSIE"','MEDIC'),("KOWALSKI, K.",'SSGT "DOC"','ENGINEER')]
-for i,(a,b,c) in enumerate(C):
-    x=.52+i*1.36
-    for k,(t,s,bo) in enumerate(((a,.147,1),(b,.143,0),(c,.143,0))):typed(d,x,5.53+k*.18,t,tw(s,bo),-.004)
-ink(m,(.13,.12,.14),.5)
-m=new();d=ImageDraw.Draw(m);d.line([(.55*K,3.62*K),(7.15*K,3.62*K)],fill=150,width=5);ink(m,(.2,.2,.2),.6)
-# stamps in red
-for (t,x,y,s,r) in (('SECRET',3.85,.33,.29,0),):
-    m=new();d=ImageDraw.Draw(m);d.text((x*K,y*K),' '.join(t),font=fr(s),fill=255,anchor='mm');ink(m,(.80,.10,.10),.9,1.6,.92)
-q=Image.new('L',(int(1.1*K),)*2,0);d=ImageDraw.Draw(q);s=q.width;d.rounded_rectangle([12,12,s-12,s-12],30,outline=255,width=16)
+    im=im.rotate(rot,expand=True,resample=Image.BICUBIC);m=Image.new('L',(W,H));m.paste(im,(int(x*K-im.width/2),int(y*K-im.height/2)));a=np.asarray(m.filter(ImageFilter.GaussianBlur(.004*K)),float)/255;base=T.cover(base,T.stamp(rng,a,K,cell)*al,col)
+def word(t,s,sp=1):q=Image.new('L',(int(len(t)*s*K*1.5),int(s*K*2)));ImageDraw.Draw(q).text((q.width/2,q.height/2),(' '*sp).join(t),font=fr(s),fill=255,anchor='mm');return q
+stampin(word('SECRET',.30),3.85,.36,.7,(.74,.085,.075));stampin(word('SECRET',.26),2.05,8.92,-1.3,(.74,.085,.075),.86)
+q=Image.new('L',(int(1.1*K),)*2,0);d=ImageDraw.Draw(q);s=q.width;d.rounded_rectangle([9,9,s-9,s-9],20,outline=255,width=11)
 for i,c in enumerate('一夜東京'):d.text((s*(.72 if i>1 else .29),s*(.3 if i%2==0 else .71)),c,font=jp(.40),fill=255,anchor='mm')
-q=q.rotate(-5,expand=True,resample=Image.BICUBIC);m=new();m.paste(q,(int(6.05*K),int(2.36*K)));ink(m,(.80,.09,.10),1.,1.8,.9)
-# ball pen, and a coffee ring
-q=Image.new('L',(int(5.2*K),int(1.1*K)),0);ImageDraw.Draw(q).text((40,.18*K),'Leave no one behind.',font=hand(.36),fill=255);q=q.rotate(2.2,expand=True,resample=Image.BICUBIC);m=new();m.paste(q,(int(.55*K),int(6.12*K)));ink(m,(.10,.16,.52),.3,1.4,.95)
-r=np.hypot(xx/K-6.5,yy/K-8.2);an=np.arctan2(yy/K-8.2,xx/K-6.5);ring=np.exp(-((r-1.02)/.035)**2)*(.6+.4*np.sin(an*1.5+1))+.18*np.clip(1-r/1.02,0,1)**.1*(r<1.02);base*=1-ring[...,None]*np.array([.18,.28,.42])*.8
-Image.fromarray((np.clip(base,0,1)*255).astype('uint8')).save('t_page.png')
-for n in 'dusty sparks bull rosie doc'.split():
-    a=Image.open(f'p/{n}_bw.png').convert('RGB');w,h=a.size;a=a.crop((int(w*.14),int(h*.04),int(w*.86),int(h*.94))).resize((560,700),Image.LANCZOS);b=Image.new('RGB',(620,760),(228,222,206));b.paste(a,(30,30));b.save(f't_{n}.png')
-q=Image.new('RGB',(900,116),(222,214,192));d=ImageDraw.Draw(q);d.text((450,62),'201 FILE  RAVEN 2-1',font=ImageFont.truetype(tw(.2,1).path,64),fill=(32,30,34),anchor='mm');q.save('t_lab.png')
-# the citation: cream stock, engraved border
-W,H=int(8.4*K),int(8.6*K);yy,xx=np.mgrid[0:H,0:W];pp=np.asarray(ImageOps.fit(Image.open(glob.glob('tex/Paper003/*Color*')[0]).convert('RGB'),(W,H)),float)/255;pp=pp/pp.mean((0,1));base=np.array([.93,.895,.80])*(1+(pp-1)*.45);noise0=noise
-m=new();d=ImageDraw.Draw(m);G=(.60,.43,.15)
-for a,w in((.36,12),(.44,4),(.80,4),(.86,9)):d.rectangle([a*K,a*K,W-a*K,H-a*K],outline=255,width=w)
-import math
-def braid(x0,y0,x1,y1):
-    n=round(math.hypot(x1-x0,y1-y0)/.03)
-    for ph in range(4):
-        P=[]
-        for i in range(n+1):
-            t=i/n;o=.135*math.sin(t*math.hypot(x1-x0,y1-y0)/.36*math.pi+ph*math.pi/2);v=x0==x1;P.append(((x0+(x1-x0)*t+(o if v else 0))*K,(y0+(y1-y0)*t+(0 if v else o))*K))
-        d.line(P,fill=235,width=5)
-a=.62;braid(a+.2,a,8.4-a-.2,a);braid(a+.2,8.6-a,8.4-a-.2,8.6-a);braid(a,a+.2,a,8.6-a-.2);braid(8.4-a,a+.2,8.4-a,8.6-a-.2)
-for x in(a,8.4-a):
-    for y in(a,8.6-a):
-        for r in(.2,.13,.05):d.ellipse([(x-r)*K,(y-r)*K,(x+r)*K,(y+r)*K],outline=255,width=6)
-ink(m,G,.12,1.)
-m=new();d=ImageDraw.Draw(m);rf=ImageFont.truetype('f/'+[k for k in D.values() if 'noto-serif' in k][0].join(['fontsource-','/package/files/noto-serif-jp-latin-700-normal.woff']),int(.27*K))
-d.text((4.2*K,1.28*K),'UNITED STATES OF AMERICA',font=rf,fill=255,anchor='mm');d.text((4.2*K,1.62*K),'DEPARTMENT OF THE ARMY',font=ImageFont.truetype(rf.path,int(.17*K)),fill=255,anchor='mm')
-d.text((4.2*K,4.58*K),'THE DISTINGUISHED FLYING CROSS',font=ImageFont.truetype(rf.path,int(.31*K)),fill=255,anchor='mm');ink(m,(.13,.12,.15),.08,.8)
-Image.fromarray((np.clip(base,0,1)*255).astype('uint8')).save('t_cert.png')
+stampin(q,6.62,3.02,-5,(.76,.075,.06),.92)
+# ball pen: pressed in, skipping, a blot where the pen rested
+q=Image.new('L',(int(5.2*K),int(1.1*K)),0);ImageDraw.Draw(q).text((30,.18*K),'Leave no one behind.',font=hand(.36),fill=255);q=q.rotate(2.2,expand=True,resample=Image.BICUBIC);m=Image.new('L',(W,H));m.paste(q,(int(.55*K),int(6.22*K)));a=np.asarray(m.filter(ImageFilter.GaussianBlur(.7)),float)/255;a*=np.clip(1.05+.25*T.cloud(rng,W,H,8,3)-.6*np.clip(T.cloud(rng,W,H,5,2)-1.1,0,1),0,1);base=T.cover(base,a*.93,(.07,.12,.44))
+sv(base,'t_page.png')
+# the folder: manila card, soiled where it is held, scored and creased along the fold
+W,H=int(9.06*K*.8),int(10.2*K*.8);s=K*.8;b=T.paper(rng,W,H,s,(.835,.685,.475),'Paper003',620,fib=1.3,fox=14,grease=0,edge=.2);b*=(1+.10*T.cloud(rng,W,H,1.2*s,4))[...,None]
+for y in(3.1,6.9,9.6):yy,xx=T.grid(W,H);b=T.tint(b,np.exp(-((xx/s-8.62)/.22)**2-((yy/s-y)/.8)**2)*.55*np.clip(.6+.6*T.cloud(rng,W,H,.3*s,4),0,1),(.52,.40,.27))
+b=T.tint(b,np.exp(-((xx/s-2.1)/1.6)**2-((yy/s-.22)/.16)**2)*.4*np.clip(.6+.7*T.cloud(rng,W,H,.2*s,4),0,1),(.5,.4,.28));b=T.fold(rng,b,s,.44,.3,.46,10,.8);b=T.fold(rng,b,s,8.0,.55,8.8,1.35,1.)
+for _ in range(10):x,y,a,l=rng.uniform(.3,8.8),rng.uniform(.6,10),rng.uniform(0,3.1),rng.uniform(.2,.9);b=T.fold(rng,b,s,x,y,x+math.cos(a)*l,y+math.sin(a)*l,.0)
+sv(b,'t_fold.png')
+for n in 'dusty sparks bull rosie doc'.split():             # the prints: white border gone cream, one corner bent
+    a=Image.open(f'{PR}/{n}_bw.png').convert('RGB');w,h=a.size;c=h*.36;z=w*.70;a=a.crop((int(w*.5-z/2),int(h*.05),int(w*.5+z/2),int(h*.05+z*1.25))).resize((336,420),Image.LANCZOS);b=T.paper(rng,372,456,300,(.90,.875,.80),'Paper001',500,fib=.2,fox=2,grease=3,edge=.7);b[18:438,18:354]=np.asarray(a,float)/255
+    if n in('sparks','rosie'):b=T.fold(rng,b,300,.95,0,1.24,.30,1.)
+    sv(b,f't_{n}.png')
+b=T.paper(rng,760,100,300,(.885,.85,.74),'Paper001',500,fib=.6,fox=3,grease=3);o=np.zeros((100,760));Z=T.Type(rng,CP(1),.25,.121,300,True);Z.line(o,.12,.24,'201 FILE  RAVEN 2-1');b=T.cover(b,o*.93,(.11,.10,.12));sv(b,'t_lab.png')
 # MIA / HOME stamps with alpha, for the page itself
-o=Image.new('RGBA',(520,480))
-for i,(t,c) in enumerate((('MIA',(190,24,30)),('HOME',(24,104,52)))):
-    q=Image.new('L',(520,240),0);d=ImageDraw.Draw(q);d.rounded_rectangle([14,24,506,216],20,outline=255,width=18);d.text((260,122),t,font=ImageFont.truetype(fr(.4).path,150),fill=255,anchor='mm');a=np.asarray(q.filter(ImageFilter.GaussianBlur(1.6)),float)/255
-    n=np.asarray(Image.fromarray(rng.normal(0,1,(80,174)).astype('float32')).resize((520,240),Image.BICUBIC));n2=np.asarray(Image.fromarray(rng.normal(0,1,(9,18)).astype('float32')).resize((520,240),Image.BICUBIC));a=np.clip(a*(.95+n*.28+n2*.22),0,1)
-    im=np.zeros((240,520,4),'uint8');im[...,:3]=c;im[...,3]=a*240;o.paste(Image.fromarray(im),(0,i*240))
-o.resize((260,240),Image.LANCZOS).save('stamps.webp',quality=80)
+o=np.zeros((720,780,4))
+for i,(t,c) in enumerate((('MIA',(.70,.06,.055)),('HOME',(.05,.36,.17)))):
+    q=Image.new('L',(780,360));d=ImageDraw.Draw(q);d.rounded_rectangle([24,38,756,322],24,outline=255,width=25);d.text((390,182),t,font=ImageFont.truetype(fr(.4).path,222),fill=255,anchor='mm');a=np.asarray(q.filter(ImageFilter.GaussianBlur(2)),float)/255;o[i*360:i*360+360,:,:3]=c;o[i*360:i*360+360,:,3]=T.stamp(rng,a,330)*.93
+o[...,3]*=o[...,3]>.03;Image.fromarray((np.clip(o,0,1)*255).astype('uint8')).resize((364,336),Image.LANCZOS).save('stamps.webp',quality=70,alpha_quality=60,method=6)
