@@ -10,7 +10,7 @@ const VEL=`uniform highp sampler2D tD;uniform sampler2D tV;uniform mat4 uRe;unif
 const VELU=()=>({tD:null,tV:null,uRe:new T.Matrix4(),jt:new T.Vector2(),nf:new T.Vector2(),hold:0});
 const HAL=(()=>{const h=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b);}return r;};return Array.from({length:16},(_,i)=>[h(i+1,2)-.5,h(i+1,3)-.5]);})();
 export class Post{
-  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:1,hold:0,haze:1,wpx:new T.Vector2(),apx:new T.Vector2()});this.motion=new Motion(ren,scene);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
+  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:1,hold:0,haze:1,wpx:new T.Vector2(),apx:new T.Vector2()});this.motion=new Motion(ren,scene);this.hud=[];this.fc=new T.PerspectiveCamera();this.fc.matrixAutoUpdate=this.fc.matrixWorldAutoUpdate=false;this.fc.layers.set(8);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.q=new T.Mesh(g);this.q.frustumCulled=false;this.s=new T.Scene();this.s.matrixWorldAutoUpdate=false;this.s.add(this.q);this.c=new T.Camera();
     const v2=()=>new T.Vector2(),v4=()=>new T.Vector4();
     // ---- occlusion: spiral samples of the depth buffer around each point, normals rebuilt from depth. out: ao, linear depth in two bytes, contact shadow ----
@@ -146,12 +146,17 @@ export class Post{
     for(let i=0;i<n;i++){this.mips[i][0].setSize(Math.max(4,bw),Math.max(4,bh));if(i<n-1)this.mips[i][1].setSize(Math.max(4,bw),Math.max(4,bh));bw=Math.ceil(bw/2);bh=Math.ceil(bh/2);}
     const def=(m,k,v)=>{if(m.defines[k]!==v){if(v===undefined)delete m.defines[k];else m.defines[k]=v;m.needsUpdate=true;}};def(this.mF,'UP',w<W-2?1:undefined);def(this.mAO,'TAPS',this.aoTaps);def(this.mAO,'STEPS',this.contact||0);def(this.mV,'AIR',this.air||10);def(this.mB,'TAPS',this.blurTaps||8);def(this.mF,'THR',this.taa?'.2':this.samples?'.16':'.09');def(this.mF,'FXK',this.taa?'.35':this.samples?'.7':'.9');
   }
+  // symbols on the visor and the panels at its edge hang in front of everything (transparent, no depth test). They are drawn onto the finished picture, after the history and the blur, so they are always sharp
+  signs(){const n=this.scene.children.length;if(n===this.sn&&this.n%90)return;this.sn=n;this.hud.length=0;this.scene.traverse(o=>{const m=o.material;if(o.isMesh&&m&&m.transparent&&m.depthTest===false){o.layers.set(this.taa?8:0);this.hud.push(o);}});}
+  front(rt){const{ren,scene,cam}=this,c=this.fc,a=ren.autoClear,w=scene.matrixWorldAutoUpdate;c.matrixWorld.copy(cam.matrixWorld);c.matrixWorldInverse.copy(cam.matrixWorldInverse);c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrixInverse.copy(cam.projectionMatrixInverse);c.near=cam.near;c.far=cam.far;scene.matrixWorldAutoUpdate=false;ren.autoClear=false;ren.setRenderTarget(rt);ren.render(scene,c);ren.autoClear=a;scene.matrixWorldAutoUpdate=w;}
+  shown(){for(const o of this.hud){let p=o;while(p&&p.visible)p=p.parent;if(!p)return true;}return false;}
   pass(m,rt){this.q.material=m;this.ren.setRenderTarget(rt);this.ren.render(this.s,this.c);}
   render(dt,mark){const{ren,scene,cam,sc}=this,u=(m,o)=>{for(const k in o){const q=m.uniforms[k].value;if(q&&(q.isVector2||q.isMatrix4))q.copy(o[k]);else m.uniforms[k].value=o[k];}};const E=cam.projectionMatrix.elements,p8=E[8],p9=E[9],taa=this.taa;
     // ---- this frame's camera, last frame's camera, and a shake of less than a pixel
     const j=this._j||(this._j=new T.Vector2());j.set(0,0);const now=this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),W=cam.matrixWorld.elements,dir=this.dir;{const dx=W[12]-this.at.x,dy=W[13]-this.at.y,dz=W[14]-this.at.z,c=dir.x*-W[8]+dir.y*-W[9]+dir.z*-W[10];if(dx*dx+dy*dy+dz*dz>900||c<.86||this.fov!==undefined&&Math.abs(this.fov-cam.fov)>4)this.first=true;this.at.set(W[12],W[13],W[14]);dir.set(-W[8],-W[9],-W[10]);this.fov=cam.fov;this.go=Math.hypot(dx,dy,dz)*.05+Math.acos(Math.min(1,c));}
     if(this.first)this.vq.copy(now);this.re.copy(now).invert().premultiply(this.vq);if(taa){const q=HAL[this.n&15];j.set(q[0]/this.w,q[1]/this.h);E[8]+=j.x*2;E[9]+=j.y*2;}
     const sw=ENV.uSsr.value;if(taa&&this.ssr&&!this.first&&this.seen){sw.set(this.ssr,130,this.n&15,1);ENV.tPrev.value=this.seen.texture;ENV.uPrevM.value.copy(this.vq);}else sw.w=0;
+    this.signs();const face=taa&&this.shown();
     ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);sw.w=0;mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
     const V={tD:D,tV:this.motion.rt.texture,uRe:this.re,jt:j,nf,hold:this.hold};if(taa){this.motion.render(cam,D,now,this.vq,G.time.value,dt);mark&&mark('motion');}
     this.aoK+=((this.aoOn?1:0)-this.aoK)*Math.min(1,dt*3);const ao=this.aoK>.02;let pic=sc.texture;
@@ -159,9 +164,9 @@ export class Post{
     const air=this.air>0&&this.haze>0;let wt=null;if(air){const m=this.mV,a=this.n&1?this.w0:this.w1,b=this.n&1?this.w1:this.w0,th=Math.tan(cam.fov*Math.PI/360);u(m,{tD:D,tL:G.lf.value,tR:G.lfh.value,tH:b.texture,nf,lfs:G.lfs.value,cw:cam.matrixWorld,pv:this.vq,tm:G.time.value%1e4,fr:this.n&15,keep:this.first?0:1,amt:this.haze*.0013,fn:G.fln.value,fl:G.fl.value,fc:G.flc.value});m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,a);wt=a.texture;mark&&mark('air');}
     if(ao||air){u(this.mM,{tW:wt,wp:this.wpx.set(1/Math.ceil(this.w/4),1/Math.ceil(this.h/4)),air:air?1:0,tS:pic,tA:this.a1.texture,tD:D,nf,ap:this.apx.set(1/this.a0.width,1/this.a0.height),aoK:ao?this.aoK:0});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
     if(taa){const a=this.n&1?this.h0:this.h1,b=this.n&1?this.h1:this.h0;u(this.mT,{tC:pic,tH:b.texture,px:v.set(1/this.w,1/this.h),keep:this.first?0:1,...V});this.pass(this.mT,a);pic=a.texture;this.seen=a;mark&&mark('taa');
-      const k=this.still.matches?0:this.blur*.5*Math.min(2,.01667/Math.max(dt,.004));if(k>0&&(!this.first&&this.go*this.h*k>1.5||this.n<3)){ // the first frames run it behind the loading screen, so nothing compiles in flight
+      const k=this.still.matches?0:this.blur*.5*Math.min(2,.01667/Math.max(dt,.004));if((k>0||face)&&(!this.first&&this.go*this.h*k>1.5||face||this.n<3)){ // the first frames run it behind the loading screen, so nothing compiles in flight
       u(this.mB,{tC:pic,px:v,k,mxl:this.h*.035,fr:this.n&7,...V});const th=Math.tan(cam.fov*Math.PI/360),q=this.mB.uniforms.own.value;this.mB.uniforms.pr.value.set(th*cam.aspect,th,0,0);if(this.own){const e=this._e||(this._e=new T.Vector3());e.copy(this.own).applyMatrix4(cam.matrixWorldInverse);q.set(e.x,e.y,e.z,11);}else q.w=0;this.pass(this.mB,this.mb);pic=this.mb.texture;}mark&&mark('blur');}
-    E[8]=p8;E[9]=p9;this.vq.copy(now);
+    E[8]=p8;E[9]=p9;if(face)this.front(this.mb);this.vq.copy(now);
     const M=this.mips,n=this.levels;const bs=this.bloomDiv*.25;u(this.mD0,{t:pic,px:v.set(bs/this.w,bs/this.h)});this.pass(this.mD0,M[0][0]);
     for(let i=1;i<n;i++){u(this.mD,{t:M[i-1][0].texture,px:v.set(1/M[i-1][0].width,1/M[i-1][0].height)});this.pass(this.mD,M[i][0]);}
     for(let i=n-2;i>=0;i--){const s=i===n-2?M[n-1][0]:M[i+1][1];u(this.mUp,{t:s.texture,b:M[i][0].texture,px:v.set(1/s.width,1/s.height)});this.mUp.uniforms.k.value.set(.48,.80);this.pass(this.mUp,M[i][1]);}
