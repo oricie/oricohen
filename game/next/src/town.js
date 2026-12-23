@@ -33,9 +33,10 @@ export function createTown(C,geo){
     geo.near(mx,mz,R,B=>{const i=B.i;if(gone[i]||roofY[i]+1+r<Math.min(a.y,b.y))return;const P=B.p,n=P.length,s=out[i],H=roofY[i]+1.1+r;for(let j=0,q=n-2;j<n;q=j,j+=2){const ex=P[j]-P[q],ez=P[j+1]-P[q+1],l=Math.hypot(ex,ez);if(l<.05)continue;const nx=ez/l*s,nz=-ex/l*s,v=dx*nx+dz*nz;if(v>=-1e-6)continue;const d0=(a.x-P[q])*nx+(a.z-P[q+1])*nz;if(d0<0)continue;const t=Math.max(0,(d0-r)/-v);if(t>=best)continue;const u=((a.x+dx*t-P[q])*ex+(a.z+dz*t-P[q+1])*ez)/l;if(u<-r||u>l+r||a.y+dy*t>H)continue;if(stepped[i]&&geo.at(a.x+dx*t-nx*(r+1.5),a.z+dz*t-nz*(r+1.5))<a.y+dy*t-1)continue;best=t;}});
     for(let L=0;L<2;L++){const l=boxes(L?b.x:mx,L?b.z:mz);for(let i=0;i<l.length;i++){const q=l[i];let t0=0,t1=best;for(let k=0;k<3;k++){const o=k===0?a.x:k===1?a.y:a.z,d=k===0?dx:k===1?dy:dz,lo=k===0?q.x0-r:k===1?(q.y0>.5?q.y0-r*.6:-9):q.z0-r,hi=k===0?q.x1+r:k===1?q.h+r*.6:q.z1+r;if(Math.abs(d)<1e-6){if(o<lo||o>hi){t0=2;break;}}else{let u=(lo-o)/d,w=(hi-o)/d;if(u>w){const s=u;u=w;w=s;}if(u>t0)t0=u;if(w<t1)t1=w;}}if(t0<=t1&&t0>0&&t0<best)best=t0;}}return best;};
   // ---------- the aircraft against the city. on(x,y,z,nx,ny,nz,speed) is called for a knock
-  const push=(S,vel,h,on)=>{const p=S.p,x0=p.x,z0=p.z;let any=false;const d0=onDeck(p.x,p.z,.5)||C.api.padAt(p.x,p.z);
+  let glide=0,glT=0;   // pressed against a wall she slides along it, and keeps to the side she once chose
+  const push=(S,vel,h,on)=>{glT-=h;const p=S.p,x0=p.x,z0=p.z;let any=false;const d0=onDeck(p.x,p.z,.5)||C.api.padAt(p.x,p.z);
     const up=(t,k)=>{const v=S.vy;p.y+=k?Math.min(t,k*h):t;if(v<0){if(v<-7)on(p.x,p.y-BODY,p.z,0,1,0,-v);S.vy*=-.12;}};
-    const side=(nx,nz,pen,cx,cz)=>{any=true;p.x+=nx*pen;p.z+=nz*pen;const vn=vel.x*nx+vel.z*nz;if(vn<0){const sp=-vn;vel.x-=nx*vn*1.28;vel.z-=nz*vn*1.28;const f=1-Math.min(.3,sp*.012);vel.x*=f;vel.z*=f;if(sp>4)on(cx,p.y,cz,nx,0,nz,sp);}};
+    const side=(nx,nz,pen,cx,cz)=>{any=true;p.x+=nx*pen;p.z+=nz*pen;const vn=vel.x*nx+vel.z*nz;if(vn<0){const sp=-vn;if(sp>.02){if(glT<=0||!glide)glide=vel.z*nx-vel.x*nz<0?-1:1;glT=1.2;const q=glide*7*h;p.x-=nz*q;p.z+=nx*q;}vel.x-=nx*vn*1.28;vel.z-=nz*vn*1.28;const f=1-Math.min(.3,sp*.012);vel.x*=f;vel.z*=f;if(sp>4)on(cx,p.y,cz,nx,0,nz,sp);}};
     const each=B=>{const i=B.i;if(gone[i])return;const D=d0&&(d0.B?d0.B.i===i:d0.b===i)?d0:null,t=(D?D.y+1.95:roofY[i]+3.1)-p.y;if(t<=0)return;const e=edge(B,p.x,p.z),pen=HULL-e.d;if(pen<=0)return;if(t<Math.min(pen,1.6)+.4||e.d<0&&t<3.2){up(t,D?0:26);if(e.d>0&&S.vy<=.5){const q=Math.min(pen,5*h);p.x+=e.nx*q;p.z+=e.nz*q;}return;}if(stepped[i]&&geo.at(e.x-e.nx*1.8,e.z-e.nz*1.8)+3<p.y)return;side(e.nx,e.nz,Math.min(pen,3),e.x,e.z);};
     for(let it=0;it<3;it++){any=false;geo.near(p.x,p.z,HULL,each);
       const l=boxes(p.x,p.z);for(let i=0;i<l.length;i++){const s=l[i],R=s.y0>.5?HULL*.7:HULL;if(p.x<s.x0-R||p.x>s.x1+R||p.z<s.z0-R||p.z>s.z1+R)continue;const t=s.h+(s.y0>.5?2.2:3)-p.y;if(t<=0)continue;
@@ -45,7 +46,11 @@ export function createTown(C,geo){
     // a gap too narrow for the rotor carries you up and out of it
     if(any){p.x=(p.x+x0)/2;p.z=(p.z+z0)/2;p.y+=7*h;S.vy=Math.max(S.vy,4);}
     // what stands on the roofs (boards, tanks, upper storeys set back): lifted over the low ones, eased round the high ones. Never a hard stop
-    if(!d0){const t=geo.at(p.x,p.z)+1.6-p.y;if(t>0){if(t<9)up(t,22);else{let gx=0,gz=0;for(let k=0;k<8;k++){const a=k*.7854,c=Math.cos(a),s=Math.sin(a);for(let r=3;r<13;r+=3)if(geo.at(p.x+c*r,p.z+s*r)+1<p.y){gx+=c/r;gz+=s/r;break;}}const l=Math.hypot(gx,gz);if(l>.02)side(gx/l,gz/l,Math.min(1.2,40*h),p.x,p.z);else up(t,30);}}}};
+    if(!d0){
+      // seen a moment ahead, so that she is over it when she gets there. What is still too high stops her in the air: she never goes in, at any speed or frame rate
+      if(geo.at(p.x,p.z)>3)for(let k=1;k<4;k++){const q=k*.16,n=geo.at(p.x+vel.x*q,p.z+vel.z*q)+1.6-p.y;if(n>0&&n<9)up(n,Math.min(26,n/q*.9));}
+      let t=geo.at(p.x,p.z)+1.6-p.y;if(t>.7){const bx=p.x-vel.x*h,bz=p.z-vel.z*h;if(geo.at(bx,bz)+1<p.y){p.x=bx;p.z=bz;vel.x*=.86;vel.z*=.86;up(t,26);t=geo.at(bx,bz)+1.6-p.y;}}
+      if(t>0){if(t<9)up(t,t<.8?0:26);else{let gx=0,gz=0;for(let k=0;k<8;k++){const a=k*.7854,c=Math.cos(a),s=Math.sin(a);for(let r=3;r<13;r+=3)if(geo.at(p.x+c*r,p.z+s*r)+1<p.y){gx+=c/r;gz+=s/r;break;}}const l=Math.hypot(gx,gz);if(l>.02)side(gx/l,gz/l,Math.min(1.2,40*h),p.x,p.z);else up(t,30);}}}};
   const deck=d=>{d.ux=Math.cos(d.yaw||0);d.uz=-Math.sin(d.yaw||0);if(d.b===undefined)d.b=geo.inside(d.x,d.z);d.at=(u,v)=>({x:d.x+d.ux*u-d.uz*v,z:d.z+d.uz*u+d.ux*v});decks.push(d);return d;};
   // landing squares near a point, the closest first of those that pass
   const roofs=C.places().roofs,roof=(x,z,R,h0,h1,ok)=>{let b=null,q=R;for(const r of roofs){if(r.y<h0||r.y>h1)continue;const d=Math.hypot(r.x-x,r.z-z);if(d<q&&(!ok||ok(r))){q=d;b=r;}}return b;};

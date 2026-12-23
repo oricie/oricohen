@@ -21,7 +21,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // ---------- actors ----------
   const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=await createCockpit(scene,{S,I,K,hud,au,H,ren,cam,town});
   const ships=[0,1,2,3].map(()=>{const m=createGunship();m.g.visible=false;scene.add(m.g);return{m,busy:false};});
-  {const h=HOME.s/2,a=HOME.at(h-1.1,h-1.3),b=HOME.at(h-1.1,1.3-h);props.base.position.set(a.x,HOME.y,a.z);props.lamp.position.set(b.x,HOME.y+1.35,b.z);}
+  {const h=HOME.s/2,[b,a]=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([u,v])=>HOME.at(u*(h-1.1),v*(h-1.3))).sort((p,q)=>(p.x-q.x)*Math.sin(AT.EA)+(p.z-q.z)*Math.cos(AT.EA));props.base.position.set(a.x,HOME.y,a.z);props.lamp.position.set(b.x,HOME.y+1.35,b.z);}
   const GUN=props.base.position.clone().setY(HOME.y+1.35),LAMP=props.lamp.position;
   {const was=[];for(const o of [props.base,props.lamp,...ships.map(s=>s.m.g),pit.g]){was.push([o,o.visible]);o.visible=true;}for(const n of ['begin','end'])for(const a of [figs,vans,beams,bolts])a[n]();const rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType}),old=ren.getRenderTarget();ren.setRenderTarget(rt);ren.compile(scene,cam);ren.setRenderTarget(old);rt.dispose();for(const [o,v] of was)o.visible=v;}
 
@@ -354,7 +354,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   let FDT=1/60;const input=dt=>{FDT=dt||1/60;const u=S.in,b=I.bot;if(G.mode!=='play'){u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=I.nl=I.fw=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
     if(b){u.thr=b.thr||0;u.turn=b.turn||0;u.lift=b.lift||0;u.boost=(b.fast?1.6:1)*fast;I.fire=b.gun;I.rkt=b.rkt;I.hf=b.hf;I.nl=b.nl;I.fw=b.fw;if(b.fl)I.fl=1;return;}
     const turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1),lift=clamp(k('ArrowUp','ArrowDown')+k('KeyW','KeyS')+k('KeyE','KeyQ')-I.ty+(I.up?1:0)-(I.dn?1:0),-1,1),mk=G.mark;if(mk)mk.moving=mk.moving||PHID()==='chase';
-    assist(S,{turn,lift,gear:I.gear??NORMAL,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top,busy:G.hot>0||G.hoistOn},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;I.nl=sp&&w===4;I.fw=sp&&w===5;if(I.pause){I.pause=0;pause(true);}};
+    assist(S,{turn,lift,gear:I.gear??NORMAL,dash:K.ShiftLeft||K.ShiftRight||I.fast,boost:fast},{mark:mk,sel:G.sel,top,at:town.at,busy:G.hot>0||G.hoistOn},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;I.nl=sp&&w===4;I.fw=sp&&w===5;if(I.pause){I.pause=0;pause(true);}};
   I.press=(k,v)=>{if(k==='slow'||k==='quick'){if(v)shift(k==='slow'?-1:1);return;}I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
   // each control is taught once, at the moment it is needed, and goes away when it has been used
