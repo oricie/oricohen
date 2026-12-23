@@ -123,22 +123,22 @@ class G:                                                     # short hand for no
             if hasattr(v,'node'):s.k(v,x.inputs[i])
             else:x.inputs[i].default_value=v if i==0 else (*v,1)
         return x.outputs[2]
-    def edge(s,r,n=8):                                       # 1 on an edge, 0 on the flat
-        b=s.N.new('ShaderNodeBevel');b.inputs[0].default_value=r;b.samples=n;g=s.N.new('ShaderNodeNewGeometry');d=s.N.new('ShaderNodeVectorMath');d.operation='DOT_PRODUCT';s.k(b.outputs[0],d.inputs[0]);s.k(g.outputs['Normal'],d.inputs[1]);return s.step(s.math('SUBTRACT',1,d.outputs['Value']),.0,.22)
+    def edge(s,r,n=8,hi=.22):                                       # 1 on an edge, 0 on the flat
+        b=s.N.new('ShaderNodeBevel');b.inputs[0].default_value=r;b.samples=n;g=s.N.new('ShaderNodeNewGeometry');d=s.N.new('ShaderNodeVectorMath');d.operation='DOT_PRODUCT';s.k(b.outputs[0],d.inputs[0]);s.k(g.outputs['Normal'],d.inputs[1]);return s.step(s.math('SUBTRACT',1,d.outputs['Value']),.0,hi)
     def ao(s,dist,n=6):
         a=s.N.new('ShaderNodeAmbientOcclusion');a.inputs['Distance'].default_value=dist;a.samples=n;a.only_local=LOCAL[0];return s.math('SUBTRACT',1,a.outputs['AO'])
 LOCAL=[False]                                                # True: dust does not gather under stickers
 PRIM=(.33,.36,.10);ALU=(.62,.62,.60)                         # zinc chromate, bare aluminium
-def paint(n,col,ro=.62,chip=.5,scr=.4,dust=.35,oil=.35,prim=PRIM,bare=ALU,r=.022,tooth=.18,ts=130,fade=.35,crinkle=0,seed=0,coat=0):
+def paint(n,col,ro=.62,chip=.5,scr=.4,dust=.35,oil=.35,prim=PRIM,bare=ALU,r=.022,tooth=.18,ts=130,fade=.35,crinkle=0,seed=0,coat=0,dcol=(.20,.17,.115),eg=.22):
     m=bpy.data.materials.new(n);m.use_nodes=True;g=G(m);o=(seed*1.7,seed*.9,seed*.4);mp=g.N.new('ShaderNodeMapping');mp.inputs['Location'].default_value=o;g.k(g.co,mp.inputs[0]);g.co=mp.outputs[0]
-    fine=g.noise(13,10,.72);mid=g.noise(3.1,6,.6);big=g.noise(.8,3);e=g.edge(r)
+    fine=g.noise(13,10,.72);mid=g.noise(3.1,6,.6);big=g.noise(.8,3);e=g.edge(r,8,eg)
     v=g.math('ADD',g.math('MULTIPLY',e,.62),g.math('ADD',g.math('MULTIPLY',fine,.55),g.math('MULTIPLY',mid,.42)))   # where the edge meets the noise, paint is gone
     lim=1.06-.30*chip;A=g.step(v,lim,lim+.025);Pm=g.step(v,lim-.05,lim-.03)
     sc=g.math('MULTIPLY',g.step(g.scan('Scratches005','Opacity',.42,rot=.5+seed),.22,.62),g.step(mid,.42,.66));sd=g.math('MULTIPLY',g.math('SUBTRACT',1,g.scan('PaintedMetal004','Metalness',.33,rot=seed*.7)) if 0 else g.scan('PaintedMetal004','Metalness',.33,rot=seed*.7),g.step(g.math('ADD',mid,g.math('MULTIPLY',big,.6)),.98-.25*scr,1.10-.25*scr))
     A=g.math('MAXIMUM',A,g.math('MULTIPLY',sd,min(1,scr*1.6)));Pm=g.math('MAXIMUM',Pm,A)
     f=g.mix(g.math('MULTIPLY',g.step(big,.35,.7),fade),col,[min(1,c*1.55+.012) for c in col]);f=g.mix(g.math('MULTIPLY',g.step(mid,.45,.72),.55),f,[c*.55 for c in col]);f=g.mix(g.math('MULTIPLY',sc,scr*.8),f,[min(1,c*2.2+.05) for c in col])
     f=g.mix(Pm,f,prim);f=g.mix(A,f,g.mix(fine,[c*.45 for c in bare],bare))
-    d=g.math('MULTIPLY',g.math('MULTIPLY',g.step(g.ao(.12),.10,.62),g.step(fine,.30,.62)),dust);d=g.math('MAXIMUM',d,g.math('MULTIPLY',g.step(g.scan('SurfaceImperfections013','Opacity',.30,rot=1+seed),.30,.8),dust*.55));f=g.mix(d,f,(.20,.17,.115))
+    d=g.math('MULTIPLY',g.math('MULTIPLY',g.step(g.ao(.12),.10,.62),g.step(fine,.30,.62)),dust);d=g.math('MAXIMUM',d,g.math('MULTIPLY',g.step(g.scan('SurfaceImperfections013','Opacity',.30,rot=1+seed),.30,.8),dust*.55));f=g.mix(d,f,dcol)
     w=g.math('MULTIPLY',g.math('MAXIMUM',g.scan('Fingerprints002','Opacity',.42,rot=seed),g.step(g.noise(1.4,4),.52,.72)),oil);f=g.mix(g.math('MULTIPLY',w,.45),f,[c*.4 for c in col])
     g.k(f,g.b.inputs['Base Color']);R=g.math('SUBTRACT',g.math('ADD',ro,g.math('MULTIPLY',fine,.14)),g.math('ADD',.07,g.math('MULTIPLY',w,.34)));R=g.math('ADD',R,g.math('MULTIPLY',d,.3),clamp=True);x=g.N.new('ShaderNodeMix');g.k(A,x.inputs[0]);g.k(R,x.inputs[2]);x.inputs[3].default_value=.38;g.k(x.outputs[0],g.b.inputs['Roughness']);g.k(A,g.b.inputs['Metallic'])
     h=g.math('SUBTRACT',g.math('MULTIPLY',g.noise(ts,3,.6),tooth),g.math('ADD',g.math('MULTIPLY',Pm,.9),g.math('MULTIPLY',A,.5)));h=g.math('SUBTRACT',h,g.math('MULTIPLY',sc,.25*scr))
