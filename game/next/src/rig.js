@@ -94,7 +94,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1);
         float fl=max(dot(N,uFd),0.);r+=uF*(c*(fl*1.1+.12)*1.6+sp*gn*pow(max(dot(N,normalize(uFd+E)),0.),gl))*(oc+.08);
         // lamps and lit print
-        if(m>4.5&&m<5.5)r+=(k.a>.02||c.r+c.g<.25?k.rgb*k.a*(1.1*uP+lam*2.4)+vec3(1.,.55,.16)*lam*.42*(1.-k.a):c*lam*5.5);
+        if(m>4.5&&m<5.5)r+=(k.a>.02||c.r+c.g<.25?k.rgb*k.a*(1.1*uP+min(lam,1.)*1.1)+(lam>1.2?vec3(1.,.09,.03):vec3(1.,.50,.12))*lam*(lam>1.2?.62:.42)*(1.-k.a):c*lam*5.5);
         else if(m>5.5&&m<6.5)r=k.rgb*(uP*vec3(1.,.86,.62)*1.15+A*.6)*mix(.35,1.,smoothstep(.0,.75,N.z))+r*.15;
         else if(m>7.5&&m<8.5)r+=c*uP*1.4;else if(m>9.5&&m<10.5)r+=c*c*lam*13.;else if(m<4.5)r+=k.rgb*k.a*uP*.42;
         if(m>10.5){float q=clamp(ht*1.5-.25,0.,1.);r+=(vec3(2.6,.30,.03)*q*q+vec3(3.,1.3,.25)*pow(q,5.)*1.4)*(.65+.35*n2(o.xz*160.));}
@@ -102,9 +102,9 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         if(lam<-.5){vec2 q=vec2(p.x*3.6,p.y*3.6);float g=grease(fract(q));vec3 G=reflect(-E,normalize(vec3(q.x*.05,.10,1.)));r=r*.96+env(G,4.)*(.035+.05*g)+(uL+uR)*scr(fract(q))*.022+uF*g*.03;}
         gl_FragColor=vec4(r,1.);}`}));mesh.frustumCulled=false;mesh.renderOrder=-98;
   // ---------- the helmet: padding and rim out of focus, a smoked and scratched visor, breath, the ring of the monocle, the boom microphone ----------
-  const lu={...L3,tH:{value:tm(ih,0,true)},asp:{value:1.78},t:screens.t,go:un.go,gc:{value:new T.Vector3(0,0,.6)},lg:{value:new T.Vector2()},wa:{value:0},br:{value:0},vl:{value:0},dm:{value:0},rt:{value:0},on:{value:1}};
+  const lu={...L3,tH:{value:tm(ih,0,true)},asp:{value:1.78},t:screens.t,go:un.go,gc:{value:new T.Vector3(0,0,.6)},lg:{value:new T.Vector2()},wa:{value:0},br:{value:0},vl:{value:0},dm:{value:0},rt:{value:0},on:{value:1},sd:{value:0}};
   const lens=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:lu,vertexShader:'varying vec2 q;uniform float asp,on;void main(){q=position.xy*vec2(asp,1.);gl_Position=vec4(position.xy+vec2(0.,(1.-on)*-2.2),-.9985,1.);}',
-    fragmentShader:`uniform sampler2D tH;uniform float asp,t,go,wa,br,vl,dm,rt,uP;uniform vec3 uL,uR,uF,gc;uniform vec2 lg;varying vec2 q;${NOISE}
+    fragmentShader:`uniform sampler2D tH;uniform float asp,t,go,wa,br,vl,dm,rt,uP,sd;uniform vec3 uL,uR,uF,gc;uniform vec2 lg;varying vec2 q;${NOISE}
       vec4 bead(vec2 q,float c,float dens,float sz){vec2 i=floor(q/c),f=fract(q/c)-.5;vec4 r=hs(i);if(r.x>dens)return vec4(0.);vec2 d=f-(r.yz-.5)*.6;float R=sz*(.35+.65*r.w),l=length(d)/R;if(l>1.)return vec4(0.);vec2 k=d/R;return vec4(smoothstep(.15,-.85,k.y),k.x,smoothstep(.38,.0,length(k-vec2(-.30,.42)))*r.w,1.-smoothstep(.6,1.,l));}
       void over(inout vec4 a,vec3 c,float k){a.rgb=a.rgb*(1.-k)+c*k;a.a=a.a*(1.-k)+k;}
       void main(){vec4 o=vec4(0.);vec3 A=mix(uL,uR,smoothstep(-asp*.8,asp*.8,q.x));vec2 e=abs(q)/vec2(asp,1.);float per=smoothstep(.45,1.25,length(e));
@@ -117,7 +117,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         // the monocle: a faint coated glass, bright at its rim where the light runs round
         vec2 m=q-gc.xy;float r=length(m)/gc.z,ri=smoothstep(.055,.0,abs(r-1.));o.a+=.05*step(r,1.);o.rgb+=step(r,1.)*vec3(.0,.006,.003);float an2=atan(m.y,m.x);o.rgb+=ri*(uL*pow(max(0.,-cos(an2-.5)),3.)+uR*pow(max(0.,cos(an2+.4)),3.)+.05)*.13;o.a+=ri*.42;
         // hardware out of focus
-        vec2 hp=(q-gc.xy-lg*.5)*360.*(.6/gc.z)*vec2(1.)+vec2(420.,360.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.10+vec3(.0015)+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
+        vec2 hp=(q-lg*1.1+vec2(-sd*.10,sd*.34))*360.+vec2(420.,360.);hp/=vec2(860.,620.);hp.y=hp.y-.0;if(hp.x>0.&&hp.x<1.&&hp.y>0.&&hp.y<1.){vec4 k=texture2D(tH,hp);vec3 c=(k.r*uL+k.g*uR)*.10+vec3(.0015)+k.b*vec3(.9,.6,.3)*uP*.02+uF*k.b*.2;over(o,c,smoothstep(.12,.72,k.a));}
         // brow, cheeks and chin of the helmet
         vec2 z=abs(q+lg)-vec2(asp-.36,1.-.36);float d=length(max(z,0.))+min(max(z.x,z.y),0.)-.36;d+=.030*smoothstep(.2,1.,-q.y)*0.;float k=smoothstep(-.075,.030,d);float pad=.55+.45*n2(q*9.)+.2*n2(q*60.);float lit=smoothstep(-.06,.0,d)*smoothstep(.10,.0,d);over(o,(uL*smoothstep(.0,-1.,q.x/asp)+uR*smoothstep(0.,1.,q.x/asp))*lit*.085*pad+uF*lit*.05+vec3(.0025,.0028,.0024)*pad,k);
         // danger comes in from the rim
@@ -141,7 +141,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
       lay.s=s;const set=(M,x,y,q,sy,yaw,sg,cx)=>{eu.set((-7+sy.y.x*420)*RAD+j*.3,(yaw+sy.x.x*520)*RAD,(sg*1.2)*RAD+sy.r.x,'YXZ');qu.setFromEuler(eu);v1.set(x/1000*D_/.534+sy.x.x+j*.0016,-y/1000*D_/.534+sy.y.x+j*.002,-D_);M.compose(v1,qu,v2.setScalar(q*D_/.534));a4.makeTranslation(-cx,0,0);M.multiply(a4);};
       set(pod[0],XL-out,YL+rise,s,sL,17,-1,-1);set(pod[1],XR+out,YR+rise,sr,sR,-17,1,1);B[PN.L].copy(pod[0]);flag(PN.L,1,st.flares<0?0:st.flares);B[PN.R].copy(pod[1]);const bar=w===1?st.heat:w===3?st.lock:st.w.count/(st.w.full||1);flag(PN.R,(w===1&&st.over||w===3&&bar>=1)?(o.tt*8%2<1.2?1:.15):.9,cl(bar,0,1)*10);
       // left: rocker keys, hull needle, caution caps
-      flag(put(pod[0],'zin',AX,0,0,0,-.0035*zi.go(press.zin?1:0,900,40,dt)));flag(put(pod[0],'zout',AX,0,0,0,-.0035*zo.go(press.zout?1:0,900,40,dt)));flag(put(pod[0],'hull',axis[PN.hull],(135-270*cl(hul.go(st.hp/100,60,8,dt)+(st.hp<40?o.vib*.02:0),-.02,1.03))*RAD));flag(put(pod[0],'mc',AX,0),st.hp<45&&!st.ack||st.w.count===0||!st.armed?(o.tt*3%2<1.1?1.7:.08):0);flag(put(pod[0],'mw',AX,0),st.msl||st.aimed?(o.tt*9%2<1.1?2.4:.1):0);
+      flag(put(pod[0],'zin',AX,0,0,0,-.0035*zi.go(press.zin?1:0,900,40,dt)));flag(put(pod[0],'zout',AX,0,0,0,-.0035*zo.go(press.zout?1:0,900,40,dt)));flag(put(pod[0],'hull',axis[PN.hull],(135-270*cl(hul.go(st.hp/100,60,8,dt)+(st.hp<40?o.vib*.02:0),-.02,1.03))*RAD));flag(put(pod[0],'mc',AX,0),st.hp<45&&!st.ack||st.w.count===0||!st.armed?(o.tt*3%2<1.1?1.15:.08):0);flag(put(pod[0],'mw',AX,0),st.msl||st.aimed?(o.tt*9%2<1.1?2.4:.1):0);
       // the drum: five trays; a change of weapon is a hard quarter second and a bounce
       const goal=near(turn,w-1,5);if(goal!==turn){turn=goal;}const an=drum.go(turn,330,21,dt);for(let i=0;i<5;i++){const n=PN['t'+(i+1)],p=h.parts[n].p,W_=st.weps[i],cnt=i===0?1:W_.have?Math.min(W_.count,i===1?38:i===2?8:i===3?14:6):0;shown[i]+=cl(cnt-shown[i],-dt*(i===1?16:6),dt*14);a4.makeRotationX((an-i)*-TAU/5*-1).setPosition(1,.048,-.044-DR);b4.makeTranslation(-p[0],-p[1],DR-p[2]);B[n].multiplyMatrices(pod[1],a4).multiply(b4);const far=Math.abs(((an-i)%5+7.5)%5-2.5);if(far>.64)B[n].scale(v1.setScalar(0));flag(n,-1,shown[i],i===2?.16:0,i===2?0:.10);}
       B[PN.belt].copy(B[PN.t1]);a4.makeTranslation((api.belt||0)%.0098,0,0);B[PN.belt].multiply(a4);flag(PN.belt,-1);
