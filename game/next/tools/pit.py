@@ -295,7 +295,7 @@ assert len(rec)<65536 and np.abs(tri.reshape(-1,3)[:,1:].astype(np.int64)-tri.re
 open(ROOT+'/assets/pit.bin','wb').write(zlib.compress(struct.pack('<I',len(head))+head+body,9));print('pit.bin',os.path.getsize(ROOT+'/assets/pit.bin')//1024,'KB',flush=True)
 if SPP<=0:sys.exit()
 # ---------------------------------------------------------------- bake
-sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.render.threads_mode='FIXED';sc.render.threads=3;sc.world=bpy.data.worlds.new('w');sc.world.color=(0,0,0)
+sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.render.threads_mode='FIXED';sc.render.threads=2;sc.world=bpy.data.worlds.new('w');sc.world.color=(0,0,0)
 def nodes(name):
     m=bpy.data.materials.new(name);m.use_nodes=True;t=m.node_tree;t.nodes.clear();o=t.nodes.new('ShaderNodeOutputMaterial');return m,t,o
 m1,t,o=nodes('paint');nd=t.nodes;lk=t.links.new
@@ -309,11 +309,30 @@ def mth(op,a,b_):
         else:lk(x,n.inputs[i])
     return n.outputs[0]
 bv=nd.new('ShaderNodeBevel');bv.samples=8;bv.inputs['Radius'].default_value=.0028;ge=nd.new('ShaderNodeNewGeometry');dt=nd.new('ShaderNodeVectorMath');dt.operation='DOT_PRODUCT';lk(bv.outputs[0],dt.inputs[0]);lk(ge.outputs['Normal'],dt.inputs[1])
-edge=mth('MULTIPLY',mth('SUBTRACT',1,dt.outputs['Value']),9);wear=mth('MULTIPLY',mth('MULTIPLY',edge,nz(55,6,.46,.62,0,1)),Wr.outputs['Fac'])
-scr=mth('MULTIPLY',mth('MULTIPLY',nz(420,2,.66,.70,0,1),nz(14,4,.52,.66,0,1)),Wr.outputs['Fac']);wear=mth('MINIMUM',mth('ADD',wear,mth('MULTIPLY',scr,.5)),.85)
-var=mth('MULTIPLY',nz(900,2,.3,.7,.80,1.22),nz(20,5,.3,.7,.82,1.16));mul=nd.new('ShaderNodeVectorMath');mul.operation='SCALE';lk(A.outputs['Color'],mul.inputs[0]);lk(var,mul.inputs['Scale'])
-mx=nd.new('ShaderNodeMix');mx.data_type='RGBA';lk(wear,mx.inputs[0]);lk(mul.outputs[0],mx.inputs[6]);mx.inputs[7].default_value=(.20,.20,.185,1)
-ao=nd.new('ShaderNodeAmbientOcclusion');ao.samples=8;ao.inputs['Distance'].default_value=.02;du=nd.new('ShaderNodeMix');du.data_type='RGBA';d2=mth('MULTIPLY',mth('SUBTRACT',1,ao.outputs['AO']),nz(30,4,.4,.65,0,.55));lk(d2,du.inputs[0]);lk(mx.outputs[2],du.inputs[6]);du.inputs[7].default_value=(.075,.066,.052,1)
+# worn paint: colour, then zinc chromate primer, then aluminium, where an edge meets the noise; scratches, thumbs and dust from scans (ambientCG, CC0; folder in env TXS, see kit/REFERENCE.md)
+import glob
+TXS=os.environ.get('TXS','')
+def scan(n_,k,lo_,hi_,rot=0.):
+    f=glob.glob(f'{TXS}/{n_}/*_Metalness*')+glob.glob(f'{TXS}/{n_}/*_Opacity*')
+    if not f:return nz(90,8,.55,.70,0,1)
+    i_=nd.new('ShaderNodeTexImage');i_.image=bpy.data.images.load(f[0],check_existing=True);i_.image.colorspace_settings.name='Non-Color';i_.projection='BOX';i_.projection_blend=.2;p_=nd.new('ShaderNodeMapping');p_.inputs['Scale'].default_value=(k,)*3;p_.inputs['Rotation'].default_value=(rot,rot*.7,rot*1.3);lk(tc.outputs['Object'],p_.inputs[0]);lk(p_.outputs[0],i_.inputs[0]);r=nd.new('ShaderNodeMapRange');r.inputs[1].default_value=lo_;r.inputs[2].default_value=hi_;lk(i_.outputs[0],r.inputs[0]);return r.outputs[0]
+def blend(f,a,b_):
+    x=nd.new('ShaderNodeMix');x.data_type='RGBA'
+    for q_,v_ in((0,f),(6,a),(7,b_)):
+        if hasattr(v_,'node'):lk(v_,x.inputs[q_])
+        else:x.inputs[q_].default_value=v_ if q_==0 else (*v_,1)
+    return x.outputs[2]
+def step(x,a,b_):
+    r=nd.new('ShaderNodeMapRange');r.interpolation_type='SMOOTHSTEP';r.inputs[1].default_value=a;r.inputs[2].default_value=b_;lk(x,r.inputs[0]);return r.outputs[0]
+WF=mth('MINIMUM',Wr.outputs['Fac'],1.25);edge=step(mth('SUBTRACT',1,dt.outputs['Value']),.0,.20);fine=nz(240,9,.25,.75,0,1);mid=nz(46,6,.25,.75,0,1);big=nz(9,3,.3,.7,0,1)
+v_=mth('ADD',mth('MULTIPLY',mth('MULTIPLY',edge,WF),.60),mth('ADD',mth('MULTIPLY',fine,.44),mth('MULTIPLY',mid,.42)));A_=step(v_,1.02,1.05);Pm=step(v_,.95,.98);sheet_=mth('MULTIPLY',scan('PaintedMetal004',4.2,.35,.65,.4),step(mth('ADD',mth('MULTIPLY',mid,.6),mth('MULTIPLY',big,.6)),.74,.86));sheet_=mth('MULTIPLY',sheet_,mth('GREATER_THAN',WF,.35))
+A_=mth('MAXIMUM',A_,sheet_);Pm=mth('MAXIMUM',Pm,A_);scr=mth('MULTIPLY',mth('MULTIPLY',scan('Scratches005',5.0,.18,.6,.8),step(mid,.35,.7)),WF)
+mul=nd.new('ShaderNodeVectorMath');mul.operation='SCALE';lk(A.outputs['Color'],mul.inputs[0]);lk(mth('MULTIPLY',nz(900,2,.3,.7,.84,1.18),nz(20,5,.3,.7,.74,1.20)),mul.inputs['Scale'])
+fad=nd.new('ShaderNodeVectorMath');fad.operation='MULTIPLY_ADD';lk(A.outputs['Color'],fad.inputs[0]);fad.inputs[1].default_value=(1.4,1.4,1.3);fad.inputs[2].default_value=(.012,.012,.010);c_=blend(mth('MULTIPLY',step(big,.4,.9),.55),mul.outputs[0],fad.outputs[0]);c_=blend(mth('MULTIPLY',scr,.55),c_,(.17,.17,.155))
+c_=blend(mth('MULTIPLY',mth('MULTIPLY',scan('Fingerprints002',6.5,.2,.9,.2),.38),1),c_,(.018,.017,.014));met=mth('GREATER_THAN',WF,.35);c_=blend(mth('MULTIPLY',Pm,met),c_,(.155,.165,.055));c_=blend(mth('MULTIPLY',A_,met),c_,(.30,.30,.285));c_=blend(mth('MULTIPLY',scan('SurfaceImperfections013',4.5,.35,.9,.5),.22),c_,(.10,.088,.062))
+class _M:outputs={2:c_}
+mx=_M
+ao=nd.new('ShaderNodeAmbientOcclusion');ao.samples=8;ao.inputs['Distance'].default_value=.02;du=nd.new('ShaderNodeMix');du.data_type='RGBA';d2=mth('MULTIPLY',mth('SUBTRACT',1,ao.outputs['AO']),nz(30,4,.4,.65,0,.55));lk(d2,du.inputs[0]);lk(mx.outputs[2],du.inputs[6]);du.inputs[7].default_value=(.085,.072,.050,1)
 sq=nd.new('ShaderNodeGamma');sq.inputs[1].default_value=1;lk(du.outputs[2],sq.inputs[0]);em=nd.new('ShaderNodeEmission');lk(sq.outputs[0],em.inputs[0]);lk(em.outputs[0],o.inputs[0])
 m2,t,o=nodes('light');nd=t.nodes;lk=t.links.new;df=nd.new('ShaderNodeBsdfDiffuse');df.inputs[0].default_value=(.16,.16,.16,1);at=nd.new('ShaderNodeAttribute');at.attribute_name='mat';gt=nd.new('ShaderNodeMath');gt.operation='GREATER_THAN';gt.inputs[1].default_value=8.5;lk(at.outputs['Fac'],gt.inputs[0]);em=nd.new('ShaderNodeEmission');em.inputs[0].default_value=(0,0,1,1);em.inputs[1].default_value=1.3;mxs=nd.new('ShaderNodeMixShader');lk(gt.outputs[0],mxs.inputs[0]);lk(df.outputs[0],mxs.inputs[1]);lk(em.outputs[0],mxs.inputs[2]);lk(mxs.outputs[0],o.inputs[0])
 def lamp(p,to,sx,sy,col,e):
@@ -324,4 +343,6 @@ lamp((0,.62,.10),(0,-.45,-.45),.10,.10,(0,0,1),.9)
 def bake(mat,size,kind,name,spp):
     im=bpy.data.images.new(name,size,size,float_buffer=True);im.colorspace_settings.name='Non-Color';me.materials.clear();me.materials.append(mat);n=mat.node_tree.nodes.new('ShaderNodeTexImage');n.image=im;mat.node_tree.nodes.active=n;sc.cycles.samples=spp;sc.render.bake.margin=6
     bpy.ops.object.bake(type=kind,**({'pass_filter':{'DIRECT','INDIRECT'}} if kind=='DIFFUSE' else {}));a=np.zeros(size*size*4,np.float32);im.pixels.foreach_get(a);return a.reshape(size,size,4)[::-1,:,:3]
-import time;t0=time.time();a=bake(m1,2048,'EMIT','c',6);np.save(OUT+'/c.npy',a.astype(np.float16));print('paint',time.time()-t0,flush=True);t0=time.time();a=bake(m2,1024,'DIFFUSE','l',SPP);np.save(OUT+'/l.npy',a.astype(np.float16));print('light',time.time()-t0,[np.percentile(a[...,k],[50,90,99]) for k in range(3)],flush=True)
+import time;t0=time.time();a=bake(m1,2048,'EMIT','c',6);np.save(OUT+'/c.npy',a.astype(np.float16));print('paint',time.time()-t0,flush=True);
+if 'ONLY_PAINT' in os.environ:sys.exit()
+t0=time.time();a=bake(m2,1024,'DIFFUSE','l',SPP);np.save(OUT+'/l.npy',a.astype(np.float16));print('light',time.time()-t0,[np.percentile(a[...,k],[50,90,99]) for k in range(3)],flush=True)

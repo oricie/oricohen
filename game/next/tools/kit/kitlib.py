@@ -126,7 +126,8 @@ class G:                                                     # short hand for no
     def edge(s,r,n=8):                                       # 1 on an edge, 0 on the flat
         b=s.N.new('ShaderNodeBevel');b.inputs[0].default_value=r;b.samples=n;g=s.N.new('ShaderNodeNewGeometry');d=s.N.new('ShaderNodeVectorMath');d.operation='DOT_PRODUCT';s.k(b.outputs[0],d.inputs[0]);s.k(g.outputs['Normal'],d.inputs[1]);return s.step(s.math('SUBTRACT',1,d.outputs['Value']),.0,.22)
     def ao(s,dist,n=6):
-        a=s.N.new('ShaderNodeAmbientOcclusion');a.inputs['Distance'].default_value=dist;a.samples=n;return s.math('SUBTRACT',1,a.outputs['AO'])
+        a=s.N.new('ShaderNodeAmbientOcclusion');a.inputs['Distance'].default_value=dist;a.samples=n;a.only_local=LOCAL[0];return s.math('SUBTRACT',1,a.outputs['AO'])
+LOCAL=[False]                                                # True: dust does not gather under stickers
 PRIM=(.33,.36,.10);ALU=(.62,.62,.60)                         # zinc chromate, bare aluminium
 def paint(n,col,ro=.62,chip=.5,scr=.4,dust=.35,oil=.35,prim=PRIM,bare=ALU,r=.022,tooth=.18,ts=130,fade=.35,crinkle=0,seed=0,coat=0):
     m=bpy.data.materials.new(n);m.use_nodes=True;g=G(m);o=(seed*1.7,seed*.9,seed*.4);mp=g.N.new('ShaderNodeMapping');mp.inputs['Location'].default_value=o;g.k(g.co,mp.inputs[0]);g.co=mp.outputs[0]

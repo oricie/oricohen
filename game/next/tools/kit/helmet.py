@@ -3,7 +3,7 @@
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import kitlib;from kitlib import *;import numpy as np,truth as T
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-wk,out,st=sys.argv[1:4];px=int(sys.argv[4]) if len(sys.argv)>4 else 560;sm=int(sys.argv[5]) if len(sys.argv)>5 else 48;fresh(6);kitlib.TX[0]=T.TX=wk+'/tx';D=math.radians
+wk,out,st=sys.argv[1:4];px=int(sys.argv[4]) if len(sys.argv)>4 else 560;sm=int(sys.argv[5]) if len(sys.argv)>5 else 48;fresh(6);kitlib.TX[0]=T.TX=wk+'/tx';kitlib.LOCAL[0]=True;D=math.radians
 # radius of the shell in direction (x right, y up, z to the front)
 def rad(d):
     x,y,z=d;a=1.0;b=1.10 if y>0 else 1.02;c=1.14 if z>0 else 1.24;r=1/math.sqrt((x/a)**2+(y/b)**2+(z/c)**2)
@@ -23,7 +23,7 @@ def grid(f,nu,nv,m,wrap=False,sol=0,uv=True,rim=None):
     if rim:me.materials.append(rim)
     if sol:s=o.modifiers.new('s','SOLIDIFY');s.thickness=sol;s.offset=0;s.material_offset_rim=1 if rim else 0;b=o.modifiers.new('b','BEVEL');b.width=min(.016,sol*.3);b.segments=3;b.limit_method='ANGLE'
     return o
-od=paint('od',(.060,.066,.038),.66,chip=.42,scr=.65,dust=.42,oil=.55,r=.03,tooth=.5,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=2);od2=paint('od2',(.048,.053,.031),.60,chip=.60,scr=.8,dust=.5,oil=.6,r=.03,tooth=.4,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=5);rub=dead('rub',(.014,.014,.013),.68,.7,bump=.25,bs=45);foam=mat('foam',(.020,.018,.015),.95,bump=.6,bs=40);met=bare('met',(.40,.39,.36),.36,.8,.6);strap=dead('strap',(.050,.054,.034),.9,.6,.2,.5,90)
+od=paint('od',(.060,.066,.038),.66,chip=.42,scr=.65,dust=.42,oil=.55,r=.03,tooth=.5,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=2);od2=paint('od2',(.048,.053,.031),.60,chip=.60,scr=.8,dust=.5,oil=.6,r=.03,tooth=.4,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=5);rub=dead('rub',(.014,.014,.013),.68,.6,bump=.12,bs=60);foam=mat('foam',(.020,.018,.015),.95,bump=.25,bs=70);met=bare('met',(.40,.39,.36),.36,.8,.6);strap=dead('strap',(.050,.054,.034),.9,.6,.2,.5,90)
 PH=[-90,-62,-35,-12,12,34,58,76,90,104,122,146,168,192,215,242,270];TM=[66,74,92,103,108,117,140,154,157,154,140,117,108,103,92,74,66];N0=len(PH)-1;SL=[(TM[(i+1)%N0]-TM[i-1 if i else N0-1])/((PH[i+1]-PH[i])+(PH[i]-PH[i-1] if i else PH[N0]-PH[N0-1])) for i in range(N0)];SL.append(SL[0])
 def cs(p):
     i=max(0,min(N0-1,int(np.searchsorted(PH,p,'right'))-1));h=PH[i+1]-PH[i];t=(p-PH[i])/h;return TM[i]*(1+2*t)*(1-t)**2+SL[i]*h*t*(1-t)**2+TM[i+1]*t*t*(3-2*t)+SL[i+1]*h*t*t*(t-1)

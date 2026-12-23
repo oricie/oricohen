@@ -40,7 +40,7 @@ q=Image.new('L',(int(1.1*K),)*2,0);d=ImageDraw.Draw(q);s=q.width;d.rounded_recta
 for i,c in enumerate('一夜東京'):d.text((s*(.72 if i>1 else .29),s*(.3 if i%2==0 else .71)),c,font=jp(.40),fill=255,anchor='mm')
 stampin(q,6.62,3.02,-5,(.76,.075,.06),.92)
 # ball pen: pressed in, skipping, a blot where the pen rested
-q=Image.new('L',(int(5.2*K),int(1.1*K)),0);ImageDraw.Draw(q).text((30,.18*K),'Leave no one behind.',font=hand(.36),fill=255);q=q.rotate(2.2,expand=True,resample=Image.BICUBIC);m=Image.new('L',(W,H));m.paste(q,(int(.55*K),int(6.22*K)));a=np.asarray(m.filter(ImageFilter.GaussianBlur(.7)),float)/255;a*=np.clip(1.05+.25*T.cloud(rng,W,H,8,3)-.6*np.clip(T.cloud(rng,W,H,5,2)-1.1,0,1),0,1);base=T.cover(base,a*.93,(.07,.12,.44))
+q=Image.new('L',(int(5.2*K),int(1.1*K)),0);ImageDraw.Draw(q).text((30,.18*K),'Leave no one behind.',font=hand(.36),fill=255);q=q.rotate(2.2,expand=True,resample=Image.BICUBIC);m=Image.new('L',(W,H));m.paste(q,(int(.55*K),int(6.11*K)));a=np.asarray(m.filter(ImageFilter.GaussianBlur(.7)),float)/255;a*=np.clip(1.05+.25*T.cloud(rng,W,H,8,3)-.6*np.clip(T.cloud(rng,W,H,5,2)-1.1,0,1),0,1);base=T.cover(base,a*.93,(.07,.12,.44))
 sv(base,'t_page.png')
 # the folder: manila card, soiled where it is held, scored and creased along the fold
 W,H=int(9.06*K*.8),int(10.2*K*.8);s=K*.8;b=T.paper(rng,W,H,s,(.835,.685,.475),'Paper003',620,fib=1.3,fox=14,grease=0,edge=.2);b*=(1+.10*T.cloud(rng,W,H,1.2*s,4))[...,None]

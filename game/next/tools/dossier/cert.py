@@ -30,13 +30,13 @@ T=lambda n,k:next(iter(glob.glob(f'tex/{n}/*{k}*.jpg')+glob.glob(f'tex/{n}/*{k}*
 
 sheet('cert',4.53,-5.1,8.4,8.6,.1,mat('cert','t_cert.png',ro=.82,nor=T('Paper003','NormalGL'),ns=.3,sc_=1),0,lambda u,v:.012*math.sin(u*5+v*3)+.05*max(0,(u-.9)/.1)**2*max(0,(.15-v)/.15)*3,80,80)
 # the medal, in inches: ribbon 1 3/8 wide, cross 1 1/2, propeller 1 11/16, five rays in each angle that make a square of one inch
-U=.86;cx,cy=4.53,-5.1+4.3-3.17;import numpy as np
+U=.98;cx,cy=4.53,-5.1+4.3-3.35;import numpy as np
 im=bpy.data.images.new('rb',704,96);px_=np.ones((96,704,4),'f');ST=((3,(.018,.045,.19)),(4.5,(.74,.70,.58)),(11,(.018,.045,.19)),(1.5,(.74,.70,.58)),(3,(.36,.012,.018)));ST=ST+ST[3::-1];x=0;rg=np.random.default_rng(3)
 for w,c in ST:a,b_=round(x/43*704),round((x+w)/43*704);px_[:,a:b_,:3]=c;x+=w      # 1/32 inch steps: 3, 4.5, 11, 1.5, 3 and back
 assert abs(x-43)<1.1 or x==43,x
 yy,xx=np.mgrid[0:96,0:704];w=(.74+.26*np.sin(yy*math.tau/4)**2)*(.90+.10*np.sin(xx*math.tau/5))*rg.normal(1,.05,(96,704));dirt=1-.30*np.clip((yy<20)*(20-yy)/20+rg.normal(0,.1,(96,704)),0,1);px_[...,:3]*=(w*dirt)[...,None];im.pixels=px_.ravel().tolist();im.pack()
 m=mat('rib',ro=.62);t=m.node_tree;q=t.nodes.new('ShaderNodeTexImage');q.image=im;t.links.new(q.outputs[0],t.nodes['Principled BSDF'].inputs['Base Color']);t.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value=.25;bu=t.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.4;bu.inputs['Distance'].default_value=.006;t.links.new(q.outputs[0],bu.inputs['Height']);t.links.new(bu.outputs[0],t.nodes['Principled BSDF'].inputs['Normal'])
-sheet('rib',cx,cy+1.13,1.375*U,.60,.14,m,0,lambda u,v:.05+.018*math.cos(u*3.1)+.012*math.sin(v*7+u*3),60,24)
+sheet('rib',cx,cy+1.03*U+.22,1.375*U,.50,.14,m,0,lambda u,v:.05+.018*math.cos(u*3.1)+.012*math.sin(v*7+u*3),60,24)
 # bronze: brown in the hollows, rubbed to yellow on what stands up
 br=mat('bronze',ro=.40,me=1);t=br.node_tree;N=t.nodes;k_=t.links.new;b=N['Principled BSDF'];ao=N.new('ShaderNodeAmbientOcclusion');ao.inputs['Distance'].default_value=.10;ao.samples=8;n=N.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=9;n.inputs['Detail'].default_value=8;co=N.new('ShaderNodeTexCoord');k_(co.outputs['Object'],n.inputs['Vector'])
 ad=N.new('ShaderNodeMath');ad.operation='MULTIPLY_ADD';ad.inputs[1].default_value=.45;k_(n.outputs[0],ad.inputs[0]);k_(ao.outputs['AO'],ad.inputs[2]);cr=N.new('ShaderNodeValToRGB');e=cr.color_ramp.elements;e[0].position=.62;e[0].color=(.030,.017,.009,1);e[1].position=1.22 if 0 else 1.;e[1].color=(.36,.205,.085,1);q=e.new(.84);q.color=(.15,.080,.034,1);mu=N.new('ShaderNodeMath');mu.operation='MULTIPLY';mu.inputs[1].default_value=.80;k_(ad.outputs[0],mu.inputs[0]);k_(mu.outputs[0],cr.inputs[0])
@@ -60,7 +60,7 @@ def put(vs,fs,ang,z):
 arm=[]
 for k in range(4):arm+=rot([(.10,.11),(.125,.26),(.18,.45),(.285,.72),(.27,.75),(-.27,.75),(-.285,.72),(-.18,.45),(-.125,.26),(-.10,.11)],-k*math.pi/2)
 for k in range(4):                                          # five rays from each corner between the arms, cut off by the square
-    for i in range(5):a=math.pi/2*k+math.radians(45+(i-2)*12.5);d=.5/max(abs(math.cos(a)),abs(math.sin(a)));w=.105;solid([(math.cos(a)*.08+math.sin(a)*.012,math.sin(a)*.08-math.cos(a)*.012),(math.cos(a-w)*d,math.sin(a-w)*d),(math.cos(a+w)*d,math.sin(a+w)*d),(math.cos(a)*.08-math.sin(a)*.012,math.sin(a)*.08+math.cos(a)*.012)],.150,.030,.018)
+    for i in range(5):a=math.pi/2*k+math.radians(45+(i-2)*14.2);d=.5/max(abs(math.cos(a)),abs(math.sin(a)));w=.092;solid([(math.cos(a)*.08+math.sin(a)*.012,math.sin(a)*.08-math.cos(a)*.012),(math.cos(a-w)*d,math.sin(a-w)*d),(math.cos(a+w)*d,math.sin(a+w)*d),(math.cos(a)*.08-math.sin(a)*.012,math.sin(a)*.08+math.cos(a)*.012)],.150,.030,.018)
 solid(arm,.20,.05,.024);solid([(x*.90,y*.95) for x,y in arm],.232,.008,.008)
 for k in range(4):vs,fs=blade(lambda t:.030+.062*math.sin(min(1,t*1.5+.05)*math.pi/2)*(1-max(0,(t-.80)/.20)**2.2*.97),.8437,0,.045);put(vs,fs,k*math.pi/2,.262)
 for r_,z,h in((.095,.285,.06),(.055,.325,.05),(.024,.352,.04)):

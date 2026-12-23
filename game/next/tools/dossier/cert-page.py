@@ -2,7 +2,7 @@
 import math,numpy as np,truth as T
 from PIL import Image,ImageDraw,ImageFont
 T.TX='tex';rng=np.random.default_rng(21);K=250;W,H=int(8.4*K),int(8.6*K)
-b=T.paper(rng,W,H,K,(.915,.880,.785),'Paper003',800,fib=.75,fox=20,grease=8,edge=1.05,keep=[(.9,.9,7.5,1.8),(.9,4.3,7.5,7.8)])
+b=T.paper(rng,W,H,K,(.915,.880,.785),'Paper003',800,fib=.75,fox=0,grease=9,edge=.40,keep=[(.9,.9,7.5,1.8),(.9,4.3,7.5,7.8)])
 b=T.fold(rng,b,K,0,4.27,8.4,4.25,.75);b=T.fold(rng,b,K,7.6,8.6,8.4,7.75,1.)
 m=Image.new('L',(W,H));d=ImageDraw.Draw(m)
 for a,w in((.40,9),(.475,2),(.80,2),(.86,5)):d.rectangle([a*K,a*K,W-a*K,H-a*K],outline=255,width=w)
