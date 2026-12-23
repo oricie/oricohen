@@ -74,9 +74,8 @@ export class Post{
                 float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.46),.50,1.26);
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
-        // THE LOOK (ART.md): tungsten film pushed at night. Pink and violet do not exist on this stock: they fall to vermilion or to cyan. Blacks sink into bottle green, lamps rise to amber.
-        float mg=max(min(c.r,c.b)-c.g,0.);c-=mg*(c.r>c.b?vec3(.04,-.10,.96):vec3(.72,-.16,.04));l=dot(c,vec3(.24,.68,.08));
-        c=mix(vec3(l),c,1.22);c=max(c,0.);c=c*c*(3.-2.*min(c,1.))*.38+c*.66;c*=mix(vec3(.80,1.04,1.02),vec3(1.05,1.,.86),smoothstep(.03,.55,l));c+=vec3(.0004,.0030,.0036)*(1.-smoothstep(0.,.10,l));
+        // THE LOOK (ART.md, game/ref): a real night. Near-black, a trace of violet in the shadows, colour only where something burns.
+        c=mix(vec3(l),c,.90+.14*smoothstep(.10,.55,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.97,.94,1.07),vec3(1.03,1.,.95),smoothstep(.02,.45,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
       U({tS:null,tB:null,tH:null,tE:null,asp:1.7,bK:.30,ex:1,tm:0,hz:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))}));
     // ---- edges (directional blend along the contour), limited sharpening, grain ----

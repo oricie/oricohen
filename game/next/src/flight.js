@@ -31,8 +31,8 @@ export function createFlight({S,K,H,U,cam,town}){
     let sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);vel.set(-sy*S.v+cy*S.vx,0,-cy*S.v-sy*S.vx);S.yaw+=S.yr*h;sy=Math.sin(S.yaw);cy=Math.cos(S.yaw);
     let f=-vel.x*sy-vel.z*cy,q=vel.x*cy-vel.z*sy;const f0=f;
     // engine: strong first metre, long top end; the dash is a shove followed by thrust
-    const push=dash?(64+kick*46)*bk:thr>0?32*thr:thr*(f>2?34:15),vmax=dash?88:50;
-    f+=push*h;f-=f*(dash?64/vmax:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
+    const push=dash?(46+kick*22)*bk:thr>0?32*thr:thr*(f>2?34:15),vmax=50;
+    f+=push*h;f-=f*(dash?46/50:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
