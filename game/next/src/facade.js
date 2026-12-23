@@ -1,6 +1,6 @@
 // Walls and roofs of the whole district. A wall is one instanced quad per side of a footprint: the shader lays out storeys and bays, fills each bay
 // with a module modelled and baked in Blender (tools/tokyo/facades.py), walks into its relief, and looks through the glass into a rendered room.
-import * as T from 'three';import {U,lit,loadImage} from './world.js';
+import * as T from 'three';import {U,lit,loadImage} from './world.js';import {MIRROR} from './tokyo-air.js';
 export const BAYS=['punch','punch2','ribbon','ribbonfin','grid','fins','curtain','bronze','silver','capsule','slit','arch','zakkyo','zakkyo2','louvre','spandrel','glassblock','stonewin','screen','ribs','hotel','balc','balcfuton','balcsteel','balcwash','balcsmoke','corridor','bay','mortar','boards','sheet','shed','back','backduct','smallwin','entry','shutter','kawara'];
 export const BI=Object.fromEntries(BAYS.map((n,i)=>[n,i]));
 // the same integer hash in script and shader, so goods, awnings and lights outside match the shop that is drawn
@@ -105,9 +105,10 @@ export class Roofs{constructor(){this.p=[];this.a=[];this.i=[];}
   mesh(m){const g=new T.BufferGeometry(),f=new T.InterleavedBuffer(new Float32Array(this.p),8),b=new T.InterleavedBuffer(new Uint8Array(this.a),8);g.setAttribute('position',new T.InterleavedBufferAttribute(f,3,0));g.setAttribute('normal',new T.InterleavedBufferAttribute(f,3,3));g.setAttribute('aU',new T.InterleavedBufferAttribute(f,2,6));g.setAttribute('aI',new T.InterleavedBufferAttribute(b,2,0));g.setAttribute('aT',new T.InterleavedBufferAttribute(b,3,4,true));g.setIndex(this.p.length/8>65535?new T.BufferAttribute(new Uint32Array(this.i),1):new T.BufferAttribute(new Uint16Array(this.i),1));const o=new T.Mesh(g,m);o.matrixAutoUpdate=false;return o;}}
 export const ROOF={gravel:0,green:1,sheet:2,slab:3,silver:4,red:5,kawara:6,copper:7,seam:8,lawn:9,asphalt:10,deck:11};
 export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1.1});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:u.tC,tN:u.tN,tG:u.tG});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tC:u.tC,tN:u.tN,tG:u.tG,tMg:u.tMg,tMs:u.tMs,tSg:u.tSg});
     s.vertexShader='attribute vec2 aU,aI;attribute vec3 aT;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=aI;vT=aT*aT;vU=aU;vLn=normal;');
-    s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo;
+    s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo,gWet;
+      //MIRROR
       float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
       float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=vT;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.62,.70,(a.r-.5)*.12+vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*step(k,5.5);
       if(k<.5){c*=.45+1.1*mix(.5,d.g,exp(-fp*6.));gNm=normalize(vec3((d.g-.5)*1.2,(a.g-.5)*1.2,1.));gRo=.9;pond*=.5;}
@@ -118,7 +119,10 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       else if(k<9.5){c*=(.5+d.g)*(.6+.8*b.r);gRo=.95;}
       else if(k<10.5){c*=(.6+.8*d.g*exp(-fp*4.)+.2)*(.6+.8*b.r);float ln=1.-smoothstep(.05,.08+fp,abs(fract(w.x/2.5)-.5)*2.5);c=mix(c,vec3(.45),ln*.7*step(.5,fract(w.y/11.)));}
       else{float r=fract(w.x/.14);c*=(.6+.6*h2(vec2(floor(w.x/.14),sd)))*(1.-.5*smoothstep(.4,.48,abs(r-.5))*exp(-fp*10.));}
-      c*=1.-.45*pond;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);diffuseColor.rgb*=c;}`)
+      gWet=k<5.5?.34*(.4+.6*a.r)+.66*pond:k>9.5?.45:k>5.5&&k<8.5?.12:0.;c*=1.-.45*pond-.16*gWet;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);diffuseColor.rgb*=c;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
-      .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}');
+      .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
+      .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        if(gWet>.02){vec3 V=normalize(vWp-cameraPosition),n=normalize(vLn+vec3((vn(vWp.xz*1.7)-.5)*.05,0.,(vn(vWp.xz*1.7+9.)-.5)*.05)),R=reflect(V,n);float f=.05+.95*pow(1.-clamp(-dot(V,n),0.,1.),4.);if(R.y>-.2)totalEmissiveRadiance+=(neonIn(vWp,R)*1.25+textureLod(uLFh,(vWp.xz+R.xz*14.)*uLFs.x+.5,2.).rgb*.30)*f*gWet;}`);
+    s.fragmentShader=s.fragmentShader.replace('//MIRROR','//M').replace('void main() {',`${MIRROR}\nvoid main() {`);
   };m.customProgramCacheKey=()=>'troof';return lit(m,{k:2.3,fall:9,key:'tr',spec:1.4});}

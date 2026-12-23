@@ -29,7 +29,7 @@ export async function loadPeople(scene){
         float f=fn(vB*vec3(15.,6.5,15.)+vB.y*vec3(4.,0.,-4.))+.45*fn(vB*vec3(34.,17.,34.)+7.);float k=.011*smoothstep(26.,2.,length(vViewPosition));vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);normal=normalize(normal-sign(dt)*k*(dFdx(f)*r1+dFdy(f)*r2)/max(abs(dt),1e-9));}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=vK==4?.32:vK==3?.5:vK==5||vK==2?.56:.88;')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-        {vec3 V=normalize(cameraPosition-vWp),wn=inverseTransformDirection(normal,viewMatrix);float ndv=clamp(dot(V,wn),0.,1.);vec3 bk=texture2D(uLF,(vWp.xz-V.xz*7.)/1000.+.5).rgb,sd=texture2D(uLF,(vWp.xz+reflect(-V,wn).xz*9.)/1000.+.5).rgb;
+        {vec3 V=normalize(cameraPosition-vWp),wn=inverseTransformDirection(normal,viewMatrix);float ndv=clamp(dot(V,wn),0.,1.);vec3 bk=texture2D(uLF,(vWp.xz-V.xz*7.)*uLFs.x+.5).rgb,sd=texture2D(uLF,(vWp.xz+reflect(-V,wn).xz*9.)*uLFs.x+.5).rgb;
          totalEmissiveRadiance+=(diffuseColor.rgb*.75+.035)*bk*pow(1.-ndv,2.6)*2.6*vA;                      // light from behind catches the edges
          if(vK>=3)totalEmissiveRadiance+=sd*(vK==4?.16:vK==5?.045:.05)*(.25+.75*pow(1.-ndv,3.))*vA;          // sheen on leather, visor, hair, skin
          if(vK==5||vK==2)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.10,.055,.04)*vA;}`);});
