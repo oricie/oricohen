@@ -24,7 +24,8 @@ Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors 
 Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
 - Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0). Wear: ambientCG Paper001, Fingerprints002, Smear007, Scratches003 and 005, SurfaceImperfections013, PaintedMetal004 (CC0).
 - Engraved letters: Hershey fonts (public domain; originally by A. V. Hershey, U.S. National Bureau of Standards; data from the Hershey-Fonts Python package).
-- Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil (OFL, via Fontsource).
+- The hardware in flight (step display, radio set, gauges, lamps, armament panel): tools/kit/steel.py and steel-pack.py.
+- Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil, Barlow Semi Condensed, Handjet (OFL, via Fontsource).
 
 ## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
 Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.

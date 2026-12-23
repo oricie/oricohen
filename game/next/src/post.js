@@ -71,7 +71,7 @@ export class Post{
         vec3 y=pow(x,vec3(1.22))*2.25;y=y*(1.+y/9.)/(1.+y);return y;}
       void main(){vec2 uh=bend(uv0);vec3 c=min(textureLod(tS,uh,0.).rgb,vec3(60.));
         vec3 b=textureLod(tB,uv0,0.).rgb,h=textureLod(tH,uv0,0.).rgb;c+=b*bK+h;
-                float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.46),.50,1.26);
+                float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.46),.50,1.08);
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
         // THE LOOK (ART.md, game/ref): a real night. Near-black, a trace of violet in the shadows, colour only where something burns.

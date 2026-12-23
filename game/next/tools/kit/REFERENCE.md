@@ -20,6 +20,11 @@ Facts and style only: no scan of a form, no emblem of a real unit, no real perso
 | Airspeed | Knots | [S] apachehelicopter.tpub.com, by search | KM/H, 1 2 3 | KNOTS 0 50 100 150. The needle keeps its angles |
 | Height | Feet | [S] same | M, 0 100 200 | hundreds of FEET, 0 2 4 6, red index at 50 ft |
 | Warning lamps | MASTER CAUTION amber; engine out red; hydraulic pressure amber | [S] same | Pastel caps | Saturated lens, two lamps behind it, dirt in the gap |
+| Lit text in a cockpit of 1989 | Segmented and dot-matrix characters behind a sunk, glare-free window; unlit elements remain faintly visible | [M] | Printed paper card in flight | Step display: cast housing, window deep in the housing with sloping walls, dead matrix visible, amber characters |
+| Lit push button | Square cap in a deep collar, legend dark on the lit lens, goes black when it is off | [M] | Drawn keyboard key | Three states rendered: dark, lit, pushed in |
+| UHF set AN/ARC-164 | Military UHF 225 to 399.975 MHz, chosen in steps of 25 kHz on knobs with figures in small windows; volume knob, squelch switch | [M] band and spacing | Plastic plate with an ear cup | Frequency drums (each speaker has a fixed one in the band), knurled VOL knob, SQL switch, lamp, plug with coupling ring |
+| Counter drums | White figures on black wheels, each slightly out of line, worn where they turn | [M] | Flat type | Painted wheel with uneven figures behind a slot with shadow |
+| Caution lamps off | Legend hardly readable until lit ("dead front") | [M] | Green while healthy | Almost black, letters just visible |
 | Toggle switch | Bat handle, hex nut, keyed washer (MS35058 pattern) | [M] | White plastic look | Worn chrome, painted tip |
 
 ## Paper
