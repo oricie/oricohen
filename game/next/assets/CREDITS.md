@@ -19,3 +19,5 @@ Rendered for this game in Blender Cycles; sources in tools/dossier.
 
 ## The plan of Tokyo (tokyo.bin)
 Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
+- `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
+- `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material

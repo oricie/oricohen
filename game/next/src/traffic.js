@@ -23,10 +23,10 @@ const CAN=`uniform vec4 uSt;float hc(vec2 p){p=fract(p*vec2(123.34,456.21));p+=d
     if(d.y<0.){float g=-P.y/d.y;if(g<t){vec3 G=texture2D(uLF,(r0*(P.xz+d.xz*g)+o0)*uLFs.x+.5).rgb;c=G*.28;}}return c*exp(-t*.022);}`;
 const PV=`uniform sampler2D tD;varying vec4 vS;`;
 // the bodies, their glass and their light on the road, without any idea of where they drive: buildTraffic and street-life.js fill the instances
-export function buildBodies(scene,MAX=1000){
+export function buildBodies(scene,MAX=1000,k=2.1){
   const atlas=paintAtlas(),K=build(),names=Object.keys(K),GM=90;let nv=0,ni=0,gv=0,gi=0;for(const n of names){for(const l of ['far','near']){nv+=K[n][l].attributes.position.count;ni+=K[n][l].index.count;}if(K[n].glass){gv+=K[n].glass.attributes.position.count;gi+=K[n].glass.index.count;}}
   const D=new Float32Array(MAX*16),td=new T.DataTexture(D,4,MAX,T.RGBAFormat,T.FloatType);td.needsUpdate=true;
-  const m=lit(new T.MeshStandardMaterial({roughness:.3,metalness:0,envMapIntensity:1.15,side:T.DoubleSide}),{k:2.1,fall:40,key:'car'});m.userData.noDepthFirst=true;m.defines={USE_UV:''};
+  const m=lit(new T.MeshStandardMaterial({roughness:.3,metalness:0,envMapIntensity:1.15,side:T.DoubleSide}),{k,fall:40,key:'car'+k});m.userData.noDepthFirst=true;m.defines={USE_UV:''};
   vcol(m,s=>{Object.assign(s.uniforms,{tD:{value:td},tA:{value:atlas},uT:U.time});
     s.vertexShader='attribute vec4 aQ;\n'+s.vertexShader.replace('#include <batching_pars_vertex>','#include <batching_pars_vertex>\nuniform sampler2D tD;flat varying vec4 vA,vB,vS;flat varying int vK;flat varying float vSt;varying vec3 vL;varying vec2 vU;')
       .replace('#include <beginnormal_vertex>',`int id=int(getIndirectIndex(gl_DrawID)+.5);vA=texelFetch(tD,ivec2(0,id),0);vB=texelFetch(tD,ivec2(1,id),0);vS=texelFetch(tD,ivec2(3,id),0);vec4 ex=texelFetch(tD,ivec2(2,id),0);vK=int(aQ.x+.5);vSt=vA.w;vU=uv;
@@ -39,7 +39,7 @@ export function buildBodies(scene,MAX=1000){
         {vec3 V=normalize(cameraPosition-vWp),wn=inverseTransformDirection(normal,viewMatrix);if(vK<5||vK==12||vK==5||vK==6){float f=pow(1.-clamp(dot(V,wn),0.,1.),4.);float k=vK<2?.075+.70*f:vK==3?.75:vK==12?.12+.8*f:vK==4?.03+.28*f:vK>4?.08+.4*f:0.;if(k>.01)totalEmissiveRadiance+=canyon(vWp,reflect(-V,wn),vS)*k*(vK==3?tx:vec3(1.))*(vK<2?(1.-.6*(1.-smoothstep(.2,.5,vL.y)))*(1.-.86*smoothstep(.45,.85,wn.y)):1.)*(gl_FrontFacing||vK!=2?1.:0.);}
          vec3 e=vec3(0.);if(vK==5&&on(8))e=tx*tx*vec3(1.,.87,.64)*9.;if(vK==6)e=tx*tx*(on(1)?5.5:on(8)?1.5:.05);if(vK==7||vK==8)e=tx*(on(vK==7?2:4)?6.:.05);if(vK==9)e=tx*(on(8)||vSt<.5?1.35:1.35);if(vK==10)e=on(16)?tx*3.6:tx*.06;if(vK==11)e=vec3(1.,.03,.02)*(on(32)?(vL.x>0.?1.:0.)*9.:on(64)?(vL.x>0.?0.:1.)*9.:.06);
          if(vK>=13){int b=1<<(vK-13);vec3 lc=vK==13||vK==16||vK==18||vK==20?vec3(.02,1.,.55):vK==14?vec3(1.,.55,.03):vec3(1.,.05,.02);e=on(b)?lc*tx*5.:tx*lc*.03;}
-         totalEmissiveRadiance+=e;}`);});m.customProgramCacheKey=()=>'car';
+         totalEmissiveRadiance+=e;}`);});m.customProgramCacheKey=()=>'car'+k;
   const M=new T.BatchedMesh(MAX,nv,ni,m);M.frustumCulled=false;M.castShadow=true;M.name='traffic';
   const gm=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{uLF:U.lf,uLFs:U.lfs,tD:{value:null},uSky:{value:new T.Color(.05,.10,.12)}},
     vertexShader:'#include <batching_pars_vertex>\nuniform sampler2D tD;flat varying vec4 vS;varying vec3 vWp,vN;void main(){\n#include <batching_vertex>\nvS=texelFetch(tD,ivec2(0,int(getIndirectIndex(gl_DrawID)+.5)),0);vec4 w=batchingMatrix*vec4(position,1.);vWp=w.xyz;vN=mat3(batchingMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*w;}',

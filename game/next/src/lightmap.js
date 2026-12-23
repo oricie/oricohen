@@ -3,7 +3,7 @@
 import * as T from 'three';import {U} from './world.js';
 export const SPAN=3700,LIFT=25;
 // THE FIVE LIGHTS (ART.md): sodium amber, fluorescent green-white, vermilion, cyan, signal yellow. Whatever colour a lamp or a sign asks for, it burns in one of them.
-const FIVE=[[1,.43,.09],[.80,1,.80],[1,.17,.035],[.10,.86,1],[1,.62,.03],[.16,1,.42]],W2=[1,.70,.36];
+const FIVE=[[1,.43,.09],[.88,1,.86],[1,.17,.035],[.10,.86,1],[1,.62,.03],[.10,.55,.26]],W2=[1,.80,.55];
 export const showa=c=>{const r=c.r??c[0],g=c.g??c[1],b=c.b??c[2],m=Math.max(r,g,b,1e-4),lo=Math.min(r,g,b),s=1-lo/m,R=r/m,G=g/m,B=b/m;let q;if(s<.52)q=R>=G&&R>B*1.12?W2:FIVE[1];else if(R>=1&&B>G*1.1)q=FIVE[2];else if(R>=1)q=G<.30?FIVE[2]:G<.56?FIVE[0]:FIVE[4];else if(G>=1&&B<.62)q=R>.62?FIVE[4]:FIVE[5];else q=R>.72?FIVE[2]:FIVE[3];return[q[0]*m,q[1]*m,q[2]*m];};
 export class Lights{constructor(){this.n=0;this.a=new Float32Array(9*65536);}
   // x,z,radius, colour (linear), strength, height of the source, hi: up on a roof
@@ -14,7 +14,7 @@ export class Lights{constructor(){this.n=0;this.a=new Float32Array(9*65536);}
       fragmentShader:'varying vec2 q;varying vec4 c;void main(){float r=length(q);if(r>1.)discard;float a=1.-r;a=a*a*(.45+.55*a);float w=dot(c.rgb,vec3(.34))*a;gl_FragColor=vec4(c.rgb*a,c.a*w);}'});
     const q=new T.Mesh(g,m);q.frustumCulled=false;const s=new T.Scene();s.add(q);const cam=new T.Camera();
     const f=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:hdr.texture},uh},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader:`varying vec2 u;uniform sampler2D t;uniform float uh;void main(){vec4 c=texture2D(t,u);float w=dot(c.rgb,vec3(.34));float y=c.a/max(w,1e-4);float mx=max(max(c.r,c.g),max(c.b,1e-4));vec3 k=c.rgb/mx*(1.-exp(-mx*2.9))*.80;{float w0=smoothstep(.0,.45,(k.r-k.g)/max(k.r,1e-3));k.b=min(k.b,mix(k.b,k.g*.55,w0));k.g=max(k.g,k.r*.20*w0);} // red over white must turn to ember, never to pink
+      fragmentShader:`varying vec2 u;uniform sampler2D t;uniform float uh;void main(){vec4 c=texture2D(t,u);float w=dot(c.rgb,vec3(.34));float y=c.a/max(w,1e-4);float mx=max(max(c.r,c.g),max(c.b,1e-4));vec3 k=c.rgb/mx*(1.-exp(-mx*2.9))*.80;{float w0=smoothstep(.0,.45,(k.r-k.g)/max(k.r,1e-3));k.b=min(k.b,mix(k.b,k.g*.55,w0));k.g=max(k.g,k.r*.20*w0);k.b=max(k.b,min(k.r,k.g)*.20*(1.-w0));} // red over white must turn to ember, never to pink
         gl_FragColor=vec4(k,clamp(uh>.5?y/64.:(y-3.)/${LIFT.toFixed(1)},0.,1.));}`}));f.frustumCulled=false;const s2=new T.Scene();s2.add(f);
     const out=[0,1].map(h=>{uh.value=h;const N=h?S/2:S,rt=new T.WebGLRenderTarget(N,N,{type:T.UnsignedByteType,colorSpace:T.SRGBColorSpace,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter});ren.setRenderTarget(hdr);ren.setClearColor(0,0);ren.clear();ren.render(s,cam);ren.setRenderTarget(rt);ren.render(s2,cam);return rt.texture;});
     ren.setRenderTarget(o);hdr.dispose();g.dispose();m.dispose();f.geometry.dispose();f.material.dispose();U.lf.value=out[0];U.lfh.value=out[1];U.lfs.value.set(1/SPAN,LIFT,0);this.a=null;}}

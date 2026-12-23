@@ -3,7 +3,7 @@
 import * as T from 'three';import {U} from './world.js';import {buildBodies} from './traffic.js';import {PEOPLE,loadPeople} from './people.js';
 const fr=x=>x-Math.floor(x),C=(r,g,b)=>new T.Color(r,g,b),WHITE=C(.62,.62,.58),BLACK=C(.006,.007,.009),TAXI=[[C(.62,.045,.02),C(.62,.045,.02)],[C(.66,.36,.02),C(.66,.36,.02)],[C(.62,.045,.02),C(.70,.62,.48)],[C(.02,.20,.09),C(.66,.42,.02)]],COL=[WHITE,C(.50,.51,.50),C(.26,.28,.29),BLACK,C(.03,.05,.13),C(.16,.02,.02),C(.55,.03,.02),C(.42,.36,.26)];
 export class StreetLife{
-  static async create(scene,flow,near){const s=new StreetLife();s.B=buildBodies(scene,420);s.F=flow;s.near=near;s.P=PEOPLE||await loadPeople(scene);const B=s.B;
+  static async create(scene,flow,near){const s=new StreetLife();s.B=buildBodies(scene,420,5);s.F=flow;s.near=near;s.P=PEOPLE||await loadPeople(scene);const B=s.B;
     Object.assign(s,{m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),v:new T.Vector3(),o:new T.Vector3(1,1,1),was:new Int32Array(420).fill(-1),wg:new Int32Array(B.GM).fill(-1),lv:new Uint8Array(420),lg:new Uint8Array(B.GM),n:0,g:0,pn:0,mn:0,mg:0,R:115,Rw:58,O:new Float64Array(5)});
     const H=s.P.H,by=[];H.forEach((h,i)=>{for(let k=0;k<Math.round(h.w*(i<4?2.2:1));k++)by.push(i);});s.by=by;s.col=H.map(h=>h.pal.map(c=>new T.Color(c)));return s;}
   put(k,x,z,yaw,d2,a,b,st,ang,sx,sz,hw,sa){const B=this.B;if(this.n>=B.MAX)return;const i=this.n++,near=d2<(k.L<2.5?900:3400),ge=near?k.gn:k.gf;if(this.was[i]!==ge){B.M.setGeometryIdAt(i,ge);this.was[i]=ge;}
