@@ -1,5 +1,13 @@
 // How the fight looks and sounds. Every weapon at every kind of target as strips of frames, the sound of each rendered offline and measured, and how long a night goes without action.
 //   node feel.js <outDir> [strips|sound|pace|hud|all] [names] [--w=640] [--q=high]        exits 1 when something clips, is silent, throws, or the night has a long hole in it
+//
+// Hooks this branch (new-punch) added to src/post.js on top of new-look. Whoever owns post.js next, please keep them; src/punch.js drives them each frame in picture(cam,dt):
+//   mG.uniforms.hz.value  4 x Vector4 (x, y place on the screen 0..1 / z size / w strength). z > 0: the pressure ring of a blast. z < 0: hot air of radius -z. w <= 0: off
+//   mG.uniforms.tm.value  seconds, for the shimmer of the hot air
+//   bend(uv) in the shader of mG: moves the lookup of the scene texture tS by those four. Nothing else is moved
+//   mG.uniforms.ex.value  exposure, 1 at rest, up to 1.47 in a blast (it was there, now it moves)
+//   mG.uniforms.bK.value  bloom, .52 at rest, up to .88 in a blast (the same)
+// Slow motion: S.tm (1 at rest) scales dt in tick() of main.js; draw() still gets real time.
 const P=require('./play.js'),{chromium}=require('playwright'),fs=require('fs'),path=require('path');const arg=process.argv.slice(2),A=Object.fromEntries(arg.filter(s=>s.startsWith('--')).map(s=>s.slice(2).split('='))),[out='feel-out',what='all',names]=arg.filter(s=>!s.startsWith('--'));
 const W=+(A.w||640),H=Math.round(W*9/16);
 // a case: where we are, what we shoot at, with what, and the moments (seconds after the trigger) that go into the strip

@@ -29,10 +29,12 @@ export class Post{
         s+=textureLod(t,uv0+px*vec2(-.5,-.5),0.).rgb+textureLod(t,uv0+px*vec2(.5,-.5),0.).rgb+textureLod(t,uv0+px*vec2(-.5,.5),0.).rgb+textureLod(t,uv0+px*.5,0.).rgb;o=vec4(textureLod(b,uv0,0.).rgb*k.x+s/12.*k.y,1.);}`,U({t:null,b:null,px:v2(),k:v2()}));
     this.mEx=mk(`uniform sampler2D t,p;uniform float k;out vec4 o;void main(){float s=0.;for(int y=0;y<4;y++)for(int x=0;x<6;x++)s+=textureLod(t,(vec2(x,y)+.5)/vec2(6.,4.),0.).a;s/=24.;float l=textureLod(p,vec2(.5),0.).r;o=vec4(mix(l,s,k),0.,0.,1.);}`,U({t:null,p:null,k:1}));
     // ---- grade ----
-    this.mG=mk(`uniform sampler2D tS,tB,tH,tA,tE;uniform highp sampler2D tD;uniform vec2 ap,nf;uniform float aoK,asp,bK,ex;out vec4 o;
+    this.mG=mk(`uniform sampler2D tS,tB,tH,tA,tE;uniform highp sampler2D tD;uniform vec2 ap,nf;uniform float aoK,asp,bK,ex,tm;uniform vec4 hz[4];out vec4 o;
+      // hot air and pressure: xy place on the screen, z size (negative: hot air, positive: the ring of a blast), w strength
+      vec2 bend(vec2 u){vec2 s=u;for(int i=0;i<4;i++){vec4 h=hz[i];if(h.w<=0.)continue;vec2 d=(u-h.xy)*vec2(asp,1.);float r=length(d)+1e-4;if(h.z>0.){float e=(r-h.z)/(.018+h.z*.16);s-=d/r*exp(-e*e)*h.w/vec2(asp,1.);}else{float k=smoothstep(-h.z,0.,r)*h.w;s+=vec2(sin(u.y*190.-tm*11.+sin(u.x*90.+tm*4.)*1.7),cos(u.x*150.+u.y*70.-tm*8.))*k;}}return clamp(s,0.,1.);}
       vec3 film(vec3 x){x=max(x,0.);x=mat3(.905,.045,.055,.065,.895,.075,.030,.060,.870)*x;                         // dye crosstalk: strong neon burns towards white, not to flat colour
         vec3 y=pow(x,vec3(1.22))*2.25;y=y*(1.+y/9.)/(1.+y);return y;}
-      void main(){vec3 c=min(textureLod(tS,uv0,0.).rgb,vec3(60.));
+      void main(){vec2 uh=bend(uv0);vec3 c=min(textureLod(tS,uh,0.).rgb,vec3(60.));
         if(aoK>0.){float zz=texelFetch(tD,ivec2(gl_FragCoord.xy),0).r*2.-1.;float z=2.*nf.x*nf.y/(nf.y+nf.x-zz*(nf.y-nf.x));if(z<200.){
           #ifdef AOFULL
           float a=texelFetch(tA,ivec2(gl_FragCoord.xy),0).r;
@@ -50,7 +52,7 @@ export class Post{
         float mg=max(min(c.r,c.b)-c.g,0.);c-=mg*(c.r>c.b?vec3(.06,-.10,.78):vec3(.72,-.16,.04));l=dot(c,vec3(.24,.68,.08));
         c=mix(vec3(l),c,1.22);c=max(c,0.);c=c*c*(3.-2.*min(c,1.))*.38+c*.66;c*=mix(vec3(.80,1.04,1.02),vec3(1.05,1.,.86),smoothstep(.03,.55,l));c+=vec3(.0004,.0030,.0036)*(1.-smoothstep(0.,.10,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
-      U({tS:null,tB:null,tH:null,tA:null,tE:null,tD:null,ap:v2(),nf:v2(),aoK:0,asp:1.7,bK:.52,ex:1}),{AOFULL:1});
+      U({tS:null,tB:null,tH:null,tA:null,tE:null,tD:null,ap:v2(),nf:v2(),aoK:0,asp:1.7,bK:.52,ex:1,tm:0,hz:[0,1,2,3].map(v4)}),{AOFULL:1});
     // ---- edges (directional blend along the contour), bicubic upscale when the scene is smaller than the screen, limited sharpening, grain ----
     this.mF=mk(`uniform sampler2D t;uniform vec2 px,rs;uniform float sh,gr;uniform uint fr;out vec4 o;
       vec3 rnd(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v>>8u)/16777216.;}

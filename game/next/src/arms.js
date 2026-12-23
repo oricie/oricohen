@@ -11,7 +11,7 @@ const CSS=`
 @media (max-width:600px) { .touch #obj { top:112px; } .touch #rad { top:178px; } .touch #ax { top:262px; } }`;
 export const ARMS=['','30 MM','HYDRA','HELLFIRE','NAILS 釘','HANABI 花火'];
 // damage multipliers: [gun, rocket, hellfire, nails]
-export const BITE={light:[1,.7,.8,2.1],heli:[1,1,1,.8],truck:[1,1.15,1,.7],armour:[.22,1.15,1,.15],lamp:[1.4,1,1,1],part:[1,.95,1.1,.55],boss:[.45,.5,.75,.2],van:[1,.12,.2,.3]};
+export const BITE={light:[1,.7,.8,2.1],heli:[1,1,1,.8],truck:[1,1.15,1,.7],armour:[.22,1.15,1,.15],lamp:[1.4,1,1,1],nest:[1.3,1.4,1,2],part:[1,.95,1.1,.55],boss:[.45,.5,.75,.2],van:[1,.12,.2,.3]};
 export function createArms(I,pick){const s=document.createElement('style');s.textContent=CSS;document.head.append(s);const R=document.createElement('div');R.id='ax';document.getElementById('hud').append(R);
   const row=[1,2,3,4,5].map(k=>{const d=document.createElement('div');d.innerHTML='<i>'+k+'</i><span></span><b></b><u></u>';d.children[1].textContent=ARMS[k];d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pick(k);});R.append(d);return{d,b:d.children[2],u:d.children[3],c:'',t:'',h:-1};});const F=document.createElement('p');F.innerHTML='FLARES <b></b><kbd>G</kbd>';R.append(F);const Fb=F.children[0];let ft='';
   const tb=(t,css,f)=>{const d=document.createElement('div');d.className='tm';d.textContent=t;d.style.cssText=css;d.addEventListener('pointerdown',e=>{e.preventDefault();f();});document.body.append(d);};tb('MAP','right:60px;top:62px;height:38px',()=>I.map&&I.map());tb('FLR','right:112px;top:62px;height:38px',()=>{I.fl=1;});
