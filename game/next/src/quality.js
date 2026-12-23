@@ -2,11 +2,11 @@
 // then holds still. It steps down only when frames are late for seconds, in an order that keeps the picture sharp, and climbs back rarely.
 export const TIERS={
   high:  {px:4.4e6,out:6.5e6,samples:2,taa:true,fmt:'16',aoScale:.5,aoTaps:11,contact:9,blurTaps:9,air:10,ssr:12,probe:128,pEvery:2,bloomDiv:2,sharp:.11,mirror:.72,mEvery:1,mFar:900,shadow:3072,sExt:150,sEvery:1,detail:520,ao:true},
-  medium:{px:2.1e6,out:3.7e6,samples:0,taa:true,fmt:'11',aoScale:.5,aoTaps:8, contact:7,blurTaps:6,air:6,ssr:8,probe:64,pEvery:3,bloomDiv:2,sharp:.13,mirror:.5, mEvery:2,mFar:700,shadow:2048,sExt:130,sEvery:2,detail:400,ao:true},
-  low:   {px:1.0e6,out:2.2e6,samples:0,taa:true,fmt:'11',aoScale:.5,aoTaps:6, contact:0,blurTaps:4,air:0,ssr:0,probe:32,pEvery:6,bloomDiv:4,sharp:.14,mirror:.34,mEvery:3,mFar:450,shadow:1024,sExt:95, sEvery:3,detail:240,ao:false}};
+  medium:{px:3.3e6,out:5.6e6,samples:0,taa:true,fmt:'11',aoScale:.5,aoTaps:8, contact:7,blurTaps:6,air:6,ssr:8,probe:64,pEvery:3,bloomDiv:2,sharp:.13,mirror:.5, mEvery:2,mFar:700,shadow:2048,sExt:130,sEvery:2,detail:400,ao:true},
+  low:   {px:2.3e6,out:4.4e6,samples:0,taa:true,fmt:'11',aoScale:.5,aoTaps:6, contact:0,blurTaps:4,air:0,ssr:0,probe:32,pEvery:6,bloomDiv:4,sharp:.14,mirror:.34,mEvery:3,mFar:450,shadow:1024,sExt:95, sEvery:3,detail:240,ao:false}};
 const ORDER=['low','medium','high'];
 // steps inside a tier, mildest first; every entry keeps the ones before it. Sharpness goes last.
-const STEPS=[{},{aoTaps:6},{ao:false},{mEvery:1,mirror:.75},{sEvery:2,pEvery:2},{ssr:0,air:6},{bloomDiv:4},{s:.88},{s:.78},{s:.68},{s:.6}];
+const STEPS=[{},{aoTaps:6},{mEvery:1,mirror:.75},{sEvery:2,pEvery:2},{contact:0,air:6},{ssr:0,samples:0},{bloomDiv:4,air:0},{ao:false},{s:.92},{s:.85}];   // the picture never falls under 85% of its tier: effects go, sharpness stays
 export class Quality{
   constructor(ren,apply){this.ren=ren;this.apply=apply;this.tier='high';this.auto=true;this.L=0;this.s=1;this.hold=0;this.good=0;this.bad=0;this.wait=16;this.cap=99;this.t=new Float32Array(90);this.k=0;this.ms=0;this.gpu=0;this.fails=0;this.qs=[];this.qi=0;this.active=null;
     const g=this.g=ren.getContext();this.ext=g.getExtension('EXT_disjoint_timer_query_webgl2');const d=g.getExtension('WEBGL_debug_renderer_info');this.name=String((d&&g.getParameter(d.UNMASKED_RENDERER_WEBGL))||g.getParameter(g.RENDERER));
@@ -16,7 +16,8 @@ export class Quality{
     if(/swiftshader|llvmpipe|software|basic render|mali|adreno|powervr|videocore/i.test(n))return'low';
     if(/nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|\barc\b.*(a|b)\d|apple m\d/i.test(n))return'high';
     if(/intel/i.test(n))return/iris|arc|xe/i.test(n)?'medium':px>4e6?'low':'medium';return'medium';}
-  set(){const c={...TIERS[this.tier]};let s=1;for(let i=1;i<=this.L;i++){const q=STEPS[i];if(q.s)s=q.s;if(q.aoTaps)c.aoTaps=Math.min(c.aoTaps,q.aoTaps);if(q.ao===false)c.ao=false;if(q.mirror){c.mirror*=q.mirror;c.mEvery+=q.mEvery;}if(q.sEvery)c.sEvery*=q.sEvery;if(q.pEvery)c.pEvery*=q.pEvery;if(q.ssr===0){c.ssr=0;c.air=Math.min(c.air,q.air);}if(q.bloomDiv)c.bloomDiv=q.bloomDiv;}
+  set(){const c={...TIERS[this.tier]};let s=1;for(let i=1;i<=this.L;i++){const q=STEPS[i];if(q.s)s=q.s;if(q.aoTaps)c.aoTaps=Math.min(c.aoTaps,q.aoTaps);if(q.ao===false)c.ao=false;if(q.mirror){c.mirror*=q.mirror;c.mEvery+=q.mEvery;}if(q.sEvery)c.sEvery*=q.sEvery;if(q.pEvery)c.pEvery*=q.pEvery;if(q.ssr===0)c.ssr=0;if(q.samples===0)c.samples=0;if(q.contact===0)c.contact=0;if(q.air!==undefined)c.air=Math.min(c.air,q.air);if(q.bloomDiv)c.bloomDiv=q.bloomDiv;}
+    if(/mali|adreno|powervr|videocore|apple gpu/i.test(this.name)&&Math.min(screen.width,screen.height)<900){c.px*=.5;c.out*=.6;}   // small screens in the hand
     this.s=s;this.c=c;this.k=0;this.good=this.bad=0;this.hold=1.5;this.apply(c,s);}
   label(){return(this.auto?'AUTO ':'')+this.tier.toUpperCase();}
   cycle(){const o=['auto','high','medium','low'],i=o.indexOf(this.auto?'auto':this.tier),n=o[(i+1)%4];this.L=0;this.fails=0;this.wait=16;this.cap=99;this.ref=0;this.justUp=false;if(n==='auto'){this.auto=true;this.tier=this.best||this.guess();}else{this.auto=false;this.tier=n;}try{n==='auto'?localStorage.removeItem('ont.q'):localStorage.setItem('ont.q',n);}catch(e){}this.set();return this.label();}
