@@ -1,68 +1,66 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
 import * as T from 'three';
-import {buildSky,lampCones} from './sky.js';
-import {buildCity,finishLight,U,buildings,SX,SZ} from './world.js';
-import {buildGround} from './ground.js';
+import {buildSky} from './sky.js';
+import {U} from './world.js';
+import {loadGeo} from './geo.js';
+import {buildTokyo} from './tokyo.js';
+import {buildLandmarks} from './landmarks.js';
+import {createTown} from './town.js';
+import {createTraffic,createCrowd} from './streets.js';
 import {buildHeli} from './heli.js';
-import {buildTraffic,glowPoints} from './traffic.js';
-import {buildCrowd} from './crowd.js';
 import {createGame} from './game.js';
 import {createFlight} from './flight.js';
 import {Post} from './post.js';
-import {City,Mirror,Shadow} from './scene.js';
+import {Mirror,Shadow} from './scene.js';
 import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
-import {tokyoView} from './tokyo-view.js';
 const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;$('lb').style.width=k+'%';return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
-  if(/[?&]tokyo/.test(location.search))return tokyoView(ren,bar);
-  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,2600);U.view=new T.Vector3(0,22,212);
-  await bar('SKY',8);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
+  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0x8fc4cc,.42);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3f8a94,0x6a4a22,.42));
-  await bar('BUILDINGS',25);const C=await buildCity(scene,ren);await bar('STREETS',50);const G=await buildGround(scene,ren,C.slab,C.box);finishLight();
-  const city=new City(scene);
-  await bar('AIRCRAFT',65);const H=await buildHeli(scene);
+  const moon=new T.DirectionalLight(0x8fc4cc,.58);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3f8a94,0x6a4a22,.5));
+  await bar('TOKYO',9);const geo=await loadGeo(),C=await buildTokyo(scene,ren,geo,{bar:k=>bar('TOKYO',10+k*62),landmarks:buildLandmarks,ctx:{ren,cam}}),city=C.city,town=createTown(C,geo);
+  await bar('AIRCRAFT',74);const H=await buildHeli(scene);
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
   const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
-  const TR=buildTraffic(scene);const GP=glowPoints(scene,C.glow,TR.cars),LC=lampCones(scene,C.glow);
-  await bar('PEOPLE',75);const had=scene.children.length,PP=await buildCrowd(scene),folk=scene.children.slice(had);
-  const mir=new Mirror(ren,scene,city,[...G.ground,GP.pts,...(LC?[LC]:[])]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,GP.pts,...(LC?[LC]:[]),...folk]);post.motion.body(H.g,true,[H.rot,H.tr]);
+  const TR=createTraffic(scene,C,{town}),PP=createCrowd(scene,C,{town});
+  const mir=new Mirror(ren,scene,city,[...C.ground,C.lamps,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);post.motion.body(H.g,true,[H.rot,H.tr]);
   // ---------- quality and size ----------
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;out=Math.min(DPR(),Math.sqrt(c.out/a));const d=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.round(w*out),HH=Math.round(h*out),key=W+'x'+HH;
     if(key!==last){last=key;ren.setPixelRatio(1);ren.setSize(W,HH,false);}cam.aspect=w/h;cam.updateProjectionMatrix();
     post.configure(c);post.setSize(w*d,h*d,W,HH);Q.shown=d/DPR();
-    mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);GP.m.uniforms.h.value=h*d*.5;};
+    mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;C.near.reach=c.detail>450?330:c.detail>300?260:180;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);C.lampM.uniforms.h.value=C.plan.flow.uni.h.value=h*d*.5;};
   let Q={};Q=new Quality(ren,(c,s)=>apply(c,s));apply(Q.c,Q.s);addEventListener('resize',()=>apply(Q.c,Q.s));
   const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.insertBefore(tip,$('ld'));let tipT=0;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
   const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
-  const S={p:new T.Vector3(0,17,190),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(0,22,212),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,buildings,post,moon,H,Q,SX,SZ,C,city,mir,sh};
-  const FL=createFlight({S,K,H,U,cam,buildings}),hit=FL.hit;window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
+  const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
+  const FL=createFlight({S,K,H,U,cam,town});window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;if(first||fr%c.mEvery===0||mir.moved(cam)){const far=cam.position.y>12;if(far)for(const o of folk)o.visible=false;mir.render(cam);if(far)for(const o of folk)o.visible=true;}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;const hi=cam.position.y;if(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam)){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game
   function tick(dt){dt*=S.tm||1;U.time.value+=dt;if(!game||!game.G){const u=S.in;u.thr=ax('KeyW','ArrowUp','KeyS','ArrowDown');u.turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight');u.lift=ax('Space','KeyE','ShiftLeft','KeyQ');u.boost=K.ShiftRight||K.KeyF?1.6:1;}
     city.cull(cam);FL.step(dt);U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);U.heli.value.copy(S.p);
-    if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);TR.update(Math.min(dt,.1),U.time.value);PP.update(Math.min(dt,.1));C.update(dt,U.time.value);if(game)game.update(dt,U.time.value);}
+    if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);C.update(dt,U.time.value);TR.update(Math.min(dt,.1),cam);PP.update(Math.min(dt,.1),cam);if(game)game.update(dt,U.time.value);}
   window.G3.tick=tick;
   // ---------- loop: motion follows a smoothed clock, so one late frame does not show as a jerk ----------
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;
   function frame(now){requestAnimationFrame(frame);if(window.__bot){was=now;return;}let ms=now-was;was=now;if(ms<=0)return;const raw=Math.min(ms,window.__shot?100:200);avg+=(raw-avg)*(Math.abs(raw-avg)<avg*.5?.08:.25);let d=raw;if(raw<60){d=avg+debt*.12;debt+=raw-d;if(Math.abs(debt)>40)debt=0;}else debt=0;
-    Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);tick(dt);GP.update();if(S.free)view();if(S.view)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
+    Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);tick(dt);if(S.free)view();if(S.view)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
     shown+=ms;cnt++;if(now-txt>500){txt=now;$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
   window.G3.draw=draw;
-  game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,buildings,SX,SZ,hit,world:C,quality:Q,toast,post});window.G3.game=game;
+  game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;
   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
-  await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);GP.update();sh.at.x=1e9;ren.setRenderTarget(post.sc);await ren.compileAsync(scene,cam).catch(()=>{});ren.setRenderTarget(null);await bar('LIGHTS',90);
-  {const hid=[];scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);delete city.cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
+  await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);await ren.compileAsync(scene,cam).catch(()=>{});ren.setRenderTarget(null);await bar('LIGHTS',90);
+  {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
   await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});$('ld').classList.add('off');window.__ready=true;

@@ -1,7 +1,7 @@
 // Always know where to fly: a small live map (nose up), the route to the next place, and the cards that count the stages of the night.
-import {patch,rim} from './patches.js';
+import {Sheet} from './sheet.js';import {patch,rim} from './patches.js';
 const CSS=`
-#mn { left:20px; bottom:122px; width:168px; } #mn canvas { display:block; width:168px; height:168px; border-radius:50%; box-shadow:0 0 0 1.5px rgba(241,237,226,.45),0 4px 18px rgba(0,0,0,.6); } #mn p { margin:7px 0 0; font-size:14px; line-height:1.2; white-space:nowrap; color:var(--am); } #mn p b { color:var(--ui); font-weight:600; margin-left:7px; } .fp #mn { display:none; }
+#mn { left:20px; bottom:122px; width:168px; } #mn canvas { display:block; width:168px; height:168px; border-radius:50%; box-shadow:0 0 0 1.5px rgba(241,237,226,.45),0 4px 18px rgba(0,0,0,.6); } #mn p { margin:7px 0 0; font-size:14px; line-height:1.2; white-space:nowrap; color:var(--am); } #mn p b { color:var(--ui); font-weight:600; margin-left:7px; }
 #sg { right:calc(50% + 232px*var(--k)); top:calc(150px*var(--k)); width:372px; transform-origin:100% 0; transform:scale(var(--k)); text-align:center; visibility:hidden; font-family:var(--go); } #sg.on { visibility:visible; }
 #sg .pt { position:relative; width:142px; height:142px; margin:0 auto -12px; } #sg:not(.ok) .pt { display:none; } #sg .ptc { width:100%; height:100%; filter:drop-shadow(0 5px 5px rgba(0,0,0,.6)); } #sg svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
 #sg .nt { position:relative; display:inline-block; min-width:150px; box-sizing:border-box; height:42px; padding:0 22px; font:700 27px/43px var(--go); letter-spacing:.06em; white-space:nowrap; color:#12130d; text-shadow:0 1px 0 rgba(214,216,170,.28); background:var(--k-tape) 0 0/100% 100% #6c7250; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); } #sg span { display:block; margin-top:5px; font-size:17.5px; line-height:1.15; color:#f4efdf; }
@@ -11,16 +11,16 @@ const CSS=`
 .stl { list-style:none; margin:2px 0 8px; padding:0; font:700 12.5px/1.25 var(--tw); } .stl li { display:flex; gap:7px; padding:2px 0; color:#4a463c; } .stl li i { flex:none; width:15px; height:15px; box-sizing:border-box; border:1.5px solid currentColor; border-radius:50%; font:700 10px/12px var(--f); text-align:center; } .stl li.ok { color:#2f6b3c; } .stl li.ok i { background:#2f6b3c; color:#fff; } .stl li.now { color:#c81e2a; } .stl.row { display:flex; flex-wrap:wrap; gap:3px 9px; } .stl.row span { display:none; } .stl.row li.now span { display:inline; }
 .touch #mn { left:146px; bottom:auto; top:12px; width:84px; } .touch #mn canvas { width:84px; height:84px; } .touch #mn p { font-size:11px; margin-top:3px; }
 @media (max-width:600px) { .touch #mn { left:auto; right:14px; top:270px; width:110px; } .touch #mn canvas { width:110px; height:110px; } #sg { right:auto; left:0; width:392px; top:calc(292px*var(--k)); transform-origin:0 0; } #sg.ok { display:grid; grid-template-columns:104px auto; justify-content:center; align-items:center; column-gap:10px; } #sg.ok .pt { width:104px; height:104px; margin:0; grid-row:1/3; } #sg.ok .nt { font-size:22px; padding:0 14px; min-width:0; align-self:end; } #sg.ok span { align-self:start; } }`;
-const R=460,Q=1,N=192,SEE=175;   // half the sheet and its pixels per metre; canvas size; metres from the centre to the rim
-export function createMini({buildings}){const el=(t,p,id)=>{const e=document.createElement(t);if(id)e.id=id;p.append(e);return e;};el('style',document.head).textContent=CSS;const hud=document.getElementById('hud');
+const N=192,SEE=175,INK={land:'#2a2d34',park:'#2b3b2c',temple:'#333a2c',ground:'#33352f',water:'#17303c',road:['#4f4d44','#67624f','#7d7560','#a3936a'],bld:h=>h>95?'#0b0d14':h>42?'#14171f':'#1e2129',rail:'#c9bfa2',tie:'#22252f',rw:4,xway:'#8a5a2a',tower:'#d8452a'};   // canvas size; metres from the centre to the rim; the colours of the plan by night
+export function createMini({town}){const el=(t,p,id)=>{const e=document.createElement(t);if(id)e.id=id;p.append(e);return e;};el('style',document.head).textContent=CSS;const hud=document.getElementById('hud');
   const box=el('div',document.getElementById('kl')||hud,'mn'),cv=el('canvas',box),tx=el('p',box);tx.innerHTML='<span></span><b></b>';cv.width=cv.height=N;const g=cv.getContext('2d'),card=el('div',hud,'sg');card.innerHTML='<div class="pt"></div><div class="nt"></div><span></span>';
-  // the city from above, drawn once from the buildings themselves: whatever is not a building is street
-  const B=document.createElement('canvas');B.width=B.height=2*R*Q;{const c=B.getContext('2d');c.fillStyle='#6d6857';c.fillRect(0,0,B.width,B.width);for(const b of buildings){if(b.y0)continue;c.fillStyle=b.h>95?'#0e1018':b.h>42?'#171a24':'#22252f';c.fillRect((b.x0+R)*Q,(b.z0+R)*Q,(b.x1-b.x0)*Q,(b.z1-b.z0)*Q);}}
+  // the city from above, a piece of the true plan that comes along
+  const B=new Sheet(town,{span:900,px:990,style:INK});
   let wait=0,hold=0,lt='',ld=-1;const q=[],K=N/2/SEE,dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x*K,z*K,r,0,7);g.fill();};
   const api={
     // p, yaw: us. d: {x,z,name,dist} or null. people: [{x,z}]. foes: G.foes
     draw(dt,p,yaw,d,people,foes){wait-=dt;if(wait>0)return;wait=.05;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,N,N);g.save();g.beginPath();g.arc(N/2,N/2,N/2,0,7);g.clip();g.fillStyle='#22252f';g.fillRect(0,0,N,N);g.translate(N/2,N/2);g.rotate(yaw);
-      g.drawImage(B,(-R-p.x)*K,(-R-p.z)*K,2*R*K,2*R*K);
+      {const s=B.at(p.x,p.z),h=s.span/2;g.drawImage(s.canvas,(s.x-h-p.x)*K,(s.z-h-p.z)*K,s.span*K,s.span*K);}
       if(d){let x=d.x-p.x,z=d.z-p.z;const l=Math.hypot(x,z),far=l>SEE*.86;if(far){x*=SEE*.86/l;z*=SEE*.86/l;}g.strokeStyle='#ffb43a';g.lineWidth=3.4;g.setLineDash([8,6]);g.beginPath();g.moveTo(0,0);g.lineTo(x*K,z*K);g.stroke();g.setLineDash([]);
         for(let i=0;i<people.length;i++){const o=people[i],a=o.x-p.x,b=o.z-p.z;if(a*a+b*b<SEE*SEE)dot(a,b,4,'#f1ede2');}
         if(far){g.save();g.translate(x*K,z*K);g.rotate(Math.atan2(z,x));g.fillStyle='#ffb43a';g.beginPath();g.moveTo(11,0);g.lineTo(-7,-9);g.lineTo(-7,9);g.fill();g.restore();}else{dot(x,z,8,'#14100a');dot(x,z,6,'#ffb43a');}}

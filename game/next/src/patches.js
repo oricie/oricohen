@@ -29,7 +29,7 @@ export function createPatches(){
     bump(v){if(v>24&&!K.p.land)late=1.2;},
     tick(dt,G,S,B){if(late>0&&(late-=dt)<=0&&G.hp>0)api.give('land');if(G.run>1200&&!K.p.coffee)api.give('coffee');
       const n=G.rk+G.hf;if(!shots)shots=[];while(shots.length&&G.run-shots[0]>20)shots.shift();for(let k=Math.floor(n);k<Math.floor(rk);k++)shots.push(G.run);rk=n;if(shots.length>=14&&!night.includes('loud'))api.give('loud');
-      if(!K.p.bridge){if(lb!==B){lb=B;api.over=B.filter(b=>b.y0>4&&b.y0<40);}let u=null;for(const b of api.over)if(S.p.x>b.x0&&S.p.x<b.x1&&S.p.z>b.z0&&S.p.z<b.z1&&S.p.y<b.y0){u=b;break;}if(u){if(!under)under=G.run+.01;}else if(under){if(G.run-under<4&&Math.hypot(S.p.x-(api.ux||0),S.p.z-(api.uz||0))>3)api.give('bridge');under=0;}if(!u){api.ux=S.p.x;api.uz=S.p.z;}}},
+      if(!K.p.bridge){const u=B.under(S.p);if(u){if(!under)under=G.run+.01;}else if(under){if(G.run-under<4&&Math.hypot(S.p.x-(api.ux||0),S.p.z-(api.uz||0))>3)api.give('bridge');under=0;}if(!u){api.ux=S.p.x;api.uz=S.p.z;}}},
     // end of a night brought home
     home(o){K.n++;const got=[];BARS.forEach((b,i)=>{if(b[2](o,K)){if(!K.r[i])got.push(i);K.r[i]=(K.r[i]||0)+1;}});put();return got;}};
   return api;}

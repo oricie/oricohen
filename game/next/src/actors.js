@@ -3,10 +3,10 @@ import * as T from 'three';import {mergeGeometries} from 'three/examples/jsm/uti
 import {lit} from './world.js';import {PEOPLE} from './people.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z),O=new T.Object3D(),_a=V(0,0,0),_b=V(0,0,0),DOWN=V(0,-1,0);
 const paint=(g,c)=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,k=new T.Color(),a=new Float32Array(n*3);if(Array.isArray(c))k.setRGB(...c);else k.set(c);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g;};
-const box=(w,h,d,x,y,z,c,r)=>paint((r?new RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)).translate(x,y,z),c);
+export const box=(w,h,d,x,y,z,c,r)=>paint((r?new RoundedBoxGeometry(w,h,d,3,r):new T.BoxGeometry(w,h,d)).translate(x,y,z),c);
 const limb=(r,l,x,y,z,c,tilt=0,s=[1,1,1])=>paint(new T.CapsuleGeometry(r,l,5,12).scale(...s).rotateZ(tilt).translate(x,y,z),c);
 // vertex colours brighter than 1.5 are lamps
-const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,fall:70,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
+export const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,fall:70,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
 
 // the five of RAVEN 2-1, the gunmen in the vans and the shopkeeper: baked people, drawn in the crowd's one batch
 const WHO={DUSTY:'c1_dusty',SPARKS:'c2_sparks',BULL:'c3_bull',ROSIE:'c4_rosie',DOC:'c5_doc'},POSE={stand:'idle',wave:'wave2',wave1:'wave',hang:'hang',gun:'gun'},DARK=new T.Color('#1b1c21'),SHIRT=new T.Color('#d8d4c8');
@@ -38,8 +38,7 @@ export function createRig(scene){const cab=new T.Mesh(new T.CylinderGeometry(.03
   return{sling(a,b){cab.visible=true;hook.visible=false;_b.subVectors(b,a);const L=_b.length();cab.position.copy(a);cab.scale.y=L;cab.quaternion.setFromUnitVectors(DOWN,_b.multiplyScalar(1/L));},cable(top,len,on,spin){cab.visible=hook.visible=on;if(!on)return;cab.position.copy(top);cab.scale.y=len;cab.quaternion.identity();hook.position.set(top.x,top.y-len-.2,top.z);hook.rotation.y=spin;},
     mark(m,t,r,far){ring.visible=shaft.visible=!!m;if(!m)return;u.t.value=t;ring.position.set(m.x,m.y+.25,m.z);ring.scale.setScalar(r);shaft.position.set(m.x,m.y+1,m.z);shaft.scale.set(1+far*.018,70,1+far*.018);u.a.value=Math.min(1,Math.max(0,(far-10)/40));}};}
 
-// roof decks: take whatever stood on that roof away, then set a painted steel deck on it
-export function clearRoof(scene,x0,x1,z0,z1,y){const e=new Float32Array(16);let n=0;scene.traverse(o=>{if(o.userData.clear)o.userData.clear(x0,x1,z0,z1,y);if(!o.isInstancedMesh||!o.frustumCulled)return;const a=o.instanceMatrix.array;let ch=false;for(let i=0;i<a.length;i+=16){if(a[i+13]<y-.6||a[i+13]>y+40||a[i+12]<x0||a[i+12]>x1||a[i+14]<z0||a[i+14]>z1)continue;const sx=Math.hypot(a[i],a[i+1],a[i+2]),sz=Math.hypot(a[i+8],a[i+9],a[i+10]);if((sx<.35&&sz>5)||(sz<.35&&sx>5))continue;for(let k=0;k<11;k++)a[i+k]=0;ch=true;n++;}if(ch)o.instanceMatrix.needsUpdate=true;});return n;}
+// roof decks: a painted steel deck on a roof
 const DT={};
 function deckTex(kind){if(DT[kind])return DT[kind];const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle=kind==='shop'?'#4d5552':'#3c4143';g.fillRect(0,0,S,S);for(let i=0;i<4200;i++){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'200,200,190'},${Math.random()*.09})`;g.fillRect(Math.random()*S,Math.random()*S,1+Math.random()*5,1+Math.random()*3);}g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2;for(let i=0;i<=8;i++){g.beginPath();g.moveTo(i*S/8,0);g.lineTo(i*S/8,S);g.moveTo(0,i*S/8);g.lineTo(S,i*S/8);g.stroke();}
   const w='rgba(236,232,216,.88)';if(kind==='shop'){g.fillStyle=w;g.font='900 118px "Yu Gothic","Noto Sans CJK JP",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('電気堂',S/2,S/2);g.strokeStyle='#d8a21c';g.lineWidth=14;g.strokeRect(34,34,S-68,S-68);}
@@ -47,11 +46,11 @@ function deckTex(kind){if(DT[kind])return DT[kind];const S=512,c=document.create
   for(let i=0;i<26;i++){const x=S/2+(Math.random()-.5)*230,y=S/2+(Math.random()-.5)*230,r=8+Math.random()*30,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(8,8,8,.35)');q.addColorStop(1,'rgba(8,8,8,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);}
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return DT[kind]=t;}
 let DM;
-export function addDeck(scene,x,y,z,s,kind){DM=DM||lampMat({roughness:.6,metalness:.3});const top=new T.Mesh(new T.PlaneGeometry(s,s).rotateX(-Math.PI/2),lit(new T.MeshStandardMaterial({map:deckTex(kind),roughness:.62,emissive:0xffffff,emissiveMap:deckTex(kind),emissiveIntensity:.13}),{k:2,fall:40,key:'deck'}));top.position.set(x,y,z);top.receiveShadow=true;
+export function addDeck(scene,x,y,z,s,kind,yaw=0){DM=DM||lampMat({roughness:.6,metalness:.3});const top=new T.Mesh(new T.PlaneGeometry(s,s).rotateX(-Math.PI/2),lit(new T.MeshStandardMaterial({map:deckTex(kind),roughness:.62,emissive:0xffffff,emissiveMap:deckTex(kind),emissiveIntensity:.13}),{k:2,fall:40,key:'deck'}));top.position.set(x,y,z);top.receiveShadow=true;
   const D=[.06,.065,.07],L=[box(s,.3,s,0,-.17,0,D)];for(let i=-2;i<=2;i++)for(const q of [-1,1]){L.push(box(.16,.1,.16,i*s/4.2,.06,q*(s/2-.2),kind==='shop'?[3,1.6,.3]:[.4,2.4,.7]),box(.16,.1,.16,q*(s/2-.2),.06,i*s/4.2,kind==='shop'?[3,1.6,.3]:[.4,2.4,.7]));}for(const a of [-1,1])for(const b of [-1,1])L.push(box(.3,1.8,.3,a*(s/2-1.2),-1.1,b*(s/2-1.2),D));
   // lamps need r>1.5 to glow: green ones are lifted through a white-green
   for(const g of L){const c=g.attributes.color;for(let i=0;i<c.count;i++)if(c.getY(i)>2){c.setXYZ(i,1.6,3,1.9);}}
-  const rim=new T.Mesh(mergeGeometries(L),DM);rim.position.copy(top.position);rim.castShadow=true;scene.add(top,rim);return{x,y,z,s};}
+  const rim=new T.Mesh(mergeGeometries(L),DM);rim.position.copy(top.position);top.rotation.y=rim.rotation.y=yaw;rim.castShadow=true;scene.add(top,rim);return{x,y,z,s,yaw};}
 // tripod gun for Sparks, searchlight for Bull
 export function addProps(scene){const D=[.03,.032,.03],mk=l=>{const m=new T.Mesh(mergeGeometries(l),DM);m.visible=false;scene.add(m);return m;};
   const base=mk([0,2.1,4.2].map(a=>paint(new T.CylinderGeometry(.03,.03,1.3,6).rotateX(.5).translate(0,.52,.32).rotateY(a),D)).concat([box(1.4,.75,.5,0,.36,-.75,[.16,.14,.09],.12),box(.5,.3,.34,.9,.15,.2,[.05,.06,.03])]));
@@ -59,5 +58,5 @@ export function addProps(scene){const D=[.03,.032,.03],mk=l=>{const m=new T.Mesh
   const P=[.5,.13,.05],beam=mk([box(.5,.07,9,0,.24,0,P),box(.5,.07,9,0,-.24,0,P),box(.07,.48,9,0,0,0,P),box(.06,1.5,.06,0,.95,.55,D),box(.06,1.5,.06,0,.95,-.55,D)]);return{base,lamp,beam};}
 
 // ammunition for you on the roofs: an olive crate on a pallet, an amber lamp on top. Same program as the vans
-export function createCrates(scene,N=8){const O1=[.10,.115,.055],W=[.22,.15,.08],Y=[.5,.32,.05];const L=[box(2.2,.14,1.5,0,.07,0,W),box(1.9,.62,1.15,0,.46,0,O1,.05),box(1.5,.5,.95,.05,1.02,0,O1,.05),box(1.92,.07,1.17,0,.5,0,Y),box(.1,.66,1.2,-.6,.46,0,W),box(.1,.66,1.2,.6,.46,0,W),box(.26,.3,.26,0,1.42,0,[4.4,2.2,.4],.05)];for(let i=0;i<3;i++)L.push(paint(new T.CylinderGeometry(.09,.09,1.7,10).rotateZ(Math.PI/2).translate(.05,1.36,(i-1)*.24-.32),[.13,.14,.08]));
+export function createCrates(scene,N=12){const O1=[.10,.115,.055],W=[.22,.15,.08],Y=[.5,.32,.05];const L=[box(2.2,.14,1.5,0,.07,0,W),box(1.9,.62,1.15,0,.46,0,O1,.05),box(1.5,.5,.95,.05,1.02,0,O1,.05),box(1.92,.07,1.17,0,.5,0,Y),box(.1,.66,1.2,-.6,.46,0,W),box(.1,.66,1.2,.6,.46,0,W),box(.26,.3,.26,0,1.42,0,[4.4,2.2,.4],.05)];for(let i=0;i<3;i++)L.push(paint(new T.CylinderGeometry(.09,.09,1.7,10).rotateZ(Math.PI/2).translate(.05,1.36,(i-1)*.24-.32),[.13,.14,.08]));
   const m=new T.InstancedMesh(mergeGeometries(L),lampMat({roughness:.6,metalness:.15,envMapIntensity:1.2}),N);for(let i=0;i<N;i++)m.setColorAt(i,new T.Color(1,1,1));m.frustumCulled=false;m.count=0;m.castShadow=true;scene.add(m);return{set(L){let n=0;for(const c of L)if(c.on&&n<N){O.position.set(c.x,c.y,c.z);O.rotation.set(0,c.ry||0,0);O.scale.setScalar(1);O.updateMatrix();m.setMatrixAt(n++,O.matrix);}m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;}};}
