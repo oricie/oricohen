@@ -49,8 +49,8 @@ export class Shadow{ // static buildings are drawn into a kept depth map only wh
     if(Math.abs(c.x-this.at.x)>step||Math.abs(c.z-this.at.z)>step||Math.abs(c.y-this.at.y)>60){ // move the window by whole texels, so edges do not crawl
       const tx=2*this.ext/l.shadow.mapSize.x,a=Math.round(c.dot(this.x)/tx)*tx,b=Math.round(c.dot(this.y)/tx)*tx,w=c.dot(this.dir);this.at.copy(c);l.target.position.copy(this.x).multiplyScalar(a).addScaledVector(this.y,b).addScaledVector(this.dir,w);l.position.copy(l.target.position).addScaledVector(this.dir,420);l.updateMatrixWorld();l.target.updateMatrixWorld();this.fixed();}
     this.lay=!!this.keep;r.shadowMap.needsUpdate=true;}
-  fixed(){const{l,r,city}=this;this.lay=false;this.refreshes++;const fr=l.shadow.camera;l.shadow.updateMatrices(l);const f=l.shadow.getFrustum(0);for(const q of city.list){q.v=q.c.visible;q.c.visible=q.c.userData.cast&&f.intersectsBox(q.box);q.c.castShadow=q.c.userData.cast;}
+  fixed(){const{l,r,city}=this;this.lay=false;this.refreshes++;const fr=l.shadow.camera;l.shadow.updateMatrices(l);const f=l.shadow.getFrustum(0);if(city.shade)city.shade(f);for(const q of city.list){q.v=q.c.visible;if(city.shade){q.c.castShadow=q.c.userData.cast;q.c.visible=q.v&&q.c.castShadow;continue;}q.c.visible=q.c.userData.cast&&f.intersectsBox(q.box);q.c.castShadow=q.c.userData.cast;}
     fr.layers.set(2);const o=r.getRenderTarget();r.setRenderTarget(this.one);r.shadowMap.needsUpdate=true;r.render(this.s,this.nc);fr.layers.set(0);const m=l.shadow.map;
     if(!this.keep){this.keep=new T.WebGLRenderTarget(m.width,m.height);const d=this.keep.depthTexture=new T.DepthTexture(m.width,m.height,T.UnsignedIntType);d.format=T.DepthFormat;d.minFilter=d.magFilter=T.NearestFilter;r.initRenderTarget(this.keep);}
-    this.blit(m,this.keep);r.setRenderTarget(o);for(const q of city.list){q.c.visible=q.v;q.c.castShadow=false;}}
+    this.blit(m,this.keep);r.setRenderTarget(o);for(const q of city.list){q.c.visible=q.v;q.c.castShadow=false;}if(city.shaded)city.shaded();}
 }

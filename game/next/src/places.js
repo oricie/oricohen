@@ -44,7 +44,7 @@ export function findPlaces(town){const {top,geo,C}=town,free=(x,z,nx,nz,d)=>{for
   const P={};
   P.GENZO=front(shop('ramen',196,-236,8.5),1.15,1);
   P.ONIZUKA=front(shop('pachinko',276,-150,9,5),1.3,-1);
-  {const x=B[0]-U[0]*11.5-R[0]*12.2,z=B[1]-U[1]*11.5-R[1]*12.2,c=[x+R[0]*2.9-U[0]*2.6,z+R[1]*2.9-U[1]*2.6];P.KEN={x,y:.01,z,mx:x+R[0]*7,mz:z+R[1]*7,cam:[x-U[0]*3+R[0]*.9,1.5,z-U[1]*3+R[1]*.9],look:[x+U[0]+R[0]*.55,1.62,z+U[1]+R[1]*.55],fov:46,cab:[c[0]+U[0]*6.6,c[1]+U[1]*6.6,Math.atan2(-U[0],-U[1])]};}
+  {const x=B[0]-U[0]*11.5-R[0]*12.2,z=B[1]-U[1]*11.5-R[1]*12.2,c=[x+R[0]*2.9-U[0]*2.6,z+R[1]*2.9-U[1]*2.6];P.KEN={x,y:.01,z,mx:x+R[0]*7,mz:z+R[1]*7,cam:[x-U[0]*3-R[0]*.9,1.5,z-U[1]*3-R[1]*.9],look:[x+U[0]-R[0]*.55,1.62,z+U[1]-R[1]*.55],fov:46,cab:[c[0]+U[0]*6.6,c[1]+U[1]*6.6,Math.atan2(-U[0],-U[1])]};}
   P.MINA={};   // on the deck of her own roof, once it is there: settle()
   {const x=-541,z=757,n=[.957,.29],s=[-n[1],n[0]];P.SAYO={x,y:.01,z,cam:[x+n[0]*2.9-s[0]*.9,1.5,z+n[1]*2.9-s[1]*.9],look:[x-n[0]+s[0]*.55,1.62,z-n[1]+s[1]*.55],fov:46,cx:-560,cz:752};}
   {const cx=476,cz=96;P.KURODA={x:cx+18.5,y:.02,z:cz+28.4,cam:[cx+20.4,1.25,cz+31.3],look:[cx+17.6,1.72,cz+26.6],fov:50,cx,cz,frame:{x:cx-4,y:28.3,z:cz},pick:{x:cx+12,y:.02,z:cz+20}};}

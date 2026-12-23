@@ -8,6 +8,7 @@ G.leaf=(()=>{const g=(()=>{const g=new T.IcosahedronGeometry(.5,1),p=g.attribute
 // plainer shapes for cells further off: the pieces stay the same, only the mesh under them changes
 const F1={cyl:(()=>{const g=new T.CylinderGeometry(.5,.5,1,6,1).translate(0,.5,0),i=[...g.index.array];g.setIndex(i.slice(0,54));return g;})(),leaf:(()=>{const g=new T.OctahedronGeometry(.56,0).translate(0,.5,0);g.deleteAttribute('uv');g.computeVertexNormals();return g;})()};
 F1.leaf.setIndex([...Array(24).keys()]);G.leaf.setIndex([...Array(G.leaf.attributes.position.count).keys()]);
+export const SHAPE={near:G,far:F1};
 export class Solids{constructor(){this.k={box:null,cyl:null,leaf:null};for(const k in this.k)this.k[k]={n:0,f:new Float32Array(6*64),b:new Int16Array(2*64),c:new Uint8Array(4*64)};}
   put(k,x,y,z,sx,sy,sz,ry,c,m=0){const q=this.k[k];if((q.n+1)*6>q.f.length)for(const e of ['f','b','c']){const a=new q[e].constructor(q[e].length*2);a.set(q[e]);q[e]=a;}const n=q.n++;q.f[n*6]=x;q.f[n*6+1]=y;q.f[n*6+2]=z;q.f[n*6+3]=sx;q.f[n*6+4]=sy;q.f[n*6+5]=sz;q.b[n*2]=Math.cos(ry)*32767;q.b[n*2+1]=Math.sin(ry)*32767;q.c[n*4]=c[0];q.c[n*4+1]=c[1];q.c[n*4+2]=c[2];q.c[n*4+3]=m;}
   box(...a){this.put('box',...a);}cyl(...a){this.put('cyl',...a);}leaf(...a){this.put('leaf',...a);}
