@@ -56,5 +56,5 @@ export function createPunch({S,G,fx,au,scene,world,TR,top,post}){
   const from=(b,big)=>{dvK=Math.min(1,dvK+(big?.95:.5));dv.style.transform='rotate('+b.toFixed(2)+'rad)';G.emit('hurt',b,big);};
   let lt=0;return{blast,slow,ring,heat,picture,round,hit,kill,close,from,index:()=>ready||index(),signNear:(p,r)=>{if(!ready)index();let b=null,q=1e9;around(p.x,p.z,60,o=>{if(o.k!=='sign'||o.hp<=0||o.h<3||o.w>3||o.y<p.y-6||o.y>p.y+12)return;const d=Math.hypot(o.x-p.x,o.z-p.z);if(d<q){q=d;b=o;}});return b;},
     update(dt){const rd=dt/(S.tm||1);real+=rd;lt+=rd;if(slT>0){slT-=rd;if(slT<=0)G.emit('slow',false);}const t=slT>0?slK:1,tm=S.tm||1;S.tm=t<tm?tm+(t-tm)*Math.min(1,rd*26):Math.min(1,tm+(t-tm)*Math.min(1,rd*8)+rd*.12);if(S.tm>.995)S.tm=1;
-      spring(dt);ex=ex*Math.exp(-rd*5.5);if(ex<.002)ex=0;S.shake=Math.min(S.shake,Math.max(.0001,set.shake));if(cbT>0){cbT-=dt;if(cbT<=0)cb=G.combo=0;}city(dt);dvK=Math.max(0,dvK-rd*1.7);const o=(dvK*(.4+.6*set.flash)).toFixed(2);if(o!==dvS){dvS=o;dv.style.opacity=o;}},
+      spring(dt);fx.gain=set.flash;ex=ex*Math.exp(-rd*5.5);if(ex<.002)ex=0;S.shake=Math.min(S.shake,Math.max(.0001,set.shake));if(cbT>0){cbT-=dt;if(cbT<=0)cb=G.combo=0;}city(dt);dvK=Math.max(0,dvK-rd*1.7);const o=(dvK*(.4+.6*set.flash)).toFixed(2);if(o!==dvS){dvS=o;dv.style.opacity=o;}},
     reset(){ex=0;slT=0;S.tm=1;dvK=0;for(const k in R)R[k]=v[k]=0;}};}
