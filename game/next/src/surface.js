@@ -21,6 +21,26 @@ vec3 cityMirror(vec3 r,vec3 wn,vec3 V,float rough){vec3 c=cityProbe(r,uPl*rough*
 vec3 cityGloss(vec3 r,vec3 n,float rough){return uPl>0.?cityMirror(r,n,normalize(cameraPosition-vWp),rough):vec3(-1.);}
 #endif
 `;
+// ---------- fine relief ----------
+// One sheet of eight scans shared by everything (assets/detail.webp): 0 concrete 1 plaster 2 chipped paint 3 cloth 4 fine metal 5 skin and leather 6 rust 7 weathered steel.
+// Per material of lit(): layer, metres per tile, depth of the relief, change of roughness, change of light and dark, own: 1 = the pattern is fixed to the moving thing, not to the world.
+// Not here, because they bring their own at the same or finer scale or have no surface to speak of: ground, glass, water, shop windows, leaves, far walkers and far cars.
+const DET={c:[1,1.7,.55,.30,.30,0],tw:[0,2.3,.6,.32,.34,0],tr:[7,3.1,.5,.5,.45,0],sol:[2,1.9,.6,.35,.30,0],lm:[0,2.6,.6,.3,.28,0],deck:[0,2.2,.6,.4,.3,0],prop:[2,1.3,.5,.35,.24,0],s:[7,2.1,.4,.35,.30,0],st:[6,.9,.5,.3,.3,0],
+  a:[4,.55,.16,.22,.07,1],car:[4,.9,.10,.10,.05,1],ppl:[3,.24,.8,.15,.25,1],act:[2,1.1,.5,.3,.2,1],db:[6,1.2,.9,.4,.4,1]};
+const det=o=>o.det||DET[o.key]||DET[(o.key||'').replace(/^(st|tw).*/,'$1')];
+const DT={value:null};{const d=new Uint8Array(32).fill(128),t=new T.DataArrayTexture(d,1,1,8);t.needsUpdate=true;DT.value=t;}
+export async function loadDetail(ren){const im=new Image();im.src=(window.__asset||(p=>p))('assets/detail.webp');await im.decode();const S=256,c=document.createElement('canvas');c.width=S*4;c.height=S*8;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const p=g.getImageData(0,0,S*4,S*8).data,o=new Uint8Array(S*S*32);
+  for(let l=0;l<8;l++)for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=((l*S+S-1-y)*S+x)*4,sx=l%4*S+x,sy=(l>>2)*S+y;for(let q=0;q<4;q++)o[i+q]=p[((q*S*2+sy)*S*4+sx)*4];}
+  const t=new T.DataArrayTexture(o,S,S,8);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());t.needsUpdate=true;DT.value.dispose();DT.value=t;}
+// the pattern lies on the flat of each triangle (walls: along the wall and up; the rest: along the two axes it faces), and is read a second time, larger and turned, so that no tile is seen to repeat
+export const relief=(s,o)=>{const d=det(o);if(!d)return'';s.uniforms.uDet=DT;const own=d[5],f=x=>x.toFixed(3);if(own){s.vertexShader='varying vec3 vOp;\n'+s.vertexShader.replace('#include <begin_vertex>','vOp=position;\n#include <begin_vertex>');}
+  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray uDet;'+(own?'varying vec3 vOp;':'')+'\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec3 P=${own?'vOp':'vWp'},px=dFdx(P),py=dFdy(P),fn=cross(px,py);float w=smoothstep(.16,.34,roughnessFactor),fp=max(length(px),length(py))/${f(d[1])};
+      if(fp<.45&&w>0.){fn/=max(length(fn),1e-12);vec3 au,av=vec3(0.,1.,0.);${own?'vec3 a=abs(fn);if(a.y>a.x&&a.y>a.z){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.);':'if(abs(fn.y)>.8){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=normalize(vec3(-fn.z,0.,fn.x));'}
+        vec2 q=vec2(dot(P,au),dot(P,av))*${f(1/d[1])},qx=vec2(dot(px,au),dot(px,av))*${f(1/d[1])},qy=vec2(dot(py,au),dot(py,av))*${f(1/d[1])};const mat2 R=mat2(.164,.091,-.091,.164);
+        vec4 m=textureGrad(uDet,vec3(q,${f(d[0])}),qx,qy)-.5${own?'':`,m2=textureGrad(uDet,vec3(R*q+.37,${f(d[0])}),R*qx,R*qy)-.5;m.xy+=m2.xy*.5;m.zw=m.zw*.7+m2.zw*.8`};
+        w*=1.-smoothstep(.2,.45,fp);roughnessFactor=clamp(roughnessFactor+m.z*w*${f(d[3])},.05,1.);diffuseColor.rgb*=1.+m.w*w*${f(d[4]*2)};
+        vec3 vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition),c1=cross(vy,normal),c0=cross(normal,vx),tu=c1*qx.x+c0*qy.x,tv=c1*qx.y+c0*qy.y;float k=max(dot(tu,tu),dot(tv,tv));k=k>0.?inversesqrt(k):0.;normal=normalize(normal+(tu*m.x+tv*m.y)*k*w*${f(d[2]*2)});}}
+      #include <emissivemap_fragment>`);return'';};
 // what lit() puts on top of a material's fragment shader. The street has its own mirror and takes no second one
 export const head=o=>/^(tg|g[01])$/.test(o.key||'')?'#define NOMIRROR\n':'';
 const C=T.ShaderChunk;

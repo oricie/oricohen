@@ -1,5 +1,5 @@
 // The district: streets, blocks, buildings, signs, lamps, cars. Everything repeated is instanced; all facades are one material.
-import * as T from 'three';import {ENV,head} from './surface.js';
+import * as T from 'three';import {ENV,head,relief} from './surface.js';
 export const SIZE=1000,SHOP=4.4;
 let seed=1989;export const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)];
@@ -36,7 +36,7 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
        ${o.spec?`{vec3 V=normalize(cameraPosition-vWp),rd=reflect(-V,wn);float fz=${o.spec.toFixed(2)}*(.05+.95*pow(1.-clamp(dot(V,wn),0.,1.),4.))*(1.-smoothstep(.15,.6,roughnessFactor));
         vec3 a=texture2D(uLF,(vWp.xz+rd.xz*9.)*uLFs.x+.5).rgb,b=texture2D(uLF,(vWp.xz+rd.xz*22.)*uLFs.x+.5).rgb;float up=clamp(rd.y*2.2,0.,1.);float strp=.8+.35*sin(rd.y*7.+vWp.z*.35);
         totalEmissiveRadiance+=(a*1.6+b)*2.6*fz*mix(strp,.25,up)*(uPl>0.?.3:1.);}`:''}}`).replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=vec3(0.);\n#include <opaque_fragment>');   // one bad pixel would spread through the blur passes
-  };const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>'lit'+(o.k||'')+(o.fall||'')+(o.key||'')+k;return m;}
+  relief(s,o);};const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>'lit'+(o.k||'')+(o.fall||'')+(o.key||'')+k;return m;}
 
 // ---------- the city material ----------
 export const LAY=[[14,8,1.5,3.8],[6,6,2.4,3.2],[6,6,2.4,3.3],[6,6,2.3,3.2],[16,12,1.25,3.6],[16,8,1.35,3.8],[8,12,3,3],[12,12,2.3,3.4],[12,12,2.6,3.4],[16,10,1.6,3.6],[1,1,6,6]];
