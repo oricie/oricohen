@@ -1,6 +1,6 @@
 // Everything on the glass and on paper: flight HUD, radio lines, the Army memo, the medal, pause, touch controls.
 // DOM only; each value is written only when it changes.
-import * as T from 'three';import {CREW} from './crew.js';
+import * as T from 'three';import {CREW} from './crew.js';import {createKit} from './kit.js';
 const art=p=>window.__ASSETS&&window.__ASSETS[p]||p;
 // portraits: one strip of square prints, crew in silver, the people of the city in colour
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
@@ -14,31 +14,32 @@ export function createHUD(){
   const ret=document.createElement('div');ret.id='ret';ret.innerHTML='<svg width="46" height="46" fill="none" stroke="#f1ede2" stroke-width="1.6" opacity=".85"><path d="M23 4v9M23 33v9M4 23h9M33 23h9"/><circle cx="23" cy="23" r="1.4" fill="#f1ede2" stroke="none"/></svg>';hud.appendChild(ret);
   const mark=mk('mk','<svg width="18" height="18" fill="rgba(255,180,58,.25)" stroke="currentColor" stroke-width="1.8"><path d="M9 1.5 16.5 9 9 16.5 1.5 9z"/></svg><span></span><svg class="ar" width="54" height="54" viewBox="-27 -27 54 54" style="left:-27px;top:-27px;display:none"><path d="M22 0-9-17-2 0-9 17z" fill="#ffb43a" stroke="#14100a" stroke-width="2"/></svg>'),mkA=q(mark,'.ar'),mkT=q(mark,'span'),mkS=q(mark,'svg');
   const br=[0,1,2,3,4].map(()=>{const d=mk('br','<u></u><s></s><span></span>');return{d,s:q(d,'s'),t:q(d,'span')};}),lk=mk('br lk','<u></u>'),th=[0,1,2,3].map(()=>mk('th'));
-  const O=$('obj'),oN=q(O,'small'),oT=q(O,'b'),oD=q(O,'em'),oH=q(O,'i'),hl=q($('st'),'.hl'),hu=q(hl,'u'),ho=$('ho'),hoT=q(ho,'b'),hoU=q(ho,'u'),msg=$('msg'),rad=$('rad'),rI=q(rad,'.face'),rT=q(rad,'span'),scB=q($('sc'),'b'),hurt=$('hurt'),blk=$('blk'),body=document.body.classList;
-  const v=new T.Vector3();let msgT=0,W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
+  const hurt=$('hurt'),blk=$('blk'),body=document.body.classList;
+  const kit=createKit(hud,facePos,FACES);const v=new T.Vector3();let msgT=0,W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
   // world point to screen; behind the camera is flagged and mirrored so an edge marker still points the right way
   const P={x:0,y:0,on:false,back:false},proj=(cam,x,y,z)=>{v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);P.back=v.z>-.1;const f=1/Math.tan(cam.fov*Math.PI/360),d=Math.max(.1,Math.abs(v.z));P.x=(v.x*f/cam.aspect/d*.5+.5)*W;P.y=(.5-v.y*f/d*.5)*H;if(P.back)P.y=H*2;P.on=!P.back&&P.x>0&&P.x<W&&P.y>0&&P.y<H;return P;};
   const at=(e,x,y,r)=>set(e,'transform',`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${r===undefined?'':` rotate(${r.toFixed(2)}rad)`}`),show=(e,on)=>set(e,'display',on?'':'none');
   const api={proj,W:()=>W,
     mode(m){body.toggle('fly',m==='play');body.toggle('cine',m==='cine');},
     cap(t){set($('cap'),'text',t);},
-    obj(n,t,d,h){set(oN,'text',n);set(oT,'text',t);set(oD,'text',d);set(oH,'text',h);},
-    vitals(hp,rk,hf,score){set(hu,'transform',`scaleX(${Math.max(0,hp/100).toFixed(2)})`);set(hl,'cls',hp<32?'hl lo':'hl');set($('w1'),'text',rk);set($('w2'),'text',hf);set($('w1').parentNode,'cls',rk?'':'mt');set($('w2').parentNode,'cls',hf?'':'mt');set(scB,'text',score.toLocaleString('en-US'));},
-    hurt(k){set(hurt,'opacity',k.toFixed(2));},help(on){set($('help'),'opacity',on?1:0);},
-    hoist(on,t,k,bad){show(ho,on);if(!on)return;set(hoT,'text',t);set(ho,'cls',bad?'bad':'');set(hoU,'transform',`scaleX(${k.toFixed(2)})`);},
-    prompt(k,t){const e=$('kp');if(!k){set(e,'display','none');return;}set(e,'display','');set(e.firstChild,'text',k);set(e.lastChild,'text',t);},
-    msg(t,c,now){set(msg,'text',t);set(msg,'color',c||'');set(msg,'cls','on');msgT=now+2.4;},
-    radio(who,text){if(!text){set(rad,'cls','');return;}const c=FACES.includes(who);rI.className=c?'face':'face no';if(c)rI.style.backgroundPosition=facePos(who);rT.innerHTML='<b></b>';rT.firstChild.textContent=who;rT.append(text);set(rad,'cls','on');},
+    // the present step, written last in every tick: hover orders and keys to press come first, then the objective
+    obj(n,t,d,h){const o=kit.ob;o.n=n;o.t=t;o.h=h;kit.dist(d);kit.bar();kit.sync();},done(){kit.tick();},
+    vitals(hp,rk,hf,score,kills,msl){kit.vitals(hp,score,kills||0,msl);},air(kmh,m){kit.air(kmh,m);},
+    hurt(k){set(hurt,'opacity',k.toFixed(2));},help(){},
+    hoist(on,t,k,bad){const h=kit.ho;h.on=!!on;if(on){h.t=t;h.k=k;h.bad=bad;}},
+    prompt(k,t){kit.pr.k=k||'';kit.pr.t=t||'';},
+    msg(t,c,now){kit.msg(t,c);msgT=now+2.4;},
+    radio(who,text){kit.radio(who,text);},
     black(on,a,b){if(on){blk.firstChild.textContent=a;blk.lastChild.textContent=b;}set(blk,'cls',on?'on':'');},
     // per frame: marker, enemy brackets, threat arrows, reticle
-    frame(cam,g){if(msgT&&g.t>msgT){msgT=0;set(msg,'cls','');}
-      const m=g.mark||g.dest;show(mark,!!m);if(m){proj(cam,m.x,m.y+2.6,m.z);let x=P.x,y=P.y;const M=54,edge=P.back||x<M||x>W-M||y<M+50||y>H-138;if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-(dy<0?100:138))/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;if(W>900&&(x<240||x>W-240))y=Math.min(y,H-(x<240?330:210));set(mkA,'transform',`rotate(${Math.atan2(y-H/2,x-W/2).toFixed(2)}rad)`);}at(mark,x,y);show(mkA,edge);show(mkS,!edge);set(mkT,'text',m.d+' m');set(mkT,'top',edge?'28px':'12px');set(mkT,'left',x>W-110?'-112px':x<110?'-8px':'-60px');set(mkT,'textAlign',x>W-110?'right':x<110?'left':'center');}
+    frame(cam,g){if(msgT&&g.t>msgT){msgT=0;kit.msgOff();}
+      const m=g.mark||g.dest;show(mark,!!m);if(m){proj(cam,m.x,m.y+2.6,m.z);let x=P.x,y=P.y;const M=54,Z=kit.k,dn=W>900||W>H,lo=dn?(X=>X>W/2-390*Z&&X<W/2+440*Z?208*Z:X>W-230*Z?100*Z:M):()=>340*Z,hi=dn?(X=>H-(X<285*Z?232*Z:X>W-225*Z?205*Z:M)):()=>H-150,edge=P.back||x<M||x>W-M||y<lo(x)||y>hi(x);if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;y=Math.max(lo(x),Math.min(hi(x),y));set(mkA,'transform',`rotate(${Math.atan2(y-H/2,x-W/2).toFixed(2)}rad)`);}at(mark,x,y);show(mkA,edge);show(mkS,!edge);set(mkT,'text',m.d+' M');set(mkT,'top',edge?'28px':'12px');set(mkT,'left',x>W-110?'-112px':x<110?'-8px':'-60px');set(mkT,'textAlign',x>W-110?'right':x<110?'left':'center');}
       let n=0,k=0;for(const e of g.foes){if(e.hp<=0||e.gone||e.k==='van'&&e.hold)continue;proj(cam,e.p.x,e.p.y,e.p.z);const d=e.d;if(P.on&&d<330&&n<br.length){const b=br[n++],s=Math.max(20,Math.min(130,e.size*H/d*.8));show(b.d,true);set(b.d,'cls','br'+(e.st==='aim'?' aim':e===g.sel?' sel':''));set(b.d,'width',s.toFixed(0)+'px');set(b.d,'height',s.toFixed(0)+'px');at(b.d,P.x-s/2,P.y-s/2);set(b.s,'transform',`scaleX(${(e.hp/e.max).toFixed(2)})`);set(b.t,'text',e.st==='aim'?'BREAK':e.name||'');}
         else if(!P.on&&d<260&&k<th.length){const a=g.bearing(e);const r=Math.min(W,H)*.2,t=th[k++];show(t,true);set(t,'cls',e.st==='aim'?'th aim':'th');at(t,W/2+Math.sin(a)*r,H*.46-Math.cos(a)*r,a);}}
       for(;n<br.length;n++)show(br[n].d,false);for(;k<th.length;k++)show(th[k],false);
       const L=g.lock>0&&g.sel;show(lk,!!L);if(L){proj(cam,L.p.x,L.p.y,L.p.z);if(P.on){const s=26+(1-g.lock)*90;set(lk,'width',s.toFixed(0)+'px');set(lk,'height',s.toFixed(0)+'px');at(lk,P.x-s/2,P.y-s/2);set(lk,'color',g.lock>=1?'#ff4a3c':'');}else show(lk,false);}
       show(ret,!g.noRet);proj(cam,g.aim.x,g.aim.y,g.aim.z);at(ret,P.x,P.y);set(ret,'cls',g.hitT>0?'hit':'');}};
-  api.weapon=n=>{document.querySelectorAll('#wp>div').forEach((d,i)=>d.classList.toggle('on',i===n-1));};api.weapon(1);
+  api.weapon=()=>{};api.kit=kit;
   api.gear=n=>document.querySelectorAll('#gr u').forEach((d,i)=>d.classList.toggle('on',i<n));api.gear(3);
   // ---------- the memo ----------
   // The folder, prints, clips, lighter and the red streamer are one Cycles still (assets/brief.webp, 9.06 x 10.2 units); live parts sit on it in the same units.

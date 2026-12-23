@@ -8,7 +8,7 @@ const CSS=`
 @media (max-height:430px) { #sg b { font-size:30px; } }`;
 const R=460,Q=1,N=192,SEE=175;   // half the sheet and its pixels per metre; canvas size; metres from the centre to the rim
 export function createMini({buildings}){const el=(t,p,id)=>{const e=document.createElement(t);if(id)e.id=id;p.append(e);return e;};el('style',document.head).textContent=CSS;const hud=document.getElementById('hud');
-  const box=el('div',hud,'mn'),cv=el('canvas',box),tx=el('p',box);tx.innerHTML='<span></span><b></b>';cv.width=cv.height=N;const g=cv.getContext('2d'),card=el('div',hud,'sg');card.innerHTML='<small></small><b></b><span></span>';
+  const box=el('div',document.getElementById('kl')||hud,'mn'),cv=el('canvas',box),tx=el('p',box);tx.innerHTML='<span></span><b></b>';cv.width=cv.height=N;const g=cv.getContext('2d'),card=el('div',hud,'sg');card.innerHTML='<small></small><b></b><span></span>';
   // the city from above, drawn once from the buildings themselves: whatever is not a building is street
   const B=document.createElement('canvas');B.width=B.height=2*R*Q;{const c=B.getContext('2d');c.fillStyle='#6d6857';c.fillRect(0,0,B.width,B.width);for(const b of buildings){if(b.y0)continue;c.fillStyle=b.h>95?'#0e1018':b.h>42?'#171a24':'#22252f';c.fillRect((b.x0+R)*Q,(b.z0+R)*Q,(b.x1-b.x0)*Q,(b.z1-b.z0)*Q);}}
   let wait=0,hold=0,lt='',ld=-1;const q=[],K=N/2/SEE,dot=(x,z,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x*K,z*K,r,0,7);g.fill();};
