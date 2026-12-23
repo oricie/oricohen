@@ -126,7 +126,7 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
     block(x,z,r){const b={x,z,r,open(){const i=blocks.indexOf(b);if(i>=0){blocks.splice(i,1);reblock();}}};blocks.push(b);reblock();return b;},
     light:(n,g)=>state(n,g,time,L1).main,phase:(n,g,o)=>state(n,g,time,o),get time(){return time;},
     update(dt,cam){const w=eye(),t=U.time.value,y2=w.y*w.y;stamp.n=stamp.n+1&65535||1;const fr=api.fr=(api.fr||0)+1;if(dt>0){dt=Math.min(dt,.1);time+=dt;nearList.length=0;
-        for(let i=0;i<cars.length;i++){const c=cars[i],d=(c.X-w.x)**2+(c.Z-w.z)**2,nr=d<62500;c.near=nr;if(nr)nearList.push(c);c.tk+=dt;const e=nr?1:d<640000?4:8;if((i+fr)%e)continue;const q=Math.min(c.tk,.7);c.tk=0;const n=Math.max(1,Math.ceil(q/(nr?.06:.17)));for(let k=0;k<n;k++)drive(c,q/n,d<22500);place(c,q);
+        for(let i=0;i<cars.length;i++){const c=cars[i],d=(c.X-w.x)**2+(c.Z-w.z)**2,nr=d<62500;c.near=nr;if(nr)nearList.push(c);c.tk+=dt;const e=nr?1:d<640000?5:12;if((i+fr)%e)continue;const q=Math.min(c.tk,.7);c.tk=0;const n=Math.max(1,Math.ceil(q/(nr?.06:.17)));for(let k=0;k<n;k++)drive(c,q/n,d<22500);place(c,q);
           if(d<14400&&c.Y<3){const L=c.len/2+Math.min(7,c.v*1.1),x0=c.X,z0=c.Z;for(let e=-c.len/2;e<=L;e+=.9){const x=x0+c.hx*e,z=z0+c.hz*e;wheels[cellOf(x,z)]=wheels[cellOf(x-c.hz*.75,z+c.hx*.75)]=wheels[cellOf(x+c.hz*.75,z-c.hx*.75)]=stamp.n;}}}
         for(const c of still)if(c.wreck)c.wreck+=dt;ng=0;}
       riders.length=0;nb=gb=0;B.pn=0;far1.begin(t);far2.begin(t);lampsG.begin(t);lampsG.uni.uNear.value=w.y<150?Rn:0;
