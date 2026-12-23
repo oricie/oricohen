@@ -29,7 +29,7 @@ Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
 ## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
 Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.
 - Blanket weave: ambientCG Fabric061 (CC0). Jacket cloth: ambientCG Fabric030 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
-- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py. Wear on pit-c and rig-c: ambientCG PaintedMetal004, Scratches005, Fingerprints002, SurfaceImperfections013 (CC0).
+- pit.bin, pit-m.webp, pit-v.webp: the cockpit, own work, modelled by tools/pit.py; masks of wear and of sight of the windows baked there. `pit-g.webp`: one tile of chips, scratches, fingers and dust made by tools/pit-pack.py from ambientCG PaintedMetal004, Scratches001, Scratches005, Fingerprints009, SurfaceImperfections013 (CC0). Wear on rig-c: ambientCG PaintedMetal004, Scratches005, Fingerprints002, SurfaceImperfections013 (CC0).
 - `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
 - `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
 - `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material
