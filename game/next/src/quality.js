@@ -2,9 +2,9 @@
 // then holds still. It steps down when frames are late, in an order that keeps the picture sharp, and climbs back rarely.
 // Sharpness is not for sale: the scene has as many pixels as the window (px is a ceiling for very large ones), with multisampled edges and nothing carried over from frame to frame.
 export const TIERS={
-  high:  {px:7.0e6,samples:4,fmt:'11',aoScale:.5,aoTaps:11,contact:9,air:10,ssr:12,probe:128,pEvery:2,bloomDiv:2,sharp:.10,mirror:.6,mEvery:1,mFar:900,shadow:3072,sExt:150,sEvery:1,detail:520,ao:true},
-  medium:{px:4.7e6,samples:4,fmt:'11',aoScale:.5,aoTaps:8, contact:7,air:6, ssr:8, probe:64, pEvery:3,bloomDiv:2,sharp:.10,mirror:.42,mEvery:2,mFar:700,shadow:2048,sExt:130,sEvery:2,detail:400,ao:true},
-  low:   {px:3.0e6,samples:2,fmt:'11',aoScale:.5,aoTaps:6, contact:0,air:0, ssr:0, probe:64, pEvery:6,bloomDiv:4,sharp:.10,mirror:.30,mEvery:3,mFar:450,shadow:1024,sExt:95, sEvery:3,detail:240,ao:false}};
+  high:  {px:9.2e6,samples:4,fmt:'11',aoScale:.5,aoTaps:11,contact:9,air:10,ssr:12,probe:128,pEvery:2,bloomDiv:2,sharp:.10,mirror:.6,mEvery:1,mFar:900,shadow:3072,sExt:150,sEvery:1,detail:520,ao:true},
+  medium:{px:6.0e6,samples:4,fmt:'11',aoScale:.5,aoTaps:8, contact:7,air:6, ssr:8, probe:64, pEvery:3,bloomDiv:2,sharp:.10,mirror:.42,mEvery:2,mFar:700,shadow:2048,sExt:130,sEvery:2,detail:400,ao:true},
+  low:   {px:3.6e6,samples:2,fmt:'11',aoScale:.5,aoTaps:6, contact:0,air:0, ssr:0, probe:64, pEvery:6,bloomDiv:4,sharp:.10,mirror:.30,mEvery:3,mFar:450,shadow:1024,sExt:95, sEvery:3,detail:240,ao:false}};
 const ORDER=['low','medium','high'];
 // steps inside a tier, mildest first; every entry keeps the ones before it. Sharpness goes last.
 const STEPS=[{},{aoTaps:6},{mEvery:1,mirror:.75},{sEvery:2,pEvery:2},{contact:0,air:6},{ssr:0},{ao:false},{bloomDiv:4,air:0},{mEvery:1,mirror:.75,detail:.75},{s:.95},{s:.90}];   // the picture never falls under 90% of its tier: effects go first, and before any pixel is given up the next tier's lighter effects are tried
