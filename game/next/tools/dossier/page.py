@@ -49,7 +49,7 @@ b=T.tint(b,np.exp(-((xx/s-2.1)/1.6)**2-((yy/s-.22)/.16)**2)*.4*np.clip(.6+.7*T.c
 for _ in range(10):x,y,a,l=rng.uniform(.3,8.8),rng.uniform(.6,10),rng.uniform(0,3.1),rng.uniform(.2,.9);b=T.fold(rng,b,s,x,y,x+math.cos(a)*l,y+math.sin(a)*l,.0)
 sv(b,'t_fold.png')
 for n in 'dusty sparks bull rosie doc'.split():             # the prints: white border gone cream, one corner bent
-    a=Image.open(f'{PR}/{n}_bw.png').convert('RGB');w,h=a.size;c=h*.36;z=w*.70;a=a.crop((int(w*.5-z/2),int(h*.05),int(w*.5+z/2),int(h*.05+z*1.25))).resize((336,420),Image.LANCZOS);b=T.paper(rng,372,456,300,(.90,.875,.80),'Paper001',500,fib=.2,fox=2,grease=3,edge=.7);b[18:438,18:354]=np.asarray(a,float)/255
+    a=Image.open(f'{PR}/{n}_bw.png').convert('RGB');w,h=a.size;c=h*.36;z=w*.80;a=a.crop((int(w*.5-z/2),int(h*.04),int(w*.5+z/2),int(h*.04+z*1.25))).resize((336,420),Image.LANCZOS);b=T.paper(rng,372,456,300,(.90,.875,.80),'Paper001',500,fib=.2,fox=2,grease=3,edge=.7);b[18:438,18:354]=np.asarray(a,float)/255
     if n in('sparks','rosie'):b=T.fold(rng,b,300,.95,0,1.24,.30,1.)
     sv(b,f't_{n}.png')
 b=T.paper(rng,760,100,300,(.885,.85,.74),'Paper001',500,fib=.6,fox=3,grease=3);o=np.zeros((100,760));Z=T.Type(rng,CP(1),.25,.121,300,True);Z.line(o,.12,.24,'201 FILE  RAVEN 2-1');b=T.cover(b,o*.93,(.11,.10,.12));sv(b,'t_lab.png')
