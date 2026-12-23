@@ -72,8 +72,9 @@ class Type:
             if c!=' ':
                 im,dx,dy,rot,tilt,k=t.key(c);g=np.asarray(im.rotate(rot+r.normal(0,.25),resample=Image.BICUBIC),float)/255;n=g.shape[0];yy,xx=grid(n,n);xx=xx/n-.5;yy=yy/n-.5
                 g=np.asarray(Image.fromarray((g*255).astype('uint8')).filter(ImageFilter.GaussianBlur(.0075*t.sz*s)),float)/255
-                weave=.5+.5*np.sin((xx*.9+yy*.12)*n*2*math.pi/max(2.2,.034*t.sz*s))*np.sin(yy*n*2*math.pi/max(2.2,.034*t.sz*s));p=np.clip(k*force*r.normal(1,.09)*(1+tilt*xx*2.4+r.normal(0,.1)*yy*2.4),.62,1.15)
-                rough=cloud(r,n,n,max(2,.035*t.sz*s),3);core=g*np.clip(p*1.05-(1-p)*.75*weave-.22*np.clip(rough,0,1),0,1.);halo=blur(g,.016*t.sz*s)*.13*p
+                weave=.5+.5*np.sin((xx*.9+yy*.12)*n*2*math.pi/max(2.2,.034*t.sz*s))*np.sin(yy*n*2*math.pi/max(2.2,.034*t.sz*s));p=np.clip(k*force*r.normal(1,.05),.86,1.12);side=1+(tilt*xx+r.normal(0,.07)*yy)*3
+                # never less than two thirds of the ink: an uneven strike shows at the rim of the letter, on the side where the type did not reach
+                rough=cloud(r,n,n,max(2,.035*t.sz*s),3);q=blur(g,.022*t.sz*s);rim=np.clip(1.25-q*1.35,0,1);core=g*np.clip(p-.10*weave*(1.12-p)*4*.5-rim*np.clip(.50-.9*(side-1)+.35*rough,0,.75)*.8-.10*np.clip(rough,0,1),.72,1.);halo=blur(g,.016*t.sz*s)*.13*p
                 a=np.clip(np.maximum(core,halo),0,1);X=int(x*s+dx+t.p*s/2-n/2+r.normal(0,.004)*t.sz*s);Y=int(y*s+dy-n*.62+r.normal(0,.005)*t.sz*s);x0,y0=max(0,X),max(0,Y);x1,y1=min(out.shape[1],X+n),min(out.shape[0],Y+n)
                 if x1>x0 and y1>y0:o=out[y0:y1,x0:x1];np.maximum(o,a[y0-Y:y1-Y,x0-X:x1-X],out=o)
             x+=t.p

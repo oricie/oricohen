@@ -15,7 +15,7 @@
 ## Briefing folder, citation, portraits (brief, cert, stamps, faces .webp)
 Rendered for this game in Blender Cycles; sources in tools/dossier.
 - Paper and card scans: ambientCG Paper001, 003, 005 (CC0); wear: Fingerprints002, Scratches005, SurfaceImperfections013 (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
-- People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real.
+- People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real. Hair, brows and moustaches are grown strand by strand in tools/dossier/por.py.
 - Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP, Old Standard TT (OFL and Apache 2.0, via Fontsource).
 
 ## The plan of Tokyo (tokyo.bin)
@@ -29,8 +29,8 @@ Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
 
 ## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
 Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.
-- Blanket weave: ambientCG Fabric061 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
-- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py.
+- Blanket weave: ambientCG Fabric061 (CC0). Jacket cloth: ambientCG Fabric030 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
+- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py. Wear on pit-c and rig-c: ambientCG PaintedMetal004, Scratches005, Fingerprints002, SurfaceImperfections013 (CC0).
 - `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
 - `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
 - `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material

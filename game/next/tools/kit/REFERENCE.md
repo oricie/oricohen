@@ -26,8 +26,8 @@ Facts and style only: no scan of a form, no emblem of a real unit, no real perso
 
 | Object | What is true | Source | Our picture had | Now |
 |---|---|---|---|---|
-| Classification | SECRET at top and bottom of each page, portion marks (S), (U) at paragraphs; lines "CLASSIFIED BY", "DECLASSIFY ON: OADR" | [S] Executive Order 12356, archives.gov | No portion marks, no classification lines | Planned, see list below |
-| Memorandum | Letterhead, office symbol, date, MEMORANDUM FOR, SUBJECT, numbered paragraphs | [S] AR 25-50, by search | Free layout | Planned |
+| Classification | SECRET at top and bottom of each page, portion marks (S), (U) at paragraphs; lines "CLASSIFIED BY", "DECLASSIFY ON: OADR" | [S] Executive Order 12356, archives.gov | No portion marks, no classification lines | SECRET top and bottom, (S) in the subject line. The classification lines are still missing: no room on the sheet |
+| Memorandum | Letterhead, office symbol, date, MEMORANDUM FOR, SUBJECT, numbered paragraphs | [S] AR 25-50, by search | Free layout | Letterhead, office symbol, date, SUBJECT, numbered paragraphs. MEMORANDUM FOR is missing, and the big title line belongs to the game, not to the Army |
 | Typewriter | Each key has its own constant fault; e, a and o fill with lint; the ribbon's weave shows in a weak strike | [M] | Every letter shifted at random | Engine `truth.py: Type`, faults belong to the key |
 | Ranks | Army: MSG, SSG, CW2 | [S] by search | MSGT, SSGT (Air Force) | Pictures corrected as they are redone; `src/crew.js` must follow |
 
@@ -35,12 +35,13 @@ Facts and style only: no scan of a form, no emblem of a real unit, no real perso
 
 | Object | What is true | Source | Our picture had | Now |
 |---|---|---|---|---|
-| Distinguished Flying Cross | Bronze cross pattee, four-bladed propeller 1 11/16 in across it, five rays in each angle, together a one-inch square; hung from a plain bar. Act of Congress, 2 July 1926 | [S] by search | 16 rays, small propeller | Planned |
-| Its ribbon | 1 3/8 in: blue 3/32, white 9/64, blue 11/32, white 3/64, red 3/32, then mirrored | [S] by search | Red too wide, outer white missing | Planned |
-| Army Aviator badge | Oxidised silver, 3/4 x 2 1/2 in, US shield on wings | [S] armystudyguide, by search | Wings like slabs | Planned |
-| CW2 bar | Silver, two black enamel squares, since 1972, about 3:1 | [S] by search | Too fat | Planned |
-| Dog tag | Name; first name and initial; number; blood type; religion. No notch. Black silencer | [S] by search | Vietnam-style lines, call sign | Planned. Numbers begin 000, never issued. The joke about Bull stays |
-| Flight jacket | CWU-45/P: Nomex, sage green, fold-down collar, knit cuffs and waistband | [S] by search | Wet satin, like an MA-1 | Planned |
-| Lighter | 38 x 57 mm, brushed chrome, lid about 2/5, hinge at the left | [S] proportions by search | Crinkled, pinkish | Planned |
-
-Rows marked "Planned" are not done yet.
+| Distinguished Flying Cross | Bronze cross pattee, four-bladed propeller 1 11/16 in across it, five rays in each angle, together a one-inch square; hung from a plain bar. Act of Congress, 2 July 1926 | [S] by search | 16 rays, small propeller | Built to these measures |
+| Its ribbon | 1 3/8 in: blue 3/32, white 9/64, blue 11/32, white 3/64, red 3/32, then mirrored | [S] by search | Red too wide, outer white missing | Drawn to these widths, ribbed cloth |
+| Army Aviator badge | Oxidised silver, 3/4 x 2 1/2 in, US shield on wings | [S] armystudyguide, by search | Wings like slabs | Feathers in relief, dark in the hollows |
+| CW2 bar | Silver, two black enamel squares, since 1972, about 3:1 | [S] by search | Too fat | 3:1, scratched, enamel squares |
+| Dog tag | Name; first name and initial; number; blood type; religion. No notch. Black silencer | [S] by search | Vietnam-style lines, call sign | Done, five lines, black silencer. Numbers begin 000, never issued. The joke about Bull stays |
+| Flight jacket | CWU-45/P: Nomex, sage green, fold-down collar, knit cuffs and waistband | [S] by search | Wet satin, like an MA-1 | Matt cloth, fold-down collar, faded shoulders, soiled cuffs |
+| Lighter | 38 x 57 mm, brushed chrome, lid about 2/5, hinge at the left | [S] proportions by search | Crinkled, pinkish | Brushed chrome, lid 2/5, wear at the corners |
+| Flight helmet | Olive shell, edge roll, visor under a housing, boom microphone, tape with a name | [M] | Smooth, wet green | Chipped and scuffed paint, dull rubber, soiled tape, stickers. The shell is a free form, not an exact SPH-4 or IHADSS |
+| Patches | Merrowed edge, twill ground, satin stitch following the shape | [M] | Clean, even thread | Faded, sooty, lint and loose threads; own designs only |
+| File photograph | Class A green, grey-green shirt AG 415, black tie, brass collar discs, plain ground, light from the front, silver print | [M] | Smooth skin, hard light, painted hair, a smirk | Hair as single strands, pores, front light, grain, no smile. The discs carry no design. The medic wears the men's tie; a woman's uniform had a neck tab |

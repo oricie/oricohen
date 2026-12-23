@@ -34,7 +34,6 @@ a=dirt(np.exp(-((uy+312)/20)**2)*(np.abs(ux)<150)*(.7+.5*cl(24)),.55,(.42,.36,.2
 a=dirt(cl(120)-.35,.24,(.45,.40,.28))
 for _ in range(9):                                          # hydraulic oil, wiped fingers, a cigarette
     x_,y_,q_=rng.uniform(-330,330),rng.uniform(-180,250),rng.uniform(8,34);e=np.hypot(ux-x_,(uy-y_)*rng.uniform(.6,1.4))/q_+.16*cl(14,3);a=dirt(T.ss(1.2,.6,e)*(.55+.45*T.ss(.3,1.,e)),rng.uniform(.14,.32),(.40,.36,.27))
-e=np.hypot(ux+168,uy-118)/3.4;a=dirt(T.ss(1.6,.8,e),.9,(.10,.08,.06))
 a=a*(1+.045*cl(1.6,2)[...,None]);a=a*255
 Image.fromarray(a.clip(0,255).astype('uint8')).save(wk+'/jk_c.png');b=np.asarray(h.filter(ImageFilter.GaussianBlur(.8)),float);yy,xx=np.mgrid[0:W,0:W];b+=26*tw*4+18*cl(34,4)*(1-cm)+9*cl(9,3);Image.fromarray(b.clip(0,255).astype('uint8')).save(wk+'/jk_h.png')
 m=mat('nyl',(1,1,1),.88,tex=wk+'/jk_c.png',mapping='UV',sheen=.12);N=m.node_tree;B=N.nodes['Principled BSDF'];i=N.nodes.new('ShaderNodeTexImage');i.image=img(wk+'/jk_h.png',True);u=N.nodes.new('ShaderNodeTexCoord');N.links.new(u.outputs['UV'],i.inputs[0]);bu=N.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.6;bu.inputs['Distance'].default_value=.035;N.links.new(i.outputs[0],bu.inputs['Height']);N.links.new(bu.outputs[0],B.inputs['Normal'])
