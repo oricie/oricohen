@@ -13,16 +13,17 @@
 
 ## Briefing folder, citation, portraits (brief, cert, stamps, faces .webp)
 Rendered for this game in Blender Cycles; sources in tools/dossier.
-- Paper and card scans: ambientCG (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
+- Paper and card scans: ambientCG Paper001, 003, 005 (CC0); wear: Fingerprints002, Scratches005, SurfaceImperfections013 (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
 - People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real.
-- Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP (OFL and Apache 2.0, via Fontsource).
+- Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP, Old Standard TT (OFL and Apache 2.0, via Fontsource).
 
 ## The plan of Tokyo (tokyo.bin)
 Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
 
 ## The kit (kit-hud.webp, src/kit-fonts.js)
 Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
-- Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0).
+- Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0). Wear: ambientCG Paper001, Fingerprints002, Smear007, Scratches003 and 005, SurfaceImperfections013, PaintedMetal004 (CC0).
+- Engraved letters: Hershey fonts (public domain; originally by A. V. Hershey, U.S. National Bureau of Standards; data from the Hershey-Fonts Python package).
 - Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil (OFL, via Fontsource).
 
 ## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)

@@ -69,7 +69,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         p=r*o+b[3].xyz;n=r*nk.xyz;if(s.y<-5.&&normalize(n).z<.885)hide=1.;u=vec2(uv.x,1.-uv.y);w=uv2;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);${NEAR}if(hide>.5)gl_Position=vec4(0.,0.,2.,1.);}`,
     fragmentShader:`uniform sampler2D tC,tL,tP,tM,tS,tO,tX;uniform vec3 uL,uR,uF,uFd;uniform float uP,go,ht,sh,hit,t,uG,uN;varying vec2 u,w;varying vec3 n,p,o;varying float m,lam;${NOISE}
       // the street as polished things see it: lamps and signs sliding by on either hand, dull sky above, wet road below
-      vec3 env(vec3 r,float k){float a=atan(r.x,-r.z+.6),s=n1(a*5.+go*.9+r.y*.6)*n1(a*11.+go*1.7+7.),b=exp(-abs(r.y-.12)*3.2);vec3 c=mix(uL,uR,smoothstep(-.7,.7,r.x));return c*(.10+b*(.35+s*s*k))+vec3(.012,.016,.018)*smoothstep(0.,1.,r.y);}
+      vec3 env(vec3 r,float k){float a=atan(r.x,-r.z+.6),s=n1(a*5.+go*.9+r.y*.6)*n1(a*11.+go*1.7+7.),b=exp(-abs(r.y-.12)*3.2);vec3 c=mix(uL,uR,smoothstep(-.7,.7,r.x));c=mix(dot(c,vec3(.34,.5,.16))*vec3(1.04,1.04,.88),c,.55);return c*(.10+b*(.35+s*s*k))+vec3(.012,.016,.018)*smoothstep(0.,1.,r.y);}
       // glass that hands have been on: greasy whorls, a wipe mark, hair scratches; seen only where it catches light
       float grease(vec2 q){float g=n2(q*3.1)*n2(q*7.+3.)*1.3;for(int i=0;i<3;i++){float f=float(i);vec2 c=vec2(.18+.33*f,.74-.27*f+.12*sin(f*5.)),d=(q-c)*vec2(1.25,1.);d=mat2(.8,.6,-.6,.8)*d;d.y*=.72;float r=length(d);g+=(.5+.5*sin(r*520.+n2(d*42.)*7.))*smoothstep(.085,.045,r)*.85;}return g;}
       float scr(vec2 q){float s=0.;for(int i=0;i<3;i++){float f=float(i);vec2 d=mat2(cos(f*1.3+.4),sin(f*1.3+.4),-sin(f*1.3+.4),cos(f*1.3+.4))*q;d.x+=n1(d.y*3.+f)*.05;vec4 h=hs(vec2(floor(d.x*46.),f));float l=abs(fract(d.x*46.)-.5);s+=smoothstep(.05,.0,l*.7)*step(.84,h.x)*smoothstep(.3*h.y,.0,abs(d.y-h.z));}return s;}
@@ -86,10 +86,12 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
         if(m<.5){gl=20.;sp=.07;mr=.10;}else if(mt_){gl=42.;sp=.5;mr=1.;}else if(m<2.5){gl=26.;sp=.06;mr=.05;}else if(m<3.5){gl=5.;sp=.012;mr=.0;}else{gl=60.;sp=.08;mr=.12;}
         c=mix(c,k.rgb*.72,k.a);
         if(m<.5){vec3 q=o*900.;float f=1./(1.+length(fwidth(q))*1.2);vec3 b=vec3(n2(q.xy+q.z),n2(q.yz+7.+q.x),n2(q.zx+13.))-.5;N=normalize(N+b*f*.55);}
-        vec3 A=l.r*uL+l.g*uR,dl=normalize(vec3(-.80,.50,.40)),dr=normalize(vec3(.80,.50,.40)),R=reflect(-E,N);float oc=sqrt(clamp(l.r+l.g,0.,1.)),fz=pow(1.-max(dot(N,E),0.),4.);
+        float soot=0.;if(o.y<-1.1&&o.z<-.04&&mt_){float z=o.z*1000.,fz_=1./(1.+fwidth(z)*1.5),ring=n1(z*1.7)*.6+n1(z*.31+4.)*.4,mu=smoothstep(-400.,-575.,z),st=n2(vec2(atan(o.x,o.y+1.2)*6.,z*.03));N=normalize(N+vec3(0.,0.,(ring-.5)*.55*fz_));soot=mu*(.30+.40*st);
+          c=mix(c,vec3(.30,.295,.26)*(.6+.75*ring),.8);c=mix(c,mix(vec3(.23,.15,.07),vec3(.07,.09,.15),smoothstep(.35,.75,mu+.3*st)),.5*smoothstep(.0,.35,mu)*(1.-soot*.5));c*=1.-.7*soot;c+=vec3(.24)*smoothstep(.74,.9,n2(vec2(z*.11,atan(o.x,o.y+1.2)*5.)))*(1.-soot);}
+        vec3 A=l.r*uL+l.g*uR;A=mix(dot(A,vec3(.34,.5,.16))*vec3(1.04,1.04,.86),A,.5);if(m<.5)c*=vec3(1.02,1.10,.80);vec3 dl=normalize(vec3(-.80,.50,.40)),dr=normalize(vec3(.80,.50,.40)),R=reflect(-E,N);float oc=sqrt(clamp(l.r+l.g,0.,1.)),fz=pow(1.-max(dot(N,E),0.),4.);
         vec3 r=c*(A*2.5+l.b*uP*vec3(1.,.80,.50)*2.0+.012)*(mt_?.55:1.);
         float gn=(gl+8.)*.125*.45;r+=sp*gn*(uL*sqrt(l.r)*pow(max(dot(N,normalize(dl+E)),0.),gl)+uR*sqrt(l.g)*pow(max(dot(N,normalize(dr+E)),0.),gl));
-        r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1);
+        r+=env(R,5.)*mix(vec3(.5),min(c*4.5,vec3(1.)),mt_?1.:0.)*(mr*.62+fz*.45)*(oc*.9+.1)*(1.-.75*soot);
         float fl=max(dot(N,uFd),0.);r+=uF*(c*(fl*1.1+.12)*1.6+sp*gn*pow(max(dot(N,normalize(uFd+E)),0.),gl))*(oc+.08);
         // lamps and lit print
         if(m>4.5&&m<5.5)r+=(k.a>.02||c.r+c.g<.25?k.rgb*k.a*(1.1*uP+min(lam,1.)*1.1)+(lam>1.2?vec3(1.,.09,.03):vec3(1.,.50,.12))*lam*(lam>1.2?.62:.42)*(1.-k.a):c*lam*5.5);
@@ -106,7 +108,9 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
       vec4 bead(vec2 q,float c,float dens,float sz){vec2 i=floor(q/c),f=fract(q/c)-.5;vec4 r=hs(i);if(r.x>dens)return vec4(0.);vec2 d=f-(r.yz-.5)*.6;float R=sz*(.35+.65*r.w),l=length(d)/R;if(l>1.)return vec4(0.);vec2 k=d/R;return vec4(smoothstep(.15,-.85,k.y),k.x,smoothstep(.38,.0,length(k-vec2(-.30,.42)))*r.w,1.-smoothstep(.6,1.,l));}
       void over(inout vec4 a,vec3 c,float k){a.rgb=a.rgb*(1.-k)+c*k;a.a=a.a*(1.-k)+k;}
       void main(){vec4 o=vec4(0.);vec3 A=mix(uL,uR,smoothstep(-asp*.8,asp*.8,q.x));vec2 e=abs(q)/vec2(asp,1.);float per=smoothstep(.45,1.25,length(e));
-        o.a+=.035+.10*smoothstep(.1,1.,q.y)*per;o.a+=rt*smoothstep(.35,1.,q.y)*.10;                                             // smoke tint, rotor shadow
+        o.a+=.07+.27*smoothstep(-.30,.62,q.y)+.06*per;
+        // the curved visor carries the street: two soft lamps' worth of neon run round its shoulders as she flies
+        {float ar=q.x/asp,sl=n1(ar*7.+go*.55)*n1(ar*3.-go*.3+9.);float cu=q.y+ar*ar*.42;o.rgb+=mix(uL,uR,smoothstep(-.6,.6,ar))*(smoothstep(.13,.0,abs(cu-.88))*.10+smoothstep(.03,.0,abs(cu-.74))*.05)*sl*smoothstep(.12,.75,abs(ar));}o.a+=rt*smoothstep(.35,1.,q.y)*.10;                                             // smoke tint, rotor shadow
         vec2 s=q-lg*.25;float sw=length(s-vec2(.2,1.6));vec4 h=hs(vec2(floor(sw*170.),4.));float an=atan(s.x-.2,1.6-s.y);float sc=step(.93,h.x)*smoothstep(.22*h.z,.0,abs(an-(h.y-.5)*1.7))*smoothstep(.5,.1,abs(fract(sw*170.)-.5));o.rgb+=(A*.028+uF*.03)*sc*(.35+per);
         float gm=n2(s*2.2+3.)*n2(s*6.);o.rgb+=A*(.004+.030*per)*gm+uF*.015*gm;                                                    // grime that only shows against light
         vec2 g=vec2(q.x,q.y+1.05);o.rgb+=vec3(.9,.55,.2)*uP*.012*exp(-dot(g-vec2(-asp*.62,0.),g-vec2(-asp*.62,0.))*3.)+vec3(.9,.55,.2)*uP*.012*exp(-dot(g-vec2(asp*.62,0.),g-vec2(asp*.62,0.))*3.);
@@ -135,7 +139,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
     update(dt,o){const e=k=>1-Math.exp(-k*dt),W0=360*o.asp,W=W0>660?660+(W0-660)*.72:W0,tc=o.touch,D_=.36/o.tv,k=tc?720/innerHeight:1,w=st.wp;
       // both boxes hang on arms: they lag the turn, dip with the climb, shake with the airframe
       const lx=-o.yr*.009,ly=cl(-S.vy*.0011,-.010,.010)+o.acc*.6;sL.x.go(lx,120,9,dt);sR.x.go(lx,105,8,dt);sL.y.go(ly,130,9,dt);sR.y.go(ly,115,8,dt);sL.r.go(-o.yr*.030+o.roll*-.05,110,8,dt);sR.r.go(-o.yr*.034+o.roll*-.05,100,7,dt);
-      const s=tc?.84:Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:0)+146*s,YL=tc?-360+103*k+200*s:360-m-122*s,XR=tc?W-98*k-150*sr:W-m-172*s,YR=tc?-360+106*k+116*sr:360-m-122*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
+      const s=tc?(W>660?1.02:.90):Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:10)+146*s,YL=tc?(W0<360?-2400:-360+103*k+200*s):360-m-122*s,XR=tc?W-98*k-150*sr:W-m-204*s,YR=tc?-2400:360-m-140*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
       lay.s=s;const set=(M,x,y,q,sy,yaw,sg,cx)=>{eu.set((-7+sy.y.x*420)*RAD+j*.3,(yaw+sy.x.x*620)*RAD,(sg*1.2)*RAD+sy.r.x,'YXZ');qu.setFromEuler(eu);v1.set(x/1000+sy.x.x+j*.0016,-y/1000+sy.y.x+j*.002,-D_);M.compose(v1,qu,v2.setScalar(q));a4.makeTranslation(-cx,0,0);M.multiply(a4);};
       set(pod[0],XL-out,YL+rise,s,sL,17,-1,-1);set(pod[1],XR+out,YR+rise,sr,sR,-17,1,1);B[PN.L].copy(pod[0]);flag(PN.L,1,st.flares<0?0:st.flares);B[PN.R].copy(pod[1]);const bar=w===1?st.heat:w===3?st.lock:st.w.count/(st.w.full||1);flag(PN.R,(w===1&&st.over||w===3&&bar>=1)?(o.tt*8%2<1.2?1:.15):.9,cl(bar,0,1)*10);
       // left: rocker keys, hull needle, caution caps

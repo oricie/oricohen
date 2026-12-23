@@ -45,7 +45,11 @@ export function createTown(C,geo){
     // a gap too narrow for the rotor carries you up and out of it
     if(any){p.x=(p.x+x0)/2;p.z=(p.z+z0)/2;p.y+=7*h;S.vy=Math.max(S.vy,4);}
     // what stands on the roofs (boards, tanks, upper storeys set back): lifted over the low ones, eased round the high ones. Never a hard stop
-    if(!d0){const t=geo.at(p.x,p.z)+1.6-p.y;if(t>0){if(t<9)up(t,22);else{let gx=0,gz=0;for(let k=0;k<8;k++){const a=k*.7854,c=Math.cos(a),s=Math.sin(a);for(let r=3;r<13;r+=3)if(geo.at(p.x+c*r,p.z+s*r)+1<p.y){gx+=c/r;gz+=s/r;break;}}const l=Math.hypot(gx,gz);if(l>.02)side(gx/l,gz/l,Math.min(1.2,40*h),p.x,p.z);else up(t,30);}}}};
+    if(!d0){
+      // seen a moment ahead, so that she is over it when she gets there. What is still too high stops her in the air: she never goes in, at any speed or frame rate
+      if(geo.at(p.x,p.z)>3)for(let k=1;k<4;k++){const q=k*.16,n=geo.at(p.x+vel.x*q,p.z+vel.z*q)+1.6-p.y;if(n>0&&n<9)up(n,Math.min(26,n/q*.9));}
+      let t=geo.at(p.x,p.z)+1.6-p.y;if(t>.7){const bx=p.x-vel.x*h,bz=p.z-vel.z*h;if(geo.at(bx,bz)+1<p.y){p.x=bx;p.z=bz;vel.x*=.86;vel.z*=.86;up(t,26);t=geo.at(bx,bz)+1.6-p.y;}}
+      if(t>0){if(t<9)up(t,t<.8?0:26);else{let gx=0,gz=0;for(let k=0;k<8;k++){const a=k*.7854,c=Math.cos(a),s=Math.sin(a);for(let r=3;r<13;r+=3)if(geo.at(p.x+c*r,p.z+s*r)+1<p.y){gx+=c/r;gz+=s/r;break;}}const l=Math.hypot(gx,gz);if(l>.02)side(gx/l,gz/l,Math.min(1.2,40*h),p.x,p.z);else up(t,30);}}}};
   const deck=d=>{d.ux=Math.cos(d.yaw||0);d.uz=-Math.sin(d.yaw||0);if(d.b===undefined)d.b=geo.inside(d.x,d.z);d.at=(u,v)=>({x:d.x+d.ux*u-d.uz*v,z:d.z+d.uz*u+d.ux*v});decks.push(d);return d;};
   // landing squares near a point, the closest first of those that pass
   const roofs=C.places().roofs,roof=(x,z,R,h0,h1,ok)=>{let b=null,q=R;for(const r of roofs){if(r.y<h0||r.y>h1)continue;const d=Math.hypot(r.x-x,r.z-z);if(d<q&&(!ok||ok(r))){q=d;b=r;}}return b;};

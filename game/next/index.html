@@ -12,34 +12,18 @@
   #ld.off { opacity:0; pointer-events:none; } #ld h1 { font:700 30px/1 var(--tw); letter-spacing:.08em; margin:0; }
   #ld p { margin:0; width:220px; height:3px; background:#26242c; } #lb { height:3px; width:0; background:var(--am); display:block; } #load { font-size:11px; letter-spacing:.2em; opacity:.7; }
   #fps { position:absolute; right:14px; bottom:4px; font-size:10px; opacity:.4; display:none; } .fps #fps { display:block; }
-  /* ---- flight HUD: warm white, amber for the next step, red only for danger ---- */
+  /* ---- marks over the city: warm white, amber for the next step, red only for danger. The rest is the pilot's kit, kneeboard.js ---- */
   #hud { position:absolute; inset:0; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.5); font-variant-numeric:tabular-nums; opacity:0; transition:opacity .5s; z-index:10; }
   .fly #hud { opacity:1; }
   #hud>*, #hud .abs { position:absolute; }
-  #obj { left:50%; top:16px; transform:translateX(-50%); text-align:center; white-space:nowrap; }
-  #obj::before { content:''; position:absolute; inset:-14px -60px -12px; background:radial-gradient(closest-side,rgba(6,6,9,.5),rgba(6,6,9,0)); z-index:-1; }
-  #obj small { display:block; font-size:11px; letter-spacing:.16em; color:var(--dim); } #obj b { font-size:19px; font-weight:600; letter-spacing:.01em; } #obj em { font-style:normal; color:var(--am); margin-left:.5em; font-size:19px; }
-  #obj i { display:block; font-style:normal; color:var(--am); font-size:13px; letter-spacing:.06em; min-height:17px; }
-  #st { left:20px; bottom:18px; width:172px; } #st .hl { height:5px; background:rgba(241,237,226,.2); margin:3px 0 7px; } #st .hl u { display:block; height:5px; background:var(--ui); transform-origin:0 0; }
-  #st .hl.lo u { background:var(--red); } #st label, #wp label { font-size:11px; letter-spacing:.14em; color:var(--dim); }
-  #st span { font-size:12px; color:var(--dim); letter-spacing:.08em; margin-right:14px; } #st span b { font-size:22px; color:var(--ui); font-weight:600; letter-spacing:0; margin-right:3px; }
-  #gr { display:flex; align-items:center; gap:3px; margin-bottom:6px; } #gr label { margin-right:5px; } #gr u { width:14px; height:5px; background:rgba(241,237,226,.2); } #gr u.on { background:var(--am); } #gr kbd { font:600 11px/1 var(--f); border:1px solid rgba(241,237,226,.4); padding:1px 5px; border-radius:2px; margin-left:4px; color:var(--dim); } .touch #gr kbd { display:none; }
-  #wp { right:20px; bottom:18px; text-align:right; } #wp div { line-height:1.42; font-size:15px; white-space:nowrap; } #wp div b { display:inline-block; min-width:30px; font-size:18px; } #wp div.mt b { color:var(--red); }
-  #wp kbd { font:600 11px/1 var(--f); border:1px solid rgba(241,237,226,.4); padding:1px 5px; border-radius:2px; margin-left:8px; display:inline-block; min-width:12px; text-align:center; color:var(--dim); } #wp label { margin-right:6px; }
-  #sc { right:20px; top:14px; text-align:right; } #sc b { font-size:17px; } #sc small { display:block; font-size:11px; letter-spacing:.08em; color:var(--dim); pointer-events:auto; cursor:pointer; padding:3px 0; }
   #ret { left:0; top:0; width:46px; height:46px; margin:-23px 0 0 -23px; } #ret svg { display:block; overflow:visible; } #ret.hit svg { transform:scale(.8); }
   .mk { left:0; top:0; color:var(--am); text-align:center; } .mk svg { position:absolute; left:-9px; top:-9px; } .mk span { position:absolute; top:12px; left:-60px; width:120px; font-size:16px; font-weight:700; }
   .br { left:0; top:0; color:var(--red); } .br u { position:absolute; inset:0; background:linear-gradient(currentColor,currentColor) 0 0/9px 1.5px,linear-gradient(currentColor,currentColor) 0 0/1.5px 9px,linear-gradient(currentColor,currentColor) 100% 0/9px 1.5px,linear-gradient(currentColor,currentColor) 100% 0/1.5px 9px,linear-gradient(currentColor,currentColor) 0 100%/9px 1.5px,linear-gradient(currentColor,currentColor) 0 100%/1.5px 9px,linear-gradient(currentColor,currentColor) 100% 100%/9px 1.5px,linear-gradient(currentColor,currentColor) 100% 100%/1.5px 9px; background-repeat:no-repeat; }
   .br s { position:absolute; left:0; bottom:-6px; height:2.5px; width:100%; background:currentColor; transform-origin:0 0; } .br.sel { color:var(--am); } .br span { position:absolute; left:50%; top:-19px; transform:translateX(-50%); font-size:15px; letter-spacing:.08em; white-space:nowrap; }
   .br.aim { color:#fff; animation:bl .16s steps(2) infinite; } .br.lk u { border:1.5px solid var(--am); border-radius:50%; inset:-7px; background:none; } @keyframes bl { 50% { opacity:.35; } }
   .th { left:0; top:0; width:0; height:0; } .th::before { content:""; position:absolute; left:-9px; top:-6px; border:9px solid transparent; border-top:0; border-bottom:11px solid var(--red); filter:drop-shadow(0 0 3px #000); } .th.aim::before { border-bottom-color:#fff; }
-  #ho { left:50%; bottom:27%; transform:translateX(-50%); text-align:center; width:210px; } #ho b { font-size:15px; letter-spacing:.08em; } #ho.bad b { color:var(--am); } #ho p { margin:6px 0 0; height:4px; background:rgba(241,237,226,.22); } #ho u { display:block; height:4px; background:var(--am); transform-origin:0 0; }
-  #kp { left:50%; top:58%; transform:translateX(-50%); display:flex; align-items:center; gap:11px; white-space:nowrap; background:rgba(9,9,11,.6); padding:6px 14px 6px 6px; } #kp kbd { font:700 19px/1 var(--f); color:#14100a; background:var(--am); padding:8px 14px; border-radius:3px; text-shadow:none; animation:kp .9s ease-in-out infinite; } #kp span { font-size:18px; letter-spacing:.05em; } @keyframes kp { 50% { transform:translateY(2px); opacity:.75; } }
   #msg { left:50%; top:23%; transform:translateX(-50%); font-size:25px; font-weight:700; letter-spacing:.05em; white-space:nowrap; opacity:0; transition:opacity .25s; } #msg.on { opacity:1; }
-  #rad { left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:11px; align-items:center; max-width:min(560px,52vw); background:rgba(9,9,11,.62); padding:7px 15px 7px 8px; opacity:0; transition:opacity .2s; } #rad.on { opacity:1; }
-  #rad .face { width:58px; height:58px; flex:none; } #rad .face.no { display:none; } #rad span { font-size:16.5px; line-height:1.25; font-weight:500; text-wrap:pretty; } #rad b { display:block; font-size:11px; letter-spacing:.14em; color:var(--am); }
   #hurt { inset:0; box-shadow:inset 0 0 130px 30px rgba(190,14,6,.85); opacity:0; }
-  #help { left:20px; top:16px; font-size:12.5px; line-height:1.65; color:var(--dim); transition:opacity 1s; } #help kbd { font:600 12px var(--f); color:var(--ui); }
   #blk { position:absolute; inset:0; z-index:50; background:#000; opacity:0; pointer-events:none; transition:opacity .45s; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; } #blk.on { opacity:1; } #blk b { font-size:27px; letter-spacing:.08em; } #blk span { font-size:17px; color:var(--am); }
   #bars { position:absolute; inset:0; pointer-events:none; z-index:20; } #bars::before,#bars::after { content:""; position:absolute; left:0; right:0; height:0; background:#000; transition:height .8s; } #bars::before { top:0; } #bars::after { bottom:0; } .cine #bars::before,.cine #bars::after { height:10.5%; }
   #cap { position:absolute; left:5vw; bottom:14%; z-index:21; font:700 17px/1.5 var(--tw); letter-spacing:.05em; text-shadow:0 1px 4px #000; opacity:0; transition:opacity .5s; pointer-events:none; white-space:pre; } .cine #cap { opacity:1; }
@@ -48,8 +32,6 @@
   /* ---- touch ---- */
   #tc { display:none; } .touch.fly #tc { display:block; position:absolute; inset:0; z-index:12; } #sz { position:absolute; left:0; top:22%; bottom:0; width:46%; } #sb { position:absolute; width:112px; height:112px; margin:-56px; border-radius:50%; border:1.5px solid rgba(241,237,226,.35); left:92px; bottom:36px; } #sk { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px; border-radius:50%; background:rgba(241,237,226,.3); }
   .tb { position:absolute; width:56px; height:56px; border-radius:50%; border:1.5px solid rgba(241,237,226,.5); background:rgba(9,9,11,.34); display:flex; align-items:center; justify-content:center; font-size:12px; letter-spacing:.06em; } .tb.dn { background:rgba(255,180,58,.45); } .tb.g { width:80px; height:80px; font-size:15px; }
-  .touch #wp, .touch #help { display:none; } .touch #st { left:14px; bottom:auto; top:14px; width:120px; } .touch #rad { bottom:auto; top:84px; max-width:58vw; } .touch #sc { right:14px; }
-  @media (max-width:760px) { #obj b,#obj em { font-size:15px; } #rad span { font-size:14px; } #msg { font-size:19px; } .touch #obj { top:52px; } .touch #rad { top:122px; max-width:88vw; width:max-content; } }
   @media (max-height:430px) { .tb.g { width:66px; height:66px; } .tb { width:46px; height:46px; } }
   /* ---- the memo: a 1989 Army memorandum on a manila folder ---- */
   .face { display:block; background:var(--faces) 0 0/1100% 100% no-repeat; }
@@ -78,14 +60,8 @@
   .md-stats { font:400 calc(.165*var(--u))/1.2 var(--tw); margin-bottom:calc(.09*var(--u)); white-space:nowrap; }
   #mdClose { pointer-events:auto; cursor:pointer; border:1.5px solid #201d1c; background:none; color:#201d1c; font:700 calc(.18*var(--u))/1 var(--tw); letter-spacing:.14em; padding:.5em 1.6em .4em; } #mdClose:hover { background:#201d1c; color:#efe7d2; }
   @media (max-width:760px), (max-height:520px) { #medal { --u:calc(min(100vw - 8px, 700px)/8.8); } }
-  #wp>div { opacity:.55; } #wp>div.on { opacity:1; } #wp>div.on label,#wp>div.on kbd { color:#ffc35a; border-color:#ffc35a; }
 </style></head><body><div id="c"></div>
-<div id="hud"><div id="hurt"></div><div id="obj"><small></small><b></b><em></em><i></i></div>
-<div id="help"><kbd>&#9664; &#9654;</kbd> turn &nbsp;<kbd>&#9650; &#9660;</kbd> up, down &nbsp;<kbd>SHIFT</kbd> fast &nbsp;<kbd>X</kbd> slower &nbsp;<kbd>Z</kbd> faster<br><kbd>1 2 3</kbd> weapon &nbsp;<kbd>SPACE</kbd> fire<br><kbd>C</kbd> view &nbsp;<kbd>M</kbd> sound &nbsp;<kbd>P</kbd> pause</div>
-<div id="st"><div id="gr"><label>SPEED</label><u></u><u></u><u></u><u></u><kbd>X</kbd><kbd>Z</kbd></div><label>HULL</label><div class="hl"><u></u></div><span><b id="spd">0</b>KM/H</span><span><b id="alt">0</b>M</span></div>
-<div id="wp"><div><label>30 MM</label><b id="w0">&infin;</b><kbd>1</kbd></div><div><label>ROCKETS</label><b id="w1">0</b><kbd>2</kbd></div><div><label>HELLFIRE</label><b id="w2">0</b><kbd>3</kbd></div></div>
-<div id="sc"><b>0</b><small id="snd"></small></div>
-<div id="ho"><b></b><p><u></u></p></div><div id="kp" style="display:none"><kbd></kbd><span></span></div><div id="msg"></div><div id="rad"><i class="face"></i><span></span></div></div>
+<div id="hud"><div id="hurt"></div><div id="gr"><u></u><u></u><u></u><u></u></div><div id="msg"></div></div>
 <div id="tc"><div id="sz"><div id="sb"><div id="sk"></div></div></div></div><div id="bars"></div><div id="cap"></div><div id="blk"><b></b><span></span></div>
 <div id="pz"><div><b>PAUSED</b><button id="pzr">CONTINUE</button><button id="pzs">SOUND</button><button id="pzc">CHASE / COCKPIT</button><button id="pzn">START OVER</button><p>Arrows: turn, up and down. SHIFT fast, X slower, Z faster<br>1 gun, 2 rockets, 3 missile. SPACE fires</p></div></div>
 <div id="fps"></div>
