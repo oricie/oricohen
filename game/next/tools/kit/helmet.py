@@ -1,9 +1,9 @@
 # The pilot's helmet, seen from the front: olive shell, visor cover with stickers and a strip of tape for the call sign, boom mike.
 #   python helmet.py <work> <out.png> <up|down> [px] [samples]
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from kitlib import *;import numpy as np
+import kitlib;from kitlib import *;import numpy as np,truth as T
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-wk,out,st=sys.argv[1:4];px=int(sys.argv[4]) if len(sys.argv)>4 else 560;sm=int(sys.argv[5]) if len(sys.argv)>5 else 48;fresh(6);D=math.radians
+wk,out,st=sys.argv[1:4];px=int(sys.argv[4]) if len(sys.argv)>4 else 560;sm=int(sys.argv[5]) if len(sys.argv)>5 else 48;fresh(6);kitlib.TX[0]=T.TX=wk+'/tx';kitlib.LOCAL[0]=True;D=math.radians
 # radius of the shell in direction (x right, y up, z to the front)
 def rad(d):
     x,y,z=d;a=1.0;b=1.10 if y>0 else 1.02;c=1.14 if z>0 else 1.24;r=1/math.sqrt((x/a)**2+(y/b)**2+(z/c)**2)
@@ -23,7 +23,7 @@ def grid(f,nu,nv,m,wrap=False,sol=0,uv=True,rim=None):
     if rim:me.materials.append(rim)
     if sol:s=o.modifiers.new('s','SOLIDIFY');s.thickness=sol;s.offset=0;s.material_offset_rim=1 if rim else 0;b=o.modifiers.new('b','BEVEL');b.width=min(.016,sol*.3);b.segments=3;b.limit_method='ANGLE'
     return o
-od=mat('od',(.052,.066,.030),.36,wear=.30,wcol=(.30,.29,.25),bump=.09,bs=70,grime=.45,coat=.35);od2=mat('od2',(.036,.047,.022),.30,wear=.42,wcol=(.34,.33,.28),bump=.08,bs=80,grime=.4,coat=.45);rub=mat('rub',(.010,.010,.010),.6,bump=.2,bs=60);foam=mat('foam',(.016,.015,.013),.95,bump=.6,bs=40);met=mat('met',(.45,.44,.41),.32,1,grime=.4);strap=mat('strap',(.045,.05,.03),.85,bump=.5,bs=90)
+od=paint('od',(.060,.066,.038),.66,chip=.42,scr=.65,dust=.42,oil=.55,r=.03,tooth=.5,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=2);od2=paint('od2',(.048,.053,.031),.60,chip=.60,scr=.8,dust=.5,oil=.6,r=.03,tooth=.4,ts=95,prim=(.20,.18,.12),bare=(.30,.27,.19),seed=5);rub=dead('rub',(.014,.014,.013),.68,.6,bump=.12,bs=60);foam=mat('foam',(.020,.018,.015),.95,bump=.25,bs=70);met=bare('met',(.40,.39,.36),.36,.8,.6);strap=dead('strap',(.050,.054,.034),.9,.6,.2,.5,90)
 PH=[-90,-62,-35,-12,12,34,58,76,90,104,122,146,168,192,215,242,270];TM=[66,74,92,103,108,117,140,154,157,154,140,117,108,103,92,74,66];N0=len(PH)-1;SL=[(TM[(i+1)%N0]-TM[i-1 if i else N0-1])/((PH[i+1]-PH[i])+(PH[i]-PH[i-1] if i else PH[N0]-PH[N0-1])) for i in range(N0)];SL.append(SL[0])
 def cs(p):
     i=max(0,min(N0-1,int(np.searchsorted(PH,p,'right'))-1));h=PH[i+1]-PH[i];t=(p-PH[i])/h;return TM[i]*(1+2*t)*(1-t)**2+SL[i]*h*t*(1-t)**2+TM[i+1]*t*t*(3-2*t)+SL[i+1]*h*t*t*(t-1)
@@ -78,16 +78,16 @@ def dec(img_,a0,a1,e0,e1,k=1.104,ro=.55):
     m=mat('d'+img_[-9:],(1,1,1),ro,tex=img_,mapping='UV');N=m.node_tree;i=[n for n in N.nodes if n.type=='TEX_IMAGE'][0];N.links.new(i.outputs['Alpha'],N.nodes['Principled BSDF'].inputs['Alpha']);grid(patch(a0,a1,e0,e1,k),30,24,m)
 r=Image.open(wk+'/pt/raven.png').convert('RGBA');r.save(wk+'/hr.png')
 import designs as Q;Q.D.wk=wk
-t=Image.new('RGBA',(700,190),(222,212,184,255));q=ImageDraw.Draw(t);n=np.asarray(t).copy().astype(float);rg=np.random.default_rng(3);n[...,:3]*=rg.normal(1,.03,n.shape[:2])[...,None];n[::9,:,:3]*=.93;n[:,::9,:3]*=.95
+t=Image.new('RGBA',(700,190),(222,212,184,255));q=ImageDraw.Draw(t);n=np.asarray(t).copy().astype(float);rg=np.random.default_rng(3);n[...,:3]*=rg.normal(1,.03,n.shape[:2])[...,None];n[::9,:,:3]*=.93;n[:,::9,:3]*=.95;n[...,:3]=T.tint(n[...,:3]/255,np.clip(.35+.6*T.cloud(rg,700,190,90,4),0,1)*.45,(.70,.62,.44))*255;yy_=np.abs(np.arange(190)-95)/95;n[...,:3]*=(1-.35*T.ss(.72,1.,yy_))[:,None,None]
 for y in range(190):x=int(6+5*math.sin(y*.5)+rg.integers(0,4));n[y,:x,3]=0;n[y,700-x:,3]=0
 Image.fromarray(n.clip(0,255).astype('uint8')).save(wk+'/ht.png')
 t=Image.new('RGBA',(400,400),(0,0,0,0));q=ImageDraw.Draw(t);q.rounded_rectangle([4,4,396,396],40,fill=(196,42,28,255));q.rounded_rectangle([20,20,380,380],30,outline=(238,232,214,255),width=8);q.text((200,190),'夜',font=Q.font('jp',22),fill=(238,232,214,255),anchor='mm');t.save(wk+'/hk.png')
 t=Image.new('RGBA',(500,170),(240,160,44,255));q=ImageDraw.Draw(t);q.text((250,56),'THIS SIDE',font=Q.font('b',5.6),fill=(18,16,12,255),anchor='mm');q.text((250,116),'FORWARD',font=Q.font('b',6.4),fill=(18,16,12,255),anchor='mm');t.save(wk+'/hf.png')
 dec(wk+'/ht.png',-25,25,21,32.5,1.106);dec(wk+'/hr.png',-62,-34,25,53);dec(wk+'/hk.png',37,56,36,53);dec(wk+'/hf.png',34,62,24.5,33)
 # light: sodium from the upper left, a cyan sign to the right, wet sky above
-area((-3.6,-3.4,3.2),(0,0,0),1.1,330,(1,.80,.54));area((4.2,-1.2,.6),(0,0,-.1),1.6,150,(.36,.78,1));area((0,-1.5,5),(0,0,0),3,90,(.93,1,.95));area((-.6,-5,-1.6),(0,0,-.3),2.4,26,(1,.72,.5))
+area((-3.6,-3.4,3.2),(0,0,0),2.6,380,(1,.80,.54));area((4.2,-1.2,.6),(0,0,-.1),2.6,160,(.36,.78,1));area((0,-1.5,5),(0,0,0),3,90,(.93,1,.95));area((-.6,-5,-1.6),(0,0,-.3),2.4,26,(1,.72,.5))
 wo=bpy.data.worlds.new('w');sc=bpy.context.scene;sc.world=wo;wo.use_nodes=True;wo.node_tree.nodes['Background'].inputs[0].default_value=(.02,.024,.03,1)
 c=bpy.data.cameras.new('c');c.lens=85;c.sensor_width=36;o=link(bpy.data.objects.new('c',c));o.location=(-1.9,-6.9,1.35);tg=V((0,-.1,-.02));o.rotation_euler=(tg-o.location).to_track_quat('-Z','Y').to_euler();sc.camera=o
-r=sc.render;r.engine='CYCLES';C=sc.cycles;C.samples=sm;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;r.film_transparent=True;r.resolution_x=r.resolution_y=px;r.threads_mode='FIXED';r.threads=3;v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.exposure=.7;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=out;bpy.ops.render.render(write_still=True)
+r=sc.render;r.engine='CYCLES';C=sc.cycles;C.samples=sm;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;r.film_transparent=True;r.resolution_x=r.resolution_y=px;r.threads_mode='FIXED';r.threads=2;v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.exposure=.7;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=out;bpy.ops.render.render(write_still=True)
 from bpy_extras.object_utils import world_to_camera_view as w2c
 for a,e in((-25,26.7),(25,26.7),(0,26.7),(0,21),(0,32.5)):p,_=at(a,e,1.106);q=w2c(sc,o,p);print('TAPE',a,e,round(q.x,3),round(1-q.y,3))
