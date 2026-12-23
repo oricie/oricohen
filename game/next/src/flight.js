@@ -75,24 +75,26 @@ export function createFlight({S,K,H,U,cam,buildings}){
   }
   const LIM=[['x',EX],['z',EZ]];
   // ---- camera arm: every quantity is its own critically damped follower, so it swings and settles ----
-  const A={yaw:0,back:15.8,up:7.2,side:0,lead:0,y:0,occ:1,rise:0,lx:0,ly:0,fov:57};A.yaw=S.yaw;A.y=S.p.y;
+  const A={yaw:0,back:15.8,up:7.2,side:0,lead:0,y:0,occ:1,rise:0,cb:0,ty:0,tp:0,lx:0,ly:0,fov:57};A.yaw=S.yaw;A.y=S.p.y;
   function arm(h){const e=k=>1-Math.exp(-k*h),sp=Math.min(1,Math.abs(S.v)/60);let d=S.yaw-A.yaw;d-=Math.round(d/6.28318531)*6.28318531;if(Math.abs(d)>2.5)A.yaw=S.yaw;else A.yaw+=d*e(4.6);
-    A.back+=(15.8+sp*2.6+S.dash*1.4-A.back)*e(2.6);A.up+=(7.2-sp*.6+Math.max(0,-S.pitch)*7-A.up)*e(2);A.lead+=(S.yr-A.lead)*e(3.2);A.side+=(S.vx*.05-A.side)*e(3);
+    // with something in the sights (S.tg, set by the game) the lens moves out to the right and up, so our own tail never covers what we are shooting at
+    {const g=S.tg;let on=0,ty=0,tp=0;if(g){const x=g.x-S.p.x,z=g.z-S.p.z,D=Math.max(12,Math.hypot(x,z)),a=Math.atan2(-x,-z)-S.yaw,w=a-Math.round(a/6.28318531)*6.28318531;if(Math.abs(w)<1.1){on=1;ty=w*.3;tp=Math.max(-.12,Math.min(.62,(S.p.y-g.y)/D));}}A.cb+=(on-A.cb)*e(2.2);A.ty+=(ty-A.ty)*e(2.4);A.tp+=(tp-A.tp)*e(2);}
+    A.back+=(15.8+sp*2.6+S.dash*1.4-A.back)*e(2.6);A.up+=(7.2-sp*.6+Math.max(0,-S.pitch)*7-A.up)*e(2);A.lead+=(S.yr-A.lead)*e(3.2);A.side+=(S.vx*.05+A.cb*4.6-A.side)*e(3);
     if(Math.abs(S.p.y-A.y)>30)A.y=S.p.y;A.y+=(S.p.y-A.y)*e(7);
     look.idle+=h;if(!look.on&&look.idle>.35){look.x-=Math.round(look.x/6.28318531)*6.28318531;look.x*=Math.exp(-3.2*h);look.y*=Math.exp(-3.2*h);}A.lx+=(look.x-A.lx)*e(18);A.ly+=(look.y-A.ly)*e(18);
     A.fov+=(57+sp*10+S.dash*8-A.fov)*e(3.4);}
   const org=new T.Vector3(),want=new T.Vector3(),tgt=new T.Vector3();
   const nz=(t,s)=>Math.sin(t*23.1+s)*.5+Math.sin(t*37.7+s*2.3)*.32+Math.sin(t*61.3+s*4.1)*.18;
   function camera(dt){
-    const yw=A.yaw+A.lx,s=Math.sin(yw),c=Math.cos(yw),lift=A.up+A.ly*12+A.rise,b=A.back*Math.cos(A.ly*.75);
+    const yw=A.yaw+A.lx,s=Math.sin(yw),c=Math.cos(yw),lift=A.up+A.ly*12+A.rise+Math.max(0,A.tp)*11,b=A.back*Math.cos(A.ly*.75);
     org.set(S.p.x,S.p.y+.8,S.p.z);want.set(S.p.x+s*b+c*A.side,Math.max(1.4,A.y+lift),S.p.z+c*b-s*A.side);
     // a wide feeler starts the pull-in early and softly; the narrow one is the hard limit that keeps the lens out of walls
     const t=Math.max(.12,clear(org,want,1.5)-.02),soft=Math.min(t,Math.max(.3,clear(org,want,3.9)));A.occ+=(soft-A.occ)*(1-Math.exp(-(soft<A.occ?9:2.4)*dt));if(A.occ>t)A.occ=t;
     A.rise+=((A.occ<.62?(.62-A.occ)*9:0)-A.rise)*(1-Math.exp(-3*dt));
     want.lerp(org,1-A.occ);S.cam.copy(want);
     // look ahead of the nose and into the turn
-    const lead=11+Math.min(1,Math.abs(S.v)/60)*9,ls=Math.sin(S.yaw+A.lx+A.lead*.34),lc=Math.cos(S.yaw+A.lx+A.lead*.34);
-    tgt.set(S.p.x-ls*lead,S.p.y+4.1+S.vy*.10-A.ly*4,S.p.z-lc*lead);S.look.copy(tgt);
+    const lead=11+Math.min(1,Math.abs(S.v)/60)*9,ls=Math.sin(S.yaw+A.lx+A.lead*.34+A.ty),lc=Math.cos(S.yaw+A.lx+A.lead*.34+A.ty);
+    tgt.set(S.p.x-ls*lead+c*A.cb*4.2,S.p.y+4.1+S.vy*.10-A.ly*4-A.tp*4,S.p.z-lc*lead-s*A.cb*4.2);S.look.copy(tgt);
     const k=S.shake*S.shake,hum=.0016+.0022*Math.min(1,Math.abs(S.v)/80)+S.dash*.0028,am=hum+k*(S.view?.018:.05);
     cam.position.copy(want);cam.up.set(Math.sin(S.roll*.2)*-Math.cos(yw),1,Math.sin(S.roll*.2)*Math.sin(yw)).normalize();cam.lookAt(tgt);
     cam.rotateX(nz(time,1)*am);cam.rotateY(nz(time,7)*am);cam.rotateZ(nz(time,13)*am*.8);
