@@ -1,6 +1,6 @@
 // Blue hour over Tokyo: the sky is painted once into a texture (gradient, ember line in the west, clouds lit from below), so it costs one read per pixel.
 // Also here: the shared air (height fog lit by the city) and cheaper light loops, patched into three's shader chunks before anything compiles.
-import * as T from 'three';
+import * as T from 'three';import './surface.js';
 export const HORIZON=`vec3 skyH(vec3 r){float ww=dot(normalize(r.xz+1e-5),normalize(vec3(-.985,0.,.17).xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);return(vec3(.030,.066,.076)+vec3(.050,.040,.018)+vec3(.045,.026,.012)*a1*a1+vec3(.42,.115,.016)*a2+vec3(.95,.20,.018)*a2*a2)*.96;}`;
 const WEST='vec3(-.985,0.,.17)';
 const C=T.ShaderChunk;

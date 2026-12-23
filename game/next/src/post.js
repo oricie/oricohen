@@ -1,5 +1,5 @@
 // The whole picture chain: scene (HDR) -> motion of moving things -> occlusion and contact shadows -> mix -> temporal anti-aliasing -> motion blur -> glow pyramid -> grade -> upscale, sharpen, grain.
-import * as T from 'three';import {Motion} from './motion.js';import {U as G} from './world.js';
+import * as T from 'three';import {Motion} from './motion.js';import {U as G} from './world.js';import {ENV} from './surface.js';
 const VS='out vec2 uv0;void main(){uv0=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}';
 const HEAD='precision highp float;in vec2 uv0;';
 const mk=(fs,uniforms,defines={})=>new T.RawShaderMaterial({name:'post',glslVersion:T.GLSL3,depthTest:false,depthWrite:false,blending:T.NoBlending,uniforms,defines,vertexShader:'in vec3 position;'+VS,fragmentShader:HEAD+fs});
@@ -134,7 +134,8 @@ export class Post{
     // ---- this frame's camera, last frame's camera, and a shake of less than a pixel
     const j=this._j||(this._j=new T.Vector2());j.set(0,0);const now=this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),W=cam.matrixWorld.elements,dir=this.dir;{const dx=W[12]-this.at.x,dy=W[13]-this.at.y,dz=W[14]-this.at.z,c=dir.x*-W[8]+dir.y*-W[9]+dir.z*-W[10];if(dx*dx+dy*dy+dz*dz>900||c<.86||this.fov!==undefined&&Math.abs(this.fov-cam.fov)>4)this.first=true;this.at.set(W[12],W[13],W[14]);dir.set(-W[8],-W[9],-W[10]);this.fov=cam.fov;this.go=Math.hypot(dx,dy,dz)*.05+Math.acos(Math.min(1,c));}
     if(this.first)this.vq.copy(now);this.re.copy(now).invert().premultiply(this.vq);if(taa){const q=HAL[this.n&15];j.set(q[0]/this.w,q[1]/this.h);E[8]+=j.x*2;E[9]+=j.y*2;}
-    ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
+    const sw=ENV.uSsr.value;if(taa&&this.ssr&&!this.first&&this.seen){sw.set(this.ssr,130,this.n&15,1);ENV.tPrev.value=this.seen.texture;ENV.uPrevM.value.copy(this.vq);}else sw.w=0;
+    ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);sw.w=0;mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
     const V={tD:D,tV:this.motion.rt.texture,uRe:this.re,jt:j,nf,hold:this.hold};if(taa){this.motion.render(cam,D,now,this.vq,G.time.value,dt);mark&&mark('motion');}
     this.aoK+=((this.aoOn?1:0)-this.aoK)*Math.min(1,dt*3);const ao=this.aoK>.02;let pic=sc.texture;
     if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:taa?(this.n&15)*.618034%1:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');
