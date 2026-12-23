@@ -92,6 +92,6 @@ def city(w,h,k=1.):
     wo=bpy.data.worlds.new('w');bpy.context.scene.world=wo;wo.use_nodes=True;b=wo.node_tree.nodes['Background'];b.inputs[0].default_value=(.07,.08,.085,1)
 def shoot(out,w,h,scale=2,samples=48,exp=0.,crop=None,shadow=True):
     sc=bpy.context.scene;r=sc.render;c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=max(w,h)/100;o=bpy.data.objects.new('c',c);o.location=(w/200,-h/200,20);link(o);sc.camera=o
-    r.engine='CYCLES';C=sc.cycles;C.samples=samples;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;C.transparent_max_bounces=12;r.film_transparent=True;r.resolution_x=int(w*scale);r.resolution_y=int(h*scale);r.threads_mode='FIXED';r.threads=2
+    r.engine='CYCLES';C=sc.cycles;C.samples=samples;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;C.transparent_max_bounces=12;r.film_transparent=True;r.resolution_x=int(w*scale);r.resolution_y=int(h*scale);r.threads_mode='FIXED';r.threads=3
     if crop:r.use_border=True;r.use_crop_to_border=True;x,y,cw,ch=crop;r.border_min_x=x/w;r.border_max_x=(x+cw)/w;r.border_min_y=1-(y+ch)/h;r.border_max_y=1-y/h
     v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.exposure=exp;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=out;bpy.ops.render.render(write_still=True)

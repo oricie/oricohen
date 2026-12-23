@@ -38,22 +38,22 @@ slab(rr(ex-11,ey+17,22,8,2),30,1.6,zinc,.5)
 tube([(ex-6+math.cos(i*1.0)*4.5+i*-.55,ey+34+i*.32,16+math.sin(i*1.0)*4.5) for i in range(70)],1.5,rub)
 # ---------- 3 gauges ----------
 def dial(n,mx,major,minor,lab,unit,red=None):
-    s=8;D=80*s;im=Image.new('RGB',(D,D),(9,10,9));d=ImageDraw.Draw(im);c=D/2;a0,a1=-140,140
+    s=8;D=80*s;im=Image.new('RGB',(D,D),(9,10,9));d=ImageDraw.Draw(im);c=D/2;a0,a1=-122,122
     def tick(v,l,w,col=(232,228,212)):
         a=math.radians(a0+(a1-a0)*v/mx);d.line([(c+math.sin(a)*37*s,c-math.cos(a)*37*s),(c+math.sin(a)*(37-l)*s,c-math.cos(a)*(37-l)*s)],fill=col,width=w)
     v=0
     while v<=mx:tick(v,3.4,int(.8*s));v+=minor
-    v=0;f=F(BA,int(13.5*s))
+    v=0;f=F(BA,int(18*s))
     while v<=mx:
-        tick(v,6.5,int(1.7*s));a=math.radians(a0+(a1-a0)*v/mx);d.text((c+math.sin(a)*23*s,c-math.cos(a)*23*s),str(lab(v)),font=f,fill=(236,232,216),anchor='mm');v+=major
+        tick(v,6.5,int(1.7*s));a=math.radians(a0+(a1-a0)*v/mx);d.text((c+math.sin(a)*22*s,c-math.cos(a)*22*s),str(lab(v)),font=f,fill=(236,232,216),anchor='mm');v+=major
     if red:
         A0=a0+(a1-a0)*red[0]/mx-90;A1=a0+(a1-a0)*red[1]/mx-90;d.arc([c-39*s,c-39*s,c+39*s,c+39*s],A0,A1,fill=(214,48,24),width=int(2.6*s))
-    u=unit.split(' ');d.text((c,c-12*s),u[0],font=F(BA,int(8.5*s)),fill=(200,196,180),anchor='mm');len(u)>1 and d.text((c,c+30*s),u[1],font=F(BA,int(8.5*s)),fill=(200,196,180),anchor='mm');p=f'{wk}/t_d{n}.png';im.resize((D//2,D//2),Image.LANCZOS).save(p);return p
+    d.text((c,c+27*s),unit,font=F(BA,int(15.5*s)),fill=(226,221,200),anchor='mm');p=f'{wk}/t_d{n}.png';im.resize((D//2,D//2),Image.LANCZOS).save(p);return p
 glass=mat('glass',(1,1,1),.05,alpha=.05)
 def gauge(x,y,tex,n):
     c=x+46,y+46;slab(rr(x+2,y+2,88,88,17),0,5,blk,1.6);slab([circ(*c,42),circ(*c,37.5)[::-1]],5,5,blk2,1.5);plane(c[0]-40,c[1]-40,80,80,5.6,mat('d'+n,(1,1,1),.7,tex=tex,mapping='UV'));cyl(*c,8.6,38,.3,glass,0)
     for sx,sy in((11,11),(81,11),(11,81),(81,81)):screw(x+sx,y+sy,5,4,zinc,dark)
-gauge(760,0,dial('spd',300,100,20,lambda v:v//100,'KM/H x100',(250,300)),'a');gauge(856,0,dial('alt',200,50,10,lambda v:v,'METRES',(0,12)),'b')
+gauge(760,0,dial('spd',300,100,20,lambda v:v//100,'KM/H',(250,300)),'a');gauge(856,0,dial('alt',200,100,10,lambda v:v,'M',(0,12)),'b')
 nd=mat('nd',(.93,.90,.80),.45,bump=.05);slab([(958,8),(961.2,52),(961.8,66),(954.2,66),(954.8,52)],12,1.4,nd,.3);cyl(958,46,11,5.4,3,blk2,.8)
 # ---------- 4 the ring over the moving map, with a heading mark ----------
 cx,cy=1056,86;slab([circ(cx,cy,82,120),circ(cx,cy,73,120)[::-1]],0,8,blk2,2.4,5);slab([circ(cx,cy,75,120),circ(cx,cy,72,120)[::-1]],6,3,zinc,.8)
@@ -68,13 +68,14 @@ for i,k in enumerate('off r a'.split()):cap(780+i*94,324,90,40,k)
 # ---------- 6 blank panel (nine slices), toggles up and down, counter window ----------
 X,Y=780,196;slab(rr(X,Y,120,90,6),0,6,blk,1.8);slab([rr(X+5,Y+5,110,80,4),rr(X+6.1,Y+6.1,107.8,77.8,3)[::-1]],5.8,.7,mat('line2',(.30,.31,.27),.6),.1,1)
 for x,y in((13,13),(107,13),(13,77),(107,77)):screw(X+x,Y+y,6,4.6,zinc,dark)
+white=mat('white',(.86,.83,.72),.4)
 def toggle(x,y,up):
-    cyl(x,y,2,9,2.2,zinc,.8,6);cyl(x,y,4,6.6,2.4,steel,.6);d=-1 if up else 1;tube([(x,y,5),(x,y+d*4.5,12),(x,y+d*8,18)],2.6,steel);ball(x,y+d*8.6,19,3.8,steel,(1,1,1))
+    d=-1 if up else 1;cyl(x,y,1,11,2.4,blk2,.8,6);cyl(x,y,3,7,2.6,zinc,.8);slab([(x-2.2,y),(x+2.2,y),(x+4.2,y+d*10),(x+3.4,y+d*14),(x-3.4,y+d*14),(x-4.2,y+d*10)],7,5,steel,1.8);slab([(x-4.0,y+d*9.4),(x+4.0,y+d*9.4),(x+3.6,y+d*14.4),(x-3.6,y+d*14.4)],7.5,5.6,white,1.6)
 def window(x,y,w,h):slab([rr(x,y,w,h,3),rr(x+2.5,y+2.5,w-5,h-5,1.5)[::-1]],6,2.6,blk2,.7);slab(rr(x+2.5,y+2.5,w-5,h-5,1.5),5.6,.7,pit,.1)
-toggle(925,214,True);toggle(963,212,False);window(984,196,44,24);slab(rr(1034,196,112,34,4),0,6,blk,1.6);window(1041,200.5,98,25)
+toggle(925,218,True);toggle(963,208,False);window(984,196,44,24);slab(rr(1034,196,112,34,4),0,6,blk,1.6);window(1041,200.5,98,25)
 # ---------- 7 key plates: black anodised with a raised rim, and an amber one; a strip of canopy rail ----------
 def key(x,y,m,m2):slab(rr(x,y,56,44,6),0,7,m,2.4,5);slab([rr(x+4.5,y+4,47,35,4),rr(x+5.7,y+5.2,44.6,32.6,3)[::-1]],6.8,.8,m2,.2)
 key(908,236,mat('k1',(.02,.02,.02),.42,wear=.6,wcol=(.5,.5,.47),bump=.18,bs=70,coat=.2),mat('k2',(.72,.70,.62),.6));key(970,236,mat('k3',(1,.50,.05),.45,wear=.45,wcol=(.75,.72,.62),bump=.15,bs=60,coat=.25),mat('k4',(.05,.03,.01),.6))
 slab(rr(348,330,240,30,3),0,4,od,1.2)
 for i in range(9):cyl(359+i*27.2,336,4,1.9,1,od,.5,20)
-city(A,B,.25);shoot(out,A,B,sc,sm,.1)
+city(A,B,.25);crop=tuple(map(int,sys.argv[5].split(','))) if len(sys.argv)>5 else None;shoot(out,A,B,sc,sm,.1,crop)

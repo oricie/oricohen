@@ -19,3 +19,8 @@ Rendered for this game in Blender Cycles; sources in tools/dossier.
 
 ## The plan of Tokyo (tokyo.bin)
 Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
+
+## The kit (kit-hud.webp, src/kit-fonts.js)
+Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
+- Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0).
+- Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil (OFL, via Fontsource).
