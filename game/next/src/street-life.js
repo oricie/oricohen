@@ -1,9 +1,9 @@
 // What drives and walks close to the eye: the period models of vehicles.js and the baked people of people.js take over from the plain far shapes of plan.js
 // at the same place and the same moment, because both read the same paths. Nothing is allocated per frame.
 import * as T from 'three';import {U} from './world.js';import {buildBodies} from './traffic.js';import {PEOPLE,loadPeople} from './people.js';
-const fr=x=>x-Math.floor(x),C=(r,g,b)=>new T.Color(r,g,b),WHITE=C(.62,.62,.58),BLACK=C(.006,.007,.009),TAXI=[[C(.62,.045,.02),C(.62,.045,.02)],[C(.66,.36,.02),C(.66,.36,.02)],[C(.62,.045,.02),C(.70,.62,.48)],[C(.02,.20,.09),C(.66,.42,.02)]],COL=[WHITE,C(.50,.51,.50),C(.26,.28,.29),BLACK,C(.03,.05,.13),C(.16,.02,.02),C(.55,.03,.02),C(.42,.36,.26)];
+const fr=x=>x-Math.floor(x),C=(r,g,b)=>new T.Color(r,g,b),WHITE=C(.78,.71,.58),BOX=[C(1.,.86,.62),C(1.,.86,.62),C(.85,.58,.16),C(.62,.12,.06),C(.20,.34,.30)],BLACK=C(.006,.007,.009),TAXI=[[C(.62,.045,.02),C(.62,.045,.02)],[C(.66,.36,.02),C(.66,.36,.02)],[C(.62,.045,.02),C(.70,.62,.48)],[C(.02,.20,.09),C(.66,.42,.02)]],COL=[WHITE,C(.50,.51,.50),C(.26,.28,.29),BLACK,C(.03,.05,.13),C(.16,.02,.02),C(.55,.03,.02),C(.42,.36,.26)];
 export class StreetLife{
-  static async create(scene,flow,near){const s=new StreetLife();s.B=buildBodies(scene,420);s.F=flow;s.near=near;s.P=PEOPLE||await loadPeople(scene);const B=s.B;
+  static async create(scene,flow,near){const s=new StreetLife();s.B=buildBodies(scene,420,5);s.F=flow;s.near=near;s.P=PEOPLE||await loadPeople(scene);const B=s.B;
     Object.assign(s,{m:new T.Matrix4(),q:new T.Quaternion(),e:new T.Euler(),v:new T.Vector3(),o:new T.Vector3(1,1,1),was:new Int32Array(420).fill(-1),wg:new Int32Array(B.GM).fill(-1),lv:new Uint8Array(420),lg:new Uint8Array(B.GM),n:0,g:0,pn:0,mn:0,mg:0,R:115,Rw:58,O:new Float64Array(5)});
     const H=s.P.H,by=[];H.forEach((h,i)=>{for(let k=0;k<Math.round(h.w*(i<4?2.2:1));k++)by.push(i);});s.by=by;s.col=H.map(h=>h.pal.map(c=>new T.Color(c)));return s;}
   put(k,x,z,yaw,d2,a,b,st,ang,sx,sz,hw,sa){const B=this.B;if(this.n>=B.MAX)return;const i=this.n++,near=d2<(k.L<2.5?900:3400),ge=near?k.gn:k.gf;if(this.was[i]!==ge){B.M.setGeometryIdAt(i,ge);this.was[i]=ge;}
@@ -12,7 +12,7 @@ export class StreetLife{
     if(this.pn<B.PN&&d2<24000){const j=this.pn++;B.p0.setXYZW(j,x,.02,z,yaw);B.p1.setXYZW(j,k.L,k.W,st&8?1:0,st&1);}}
   // which model, in which colours: the same draw of numbers that paints the far shape
   car(y,h,park,x,z,dx,dz,d2,cx,cz,hw,ang){const K=this.B.K,f=fr(h*37.7+y*11.3);let k,a,b;
-    if(y>.93){k=f<.30&&hw>5&&!park?K.bus:f<.7?K.truck:K.van;a=k===K.bus?C0:WHITE;b=k===K.bus?C1:a;}
+    if(y>.93){k=f<.30&&hw>5&&!park?K.bus:f<.7?K.truck:K.van;a=k===K.bus?C0:BOX[fr(h*91.3+y*5.1)*5|0];b=k===K.bus?C1:a;}
     else if(y<.018){k=K.police;a=WHITE;b=BLACK;}
     else if(h<.34&&!park){k=K.taxi;[a,b]=TAXI[h<.26?(f<.6?0:f<.8?2:3):1];}
     else{k=h>.76&&h<.86?K.exec:f<.42?K.saloon:f<.58?K.kei:f<.74?K.coupe:f<.88?K.van:K.ktruck;a=b=h<.66?WHITE:h<.76?COL[1+(f*2|0)]:h<.86?BLACK:h<.92?COL[4]:COL[5+(f*3|0)];}
@@ -31,4 +31,4 @@ export class StreetLife{
     F.each(F.SP,w.x,w.z,R,this.sp||(this.sp=(a,i)=>{const w=U.view||U.eye.value,x=a[i+1],z=a[i+2],y=a[i+4],d=(x-w.x)**2+(z-w.z)**2+(y-w.y)**2,s=a[i+5];if(d<this.Rw*this.Rw&&U.vis(x,z,1.5))this.one(x,y,z,a[i+3],s,d,s<.5?'talk':s<.8?'idle':'look',U.time.value,0);}));
     const n=P.count();P.end();this.Rw+=(n>330?-1:n<250&&R<74?.5:0)*(window.__shot?4:1);if(this.Rw<14)this.Rw=14;}
 }
-const C0=C(.62,.55,.40),C1=C(.45,.03,.02);
+const C0=C(.86,.72,.46),C1=C(.45,.03,.02);

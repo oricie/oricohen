@@ -31,3 +31,5 @@ Designed, sewn, modelled and rendered for this game in Blender Cycles; sources i
 - Blanket weave: ambientCG Fabric061 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
 - pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py.
 - `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
+- `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
+- `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material
