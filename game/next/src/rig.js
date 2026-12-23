@@ -141,7 +141,7 @@ export async function createKit(ctx,st,L3,model,NEAR,screens){const{S,I,au,H}=ct
     update(dt,o){const e=k=>1-Math.exp(-k*dt),W0=360*o.asp,W=W0>660?660+(W0-660)*.72:W0,tc=o.touch,D_=.36/o.tv,k=tc?720/innerHeight:1,w=st.wp;
       // both boxes hang on arms: they lag the turn, dip with the climb, shake with the airframe
       const lx=-o.yr*.009,ly=cl(-S.vy*.0011,-.010,.010)+o.acc*.6;sL.x.go(lx,120,9,dt);sR.x.go(lx,105,8,dt);sL.y.go(ly,130,9,dt);sR.y.go(ly,115,8,dt);sL.r.go(-o.yr*.030+o.roll*-.05,110,8,dt);sR.r.go(-o.yr*.034+o.roll*-.05,100,7,dt);
-      const s=tc?.84:Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:10)+146*s,YL=tc?-360+103*k+200*s:360-m-122*s,XR=tc?W-98*k-150*sr:W-m-204*s,YR=tc?-360+106*k+116*sr:360-m-140*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
+      const s=tc?(W>660?1.02:.90):Math.min(1.02,W*.395/268),sr=tc?.70:s,m=tc?4:12,XL=-W+m+(tc?10*k:10)+146*s,YL=tc?(W0<360?-2400:-360+103*k+200*s):360-m-122*s,XR=tc?W-98*k-150*sr:W-m-204*s,YR=tc?-2400:360-m-140*s,rise=(1-o.on)*(tc?0:420),out=(1-o.on)*(tc?560:120),j=o.vib;
       lay.s=s;const set=(M,x,y,q,sy,yaw,sg,cx)=>{eu.set((-7+sy.y.x*420)*RAD+j*.3,(yaw+sy.x.x*620)*RAD,(sg*1.2)*RAD+sy.r.x,'YXZ');qu.setFromEuler(eu);v1.set(x/1000+sy.x.x+j*.0016,-y/1000+sy.y.x+j*.002,-D_);M.compose(v1,qu,v2.setScalar(q));a4.makeTranslation(-cx,0,0);M.multiply(a4);};
       set(pod[0],XL-out,YL+rise,s,sL,17,-1,-1);set(pod[1],XR+out,YR+rise,sr,sR,-17,1,1);B[PN.L].copy(pod[0]);flag(PN.L,1,st.flares<0?0:st.flares);B[PN.R].copy(pod[1]);const bar=w===1?st.heat:w===3?st.lock:st.w.count/(st.w.full||1);flag(PN.R,(w===1&&st.over||w===3&&bar>=1)?(o.tt*8%2<1.2?1:.15):.9,cl(bar,0,1)*10);
       // left: rocker keys, hull needle, caution caps
