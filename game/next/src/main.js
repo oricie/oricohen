@@ -60,7 +60,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;
   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
   await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);await ren.compileAsync(scene,cam).catch(()=>{});ren.setRenderTarget(null);await bar('LIGHTS',90);
-  {const hid=[];scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);delete city.cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
+  {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
   await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});$('ld').classList.add('off');window.__ready=true;

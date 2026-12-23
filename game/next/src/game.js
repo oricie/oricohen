@@ -68,7 +68,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
         RU.hurtTrail(e,dt);if(e.dm>1&&!e.boss){e.yaw+=Math.sin(e.t*7)*dt*.9;e.roll+=Math.sin(e.t*5.3)*dt*.8;}gunnery(e,dt);}}
     g.g.position.copy(P);g.g.rotation.set(e.pitch,e.yaw,e.roll,'YXZ');};
   const driveTruck=(e,dt)=>{if(e.s!==undefined){if(e.stop)e.sp=Math.max(0,e.sp-7*dt);else if(e.hp<=0)e.sp=Math.max(0,e.sp-14*dt);else e.sp+=((e.cruise||17)-e.sp)*Math.min(1,dt*.8);e.s+=e.sp*dt;e.yaw=route(e.s,e.p);e.v.set(-Math.sin(e.yaw)*e.sp,0,-Math.cos(e.yaw)*e.sp);
-      for(const c of TR.cars||[]){const X=c.axis==='z'?c.p:c.o,Z=c.axis==='z'?c.o:c.p,dx=X-e.p.x,dz=Z-e.p.z,d=dx*dx+dz*dz;if(d<(e.stop?900:196)&&d>22&&(e.stop||Math.abs(e.v.x)>Math.abs(e.v.z)===(c.axis==='z')))c.v=0;}}
+      for(const c of TR.list||[]){const dx=c.X-e.p.x,dz=c.Z-e.p.z,d=dx*dx+dz*dz;if(d<(e.stop?900:196)&&d>22&&(e.stop||Math.abs(e.v.x*Math.cos(c.yaw)-e.v.z*Math.sin(c.yaw))<Math.hypot(e.v.x,e.v.z)*.6))c.v=0;}}
     if(e.wreck!==undefined){e.wreck-=dt;RU.flipTick(e,dt);if(e.wreck<=0)free(e);}else if(e.leave){if(e.d>140)free(e);}else if(e.k==='truck'){e.aimYaw=Math.atan2(e.p.x-S.p.x,e.p.z-S.p.z);e.aimP=Math.atan2(S.p.y-2.7,Math.hypot(S.p.x-e.p.x,S.p.z-e.p.z));gunnery(e,dt);}};
   // ---------- our weapons ----------
   const PHID=()=>G.ph>=0?PH[G.ph].id:'';
