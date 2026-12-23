@@ -36,7 +36,7 @@ export function createTown(C,geo){
   const push=(S,vel,h,on)=>{const p=S.p,x0=p.x,z0=p.z;let any=false;const d0=onDeck(p.x,p.z,.5)||C.api.padAt(p.x,p.z);
     const up=(t,k)=>{const v=S.vy;p.y+=k?Math.min(t,k*h):t;if(v<0){if(v<-7)on(p.x,p.y-BODY,p.z,0,1,0,-v);S.vy*=-.12;}};
     const side=(nx,nz,pen,cx,cz)=>{any=true;p.x+=nx*pen;p.z+=nz*pen;const vn=vel.x*nx+vel.z*nz;if(vn<0){const sp=-vn;vel.x-=nx*vn*1.28;vel.z-=nz*vn*1.28;const f=1-Math.min(.3,sp*.012);vel.x*=f;vel.z*=f;if(sp>4)on(cx,p.y,cz,nx,0,nz,sp);}};
-    const each=B=>{const i=B.i;if(gone[i])return;const D=d0&&(d0.B?d0.B.i===i:d0.b===i)?d0:null,t=(D?D.y+1.95:roofY[i]+3.1)-p.y;if(t<=0)return;const e=edge(B,p.x,p.z),pen=HULL-e.d;if(pen<=0)return;if(t<Math.min(pen,1.6)+.4||e.d<0&&t<3.2){up(t,D?0:26);return;}if(stepped[i]&&geo.at(e.x-e.nx*1.8,e.z-e.nz*1.8)+3<p.y)return;side(e.nx,e.nz,Math.min(pen,3),e.x,e.z);};
+    const each=B=>{const i=B.i;if(gone[i])return;const D=d0&&(d0.B?d0.B.i===i:d0.b===i)?d0:null,t=(D?D.y+1.95:roofY[i]+3.1)-p.y;if(t<=0)return;const e=edge(B,p.x,p.z),pen=HULL-e.d;if(pen<=0)return;if(t<Math.min(pen,1.6)+.4||e.d<0&&t<3.2){up(t,D?0:26);if(e.d>0&&S.vy<=.5){const q=Math.min(pen,5*h);p.x+=e.nx*q;p.z+=e.nz*q;}return;}if(stepped[i]&&geo.at(e.x-e.nx*1.8,e.z-e.nz*1.8)+3<p.y)return;side(e.nx,e.nz,Math.min(pen,3),e.x,e.z);};
     for(let it=0;it<3;it++){any=false;geo.near(p.x,p.z,HULL,each);
       const l=boxes(p.x,p.z);for(let i=0;i<l.length;i++){const s=l[i],R=s.y0>.5?HULL*.7:HULL;if(p.x<s.x0-R||p.x>s.x1+R||p.z<s.z0-R||p.z>s.z1+R)continue;const t=s.h+(s.y0>.5?2.2:3)-p.y;if(t<=0)continue;
         if(s.y0>.5){const u=p.y-(s.y0-1.9);if(u<=0)continue;if(s.road||t<2||u<1.2){if(t<u||s.y0<4.5)up(t,30);else{p.y-=Math.min(u,24*h);if(S.vy>0)S.vy=0;}continue;}}
