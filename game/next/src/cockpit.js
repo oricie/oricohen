@@ -5,6 +5,7 @@
 // Four draws and four programs, on layer 5 so that the street mirror and the shadows never see them. Pit axes: x right, y up, z back, eye at 0, metres.
 import * as T from 'three';import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';import {U,loadImage} from './world.js';import {buf} from './util.js';
 import {pitState,STEPS} from './pitstate.js';import {createPanels} from './panels.js';import {createVisor} from './visor.js';import {createKit,createChart} from './rig.js';
+const KT=1/1.852,FT=3.281;   // the game counts in km/h and metres, the instruments show knots and feet
 const LAYER=5,SC=2.2,FOV0=68,T0=Math.tan(FOV0*Math.PI/360),cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),RAD=Math.PI/180;
 const CSS=`.fp #ret,.fp .mk,.fp .br,.fp .th{display:none!important}.pitc,.pitc #c{cursor:pointer}`;
 // front of the depth range: the room is always nearer than the town, and the screen space occlusion leaves it alone
@@ -116,7 +117,7 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   function rounds(cam,dt,G,low){tbT-=dt;if(I.fire&&st.wp===1&&st.armed&&!G.over&&G.aim&&tbT<=0){tbT=.1;const b=TB[tbN=(tbN+1)%6],m=H.g.matrixWorld.elements;b.t=0;b.x=m[12]-m[4]*1.55-m[8]*3.4;b.y=m[13]-m[5]*1.55-m[9]*3.4;b.z=m[14]-m[6]*1.55-m[10]*3.4;const x=G.aim.x-b.x,y=G.aim.y-b.y,z=G.aim.z-b.z;b.d=Math.hypot(x,y,z)||1;b.dx=x/b.d;b.dy=y/b.d;b.dz=z/b.d;}
     for(let i=0;i<6;i++){const b=TB[i];if(b.t>1)continue;const u=low+6+b.t*240,h=Math.min(b.d,u),q=Math.max(low,u-14);b.t+=dt;if(q>=b.d-1){b.t=9;continue;}const m=q+(h-q)*.35,f=Math.min(1,.45+b.t*6);seg(cam,b,q,m,cl(22/q,1.2,4),f*.45);seg(cam,b,m,h,cl(44/m,1.8,4),f);}}
   // The monocle: green strokes that live inside its glass and nowhere else. Tapes have mass: they run on and settle.
-  const tape=()=>({x:0,v:0}),tS_=tape(),tH_=tape(),run=(o,to,dt)=>{const q=Math.min(dt,.05);o.v+=((to-o.x)*90-o.v*14)*q;o.x+=o.v*q;if(Math.abs(to-o.x)>120){o.x=to;o.v=0;}return o.x;};let bloom=0,hitK=0,killK=0,lockA=0,mz=0;
+  const tape=()=>({x:0,v:0}),tS_=tape(),tH_=tape(),run=(o,to,dt)=>{const q=Math.min(dt,.05);o.v+=((to-o.x)*90-o.v*14)*q;o.x+=o.v*q;if(Math.abs(to-o.x)>400){o.x=to;o.v=0;}return o.x;};let bloom=0,hitK=0,killK=0,lockA=0,mz=0;
   function symbols(cam,dt,tv){const v=vis,G=st.G,lu=kit.lu,R=216;v.k=document.body.classList.contains('touch')?1.42:1;v.begin(cam.aspect);v.gc.set(lu.gc.value.x,lu.gc.value.y,lu.gc.value.z,cam.aspect);v.free(true);rounds(cam,dt,G,room01>.5?14:4);
     if(mz>0&&room01<.5){const m=kit.muzzle,f=360/tv/-m.z,x=m.x*f,y=-m.y*f;mz-=dt;v.rgb(5,2.6,.8,1);v.disc(x,y,34+Math.random()*22);v.rgb(2.2,.9,.2,.8);v.disc(x,y-8,96);for(let i=0;i<5;i++){const a=-1.57+(i-2)*.62+Math.random()*.3,l=40+Math.random()*46;v.rgb(6,2.6,.6,1);v.line(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,3.4);}}v.free(false);
     const wd=Math.min(146,v.W-64),X=v.W<250?0:lu.gc.value.x*360,Y=-lu.gc.value.y*360;
@@ -125,8 +126,8 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     const m=st.mark;let mb=0;if(m){mb=Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z));mb=Math.atan2(Math.sin(S.yaw-mb),Math.cos(S.yaw-mb));v.ink(3);v.tri(X+cl(mb/RAD/28,-1,1)*hw,hy+9,7,Math.PI,2.6);}
     // the horizon, true to the world outside
     eul.setFromQuaternion(cam.quaternion,'YXZ');const f=360/tv,h0=Math.tan(eul.x)*f,cr=Math.cos(eul.z),sr=Math.sin(eul.z),hz=(x0,x1)=>v.line(x0*cr+h0*sr,h0*cr-x0*sr,x1*cr+h0*sr,h0*cr-x1*sr,1.6);v.ink(0,.5);hz(-118,-70);hz(70,118);
-    // speed on the left, height on the right: running tapes with a window
-    for(let s_=-1;s_<2;s_+=2){const L=s_<0,val=L?run(tS_,st.kmh,dt):run(tH_,S.p.y,dt),st_=L?10:5,px=L?1.25:2.5,x=X+s_*wd,n=Math.round(val/st_);for(let i=n-6;i<=n+6;i++){if(i<0)continue;const y=Y+(val-i*st_)*px;if(Math.abs(y-Y)>66||Math.abs(y-Y)<13)continue;v.ink(0,.8*(1-Math.abs(y-Y)/90));v.line(x,y,x+s_*(i%5?6:11),y,1.6);if(i%5===0&&wd>140)v.num(i*st_,x+s_*15,y+1,13,L?1:0);}
+    // speed in knots on the left, height in feet on the right: running tapes with a window
+    for(let s_=-1;s_<2;s_+=2){const L=s_<0,val=L?run(tS_,st.kmh*KT,dt):run(tH_,S.p.y*FT,dt),st_=L?5:20,px=L?2.3:.72,md=L?4:5,x=X+s_*wd,n=Math.round(val/st_);for(let i=n-6;i<=n+6;i++){if(i<0)continue;const y=Y+(val-i*st_)*px;if(Math.abs(y-Y)>66||Math.abs(y-Y)<13)continue;v.ink(0,.8*(1-Math.abs(y-Y)/90));v.line(x,y,x+s_*(i%md?6:11),y,1.6);if(i%md===0&&wd>140)v.num(i*st_,x+s_*15,y+1,13,L?1:0);}
       v.ink(0,.7);v.line(x,Y-66,x,Y-13,1.4);v.line(x,Y+13,x,Y+66,1.4);v.shade(x+s_*17,Y,31,14);v.ink(!L&&st.gnd<5&&S.vy<-3&&tt*8%2<1?0:3);v.num(val,x+s_*(L?-6:-6)+(L?-2:2),Y+1,24,L?1:0);}
     for(let i=0;i<4;i++){v.ink(0,i<st.gear?1:.3);v.line(X-wd-40+i*13,Y+82,X-wd-31+i*13,Y+82,i<st.gear?5:1.6);}{const q=cl(S.vy/12,-1,1)*52;v.ink(3,.9);if(Math.abs(q)>3)v.line(X+wd-5,Y,X+wd-5,Y-q,3);v.tri(X+wd-9,Y-q,4,Math.PI/2,1.8);}
     // what is in hand, at the foot of the glass
@@ -190,7 +191,7 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     cover=ease('cv',st.armed?1:0,e(14));turnPart('guard',(1-cover)*1.75);turnPart('arm',st.armed?-.25:.55);turnPart('lamp',st.lampOn?0:.75);turnPart('swap',-ease('sw',pan.page[0]*1.05,e(16)));turnPart('light',-ease('li',spin*1.05,e(16)));turnPart('zoom',0);
     // charm: a pendulum in a moving room
     const ax=-yr*S.v*.05-S.vx*.3,hd=Math.min(dt,.03);chv+=((-Math.sin(chx+rol)*60+cl(ax,-9,9)*3)-chv*1.4)*hd;chx=cl(chx+chv*hd,-1.1,1.1);turnPart('charm',chx);
-    const e6=e(6),tq=.60+.16*T1+.14*u.lift+.10*S.dash-.05*Math.sin(tt*.7);ndl('speed',st.kmh/350,e6);ndl('gear',STEPS[st.gear]*3.6/350,e(12));ndl('alt2',S.p.y/250,e6);ndl('alt1',st.gnd/250,e6);ndl('tq1',tq*.83,e(3),nz(tt*.3,1)*.004);ndl('tq2',tq*.80,e(2.6),nz(tt*.3,5)*.004);ndl('hull',st.hp/100,e(5),st.hp<40?nz(tt,3)*.01:0);ndl('nr',.845+.02*Math.sin(tt*.4)-(st.hp<20?.12:0),e6);{const w=17*60+41+tt/60;turnPart('hr',-w/720*6.28319);turnPart('mn',-w/60*6.28319);}
+    const e6=e(6),tq=.60+.16*T1+.14*u.lift+.10*S.dash-.05*Math.sin(tt*.7);ndl('speed',st.kmh*KT/200,e6);ndl('gear',STEPS[st.gear]*3.6*KT/200,e(12));ndl('alt2',S.p.y*FT/800,e6);ndl('alt1',st.gnd*FT/800,e6);ndl('tq1',tq*.83,e(3),nz(tt*.3,1)*.004);ndl('tq2',tq*.80,e(2.6),nz(tt*.3,5)*.004);ndl('hull',st.hp/100,e(5),st.hp<40?nz(tt,3)*.01:0);ndl('nr',.845+.02*Math.sin(tt*.4)-(st.hp<20?.12:0),e6);{const w=17*60+41+tt/60;turnPart('hr',-w/720*6.28319);turnPart('mn',-w/60*6.28319);}
     {const i=PN.ball;d1.set(...[0,0,0]);const E=B[i];qb.setFromAxisAngle(d1.set(pb.a[0],pb.a[1],pb.a[2]),-S.roll);qa.setFromAxisAngle(o0.set(Math.cos(24*RAD),0,-Math.sin(24*RAD)),cl(S.pitch*1.3,-.7,.7));qb.multiply(qa);E.makeRotationFromQuaternion(qb);d1.set(pb.p[0],pb.p[1],pb.p[2]);o0.copy(d1).applyQuaternion(qb);E.elements[12]=d1.x-o0.x;E.elements[13]=d1.y-o0.y;E.elements[14]=d1.z-o0.z;}
     if(sp0){const w=st.lampOn?1:0;lampK+=(w-lampK)*e(12);sp0.intensity=900*lampK;}
     // safe means safe; but a beginner who holds the trigger gets the switch thrown for him

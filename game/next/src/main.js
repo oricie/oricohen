@@ -13,8 +13,11 @@ import {createFlight} from './flight.js';
 import {Post} from './post.js';
 import {Mirror,Shadow} from './scene.js';
 import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
-const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;$('lb').style.width=k+'%';return new Promise(r=>setTimeout(r,16));};
+const $=i=>document.getElementById(i);const LT=window.__load=[];
+// progress is typed on the memo, which has been on the screen since the page opened
+const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY')m.textContent='PREFLIGHT '+Math.round(k)+'%';return new Promise(r=>setTimeout(r,16));};
 (async()=>{
+  await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
   await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x10201f,.0017);
@@ -34,7 +37,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
     post.configure(c);post.setSize(w*d,h*d,W,HH);Q.shown=d/DPR();
     mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;C.near.reach=c.detail>450?330:c.detail>300?260:180;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);C.lampM.uniforms.h.value=C.plan.flow.uni.h.value=h*d*.5;};
   let Q={};Q=new Quality(ren,(c,s)=>apply(c,s));apply(Q.c,Q.s);addEventListener('resize',()=>apply(Q.c,Q.s));
-  const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.insertBefore(tip,$('ld'));let tipT=0;
+  const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.append(tip);let tipT=0;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
   const K={};addEventListener('keydown',e=>{K[e.code]=1;if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
@@ -59,9 +62,9 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   window.G3.draw=draw;
   game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;
   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
-  await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);await ren.compileAsync(scene,cam).catch(()=>{});ren.setRenderTarget(null);await bar('LIGHTS',90);
+  await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);const all=ren.compileAsync(scene,cam).catch(()=>{});post.warm();LT.push(['programs '+ren.info.programs.length,performance.now()]);await all;ren.setRenderTarget(null);await bar('LIGHTS',90);
   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
-  await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});$('ld').classList.add('off');window.__ready=true;
-})().catch(e=>{document.getElementById('load').textContent='ERROR: '+e.message;console.error(e);window.__err=String(e.stack||e);});
+  const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
+})().catch(e=>{const m=document.getElementById('ovStats');if(m)m.textContent='GROUNDED: '+e.message;document.body.classList.remove('load');console.error(e);window.__err=String(e.stack||e);});
