@@ -8,16 +8,17 @@ export async function shopMaterial(ren){const [C,D]=await Promise.all([loadImage
     const d=cut(D);for(let y=0;y<H;y++)for(let x=0;x<W;x++)out[((i*H+H-1-y)*W+x)*4+3]=d[(y*W+x)*4];}
   const t=new T.DataArrayTexture(out,W,H,N);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,ren.capabilities.getMaxAnisotropy());t.needsUpdate=true;
   const m=lit(new T.MeshStandardMaterial({color:0x050506,roughness:.06,metalness:0}),{k:1,key:'shop',spec:1.6});const p=m.onBeforeCompile;
-  m.onBeforeCompile=(s,r)=>{p(s,r);s.uniforms.tS={value:t};
+  m.onBeforeCompile=(s,r)=>{p(s,r);s.uniforms.tS={value:t};s.uniforms.uTm=U.time;
     s.vertexShader='attribute vec4 aS;attribute vec3 aX;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv;vS4=aS;vAx=aX;vSz=vec2(aS.z,2.9);');
-    s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tS;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    s.fragmentShader='uniform float uTm;precision highp sampler2DArray;uniform sampler2DArray tS;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {float ly=vS4.x,mr=vS4.y;vec2 q=vQ;if(mr<0.)q.x=1.-q.x;vec2 dx=dFdx(q),dy=dFdy(q);
        vec3 v=vWp-cameraPosition,wn=vec3(-vAx.z,0.,vAx.x);float dz=max(-dot(v,wn),1e-3),kx=dot(v,vAx)*mr*5./vSz.x/dz,ky=v.y*2.89/vSz.y/dz;{float g=1./sqrt(1.+kx*kx*.42);kx*=g;ky*=g;}   // glancing rays are bent inward: there is no picture for them
       
        vec2 a=q-.5,b=vec2(kx,ky*1.7301)-a;                       // image position is a+t*b, t=s/(s+5), s metres behind the glass
        float X=a.x*5.,sm=kx>0.?(2.5-X)/kx:(-2.5-X)/min(kx,-1e-4),tm=min(.5454,sm/(sm+5.)+.012),t=0.;
        float pix=max(length(dx*1024.),length(dy*592.));
-       float soft=0.;if(pix<7.){const int S=44;float st=tm/float(S),pv=0.,th=st*1.3+.02;bool h=false;for(int i=1;i<=S;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),1.6).a*.5454;if(d<=t&&t-d<th){h=true;break;}pv=t;}
+       float soft=0.;if(pix<7.){const int S=44;float st=tm/float(S),pv=0.,th=st*1.3+.02,go=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+uTm*37.1);bool h=false,fr=true;   // a hit counts only when the ray came from in front: the blurred rim of a thing it has passed behind is no surface
+         for(int i=1;i<=S;i++){t=st*(float(i)-go);float d=textureLod(tS,vec3(a+t*b+.5,ly),.6).a*.5454;if(d<=t){if(fr&&t-d<th){h=true;break;}fr=false;}else fr=true;pv=t;}
          if(h){float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5;float d=textureLod(tS,vec3(a+md*b+.5,ly),1.6).a*.5454;if(d<=md&&md-d<th)hi=md;else pv=md;}t=hi;}else{t=tm*.8;soft=1.;}t*=1.-smoothstep(4.,7.,pix);}
        vec2 uq=clamp(a+t*b+.5,.002,.998);vec3 c=soft>.5?textureLod(tS,vec3(uq,ly),5.).rgb*.8:textureGrad(tS,vec3(uq,ly),dx,dy).rgb;totalEmissiveRadiance+=c*(.75+.5*c)*vS4.w;}`);};
   m.customProgramCacheKey=()=>"shop";return{m,avg,tex:t};}

@@ -6,7 +6,7 @@
 import * as T from 'three';import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js';import {U,loadImage} from './world.js';import {buf} from './util.js';
 import {pitState,STEPS} from './pitstate.js';import {createPanels} from './panels.js';import {createVisor} from './visor.js';import {createKit,createChart} from './rig.js';
 const LAYER=5,SC=2.2,FOV0=68,T0=Math.tan(FOV0*Math.PI/360),cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),RAD=Math.PI/180;
-const CSS=`.fp #mn,.fp #st,.fp #wp,.fp #ax,.fp #ret,.fp .mk,.fp .br,.fp .th,.fp #help{display:none!important}.fp #obj::before{opacity:.55}.fp #rad{left:18px;bottom:auto;top:14px;transform:none;max-width:min(400px,31vw)}.pit #ho{bottom:39%}.pit #kp{top:55%}.touch.fp #rad{top:10px;max-width:30vw}.touch.fp #obj{top:12px}.pitc,.pitc #c{cursor:pointer}`;
+const CSS=`.fp #ret,.fp .mk,.fp .br,.fp .th{display:none!important}.pitc,.pitc #c{cursor:pointer}`;
 // front of the depth range: the room is always nearer than the town, and the screen space occlusion leaves it alone
 const NEAR='gl_Position.z=gl_Position.z*.01-gl_Position.w*.99;';
 async function model(file='assets/pit.bin',rounds=false){const z=unzlibSync(new Uint8Array(await buf(file))),n=new DataView(z.buffer,z.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(z.subarray(4,4+n)));let o=4+n;const nv=h.nv,nt=h.nt/3;
@@ -85,7 +85,8 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   const glass=new T.Mesh(gg,gm);glass.renderOrder=60;glass.frustumCulled=false;g.add(glass);
   // ---------- the open view and the helmet: rig.js ----------
   const kit=await createKit(ctx,st,L3,model,NEAR,{tM:{value:chart.tex},tS:{value:srt.texture},tX:{value:pan.tx[3]},t:time,uG,uN}),kg=new T.Group();kg.add(kit.mesh);kg.visible=kit.lens.visible=vis.mesh.visible=false;scene.add(kg,kit.lens,vis.mesh);
-  for(const m of [room,scr,glass,vis.mesh,kit.mesh,kit.lens]){m.layers.set(LAYER);m.frustumCulled=false;}
+  for(const m of [room,scr,glass,vis.mesh,kit.mesh,kit.lens]){m.layers.set(8);m.frustumCulled=false;}
+  for(const m of [room,kit.mesh]){const a=m.material,s=a.vertexShader,k=new T.ShaderMaterial({defines:{...a.defines},uniforms:a.uniforms,vertexShader:s.replace('gl_Position=projectionMatrix*modelViewMatrix*',(m===room?'q.xyz':'p')+'-=normalize(n)*.005;gl_Position=projectionMatrix*modelViewMatrix*'),fragmentShader:'void main(){gl_FragColor=vec4(0.,0.,0.,1.);}'}),o=new T.Mesh(m.geometry,k);o.name='kit mask';o.layers.set(LAYER);o.frustumCulled=false;o.renderOrder=m.renderOrder;m.parent.add(o);}
   // our own shadow stays on the street while the hull is out of the picture: the mesh answers only when the shadow map asks
   {const b=H.body,L=b.layers,t0=L.test.bind(L);L.test=l=>inside?!!(window.G3&&window.G3.moon.shadow.map&&ren.getRenderTarget()===window.G3.moon.shadow.map):t0(l);}
   // ---------- light: what the street throws in from either side, read from the same map that lights the walls ----------
@@ -118,16 +119,16 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   const tape=()=>({x:0,v:0}),tS_=tape(),tH_=tape(),run=(o,to,dt)=>{const q=Math.min(dt,.05);o.v+=((to-o.x)*90-o.v*14)*q;o.x+=o.v*q;if(Math.abs(to-o.x)>120){o.x=to;o.v=0;}return o.x;};let bloom=0,hitK=0,killK=0,lockA=0,mz=0;
   function symbols(cam,dt,tv){const v=vis,G=st.G,lu=kit.lu,R=216;v.k=document.body.classList.contains('touch')?1.42:1;v.begin(cam.aspect);v.gc.set(lu.gc.value.x,lu.gc.value.y,lu.gc.value.z,cam.aspect);v.free(true);rounds(cam,dt,G,room01>.5?14:4);
     if(mz>0&&room01<.5){const m=kit.muzzle,f=360/tv/-m.z,x=m.x*f,y=-m.y*f;mz-=dt;v.rgb(5,2.6,.8,1);v.disc(x,y,34+Math.random()*22);v.rgb(2.2,.9,.2,.8);v.disc(x,y-8,96);for(let i=0;i<5;i++){const a=-1.57+(i-2)*.62+Math.random()*.3,l=40+Math.random()*46;v.rgb(6,2.6,.6,1);v.line(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,3.4);}}v.free(false);
-    const X=lu.gc.value.x*360,Y=-lu.gc.value.y*360;
+    const wd=Math.min(146,v.W-64),X=v.W<250?0:lu.gc.value.x*360,Y=-lu.gc.value.y*360;
     // heading along the top of the glass
     const hy=Y-158,hw=96,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=X+(a-hd)/28*hw,q=((a%360)+360)%360;v.ink(0,.75);v.line(x,hy,x,hy-(q%10?5:9),1.6);if(q%30===0&&Math.abs(x-X)>20)v.text(CARD[q/30],x,hy-19,16,.5);}v.ink(0);v.tri(X,hy+8,5,0,1.6);v.num(hd%360,X,hy-20,19,.5,3);
     const m=st.mark;let mb=0;if(m){mb=Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z));mb=Math.atan2(Math.sin(S.yaw-mb),Math.cos(S.yaw-mb));v.ink(3);v.tri(X+cl(mb/RAD/28,-1,1)*hw,hy+9,7,Math.PI,2.6);}
     // the horizon, true to the world outside
     eul.setFromQuaternion(cam.quaternion,'YXZ');const f=360/tv,h0=Math.tan(eul.x)*f,cr=Math.cos(eul.z),sr=Math.sin(eul.z),hz=(x0,x1)=>v.line(x0*cr+h0*sr,h0*cr-x0*sr,x1*cr+h0*sr,h0*cr-x1*sr,1.6);v.ink(0,.5);hz(-118,-70);hz(70,118);
     // speed on the left, height on the right: running tapes with a window
-    for(let s_=-1;s_<2;s_+=2){const L=s_<0,val=L?run(tS_,st.kmh,dt):run(tH_,S.p.y,dt),st_=L?10:5,px=L?1.25:2.5,x=X+s_*146,n=Math.round(val/st_);for(let i=n-6;i<=n+6;i++){if(i<0)continue;const y=Y+(val-i*st_)*px;if(Math.abs(y-Y)>66||Math.abs(y-Y)<13)continue;v.ink(0,.8*(1-Math.abs(y-Y)/90));v.line(x,y,x+s_*(i%5?6:11),y,1.6);if(i%5===0)v.num(i*st_,x+s_*15,y+1,13,L?1:0);}
+    for(let s_=-1;s_<2;s_+=2){const L=s_<0,val=L?run(tS_,st.kmh,dt):run(tH_,S.p.y,dt),st_=L?10:5,px=L?1.25:2.5,x=X+s_*wd,n=Math.round(val/st_);for(let i=n-6;i<=n+6;i++){if(i<0)continue;const y=Y+(val-i*st_)*px;if(Math.abs(y-Y)>66||Math.abs(y-Y)<13)continue;v.ink(0,.8*(1-Math.abs(y-Y)/90));v.line(x,y,x+s_*(i%5?6:11),y,1.6);if(i%5===0&&wd>140)v.num(i*st_,x+s_*15,y+1,13,L?1:0);}
       v.ink(0,.7);v.line(x,Y-66,x,Y-13,1.4);v.line(x,Y+13,x,Y+66,1.4);v.shade(x+s_*17,Y,31,14);v.ink(!L&&st.gnd<5&&S.vy<-3&&tt*8%2<1?0:3);v.num(val,x+s_*(L?-6:-6)+(L?-2:2),Y+1,24,L?1:0);}
-    for(let i=0;i<4;i++){v.ink(0,i<st.gear?1:.3);v.line(X-186+i*13,Y+82,X-177+i*13,Y+82,i<st.gear?5:1.6);}{const q=cl(S.vy/12,-1,1)*52;v.ink(3,.9);if(Math.abs(q)>3)v.line(X+141,Y,X+141,Y-q,3);v.tri(X+137,Y-q,4,Math.PI/2,1.8);}
+    for(let i=0;i<4;i++){v.ink(0,i<st.gear?1:.3);v.line(X-wd-40+i*13,Y+82,X-wd-31+i*13,Y+82,i<st.gear?5:1.6);}{const q=cl(S.vy/12,-1,1)*52;v.ink(3,.9);if(Math.abs(q)>3)v.line(X+wd-5,Y,X+wd-5,Y-q,3);v.tri(X+wd-9,Y-q,4,Math.PI/2,1.8);}
     // what is in hand, at the foot of the glass
     {const w=st.w,c=w.count===Infinity;v.ink(0);if(st.rearm>0){if(tt*3%2<1.3)v.text('REARM AT HOME',X,Y+152,17,.5);}else if(!st.armed)v.text('SAFE',X,Y+152,18,.5);else if(st.over){if(tt*7%2<1.2)v.text('TOO HOT',X,Y+152,18,.5);}else{v.text(w.short,X-(c?0:7),Y+152,17,c?.5:1);if(!c)v.num(w.count,X+3,Y+152,19,0);}const b=w.kind==='gun'?st.heat:w.kind==='hell'?st.lock:c?1:w.count/(w.full||1);v.ink(0,.35);v.line(X-30,Y+167,X+30,Y+167,1.4);v.ink(0,1);v.line(X-30,Y+167,X-30+60*cl(b,0,1),Y+167,4);}
     // the next place: a diamond on it, or a double chevron on the rim of the glass that says which way to turn
@@ -202,7 +203,7 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     if(st.sel&&st.sel===sel0&&st.sel.hp<hp0_-.5){hitK=1;sg_.hit=1;}if(sel0&&sel0.hp<=0&&hp0_>0){killK=1;hitK=0;sg_.kill=1.3;tvT=1.5;}sel0=st.sel&&st.sel.hp>0?st.sel:null;hp0_=sel0?sel0.hp:0;sg_.hit=Math.max(0,(sg_.hit||0)-dt*5);sg_.kill=Math.max(0,(sg_.kill||0)-dt);
     if(st.empty(dt,window.__bot||I.bot)){snd('dry');pan.all();}chart.home=st.rearm;
     if(sg_.kind==='foe'||sg_.kind==='hoist')tvT=Math.max(tvT,.5);tvT-=dt;const tvOn=tvT>0;sight(dt,open_&&!tvOn);uS.value=pan.sightSlot;uM.value=pan.page.indexOf(0);pan.tick(dt,open_?4|(tvOn?0:1):8);
-    const low=window.G3.Q&&(window.G3.Q.tier==='low'||window.G3.Q.L>4);if((chT-=dt)<=0){chart.draw(chT+(low?.12:.055),pan.fade,seat===2);chT=low?.12:.055;}
+    const low=window.G3.Q&&(window.G3.Q.tier==='low'||window.G3.Q.L>4);if((chT-=dt)<=0){const q=low?.12:.055;chart.draw(Math.min(.3,q-chT),pan.fade,seat===2);chT=q;}
     // the kit rides with the head's own frame, a little behind it
     const tv2=Math.tan(cam.fov*Math.PI/360),lu=kit.lu;don=Math.min(1,don+dt/.55);warnA+=((st.msl?1:st.aimed&&st.aimed.st==='fire'?.45:0)-warnA)*e(8);
     if(kg.visible){kg.position.copy(cam.position);kg.quaternion.copy(cam.quaternion);kg.updateMatrixWorld();let ax_=0,ay_=0;if(G.aim){pr.copy(G.aim).applyMatrix4(cam.matrixWorldInverse);if(pr.z<-1){ax_=Math.atan2(pr.x,-pr.z);ay_=Math.atan2(pr.y,-pr.z);}}
