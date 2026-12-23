@@ -10,7 +10,7 @@ const VEL=`uniform highp sampler2D tD;uniform sampler2D tV;uniform mat4 uRe;unif
 const VELU=()=>({tD:null,tV:null,uRe:new T.Matrix4(),jt:new T.Vector2(),nf:new T.Vector2(),hold:0});
 const HAL=(()=>{const h=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b);}return r;};return Array.from({length:16},(_,i)=>[h(i+1,2)-.5,h(i+1,3)-.5]);})();
 export class Post{
-  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:1,hold:0});this.motion=new Motion(ren,scene);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
+  constructor(ren,scene,cam){Object.assign(this,{ren,scene,cam,aoK:0,aoOn:true,n:0,first:true,taa:true,blur:1,hold:0,haze:1,wpx:new T.Vector2(),apx:new T.Vector2()});this.motion=new Motion(ren,scene);this.vp=new T.Matrix4();this.vq=new T.Matrix4();this.re=new T.Matrix4();this.at=new T.Vector3(1e9,0,0);this.dir=new T.Vector3();this.still=matchMedia('(prefers-reduced-motion: reduce)');
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.q=new T.Mesh(g);this.q.frustumCulled=false;this.s=new T.Scene();this.s.matrixWorldAutoUpdate=false;this.s.add(this.q);this.c=new T.Camera();
     const v2=()=>new T.Vector2(),v4=()=>new T.Vector4();
     // ---- occlusion: spiral samples of the depth buffer around each point, normals rebuilt from depth. out: ao, linear depth in two bytes, contact shadow ----
@@ -37,11 +37,26 @@ export class Post{
     this.mAB=mk(`uniform sampler2D tA;uniform vec2 px;out vec4 o;void main(){vec4 c=textureLod(tA,uv0,0.);float z=c.g+c.b/255.,w=0.;vec2 s=vec2(0.);
         for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec4 t=textureLod(tA,uv0+(vec2(x,y)+.5)*px,0.);float k=max(0.,1.-abs(t.g+t.b/255.-z)*(28./(z+.02)))+1e-4;s+=t.ra*k;w+=k;}o=vec4(s.x/w,c.gb,s.y/w);}`,U({tA:null,px:v2()}));
     // ---- mix: shade the scene with occlusion and contact shadows. Lamps and signs are light themselves and stay as they are ----
-    this.mM=mk(`uniform sampler2D tS,tA;uniform highp sampler2D tD;uniform vec2 ap,nf;uniform float aoK;out vec4 o;
+    // ---- lit air, at a quarter of the size: a few steps along each ray through the map of lamps and signs (the same that lights the walls) and a layer of drifting damp.
+    // Every frame looks at other depths and is laid over the last one, moved along with the camera. alpha: distance / 400 m ----
+    this.mV=mk(`uniform highp sampler2D tD;uniform sampler2D tL,tR,tH;uniform vec2 nf;uniform vec4 pr;uniform vec3 lfs;uniform mat4 cw,pv;uniform float tm,fr,keep,amt,fn;uniform vec4 fl[4];uniform vec3 fc[4];out vec4 o;
+      float h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+      float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      void main(){float zz=texture(tD,uv0).r*2.-1.,z=2.*nf.x*nf.y/(nf.y+nf.x-zz*(nf.y-nf.x));vec3 e=cw[3].xyz,r=mat3(cw)*vec3((uv0*2.-1.)*pr.xy,-1.);float zl=min(z,260.),j=fract(52.9829189*fract(dot(gl_FragCoord.xy+fr*5.588238,vec2(.06711056,.00583715)))),t0=0.,rl=length(r),far=smoothstep(520.,60.,e.y);vec3 c=vec3(0.);
+        // above the damp the ray starts where it enters it
+        float top=62.;if(e.y>top){t0=r.y<-1e-4?(top-e.y)/r.y:1e9;}zl=max(zl,min(z,t0+260.));if(t0<zl){float sp=zl-t0;for(float i=0.;i<float(AIR);i++){float a=i/float(AIR),b=(i+1.)/float(AIR);a*=a;b*=b;float t=t0+sp*mix(a,b,j),dl=sp*(b-a)*rl;vec3 p=e+r*t;float y=max(p.y,0.),d=exp(-y/17.);
+            d*=.45+1.1*ns(p*vec3(.045,.075,.045)+vec3(tm*.10,tm*.02,tm*.05));vec2 q=p.xz*lfs.x+.5;vec4 L=textureLod(tL,q,1.),H=textureLod(tR,q,1.);vec3 g=L.rgb*L.rgb*exp(-max(y-3.-L.a*lfs.y,0.)/(7.+L.a*lfs.y*.5))*1.5+H.rgb*H.rgb*1.4*exp(-abs(p.y-H.a*64.)/8.)*exp(y/40.);
+            if(fn>0.)for(int k=0;k<4;k++){vec3 w=fl[k].xyz-p;g+=fc[k]*.5/(1.+dot(w,w)*fl[k].w*2.);}
+            c+=g*d*dl;}}
+        c=min(c*amt*far,vec3(3.));
+        float zm=min(z*.6,50.);vec4 q=pv*vec4(e+r*zm,1.);vec2 u=q.xy/q.w*.5+.5;float k=keep*step(0.,min(min(u.x,u.y),min(1.-u.x,1.-u.y)))*step(0.,q.w);if(k>0.){vec4 b=texture(tH,u);k*=.90*smoothstep(.5,.1,abs(b.a*400.-min(z,400.))/min(z,400.));c=mix(c,b.rgb,k);}
+        o=vec4(c,min(z,400.)/400.);}`,U({tD:null,tL:null,tR:null,tH:null,nf:v2(),pr:new T.Vector4(),lfs:null,cw:new T.Matrix4(),pv:new T.Matrix4(),tm:0,fr:0,keep:0,amt:.02,fn:0,fl:null,fc:null}),{AIR:10});
+    this.mM=mk(`uniform sampler2D tS,tA,tW;uniform highp sampler2D tD;uniform vec2 ap,nf,wp;uniform float aoK,air;out vec4 o;
       void main(){vec3 c=min(texelFetch(tS,ivec2(gl_FragCoord.xy),0).rgb,vec3(60.));float zz=texelFetch(tD,ivec2(gl_FragCoord.xy),0).r*2.-1.;float z=2.*nf.x*nf.y/(nf.y+nf.x-zz*(nf.y-nf.x));if(z<200.){
           vec2 g=uv0/ap-.5,f=fract(g),s=vec2(0.);ivec2 i=ivec2(floor(g)),mx=ivec2(1./ap+.5)-1;float w=0.,zn=z/220.;for(int k=0;k<4;k++){ivec2 q=ivec2(k&1,k>>1);vec4 t=texelFetch(tA,clamp(i+q,ivec2(0),mx),0);vec2 b=mix(1.-f,f,vec2(q));float v=b.x*b.y*max(0.,1.-abs(t.g+t.b/255.-zn)*(24./(zn+.02)))+1e-4;s+=t.ra*v;w+=v;}s/=w;
           float a=s.x*mix(1.,s.y,.8);a=mix(1.,a,aoK*(1.-smoothstep(90.,200.,z))*(1.-smoothstep(.35,1.6,max(c.r,max(c.g,c.b)))));c*=mix(vec3(a),vec3(1.),c/(c+.6)*(1.-a)*.6);}
-        o=vec4(c,1.);}`,U({tS:null,tA:null,tD:null,ap:v2(),nf:v2(),aoK:0}));
+        if(air>0.){vec2 g=uv0/wp-.5,f=fract(g);ivec2 i=ivec2(floor(g)),mx=ivec2(1./wp+.5)-1;float w=0.,zn=min(z,400.)/400.;vec3 s=vec3(0.);for(int k=0;k<4;k++){ivec2 q=ivec2(k&1,k>>1);vec4 t=texelFetch(tW,clamp(i+q,ivec2(0),mx),0);vec2 b=mix(1.-f,f,vec2(q));float v=(b.x*b.y+.01)*(1./(.02+abs(t.a-zn)/(zn+.01)));s+=t.rgb*v;w+=v;}c+=s/w*air;}
+        o=vec4(c,1.);}`,U({tS:null,tA:null,tW:null,tD:null,ap:v2(),nf:v2(),wp:v2(),aoK:0,air:0}));
     // ---- temporal anti-aliasing: the camera is shaken by parts of a pixel, and each frame adds to a kept picture that is moved along with the motion.
     // What the neighbours do not allow is cut away in luma and chroma, so nothing that has left can linger. Works on squeezed light, so one bright lamp does not outvote its surroundings.
     // alpha keeps the distance of every pixel: reflections (surface.js) walk through this picture ----
@@ -118,7 +133,7 @@ export class Post{
         c+=(g+(n-.5)*.3)*(gr*(.35+2.2*l*(1.-l))+.0022);o=vec4(c,1.);}`,U({t:null,px:v2(),rs:v2(),sh:.1,gr:.014,fr:0}),{THR:'.10',FXK:'.85'});
     this.ex=[0,1].map(()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}));this.mips=[];this.levels=6;
   }
-  configure(o){for(const k of ['samples','fmt','taa','aoScale','aoTaps','contact','blurTaps','ssr','bloomDiv','sharp'])this[k]=o[k];this.aoOn=o.aoOn??o.ao;}
+  configure(o){for(const k of ['samples','fmt','taa','aoScale','aoTaps','contact','blurTaps','ssr','air','bloomDiv','sharp'])this[k]=o[k];this.aoOn=o.aoOn??o.ao;}
   setSize(w,h,W,H){w=Math.max(16,w|0);h=Math.max(16,h|0);const same=this.w===w&&this.h===h;this.w=w;this.h=h;this.W=W;this.H=H;
     const key=this.samples+this.fmt;if(!this.sc||this.key!==key){if(this.sc){this.sc.depthTexture.dispose();this.sc.dispose();}this.key=key;const hf=this.fmt==='16';
       this.sc=new T.WebGLRenderTarget(w,h,{type:hf?T.HalfFloatType:T.UnsignedInt101111Type,format:hf?T.RGBAFormat:T.RGBFormat,internalFormat:hf?undefined:'R11F_G11F_B10F',samples:this.samples,depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});this.sc.depthTexture=new T.DepthTexture(w,h,T.UnsignedIntType);
@@ -126,9 +141,10 @@ export class Post{
     this.first=true;const full=(n,o)=>{if(!this[n])this[n]=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});else this[n].setSize(w,h);};
     if(this.taa){full('h0');full('h1');full('mb');}full('mx',{});this.motion.size(this.taa?w:4,this.taa?h:4);const f=(o)=>({depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});if(!this.ldr)this.ldr=new T.WebGLRenderTarget(w,h,f({}));else this.ldr.setSize(w,h);
     const aw=Math.ceil(w*this.aoScale),ah=Math.ceil(h*this.aoScale);if(!this.a0){this.a0=new T.WebGLRenderTarget(aw,ah,f({minFilter:T.NearestFilter,magFilter:T.NearestFilter}));this.a1=this.a0.clone();}else{this.a0.setSize(aw,ah);this.a1.setSize(aw,ah);}
+    if(this.air){const x=Math.ceil(w/4),y=Math.ceil(h/4);if(!this.w0){this.w0=new T.WebGLRenderTarget(x,y,f({type:T.HalfFloatType}));this.w1=this.w0.clone();}else{this.w0.setSize(x,y);this.w1.setSize(x,y);}}
     let bw=Math.ceil(w/this.bloomDiv),bh=Math.ceil(h/this.bloomDiv);const n=this.bloomDiv>2?5:6;while(this.mips.length<n)this.mips.push([new T.WebGLRenderTarget(4,4,f({type:T.HalfFloatType})),new T.WebGLRenderTarget(4,4,f({type:T.HalfFloatType}))]);this.levels=n;
     for(let i=0;i<n;i++){this.mips[i][0].setSize(Math.max(4,bw),Math.max(4,bh));if(i<n-1)this.mips[i][1].setSize(Math.max(4,bw),Math.max(4,bh));bw=Math.ceil(bw/2);bh=Math.ceil(bh/2);}
-    const def=(m,k,v)=>{if(m.defines[k]!==v){if(v===undefined)delete m.defines[k];else m.defines[k]=v;m.needsUpdate=true;}};def(this.mF,'UP',w<W-2?1:undefined);def(this.mAO,'TAPS',this.aoTaps);def(this.mAO,'STEPS',this.contact||0);def(this.mB,'TAPS',this.blurTaps||8);def(this.mF,'THR',this.taa?'.2':this.samples?'.16':'.09');def(this.mF,'FXK',this.taa?'.35':this.samples?'.7':'.9');
+    const def=(m,k,v)=>{if(m.defines[k]!==v){if(v===undefined)delete m.defines[k];else m.defines[k]=v;m.needsUpdate=true;}};def(this.mF,'UP',w<W-2?1:undefined);def(this.mAO,'TAPS',this.aoTaps);def(this.mAO,'STEPS',this.contact||0);def(this.mV,'AIR',this.air||10);def(this.mB,'TAPS',this.blurTaps||8);def(this.mF,'THR',this.taa?'.2':this.samples?'.16':'.09');def(this.mF,'FXK',this.taa?'.35':this.samples?'.7':'.9');
   }
   pass(m,rt){this.q.material=m;this.ren.setRenderTarget(rt);this.ren.render(this.s,this.c);}
   render(dt,mark){const{ren,scene,cam,sc}=this,u=(m,o)=>{for(const k in o){const q=m.uniforms[k].value;if(q&&(q.isVector2||q.isMatrix4))q.copy(o[k]);else m.uniforms[k].value=o[k];}};const E=cam.projectionMatrix.elements,p8=E[8],p9=E[9],taa=this.taa;
@@ -139,8 +155,9 @@ export class Post{
     ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);sw.w=0;mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
     const V={tD:D,tV:this.motion.rt.texture,uRe:this.re,jt:j,nf,hold:this.hold};if(taa){this.motion.render(cam,D,now,this.vq,G.time.value,dt);mark&&mark('motion');}
     this.aoK+=((this.aoOn?1:0)-this.aoK)*Math.min(1,dt*3);const ao=this.aoK>.02;let pic=sc.texture;
-    if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:taa?(this.n&15)*.618034%1:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');
-      u(this.mM,{tS:pic,tA:this.a1.texture,tD:D,nf,ap:v,aoK:this.aoK});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
+    if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:taa?(this.n&15)*.618034%1:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');}
+    const air=this.air>0&&this.haze>0;let wt=null;if(air){const m=this.mV,a=this.n&1?this.w0:this.w1,b=this.n&1?this.w1:this.w0,th=Math.tan(cam.fov*Math.PI/360);u(m,{tD:D,tL:G.lf.value,tR:G.lfh.value,tH:b.texture,nf,lfs:G.lfs.value,cw:cam.matrixWorld,pv:this.vq,tm:G.time.value%1e4,fr:this.n&15,keep:this.first?0:1,amt:this.haze*.0013,fn:G.fln.value,fl:G.fl.value,fc:G.flc.value});m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,a);wt=a.texture;mark&&mark('air');}
+    if(ao||air){u(this.mM,{tW:wt,wp:this.wpx.set(1/Math.ceil(this.w/4),1/Math.ceil(this.h/4)),air:air?1:0,tS:pic,tA:this.a1.texture,tD:D,nf,ap:this.apx.set(1/this.a0.width,1/this.a0.height),aoK:ao?this.aoK:0});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
     if(taa){const a=this.n&1?this.h0:this.h1,b=this.n&1?this.h1:this.h0;u(this.mT,{tC:pic,tH:b.texture,px:v.set(1/this.w,1/this.h),keep:this.first?0:1,...V});this.pass(this.mT,a);pic=a.texture;this.seen=a;mark&&mark('taa');
       const k=this.still.matches?0:this.blur*.5*Math.min(2,.01667/Math.max(dt,.004));if(k>0&&!this.first&&this.go*this.h*k>1.5){u(this.mB,{tC:pic,px:v,k,mxl:this.h*.035,fr:this.n&7,...V});const th=Math.tan(cam.fov*Math.PI/360),q=this.mB.uniforms.own.value;this.mB.uniforms.pr.value.set(th*cam.aspect,th,0,0);if(this.own){const e=this._e||(this._e=new T.Vector3());e.copy(this.own).applyMatrix4(cam.matrixWorldInverse);q.set(e.x,e.y,e.z,11);}else q.w=0;this.pass(this.mB,this.mb);pic=this.mb.texture;}mark&&mark('blur');}
     E[8]=p8;E[9]=p9;this.vq.copy(now);
