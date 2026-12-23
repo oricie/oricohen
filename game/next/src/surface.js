@@ -35,7 +35,11 @@ export async function loadDetail(ren){const im=new Image();im.src=(window.__asse
 // the pattern lies on the flat of each triangle (walls: along the wall and up; the rest: along the two axes it faces), and is read a second time, larger and turned, so that no tile is seen to repeat
 export const relief=(s,o)=>{const d=det(o);if(!d)return'';s.uniforms.uDet=DT;const own=d[5],f=x=>x.toFixed(3);if(own){s.vertexShader='varying vec3 vOp;\n'+s.vertexShader.replace('#include <begin_vertex>','vOp=position;\n#include <begin_vertex>');}
   s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray uDet;'+(own?'varying vec3 vOp;':'')+'\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`{vec3 P=${own?'vOp':'vWp'},px=dFdx(P),py=dFdy(P),fn=cross(px,py);float w=smoothstep(.16,.34,roughnessFactor),fp=max(length(px),length(py))/${f(d[1])};
-      if(fp<.45&&w>0.){fn/=max(length(fn),1e-12);vec3 au,av=vec3(0.,1.,0.);${own?'vec3 a=abs(fn);if(a.y>a.x&&a.y>a.z){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.);':'if(abs(fn.y)>.8){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=normalize(vec3(-fn.z,0.,fn.x));'}
+      if(fp<.45&&w>0.){fn/=max(length(fn),1e-12);
+      #ifndef FLAT_SHADED
+      ${own?'':'{vec3 nw=normalize((vec4(vNormal,0.)*viewMatrix).xyz),k=fwidth(nw);if(k.x+k.y+k.z<2e-5)fn=nw;}   // near a wall the differences of world positions are too coarse to tell its direction: every block of four pixels would read another place'}
+      #endif
+      vec3 au,av=vec3(0.,1.,0.);${own?'vec3 a=abs(fn);if(a.y>a.x&&a.y>a.z){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.);':'if(abs(fn.y)>.8){au=vec3(1.,0.,0.);av=vec3(0.,0.,1.);}else au=normalize(vec3(-fn.z,0.,fn.x));'}
         vec2 q=vec2(dot(P,au),dot(P,av))*${f(1/d[1])},qx=vec2(dot(px,au),dot(px,av))*${f(1/d[1])},qy=vec2(dot(py,au),dot(py,av))*${f(1/d[1])};const mat2 R=mat2(.164,.091,-.091,.164);
         vec4 m=textureGrad(uDet,vec3(q,${f(d[0])}),qx,qy)-.5${own?'':`,m2=textureGrad(uDet,vec3(R*q+.37,${f(d[0])}),R*qx,R*qy)-.5;m.xy+=m2.xy*.5;m.zw=m.zw*.7+m2.zw*.8`};
         w*=1.-smoothstep(.2,.45,fp);roughnessFactor=clamp(roughnessFactor+m.z*w*${f(d[3])},.05,1.);diffuseColor.rgb*=1.+m.w*w*${f(d[4]*2)};
