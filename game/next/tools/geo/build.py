@@ -14,7 +14,7 @@ polys=lambda g:[g] if g.geom_type=='Polygon' else [p for p in getattr(g,'geoms',
 # ---------- streets and rails ----------
 NEW=re.compile('環二通り|新虎通り|築地虎ノ門トンネル|環状二号')                   # opened after 1989
 W={'motorway':(4.6,8.6),'trunk':(6.8,11),'primary':(6.4,10),'secondary':(5.2,8),'tertiary':(4,5.4),'unclassified':(2.6,3.2),'residential':(2.2,2.7),'pedestrian':(2.5,2.5),'living_street':(2.2,2.4),'service':(1.8,2)}
-roads=[];rails=[];gone=[];nodes={}
+roads=[];rails=[];late=[];gone=[];nodes={}
 def cuts(r,k,n):
     I=[]
     for f in r.get(k) or []:
@@ -24,7 +24,11 @@ for r in L('segment.json'):
     g=G(r);c=r.get('class');n=nm(r)
     if g.geom_type!='LineString':continue
     if r['subtype']=='rail':
-        if c in('standard_gauge','narrow_gauge','monorail') and not cuts(r,'rail_flags','is_tunnel') and r.get('subclass')not in('x',):rails.append((g.intersection(BB),c,n))
+        if c in('standard_gauge','narrow_gauge','monorail'):
+            T=cuts(r,'rail_flags','is_tunnel');cp=sorted({0,1,*[v for i in T for v in i]})
+            if not T:rails.append((g.intersection(BB),c,n));continue
+            for a,b in zip(cp,cp[1:]):                                              # a line may dive somewhere far away and still run on the viaduct here
+                if b-a>1e-6 and not any(p<=(a+b)/2<=q for p,q in T) and '京葉' not in n:late.append((substring(g,a,b,normalized=True).intersection(BB),c,n))
         continue
     if r['subtype']!='road' or c not in W:continue
     if c=='service' and (g.length<35 or r.get('subclass') in('parking_aisle','driveway')):continue
@@ -38,7 +42,7 @@ for r in L('segment.json'):
         s=substring(g,a,b,normalized=True).simplify(.35)
         if s.geom_type!='LineString' or not s.intersects(BB):continue
         roads.append(dict(g=s,c=c,n=n,w=W[c][0 if ow else 1],br=inn(B),ow=ow))
-rails=[(p,c,n) for g,c,n in rails for p in ([g] if g.geom_type=='LineString' else getattr(g,'geoms',[])) if p.geom_type=='LineString' and p.length>20]
+rails,late=[[(p,c,n) for g,c,n in l for p in ([g] if g.geom_type=='LineString' else getattr(g,'geoms',[])) if p.geom_type=='LineString' and p.length>20] for l in(rails,late)]
 gone=unary_union(gone)
 # ---------- water, parks ----------
 wat=[];park=[]
@@ -157,7 +161,13 @@ for i,(p,h,c,n,syn) in enumerate(B):
     west=q.x<-1100 and q.y>-250
     k=8 if c=='landmark' else 5 if rel else 4 if h<8 and a<150 else 6 if c in('roof','train_station','industrial','warehouse','transportation','service') or (n and re.search('駅$|市場|倉庫',n)) else 7 if n and re.search('ホテル',n) else 9 if n and re.search('三越|松屋|松坂|阪急|西武|和光|マリオン',n) else 3 if c in('apartments','residential','dormitory') or (n and re.search('マンション|ハイツ|コーポ|レジデンス|パレス|ハウス',n)) or (west and R.random()<.45) else 0 if a<260 and best>=2 and h>12 else 2 if a>420 and R.random()<.45 else 1
     cnt[k]+=1;out.append((P,E,round(h,1),k,1 if gz else 0,n))
+# towers that came after 1989, given back the height of what stood there (matched by place, so nothing else moves)
+LATER=[(695,-883,31),(836,-594,31),(813,-1118,38),(762,-1106,34),(-108,-743,31),(-1534,27,33),(-1503,-151,31),(-447,27,28),(-1383,436,24),(-1376,-667,31),(-677,-445,31),(1423,963,24),(-553,1532,24),(-1406,-773,31),(170,808,31),(-2,294,28),(-1311,-117,31),(184,629,31),(-1010,-132,31),(978,-1349,31),(624,-974,31),(497,-1236,31),(1702,636,24),(1327,-450,31),(1160,-218,28),(291,215,28)]
+for x,z,h in LATER:
+    i=min(range(len(out)),key=lambda i:math.dist((sum(p[0] for p in out[i][0])/len(out[i][0]),sum(p[1] for p in out[i][0])/len(out[i][0])),(x,z)));o=out[i];assert o[2]>50,(x,z,o[2]);out[i]=o[:2]+(h,)+o[3:]
 # ---------- write ----------
+rails+=late                                                                     # added last: the plots above were laid out without them and must keep their numbers
+LINE={'東海道新幹線':1,'東海道本線':2,'Yamanote-Linie':3,'Keihin-Tōhoku-Linie':4,'東京モノレール':5}   # geo.rails[i].n: which line runs there, 0 connecting track
 Q=lambda v:max(-32767,min(32767,round(v*10)));hd=dict(v=1,box=[X0,Z0,X1,Z1],landmarks=LM,names={},yard=[[round(x),round(z)] for x,z in SHIO.exterior.coords[:-1]],market=[[round(x),round(z)] for x,z in TSUK.exterior.coords[:-1]])
 pts=[];eb=bytearray();ob=bytearray()
 for i,(P,E,h,k,gz,n) in enumerate(out):
@@ -169,7 +179,7 @@ def line(g,*m):
 RL=[(r['g'],CL.index(r['c'])|(16 if r['br'] else 0)|(32 if r['ow'] else 0),round(r['w']*10),nl.index(r['n'])) for r in roads]
 for g,a,b,c in RL:line(g,a,b,c)
 hd['nr']=len(RL);hd['nt']=len(rails)
-for g,c,n in rails:line(g,RC.index(c),17,0)
+for g,c,n in rails:line(g,RC.index(c),17,LINE.get(n,0))
 A=[(p,10,'') for p in wat]+[(p,k,n) for p,k,n in park];hd['na']=len(A)
 for p,k,n in A:line(LineString(p.exterior.coords),k,0,0)
 js=json.dumps(hd,ensure_ascii=False,separators=(',',':')).encode();js+=b' '*(-len(js)%4);pb=struct.pack(f'<{len(pts)}h',*pts);bl=[bytes(ob),bytes(rb_),pb,bytes(eb)]

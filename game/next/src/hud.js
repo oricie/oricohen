@@ -1,6 +1,6 @@
 // Everything on the glass and on paper: flight HUD, radio lines, the Army memo, the medal, pause, touch controls.
 // DOM only; each value is written only when it changes.
-import * as T from 'three';import {CREW} from './crew.js';import {createKit} from './kit.js';
+import * as T from 'three';import {CREW} from './crew.js';import {createKit} from './kneeboard.js';
 const art=p=>window.__ASSETS&&window.__ASSETS[p]||p;
 // portraits: one strip of square prints, crew in silver, the people of the city in colour
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];

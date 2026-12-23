@@ -1,5 +1,5 @@
 // What lies on the bunk beside the jacket, the button that takes you there, and the three seconds between TAKE OFF and the city: helmet, tape, visor, breath, radio check.
-import {CREW} from './crew.js';import {BARS,SEW,patch} from './patches.js';import {face} from './hud.js';import {cutSheet} from './kit.js';
+import {CREW} from './crew.js';import {BARS,SEW,patch} from './patches.js';import {face} from './hud.js';import {cutSheet} from './kneeboard.js';
 const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;if(p)p.append(e);return e;},root=document.documentElement.style;
 const CUT={tape:[4,4,300,44],wings:[322,1,136,43],bar:[474,1,70,30],coin:[325,49,94,94],zip:[470,34,80,114]};for(let i=0;i<6;i++)CUT['rb'+i]=[3+(i%3)*78,55+(i/3|0)*28,76,23];for(let i=0;i<5;i++)CUT['tag'+i]=[3+i*62,124,58,124];
 cutSheet('assets/kit-gear.webp',550,CUT).catch(()=>{});root.setProperty('--hm',`url("${new URL(window.__ASSETS&&window.__ASSETS['assets/helmet.webp']||'assets/helmet.webp',location.href).href}")`);
