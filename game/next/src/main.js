@@ -57,7 +57,7 @@ const $=i=>document.getElementById(i);const bar=(t,k)=>{$('load').textContent=t;
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;
   function frame(now){requestAnimationFrame(frame);if(window.__bot){was=now;return;}let ms=now-was;was=now;if(ms<=0)return;const raw=Math.min(ms,window.__shot?100:200);avg+=(raw-avg)*(Math.abs(raw-avg)<avg*.5?.08:.25);let d=raw;if(raw<60){d=avg+debt*.12;debt+=raw-d;if(Math.abs(debt)>40)debt=0;}else debt=0;
     Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);tick(dt);GP.update();if(S.free)view();if(S.view)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
-    shown+=ms;cnt++;if(now-txt>500){txt=now;$('spd').textContent=Math.round(Math.hypot(S.v,S.vx)*3.6);$('alt').textContent=Math.round(S.p.y);$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
+    shown+=ms;cnt++;if(now-txt>500){txt=now;$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
   window.G3.draw=draw;
   game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,buildings,SX,SZ,hit,world:C,quality:Q,toast,post});window.G3.game=game;
   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
