@@ -6,7 +6,7 @@ import {createHUD,createTouch} from './hud.js';import {createAudio} from './audi
 import {createFX,createGunship} from './link.js';
 import {assist,NORMAL} from './pilot.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,addDeck,addProps} from './actors.js';
-import {createCockpit} from './cockpit.js';
+import {createCockpit} from './cockpit.js';import {createSight} from './sight.js';
 import {WHO,LOCALS,STAGES,ZONES,findPlaces} from './places.js';import {createMini,stageList} from './mini.js';import {createPatches,createBunk,SEW,STAGE_PATCH} from './patches.js';import {gear,createDon,addKitButtons,table} from './locker.js';import {createTalk} from './talk.js';import {createMap} from './map.js';import {createArms,BITE} from './arms.js';import {createPunch} from './punch.js';import {createRuin} from './ruin.js';import {createPace} from './pace.js';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),clamp=(x,a,b)=>x<a?a:x>b?b:x,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
@@ -19,7 +19,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const raw=(s,o)=>{s=((s%RT)+RT)%RT;let i=0;while(RC[i+1]<s)i++;const a=RL[i],b=RL[(i+1)%RL.length],k=(s-RC[i])/(RC[i+1]-RC[i]);o.x=a[0]+(b[0]-a[0])*k;o.z=a[1]+(b[1]-a[1])*k;return o;},_r1=V(),_r2=V();
   const route=(s,o)=>{raw(s-6,_r1);raw(s+6,_r2);const dx=_r2.x-_r1.x,dz=_r2.z-_r1.z,l=Math.hypot(dx,dz)||1;o.x=(_r1.x+_r2.x)/2+dz/l*1.9;o.z=(_r1.z+_r2.z)/2-dx/l*1.9;return Math.atan2(-dx,-dz);};
   // ---------- actors ----------
-  const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=await createCockpit(scene,{S,I,K,hud,au,H,ren,cam,town});
+  const figs=createFigures(scene),vans=createVans(scene),beams=createBeams(scene),bolts=createBolts(scene),rig=createRig(scene),props=addProps(scene),pit=await createCockpit(scene,{S,I,K,hud,au,H,ren,cam,town}),aimer=createSight(scene,{S,I,au,H,hud});
   const ships=[0,1,2,3].map(()=>{const m=createGunship();m.g.visible=false;scene.add(m.g);return{m,busy:false};});
   {const h=HOME.s/2,[b,a]=[[1,1],[1,-1],[-1,1],[-1,-1]].map(([u,v])=>HOME.at(u*(h-1.1),v*(h-1.3))).sort((p,q)=>(p.x-q.x)*Math.sin(AT.EA)+(p.z-q.z)*Math.cos(AT.EA));props.base.position.set(a.x,HOME.y,a.z);props.lamp.position.set(b.x,HOME.y+1.35,b.z);}
   const GUN=props.base.position.clone().setY(HOME.y+1.35),LAMP=props.lamp.position;
@@ -416,7 +416,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
     const cp=pit.view(cam,dt,G,M==='play'&&!S.free,SC.k);if(cp!==inPit){inPit=cp;hideShip(cp);}
     if(SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a1.set(S.p.x+Math.sin(SC.a1)*SC.R1,S.p.y+SC.u1,S.p.z+Math.cos(SC.a1)*SC.R1);const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.4;a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
     if(M==='play'&&!S.free&&!cp){const q=G.rec;cam.rotateX(q.p*.16);cam.rotateY(q.y*.16);cam.rotateZ(q.r*.2);cam.translateZ(q.z*.55);}if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
-    cam.updateMatrixWorld();PX.picture(cam,dt);if(M==='play'){const k=G.mark;if(k&&G.hoistOn&&k.d<17){G.mark=null;G.dest=null;}hud.frame(cam,G);G.mark=k;tags(cam);}};
+    cam.updateMatrixWorld();PX.picture(cam,dt);if(M==='play'){const k=G.mark;if(k&&G.hoistOn&&k.d<17){G.mark=null;G.dest=null;}hud.frame(cam,G);aimer.draw(cam,dt,G);G.mark=k;tags(cam);}else aimer.off();};
   if(!SHOT)menu(false);
   // public hooks for play.js and the screenshot tool
   return{update,au,pace:PC,city:PX,ruin:RU,slow:PX.slow,mk:{ship,light,foe,truck:o=>foe('truck',{hp:80,r:2.7,size:6,score:350,...o})},G,I,PH,mini,bunk,kitP,medalMore,taught:L1,start,menu,pause,heard,top,los,HOME,SHOP,TOWER,crew,FOOT,get fx(){return fx;},get mode(){return G.mode;},get phase(){return G.ph>=0?PH[G.ph].id:'';},get boss(){return boss;},get van(){return van;},LG,hurt,spotted,asked:()=>tkW,begin2:()=>go('dragon'),AT,CLUB,talk,map,openMap,go,meet,arm,targets,settle,hanabi,cabs,set:id=>{G.course=id;G.auto=false;},stages,count,recommend,list:()=>stageList(stages()),get vanS(){return vanS;},

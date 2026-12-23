@@ -7,7 +7,7 @@ import * as T from 'three';import {unzlibSync} from 'three/examples/jsm/libs/ffl
 import {pitState,STEPS} from './pitstate.js';import {createPanels} from './panels.js';import {createVisor} from './visor.js';import {createKit,createChart} from './rig.js';
 const KT=1/1.852,FT=3.281;   // the game counts in km/h and metres, the instruments show knots and feet
 const LAYER=5,SC=2.2,FOV0=68,T0=Math.tan(FOV0*Math.PI/360),cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>t*t*(3-2*t),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),RAD=Math.PI/180;
-const CSS=`.fp #ret,.fp .mk,.fp .br,.fp .th{display:none!important}.pitc,.pitc #c{cursor:pointer}`;
+const CSS=`.pitc,.pitc #c{cursor:pointer}`;
 // front of the depth range: the room is always nearer than the town, and the screen space occlusion leaves it alone
 const NEAR='gl_Position.z=gl_Position.z*.01-gl_Position.w*.99;';
 async function model(file='assets/pit.bin',rounds=false){const z=unzlibSync(new Uint8Array(await buf(file))),n=new DataView(z.buffer,z.byteOffset).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(z.subarray(4,4+n)));let o=4+n;const nv=h.nv,nt=h.nt/3;
@@ -117,13 +117,13 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
   function rounds(cam,dt,G,low){tbT-=dt;if(I.fire&&st.wp===1&&st.armed&&!G.over&&G.aim&&tbT<=0){tbT=.1;const b=TB[tbN=(tbN+1)%6],m=H.g.matrixWorld.elements;b.t=0;b.x=m[12]-m[4]*1.55-m[8]*3.4;b.y=m[13]-m[5]*1.55-m[9]*3.4;b.z=m[14]-m[6]*1.55-m[10]*3.4;const x=G.aim.x-b.x,y=G.aim.y-b.y,z=G.aim.z-b.z;b.d=Math.hypot(x,y,z)||1;b.dx=x/b.d;b.dy=y/b.d;b.dz=z/b.d;}
     for(let i=0;i<6;i++){const b=TB[i];if(b.t>1)continue;const u=low+6+b.t*240,h=Math.min(b.d,u),q=Math.max(low,u-14);b.t+=dt;if(q>=b.d-1){b.t=9;continue;}const m=q+(h-q)*.35,f=Math.min(1,.45+b.t*6);seg(cam,b,q,m,cl(22/q,1.2,4),f*.45);seg(cam,b,m,h,cl(44/m,1.8,4),f);}}
   // The monocle: green strokes that live inside its glass and nowhere else. Tapes have mass: they run on and settle.
-  const tape=()=>({x:0,v:0}),tS_=tape(),tH_=tape(),run=(o,to,dt)=>{const q=Math.min(dt,.05);o.v+=((to-o.x)*90-o.v*14)*q;o.x+=o.v*q;if(Math.abs(to-o.x)>400){o.x=to;o.v=0;}return o.x;};let bloom=0,hitK=0,killK=0,lockA=0,mz=0;
+  const tape=()=>({x:0,v:0}),tS_=tape(),tH_=tape(),run=(o,to,dt)=>{const q=Math.min(dt,.05);o.v+=((to-o.x)*90-o.v*14)*q;o.x+=o.v*q;if(Math.abs(to-o.x)>400){o.x=to;o.v=0;}return o.x;};let mz=0;
   function symbols(cam,dt,tv){const v=vis,G=st.G,lu=kit.lu,R=216;v.k=document.body.classList.contains('touch')?1.42:1;v.begin(cam.aspect);v.gc.set(lu.gc.value.x,lu.gc.value.y,lu.gc.value.z,cam.aspect);v.free(true);rounds(cam,dt,G,room01>.5?14:4);
     if(mz>0&&room01<.5){const m=kit.muzzle,f=360/tv/-m.z,x=m.x*f,y=-m.y*f;mz-=dt;v.rgb(5,2.6,.8,1);v.disc(x,y,34+Math.random()*22);v.rgb(2.2,.9,.2,.8);v.disc(x,y-8,96);for(let i=0;i<5;i++){const a=-1.57+(i-2)*.62+Math.random()*.3,l=40+Math.random()*46;v.rgb(6,2.6,.6,1);v.line(x,y,x+Math.cos(a)*l,y+Math.sin(a)*l,3.4);}}v.free(false);
     const wd=Math.min(146,v.W-64),X=v.W<250?0:lu.gc.value.x*360,Y=-lu.gc.value.y*360;
     // heading along the top of the glass
     const hy=Y-158,hw=96,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=X+(a-hd)/28*hw,q=((a%360)+360)%360;v.ink(0,.75);v.line(x,hy,x,hy-(q%10?5:9),1.6);if(q%30===0&&Math.abs(x-X)>20)v.text(CARD[q/30],x,hy-19,16,.5);}v.ink(0);v.tri(X,hy+8,5,0,1.6);v.num(hd%360,X,hy-20,19,.5,3);
-    const m=st.mark;let mb=0;if(m){mb=Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z));mb=Math.atan2(Math.sin(S.yaw-mb),Math.cos(S.yaw-mb));v.ink(3);v.tri(X+cl(mb/RAD/28,-1,1)*hw,hy+9,7,Math.PI,2.6);}
+    const m=st.mark;let mb=0;if(m){mb=Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z));mb=Math.atan2(Math.sin(S.yaw-mb),Math.cos(S.yaw-mb));v.ink(1);v.tri(X+cl(mb/RAD/28,-1,1)*hw,hy+9,7,Math.PI,2.6);}
     // the horizon, true to the world outside
     eul.setFromQuaternion(cam.quaternion,'YXZ');const f=360/tv,h0=Math.tan(eul.x)*f,cr=Math.cos(eul.z),sr=Math.sin(eul.z),hz=(x0,x1)=>v.line(x0*cr+h0*sr,h0*cr-x0*sr,x1*cr+h0*sr,h0*cr-x1*sr,1.6);v.ink(0,.5);hz(-118,-70);hz(70,118);
     // speed in knots on the left, height in feet on the right: running tapes with a window
@@ -133,17 +133,8 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     // what is in hand, at the foot of the glass
     {const w=st.w,c=w.count===Infinity;v.ink(0);if(st.rearm>0){if(tt*3%2<1.3)v.text('REARM AT HOME',X,Y+152,17,.5);}else if(!st.armed)v.text('SAFE',X,Y+152,18,.5);else if(st.over){if(tt*7%2<1.2)v.text('TOO HOT',X,Y+152,18,.5);}else{v.text(w.short,X-(c?0:7),Y+152,17,c?.5:1);if(!c)v.num(w.count,X+3,Y+152,19,0);}const b=w.kind==='gun'?st.heat:w.kind==='hell'?st.lock:c?1:w.count/(w.full||1);v.ink(0,.35);v.line(X-30,Y+167,X+30,Y+167,1.4);v.ink(0,1);v.line(X-30,Y+167,X-30+60*cl(b,0,1),Y+167,4);}
     // the next place: a diamond on it, or a double chevron on the rim of the glass that says which way to turn
-    if(m){proj(cam,m.x,(m.y||0)+2.6,m.z);const q=Math.hypot(sx-X,sy-Y);if(!back&&q<R*.84){const s=10+1.5*Math.sin(tt*5);v.ink(3);v.line(sx,sy-s,sx+s,sy,2.4);v.line(sx+s,sy,sx,sy+s,2.4);v.line(sx,sy+s,sx-s,sy,2.4);v.line(sx-s,sy,sx,sy-s,2.4);v.num(m.d||0,sx,sy+23,15,.5);}
-      else{const a=back?(pr.x>0?0:Math.PI):Math.atan2(sy-Y,sx-X),c=Math.cos(a),s=Math.sin(a);v.free(true);for(let i=0;i<2;i++){const r=R*1.05-i*12+3*Math.sin(tt*6),x=X+c*r,y=Y+s*r;v.ink(3,1-i*.35);v.line(x-c*9+s*13,y-s*9-c*13,x,y,3);v.line(x,y,x-c*9-s*13,y-s*9+c*13,3);}v.num(m.d||0,X+c*(R*1.05+34),Y+s*(R*1.05+24),17,.5);v.free(false);}}
-    // gunmen: a caret on each; brackets close on the one you point at; one that aims at you beats on the rim
-    let nb=0;for(let i=0;i<st.foes.length;i++){const e=st.foes[i];if(e.hp<=0||e.gone||e.leave||e.k==='van'&&e.hold)continue;const am=e.st==='aim'||e.st==='fire';proj(cam,e.p.x,e.p.y,e.p.z);const q=Math.hypot(sx-X,sy-Y),on=!back&&q<R*.95;if(on&&e.d<340){const r=cl((e.size||9)*360/Math.max(6,e.d)*.75,14,70);if(e===st.sel){const L=st.lock,g_=r*(1.9-.9*sm(L))+(L>=1?Math.sin(tt*22)*1.4:0);v.ink(L>=1?3:0);v.corners(sx,sy,g_,g_*.42,L>=1?3:2.2);v.num(e.d,sx+g_+6,sy-g_+7,14,0);if(L>=1&&tt*7%2<1.4)v.circle(sx,sy,g_+7,2.2,28);if(st.wp===3&&L<1&&L>0)v.circle(sx,sy,g_+12,2,28,L);
-          // where he will be: the lead mark that the cross must cover
-          if(e.v&&st.wp===1){const t=e.d/460,ax=sx,ay=sy;proj(cam,e.p.x+e.v.x*t,e.p.y+e.v.y*t,e.p.z+e.v.z*t);v.ink(3,.9);v.circle(sx,sy,6,1.8,12);if(Math.hypot(sx-ax,sy-ay)>r+8){const k=(r+4)/Math.hypot(sx-ax,sy-ay);v.ink(0,.5);v.line(ax+(sx-ax)*k,ay+(sy-ay)*k,sx,sy,1.3);}sx=ax;sy=ay;}}else{v.ink(3,.9);v.tri(sx,sy-r-10,6.5,Math.PI,2.2);}if(am&&tt*9%2<1.2){v.ink(3);v.corners(sx,sy,r+8,r*.5,3.4);}}
-      else if(nb<5&&e.d<260){nb++;const b=G.bearing(e),r=R*(am?.80:.88),a=Math.sin(b),c=-Math.cos(b),x=X+a*r,y=Y+c*r;v.ink(3,am?1:.8);if(!am||tt*9%2<1.2){const k=am?15:8;v.line(x-c*k-a*k,y+a*k-c*k,x,y,am?4:2.4);v.line(x+c*k-a*k,y-a*k-c*k,x,y,am?4:2.4);}}}
-    if((st.aimed||st.msl)&&tt*6%2<1.5){const b=st.aimed?G.bearing(st.aimed):0;v.ink(3);v.shade(X,Y+121,92,16);v.text(st.msl?'MISSILE':b>0?'BREAK LEFT':'BREAK RIGHT',X,Y+121,24,.5);}
-    // the cross sits on the line of the gun; it opens with every round and shuts when you let go
-    bloom*=Math.exp(-7*dt);hitK=Math.max(0,hitK-dt*5);killK=Math.max(0,killK-dt*1.5);if(G.aim&&!G.noRet){proj(cam,G.aim.x,G.aim.y,G.aim.z);if(!back){const o=7+bloom*13+(st.over?6:0),l=17,x=sx,y=sy;v.ink(3,st.armed?1:.45);v.line(x-o-l,y,x-o,y,2.4);v.line(x+o,y,x+o+l,y,2.4);v.line(x,y-o-l,x,y-o,2.4);v.line(x,y+o,x,y+o+l,2.4);v.line(x-1.2,y,x+1.2,y,2.8);
-      if(st.wp===2){v.ink(0,.9);v.line(x-24,y-30,x-24,y+30,2);v.line(x+24,y-30,x+24,y+30,2);}v.free(true);if(hitK>0){const a=9+(1-hitK)*7;v.rgb(3,2.8,2.2,hitK);for(let p=-1;p<2;p+=2)for(let q=-1;q<2;q+=2)v.line(x+p*a,y+q*a,x+p*(a+10),y+q*(a+10),3);}if(killK>0){const a=14+(1-killK)*26;v.rgb(3.4,.36,.08,Math.min(1,killK*2));for(let p=-1;p<2;p+=2)for(let q=-1;q<2;q+=2)v.line(x+p*a,y+q*a,x+p*(a+17),y+q*(a+17),5);}v.free(false);}}
+    if(m){proj(cam,m.x,(m.y||0)+2.6,m.z);const q=Math.hypot(sx-X,sy-Y);if(!back&&q<R*.84){const s=10+1.5*Math.sin(tt*5);v.ink(1);v.line(sx,sy-s,sx+s,sy,2.4);v.line(sx+s,sy,sx,sy+s,2.4);v.line(sx,sy+s,sx-s,sy,2.4);v.line(sx-s,sy,sx,sy-s,2.4);v.num(m.d||0,sx,sy+23,15,.5);}
+      else{const a=back?(pr.x>0?0:Math.PI):Math.atan2(sy-Y,sx-X),c=Math.cos(a),s=Math.sin(a);v.free(true);for(let i=0;i<2;i++){const r=R*1.05-i*12+3*Math.sin(tt*6),x=X+c*r,y=Y+s*r;v.ink(1,1-i*.35);v.line(x-c*9+s*13,y-s*9-c*13,x,y,3);v.line(x,y,x-c*9-s*13,y-s*9+c*13,3);}v.num(m.d||0,X+c*(R*1.05+34),Y+s*(R*1.05+24),17,.5);v.free(false);}}
     // sparks from the panel when you are hit
     v.free(true);for(const q of PX){if(q.t<=0)continue;q.t-=dt;q.vy+=900*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;v.rgb(7*q.t*2,2.4*q.t*2,.5,Math.min(1,q.t*4));v.line(q.x,q.y,q.x-q.vx*.018,q.y-q.vy*.018,2);}
     v.free(false);v.end();}
@@ -199,9 +190,9 @@ export async function createCockpit(scene,ctx){await Promise.race([Promise.all([
     if(st.aimed!==aim0){aim0=st.aimed;if(aim0&&aim0.volley)snd('alarm');}
     if(st.hoist&&!shown){shown=1;pan.show(2);}else if(!st.hoist&&shown){shown=0;pan.show(0);}
     // what just happened: rounds out, hits, kills, an empty rack
-    const sg_=st.sight,open_=rm<.5;if(G.gh!==undefined?G.gh>gh0+.012:shotT===0&&tbT>.09){bloom=Math.min(1.25,bloom+.34);mz=.045;kit.shot();kit.belt=(kit.belt||0)+.0098;kv+=.052;rv+=(Math.random()-.5)*.10;yv+=(Math.random()-.5)*.05;}gh0=G.gh||0;
-    if(st.wp===w0&&st.wp>1&&st.w.count<c0){const sd=st.w.count%2?1:-1,q=st.wp===3?1.5:1;bloom=1;kv+=.16*q;rv+=sd*.26*q;kit.jolt(-sd*.10*q,.10*q);}if(st.wp!==w0){kit.jolt(.05,-.10);snd('thump');}w0=st.wp;c0=st.w.count;
-    if(st.sel&&st.sel===sel0&&st.sel.hp<hp0_-.5){hitK=1;sg_.hit=1;}if(sel0&&sel0.hp<=0&&hp0_>0){killK=1;hitK=0;sg_.kill=1.3;tvT=1.5;}sel0=st.sel&&st.sel.hp>0?st.sel:null;hp0_=sel0?sel0.hp:0;sg_.hit=Math.max(0,(sg_.hit||0)-dt*5);sg_.kill=Math.max(0,(sg_.kill||0)-dt);
+    const sg_=st.sight,open_=rm<.5;if(G.gh!==undefined?G.gh>gh0+.012:shotT===0&&tbT>.09){mz=.045;kit.shot();kit.belt=(kit.belt||0)+.0098;kv+=.052;rv+=(Math.random()-.5)*.10;yv+=(Math.random()-.5)*.05;}gh0=G.gh||0;
+    if(st.wp===w0&&st.wp>1&&st.w.count<c0){const sd=st.w.count%2?1:-1,q=st.wp===3?1.5:1;kv+=.16*q;rv+=sd*.26*q;kit.jolt(-sd*.10*q,.10*q);}if(st.wp!==w0){kit.jolt(.05,-.10);snd('thump');}w0=st.wp;c0=st.w.count;
+    if(st.sel&&st.sel===sel0&&st.sel.hp<hp0_-.5){sg_.hit=1;}if(sel0&&sel0.hp<=0&&hp0_>0){sg_.kill=1.3;tvT=1.5;}sel0=st.sel&&st.sel.hp>0?st.sel:null;hp0_=sel0?sel0.hp:0;sg_.hit=Math.max(0,(sg_.hit||0)-dt*5);sg_.kill=Math.max(0,(sg_.kill||0)-dt);
     if(st.empty(dt,window.__bot||I.bot)){snd('dry');pan.all();}chart.home=st.rearm;
     if(sg_.kind==='foe'||sg_.kind==='hoist')tvT=Math.max(tvT,.5);tvT-=dt;const tvOn=tvT>0;sight(dt,open_&&!tvOn);uS.value=pan.sightSlot;uM.value=pan.page.indexOf(0);pan.tick(dt,open_?4|(tvOn?0:1):8);
     const low=window.G3.Q&&(window.G3.Q.tier==='low'||window.G3.Q.L>4);if((chT-=dt)<=0){const q=low?.12:.055;chart.draw(Math.min(.3,q-chT),pan.fade,seat===2);chT=q;}

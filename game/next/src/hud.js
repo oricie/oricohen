@@ -11,15 +11,10 @@ const $=i=>document.getElementById(i),q=(e,s)=>e.querySelector(s);
 export function createHUD(){
   const last=new Map(),set=(e,k,v)=>{let m=last.get(e);if(!m)last.set(e,m={});if(m[k]===v)return;m[k]=v;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.style[k]=v;};
   const hud=$('hud'),mk=(c,h)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h||'';hud.appendChild(d);return d;};
-  const ret=document.createElement('div');ret.id='ret';ret.innerHTML='<svg width="46" height="46" fill="none" stroke="#f1ede2" stroke-width="1.6" opacity=".85"><path d="M23 4v9M23 33v9M4 23h9M33 23h9"/><circle cx="23" cy="23" r="1.4" fill="#f1ede2" stroke="none"/></svg>';hud.appendChild(ret);
-  const mark=mk('mk','<svg width="18" height="18" fill="rgba(255,180,58,.25)" stroke="currentColor" stroke-width="1.8"><path d="M9 1.5 16.5 9 9 16.5 1.5 9z"/></svg><span></span><svg class="ar" width="54" height="54" viewBox="-27 -27 54 54" style="left:-27px;top:-27px;display:none"><path d="M24 0-10-12-5 0-10 12z" fill="#ffb43a" stroke="#14100a" stroke-width="2"/></svg>'),mkA=q(mark,'.ar'),mkT=q(mark,'span'),mkS=q(mark,'svg');
-  const br=[0,1,2,3,4].map(()=>{const d=mk('br','<u></u><s></s><span></span>');return{d,s:q(d,'s'),t:q(d,'span')};}),lk=mk('br lk','<u></u>'),th=[0,1,2,3].map(()=>mk('th'));
-  for(const e of [...br.map(b=>b.d),lk,...th])set(e,'display','none');
   const hurt=$('hurt'),blk=$('blk'),body=document.body.classList;
   const kit=createKit(hud,facePos,FACES);const v=new T.Vector3();let msgT=0,W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
   // world point to screen; behind the camera is flagged and mirrored so an edge marker still points the right way
   const P={x:0,y:0,on:false,back:false},proj=(cam,x,y,z)=>{v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);P.back=v.z>-.1;const f=1/Math.tan(cam.fov*Math.PI/360),d=Math.max(.1,Math.abs(v.z));P.x=(v.x*f/cam.aspect/d*.5+.5)*W;P.y=(.5-v.y*f/d*.5)*H;if(P.back)P.y=H*2;P.on=!P.back&&P.x>0&&P.x<W&&P.y>0&&P.y<H;return P;};
-  const at=(e,x,y,r)=>set(e,'transform',`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${r===undefined?'':` rotate(${r.toFixed(2)}rad)`}`),show=(e,on)=>set(e,'display',on?'':'none');
   const api={proj,W:()=>W,
     mode(m){body.toggle('fly',m==='play');body.toggle('cine',m==='cine');},
     cap(t){set($('cap'),'text',t);},
@@ -32,14 +27,10 @@ export function createHUD(){
     msg(t,c,now){kit.msg(t,c);msgT=now+2.4;},
     radio(who,text){kit.radio(who,text);},
     black(on,a,b){if(on){blk.firstChild.textContent=a;blk.lastChild.textContent=b;}set(blk,'cls',on?'on':'');},
-    // per frame: marker, enemy brackets, threat arrows, reticle
+    // per frame: where the mark of the task stands, kept clear of the cards; sight.js draws it with everything else that aims
+    way:{on:false,x:0,y:0,W:1,H:1,edge:false,a:0,d:0},
     frame(cam,g){if(msgT&&g.t>msgT){msgT=0;kit.msgOff();}
-      const m=g.mark||g.dest;show(mark,!!m);if(m){proj(cam,m.x,m.y+2.6,m.z);{const a=Math.atan2(v.x,-v.z),w=kit.way;w.s=Math.abs(a)>(w.s?.22:.38)?Math.sign(a):0;}let x=P.x,y=P.y;const M=54,Z=kit.k,dn=W>900||W>H,lo=dn?(X=>X>W/2-500*Z&&X<W/2+560*Z?158*Z:M):()=>340*Z,hi=dn?(X=>H-(X<285*Z?232*Z:X>W-225*Z?270*Z:M)):()=>H-150,edge=P.back||x<M||x>W-M||y<lo(x)||y>hi(x);if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;y=Math.max(lo(x),Math.min(hi(x),y));set(mkA,'transform',`rotate(${Math.atan2(y-H/2,x-W/2).toFixed(2)}rad)`);}at(mark,x,y);show(mkA,edge);show(mkS,!edge);set(mkT,'text',m.d+' M');set(mkT,'top',edge?'28px':'12px');set(mkT,'left',x>W-110?'-112px':x<110?'-8px':'-60px');set(mkT,'textAlign',x>W-110?'right':x<110?'left':'center');}
-      let n=0,k=0;for(const e of g.foes){if(e.hp<=0||e.gone||e.k==='van'&&e.hold)continue;proj(cam,e.p.x,e.p.y,e.p.z);const d=e.d;if(P.on&&d<330&&n<br.length){const b=br[n++],s=Math.max(20,Math.min(130,e.size*H/d*.8));show(b.d,true);set(b.d,'cls','br'+(e.st==='aim'?' aim':e===g.sel?' sel':''));set(b.d,'width',s.toFixed(0)+'px');set(b.d,'height',s.toFixed(0)+'px');at(b.d,P.x-s/2,P.y-s/2);set(b.s,'transform',`scaleX(${(e.hp/e.max).toFixed(2)})`);set(b.t,'text',e.st==='aim'?'BREAK':e.name||'');}
-        else if(!P.on&&d<260&&k<th.length){const a=g.bearing(e);const r=Math.min(W,H)*.2,t=th[k++];show(t,true);set(t,'cls',e.st==='aim'?'th aim':'th');at(t,W/2+Math.sin(a)*r,H*.46-Math.cos(a)*r,a);}}
-      for(;n<br.length;n++)show(br[n].d,false);for(;k<th.length;k++)show(th[k],false);
-      const L=g.lock>0&&g.sel;show(lk,!!L);if(L){proj(cam,L.p.x,L.p.y,L.p.z);if(P.on){const s=26+(1-g.lock)*90;set(lk,'width',s.toFixed(0)+'px');set(lk,'height',s.toFixed(0)+'px');at(lk,P.x-s/2,P.y-s/2);set(lk,'color',g.lock>=1?'#ff4a3c':'');}else show(lk,false);}
-      show(ret,!g.noRet);proj(cam,g.aim.x,g.aim.y,g.aim.z);at(ret,P.x,P.y);set(ret,'cls',g.hitT>0?'hit':'');}};
+      const m=g.mark||g.dest,Y=api.way;Y.on=!!m;if(m){proj(cam,m.x,m.y+2.6,m.z);{const a=Math.atan2(v.x,-v.z),w=kit.way;w.s=Math.abs(a)>(w.s?.22:.38)?Math.sign(a):0;}let x=P.x,y=P.y;const M=54,Z=kit.k,dn=W>900||W>H,lo=dn?(X=>X>W/2-500*Z&&X<W/2+560*Z?158*Z:M):()=>340*Z,hi=dn?(X=>H-(X<285*Z?232*Z:X>W-225*Z?270*Z:M)):()=>H-150,edge=P.back||x<M||x>W-M||y<lo(x)||y>hi(x);if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;y=Math.max(lo(x),Math.min(hi(x),y));Y.a=Math.atan2(y-H/2,x-W/2);}Y.x=x;Y.y=y;Y.W=W;Y.H=H;Y.edge=edge;Y.d=m.d;}}};
   api.weapon=()=>{};api.kit=kit;
   api.gear=n=>document.querySelectorAll('#gr u').forEach((d,i)=>d.classList.toggle('on',i<n));api.gear(3);
   // ---------- the memo ----------
