@@ -5,8 +5,8 @@ export const CRUISE=27,GEARS=[0,11,19,CRUISE,37],NORMAL=3;   // what the pilot s
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0,hands=9;
 export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let G0=GEARS[c.gear??NORMAL];
-  // a long way to go and nobody shooting: she stretches out by herself
-  if(m&&!m.moving&&G0>=CRUISE&&!o.sel&&!o.busy){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz);if(d>220&&Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)))<.7)G0=Math.min(49,G0+(d-220)*.12);}let want=G0,lift=c.lift,auto=false;
+  // a long way to go and nobody shooting: she stretches out a little by herself, never beyond what the pilot has set by more than a breath
+  if(m&&!m.moving&&G0>=CRUISE&&!o.sel&&!o.busy){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz);if(d>220&&Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)))<.7)G0=Math.min(G0+4,G0+(d-220)*.03);}let want=G0,lift=c.lift,auto=false;
   if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
   else if(m&&m.r){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz),a=Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)));auto=d<34;
     if(d<16)park=1;else if(d>26)park=0;if(c.dash)park=0;

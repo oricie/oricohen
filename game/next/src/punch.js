@@ -9,7 +9,7 @@ export function createPunch({S,G,fx,au,scene,world,TR,top,post}){
   // ---------- settings ----------
   const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,set=G.set={shake:calm?.25:1,flash:calm?.35:1,slow:calm?0:1};try{Object.assign(set,JSON.parse(localStorage.getItem('ont.feel')||'{}'));}catch(e){}
   const NAME={shake:['SHAKE',[[1,'FULL'],[.35,'LIGHT'],[0,'OFF']]],flash:['FLASHES',[[1,'FULL'],[.35,'SOFT']]],slow:['SLOW MOTION',[[1,'ON'],[0,'OFF']]]};
-  const near=(L,v)=>L.reduce((b,q,i)=>Math.abs(q[0]-v)<Math.abs(L[b][0]-v)?i:b,0);{const at=document.getElementById('pzn');if(at)for(const k in NAME){const b=document.createElement('button'),[n,L]=NAME[k],show=()=>{b.textContent=n+' '+L[near(L,set[k])][1];};b.id='pz-'+k;b.onclick=()=>{set[k]=L[(near(L,set[k])+1)%L.length][0];show();try{localStorage.setItem('ont.feel',JSON.stringify(set));}catch(e){}};show();at.before(b);}}
+  const near=(L,v)=>L.reduce((b,q,i)=>Math.abs(q[0]-v)<Math.abs(L[b][0]-v)?i:b,0);{const at=document.getElementById('pzn');if(at)for(const k in NAME){const b=document.createElement('button'),[n,L]=NAME[k],show=()=>{b.innerHTML=n+' <em>'+L[near(L,set[k])][1]+'</em>';};b.id='pz-'+k;b.onclick=()=>{set[k]=L[(near(L,set[k])+1)%L.length][0];show();try{localStorage.setItem('ont.feel',JSON.stringify(set));}catch(e){}};show();at.before(b);}}
   // ---------- news ----------
   const H={};G.on=(n,f)=>{(H[n]=H[n]||[]).push(f);return()=>{H[n]=H[n].filter(q=>q!==f);};};G.emit=(n,a,b,c,d)=>{const l=H[n];if(l)for(let i=0;i<l.length;i++)l[i](a,b,c,d);};
   // ---------- recoil: one damped spring for every camera ----------
