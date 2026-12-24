@@ -46,7 +46,7 @@ def rframe(w,h,iw,ih,z,r=.012,ir=.016,k=6): # rounded rectangular bezel: outer s
 def tube(pts,rad,n=10,cap=True): # swept tube with changing radius
     b=bmesh.new();pts=[V(p) for p in pts];R=[];up=V((0,1,.01))
     for i,p in enumerate(pts):
-        d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized();x=d.cross(up);x=x.normalized() if x.length>.05 else V((1,0,0));y=x.cross(d);r=rad[i] if hasattr(rad,'__len__') else rad
+        d=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized();x=d.cross(up) if not i else x-d*x.dot(d);x=x.normalized() if x.length>.05 else (V((1,0,0))-d*d.x).normalized();y=x.cross(d);r=rad[i] if hasattr(rad,'__len__') else rad
         R.append([b.verts.new(p+x*math.cos(a)*r+y*math.sin(a)*r) for a in [k/n*math.tau for k in range(n)]])
     for a,c in zip(R,R[1:]):
         for k in range(n):b.faces.new((a[k],a[(k+1)%n],c[(k+1)%n],c[k]))

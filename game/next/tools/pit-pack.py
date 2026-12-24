@@ -14,4 +14,4 @@ if len(sys.argv)>2: # one tile of wear, 35 cm: r how easily the paint lets go he
     m=rd('PaintedMetal004','Metalness');mb=np.asarray(Image.fromarray((m*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(2.2))).astype(np.float32)/255
     r=np.clip(.52*fbm(1.0,3,420)+.30*fbm(.5,30,420)+.30*np.maximum(m*.9,mb),0,1)
     s=rd('Scratches005','Opacity');s1=rd('Scratches001','Opacity');g=np.clip(np.maximum(np.maximum(s*1.6,np.rot90(s)*1.3),np.maximum(s1-.3,0)*.8+np.maximum(np.rot90(s1)-.45,0)*.8),0,1)
-    b=np.clip(rd('Fingerprints009','Opacity')*.8+rd('SurfaceImperfections013','Opacity')*.45,0,1);sv(np.stack([r,g,b],-1),'pit-g.webp',74)
+    b=np.clip(rd('Fingerprints009','Opacity')*.8+rd('SurfaceImperfections013','Opacity')*.45,0,1);sv(np.stack([r,g,b],-1),'pit-g.webp',62)
