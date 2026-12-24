@@ -1,0 +1,36 @@
+// What is left: aircraft that come apart in stages, tails that spin away, hulls that burn where they fall, vans that go over, fires with light in them.
+import * as T from 'three';import {createWrecks} from './gunship.js';
+const rnd=(a,b)=>a+Math.random()*(b-a),V=()=>new T.Vector3();
+export function createRuin({S,G,fx,au,scene,TR,top}){
+  const W=createWrecks(scene),FI=Array.from({length:8},()=>({on:false,p:V(),r:1,t:0,T:1,e:0,s:0,pop:0,w:null})),a=V(),b=V(),u=V();let lit=0;
+  // a fire on the ground or on a roof. pop: how many times something in it still goes off
+  const fire=(p,r,t,pop=0,w=null)=>{let f=FI.find(f=>!f.on);if(!f){f=FI.reduce((m,q)=>q.t<m.t?q:m);if(f.w){f.w.on=false;f.w.g.visible=false;}}f.on=true;f.p.copy(p);f.r=r;f.t=f.T=t;f.e=f.s=0;f.pop=pop;f.pt=rnd(.7,1.5);f.w=w;return f;};
+  const panels=(e,n)=>{for(let i=0;i<n;i++){const d=fx.solid(e.p.x+rnd(-1,1),e.p.y+rnd(-.6,.8),e.p.z+rnd(-1.5,1.5),e.v.x*.7+rnd(-7,7),rnd(1,8),e.v.z*.7+rnd(-7,7),rnd(.3,1),.05,rnd(.25,.8),rnd(3.5,5.5),.05,.052,.05,0,i<2?1.4:0);d.fl=top(e.p.x,e.p.z,0);}};
+  return{fire,
+    // the hull is losing this fight: say so before it falls
+    stage(e,d){if(e.k!=='heli')return;const k=e.hp/e.max;if(k<.72&&!e.dm){e.dm=1;panels(e,4);fx.impact('metal',e.p.x,e.p.y,e.p.z,0,1,0,1.6);au.from(e.p).metal();fx.smoke(e.p,2);}else if(k<.42&&e.dm===1){e.dm=2;panels(e,5);fx.explode(u.copy(e.p).setY(e.p.y+.6),2.4);au.from(e.p).boom(false,e.d);}},
+    hurtTrail(e,dt){e.smk-=dt;if(e.dm>=1&&e.smk<=0){const m=e.dm>1;e.smk=m?.07:.14;b.set(Math.sin(e.yaw)*.8,.7,Math.cos(e.yaw)*.8).add(e.p);if(m){fx.flame(b.x,b.y,b.z,e.boss?2.2:1.15);if(Math.random()<.3)fx.arc(b.x,b.y,b.z,.4);}fx.smoke(b,m?2.1:1.3,m?[.035,.033,.03]:[.13,.125,.115]);}},
+    // the moment it dies. Light ones often come apart in the air; the others lose the tail or the engine
+    down(e){const m=e.ship.m;panels(e,e.boss?12:8);e.fall=.001;e.cook=rnd(.35,.7);const q=e.light?Math.random()<.42?'air':'tail':e.boss?'fire':Math.random()<.62?'tail':'fire';e.how=q;
+      if(q==='air'){fx.explode(e.p,8);au.from(e.p).boom(true,e.d);e.spin=rnd(8,13);e.v.y+=5;m.cut(true);this.tail(e,1.6);}
+      else if(q==='tail'){fx.explode(a.set(Math.sin(e.yaw)*4,0,Math.cos(e.yaw)*4).add(e.p),4.5);au.from(e.p).boom(true,e.d);m.cut(true);this.tail(e,1);e.spin=(Math.random()<.5?-1:1)*rnd(6,8.5);e.v.multiplyScalar(.6);e.v.y=2.5;}
+      else{fx.explode(e.p,e.boss?9:5);au.from(e.p).boom(true,e.d);e.spin=(Math.random()<.5?-1:1)*rnd(1.6,2.6);}m.burn(.35);},
+    tail(e,k){const t=W.tails.find(t=>!t.on)||W.tails[0];t.on=true;t.g.visible=true;t.g.scale.copy(e.ship.m.g.scale);t.g.position.copy(e.p);t.g.rotation.set(e.pitch,e.yaw,e.roll,'YXZ');t.v=t.v||V();t.v.set(e.v.x*.5+Math.sin(e.yaw)*5*k+rnd(-3,3),rnd(4,8)*k,e.v.z*.5+Math.cos(e.yaw)*5*k+rnd(-3,3));t.wx=rnd(1.4,3)*(Math.random()<.5?-1:1);t.wy=rnd(-3,3);t.t=0;t.s=0;},
+    // one step of the fall. true when it has hit something
+    falling(e,dt){const P=e.p,m=e.ship.m;e.fall+=dt;m.k=Math.max(.15,1-e.fall*.3);e.v.y-=(e.how==='tail'&&e.fall<.9?5:15)*dt;P.addScaledVector(e.v,dt);e.yaw+=e.spin*dt;e.roll+=(e.how==='tail'?Math.sin(e.fall*5)*.9:.55)*dt;e.pitch+=(e.how==='fire'?-.5:.12)*dt;e.smk-=dt;while(e.smk<=0){e.smk+=.045;b.set(P.x+rnd(-.5,.5),P.y+.7,P.z+rnd(-.5,.5));fx.flame(b.x,b.y,b.z,e.boss?3.2:1.7);if(Math.random()<.6)fx.smoke(b,e.boss?4:2.6,[.03,.028,.026]);if(Math.random()<.4)fx.embers(b.x,b.y,b.z,2,.6);}
+      if(Math.random()<dt*9)fx.flash(P.x,P.y+1,P.z,14,5,1,11,.14);e.cook-=dt;if(e.cook<=0){e.cook=e.boss?.3:rnd(.5,1);fx.explode(a.set(rnd(-1,1),rnd(-.5,1),rnd(-1,1)).multiplyScalar(e.boss?4:1.4).add(P),e.boss?4.5:3);au.from(P).boom(false,e.d);panels(e,2);}
+      return P.y<top(P.x,P.z,0)+1.2||e.fall>6.5;},
+    // the hull stays, black, with fire in it, and something in it is not finished yet
+    crash(e){const P=e.p,y=top(P.x,P.z,0);fx.explode(P,e.boss?22:13);au.from(P).boom(e.boss?3:true,e.d);const w=W.hulls.find(w=>!w.on)||W.hulls[0];w.on=true;w.g.visible=true;w.g.scale.copy(e.ship.m.g.scale);w.g.position.set(P.x,y+.75,P.z);w.g.rotation.set(rnd(-.18,.1),e.yaw,(Math.random()<.5?-1:1)*rnd(.35,1.25),'YXZ');for(let i=0;i<2;i++){const d=fx.solid(P.x,y+1.5,P.z,rnd(-17,17),rnd(5,13),rnd(-17,17),.5,.06,rnd(3.4,6),7,.03,.03,.03);d.w=rnd(6,11);d.fl=y;}for(const f of FI)if(f.w===w)f.w=null;fire(a.set(P.x,y+.4,P.z),e.boss?4:2.7,e.boss?26:20,e.boss?5:3,w);if(y>1&&Math.random()<.7)au.from(P).glass();},
+    free(e){const m=e.ship.m;m.cut(false);m.burn(0);m.k=1;},
+    // a van goes over: up, a roll, and down on its side or its roof
+    flip(e,hard){e.flip={t:0,y:0,vy:hard?rnd(6.5,8.5):rnd(3.6,5),rz:0,w:0,to:(Math.random()<.5?-1:1)*(hard&&Math.random()<.5?Math.PI:Math.PI/2)};e.flip.w=e.flip.to/(2*e.flip.vy/14);e.burnt=1;for(let i=0;i<7;i++)fx.solid(e.p.x,1.4,e.p.z,rnd(-9,9),rnd(3,10),rnd(-9,9),rnd(.2,.9),.05,rnd(.2,.8),rnd(3,6),.03,.03,.035,0,i<2?1.5:0);for(let i=0;i<2;i++){const d=fx.solid(e.p.x,1,e.p.z,rnd(-10,10),rnd(6,11),rnd(-10,10),.62,.62,.2,6,.02,.02,.02);d.w=rnd(9,15);}fire(a.copy(e.p).setY(.9),2.2,e.wreck||22,hard?2:1);},
+    flipTick(e,dt){const f=e.flip;if(!f||f.done)return;f.vy-=14*dt;f.y+=f.vy*dt;f.rz+=f.w*dt;e.p.x+=Math.sign(f.to)*dt*1.3*Math.cos(e.yaw);e.p.z-=Math.sign(f.to)*dt*1.3*Math.sin(e.yaw);if(f.y<=0&&f.vy<0){f.done=true;f.y=0;f.rz=f.to;fx.impact('concrete',e.p.x,.1,e.p.z,0,1,0,2.4);fx.impact('metal',e.p.x,.4,e.p.z,0,1,0,1.6);au.from(e.p).metal();}},
+    lift:f=>!f?0:f.y+Math.abs(Math.sin(f.rz))*.88+(1-Math.cos(f.rz))*.5*2.05,
+    update(dt){for(const t of W.tails){if(!t.on)continue;t.t+=dt;t.v.y-=13*dt;const g=t.g;g.position.addScaledVector(t.v,dt);g.rotation.x+=t.wx*dt;g.rotation.y+=t.wy*dt;if(t.t)t.t&&t.t<9&&(t.s-=dt)<=0&&(t.s=.06,a.set(0,.4,2.7).applyMatrix4(g.matrixWorld),fx.flame(a.x,a.y,a.z,.9),fx.smoke(a,1.5,[.04,.038,.035]));if(t.t&&t.g.children[1])t.g.children[1].rotation.x+=30*dt;const y=top(g.position.x,g.position.z,0);if(g.position.y<y+.8){t.on=false;g.visible=false;fx.explode(a.copy(g.position).setY(y+1),3.4);au.from(a).boom(false,a.distanceTo(S.p));au.from(a).metal();}}
+      let near=null,q=1e9;for(const f of FI){if(!f.on)continue;f.t-=dt;if(f.t<=0){f.on=false;if(f.w){f.w.on=false;f.w.g.visible=false;}continue;}const k=Math.min(1,f.t/5)*Math.min(1,(f.T-f.t)*2+.3),d=f.p.distanceTo(S.p);if(d>330)continue;f.e-=dt;while(f.e<=0){f.e+=.085;const r=f.r*k;fx.flame(f.p.x+rnd(-.6,.6)*r,f.p.y+rnd(.1,.5)*r,f.p.z+rnd(-.6,.6)*r,rnd(.7,1.15)*r);}f.s-=dt;while(f.s<=0){f.s+=.2;fx.smoke(a.set(f.p.x+rnd(-.5,.5)*f.r,f.p.y+f.r*1.7,f.p.z+rnd(-.5,.5)*f.r),f.r*1.7,[.028,.026,.024]);if(Math.random()<.5)fx.embers(a.x,a.y-1,a.z,2,f.r*.5);}
+        if(f.pop>0&&(f.pt-=dt)<=0){f.pop--;f.pt=rnd(1.1,3.2);fx.explode(a.set(rnd(-1,1),.7,rnd(-1,1)).add(f.p),f.r*rnd(1.3,1.9));au.from(a).boom(false,d);}if(d<q){q=d;near=f;}
+        // cars stop short of it
+        if(f.p.y<3)for(const c of TR.list||[]){const dx=c.X-f.p.x,dz=c.Z-f.p.z,r2=dx*dx+dz*dz;if(r2<230&&r2>20)c.v=0;}}
+      lit-=dt;if(near&&lit<=0&&q<200){lit=.13;const k=Math.min(1,near.t/4);fx.flash(near.p.x,near.p.y+2.2,near.p.z,(11+Math.random()*7)*k,(3.9+Math.random()*2)*k,.75*k,near.r*4.2,.3);}},
+    clear(){for(const f of FI)f.on=false;for(const w of [...W.tails,...W.hulls]){w.on=false;w.g.visible=false;}}};}

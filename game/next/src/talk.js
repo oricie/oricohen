@@ -1,0 +1,33 @@
+// A conversation: one portrait, a name, one or two lines at a time, two real choices. 
+import {face} from './hud.js';
+const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;if(p)p.appendChild(e);return e;};
+// It hangs where the orders and the radio hang: a plate of the same make at the top, and the two answers under it as two cards of the kneeboard
+const CSS=`
+#tk { position:absolute; inset:0 0 auto; z-index:24; display:none; justify-content:center; padding:8px 0 0; font-family:var(--go); font-weight:700; pointer-events:none; }
+#tk.on { display:flex; } #tk .in { position:relative; width:790px; flex:none; transform:scale(var(--k)); transform-origin:50% 0; pointer-events:auto; }
+#tk .pl { position:relative; display:grid; grid-template-columns:104px 1fr; gap:0 18px; align-items:start; padding:17px 22px 15px 20px; min-height:136px; box-sizing:border-box; } #tk .pl::before { content:""; position:absolute; inset:0; z-index:-1; border:26px solid transparent; border-image:var(--k-panel) 52 fill/26px stretch; background:#191a18 content-box; filter:drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+#tk .on1 { animation:tkI .26s cubic-bezier(.2,1.35,.4,1); } @keyframes tkI { from { transform:translateY(-150px); } }
+#tk .pf .face { width:104px; height:104px; box-sizing:border-box; box-shadow:0 0 0 4px #e9e2cf inset,0 3px 6px rgba(0,0,0,.7); transform:rotate(-1.5deg); }
+#tk h2 { margin:-4px 0 5px; display:flex; align-items:center; gap:12px; font:700 20px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; letter-spacing:.06em; color:#e6e0ca; } #tk h2 small { order:-1; } #tk h3 { display:inline; margin:0; font:700 16px/1 var(--go); color:#a9a68f; letter-spacing:.03em; }
+#tk p { margin:0; font-size:21px; line-height:1.18; min-height:2.36em; color:#f4efdf; text-wrap:pretty; } #tk p s { text-decoration:none; opacity:0; }
+#tk .ch { display:none; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px; } #tk.ask .ch { display:grid; }
+#tk button { all:unset; box-sizing:border-box; cursor:pointer; position:relative; min-height:96px; padding:34px 18px 14px 18px; color:#15110b; animation:tkI .24s cubic-bezier(.2,1.35,.4,1); transition:transform .1s; } #tk button:nth-child(2) { animation-duration:.32s; } #tk button { filter:drop-shadow(0 6px 7px rgba(0,0,0,.55)); } #tk button::before { content:""; clip-path:polygon(0 0,152px 0,152px 27px,100% 27px,100% 100%,0 100%); position:absolute; inset:0; z-index:-1; border:solid transparent; border-width:44px 22px 20px 162px; border-image:var(--k-card) 88 44 40 324 fill/44px 22px 20px 162px stretch; background:linear-gradient(transparent 28px,#d6c18c 28px) border-box; }
+#tk button b { display:block; font-size:21px; line-height:1.08; } #tk button span { display:block; font-size:17px; line-height:1.12; color:#54200f; margin-top:3px; } #tk button i { position:absolute; left:8px; top:4px; width:144px; font:700 17px/21px var(--go); letter-spacing:.04em; text-align:center; }
+#tk button.sel,#tk button:hover { transform:translateY(3px); } #tk button.sel::before,#tk button:hover::before { filter:brightness(1.16) saturate(1.1); } #tk button.sel,#tk button:hover { filter:drop-shadow(0 0 5px #ffb43a) drop-shadow(0 6px 7px rgba(0,0,0,.55)); }
+#tk .go { position:absolute; right:22px; bottom:11px; font-size:16px; letter-spacing:.03em; color:#a9a68f; } #tk .go kbd { font:700 16px var(--go); color:#efe9d6; } #tk.ask .go { display:none; }
+@media (max-width:700px) { #tk .in { width:calc(100vw - 12px); transform:none; } #tk .pl { grid-template-columns:74px 1fr; gap:0 12px; padding:14px 16px 30px 14px; } #tk .pf .face { width:74px; height:74px; } #tk h3 { display:none; } #tk p { font-size:18px; min-height:3.5em; } #tk .ch { grid-template-columns:1fr; gap:4px; margin-top:4px; } #tk button { min-height:0; } #tk button b { font-size:19px; } #tk button span { font-size:16px; } }
+@media (prefers-reduced-motion:reduce) { #tk .on1,#tk button { animation:none; } }`;
+export function createTalk(audio){el('style','',document.head,CSS);const R=el('div','',document.body);R.id='tk';const I=el('div','in',R),L0=el('div','pl on1',I),C=el('div','pf',L0);const X=el('div','',L0),H=el('h2','',X),H3=el('h3','',X),P=el('p','',X),CH=el('div','ch',I),go=el('div','go',L0,'<kbd>SPACE</kbd> go on &nbsp; <kbd>ESC</kbd> skip');
+  const B=[0,1].map(k=>{const b=el('button','',CH,'<i>ANSWER '+(k+1)+'</i><b></b><span></span>');b.onclick=e=>{e.stopPropagation();api.choose(k);};b.onpointerenter=()=>sel(k);return b;});let on=false,L=[],i=0,cs=null,cb=null,n=0,t0=0,cur=0;
+  const sel=k=>{cur=k;B.forEach((b,j)=>b.classList.toggle('sel',j===k));};const show=()=>{n=0;t0=0;P.innerHTML='';audio.radio&&audio.radio(L[i],L[i].length*34);};
+  const paint=()=>{const s=L[i]||'';P.textContent=s.slice(0,n|0);if(n<s.length){const r=document.createElement('s');r.textContent=s.slice(n|0);P.append(r);}};
+  const close=k=>{on=false;R.className='';const f=cb;cb=null;if(f)f(k);};
+  const api={get on(){return on;},get asking(){return R.classList.contains('ask');},get talking(){return on&&n<(L[i]||'').length;},
+    open(id,w,lines,choices,done){on=true;L=lines;i=0;cs=choices;cb=done;R.className='on';C.innerHTML=face(id);H.textContent=w.jp;const s=el('small','dy',H);s.textContent=w.name;H3.textContent=w.role;H.append(H3);go.innerHTML=document.body.classList.contains('touch')?'TAP to go on':'<kbd>SPACE</kbd> go on &nbsp; <kbd>ESC</kbd> skip';if(cs)B.forEach((b,k)=>{b.children[1].textContent=cs[k][0];b.children[2].textContent=cs[k][1];});sel(0);show();paint();},
+    next(){if(!on||api.asking)return;if(n<L[i].length){n=1e9;paint();return;}if(i<L.length-1){i++;show();}else if(!cs)close(-1);},
+    skip(){if(!on||api.asking)return;i=L.length-1;n=1e9;paint();if(cs)R.classList.add('ask');else close(-1);},
+    choose(k){if(on&&api.asking)close(k);},shut(){on=false;R.className='';cb=null;},
+    update(dt){if(!on)return;const m=(L[i]||'').length;if(n<m){n+=dt*46;paint();}else{t0+=dt;if(cs&&i===L.length-1&&!api.asking)R.classList.add('ask');else if(!cs&&t0>2.6)close(-1);}},
+    key(c){if(!on)return false;if(api.asking){if(c==='Digit1'||c==='Numpad1')api.choose(0);else if(c==='Digit2'||c==='Numpad2')api.choose(1);else if(/ArrowLeft|ArrowUp|KeyA|KeyW/.test(c))sel(0);else if(/ArrowRight|ArrowDown|KeyD|KeyS/.test(c))sel(1);else if(/Space|Enter/.test(c)){if(performance.now()-api.at>350)api.choose(cur);}else return false;return true;}
+      if(/Space|Enter/.test(c)){api.at=performance.now();api.next();return true;}if(c==='Escape'){api.skip();return true;}return false;},at:0};
+  R.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))api.next();});return api;}

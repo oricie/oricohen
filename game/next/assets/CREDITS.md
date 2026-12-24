@@ -1,0 +1,36 @@
+# Credits
+| Asset | Source | Licence |
+|---|---|---|
+| asphalt-*.webp | ambientCG Asphalt031 | CC0 |
+| detail.webp | ambientCG Concrete034, PaintedPlaster017, PaintedMetal006, Fabric026, Metal038, Leather026, Rust006, CorrugatedSteel005 (relief, roughness and light packed by tools/detail.py) | CC0 |
+| pavers-*.webp | Poly Haven patterned_concrete_pavers | CC0 |
+| sky.webp | Poly Haven belfast_sunset_puresky | CC0 |
+| people.bin, people.webp | MakeHuman characters via ara3d (MIT tool, CC0 characters), helmets, vests and props modelled for this game (tools/cast.py, bake.js, bakerun.js); walk retargeted from mocap.cs.cmu.edu (NSF EIA-0196217) | CC0 / free use |
+| heli.bin | modelled for this game (tools/heli-model.mjs) | own |
+| smoke.webp | fluid simulation made for this game (tools/bake-smoke.py) | own |
+| props.webp, props.bin | tools/props.py: simplified Poly Haven models (Barrel_01, cardboard_box_01, hand_truck, korean_public_payphone_01, metal_stool_03, metal_trash_can, old_tyre, planter_box_01, planter_pot_clay, plastic_crate_02, plastic_monobloc_chair_01, propane_tank, trashbag, utility_box_01, wooden_crate_02); vending machines, foliage, signs and plates made for this game | CC0 / own |
+| shops-c.webp, shops-d.webp | path-traced for this game (tools/shops.py, shop-pack.py), set dressing from Poly Haven (CashRegister_01, ClassicConsole_01, anthurium_botany_01, bananas, boombox, brass_pot_01, brass_pot_02, carrot_cake, cassette_player, croissant, food_apple_01, food_lime_01, food_lychee_01, food_pears_asian_01, hand_truck, lemon, metal_stool_01, modern_arm_chair_01, pachira_aquatica_01, painted_wooden_chair_01, portable_cassette_player, potted_plant_01, potted_plant_02, round_wooden_table_01, strawberry_chocolate_cake, sweet_potato, tea_set_01, television_02, vintage_video_camera, wooden_stool_01, yellow_onion), people from people.bin | CC0 / own |
+
+## Briefing folder, citation, portraits (brief, cert, stamps, faces .webp)
+Rendered for this game in Blender Cycles; sources in tools/dossier.
+- Paper and card scans: ambientCG Paper001, 003, 005 (CC0); wear: Fingerprints002, Scratches005, SurfaceImperfections013 (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
+- People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real. Hair, brows and moustaches are grown strand by strand in tools/dossier/por.py.
+- Lettering: Courier Prime, Homemade Apple, Libre Franklin, Noto Serif JP, Old Standard TT (OFL and Apache 2.0, via Fontsource).
+
+## The plan of Tokyo (tokyo.bin)
+Street plan, footprints, rails, water and parks: (c) OpenStreetMap contributors and the Overture Maps Foundation, ODbL 1.0, overturemaps.org, release 2026-11-18. Changed for this game: simplified, heights estimated where missing, buildings from after 1989 taken out and their plots refilled. The derived data file is offered under the ODbL too.
+
+## The kit (kit-hud.webp, src/kit-fonts.js)
+Modelled and rendered for this game in Blender Cycles; sources in tools/kit.
+- Paper, leather, cloth, metal and scratch scans: ambientCG and Poly Haven (CC0). Wear: ambientCG Paper001, Fingerprints002, Smear007, Scratches003 and 005, SurfaceImperfections013, PaintedMetal004 (CC0).
+- Engraved letters: Hershey fonts (public domain; originally by A. V. Hershey, U.S. National Bureau of Standards; data from the Hershey-Fonts Python package).
+- The hardware in flight (step display, radio set, gauges, lamps, armament panel): tools/kit/steel.py and steel-pack.py.
+- Lettering: Archivo Narrow, Covered By Your Grace, Stardos Stencil, Barlow Semi Condensed, Handjet (OFL, via Fontsource).
+
+## Patches, memorabilia, helmet, jacket (patches, kit-gear, helmet, bunk .webp)
+Designed, sewn, modelled and rendered for this game in Blender Cycles; sources in tools/kit (every stitch is a curve; the jacket is a cloth simulation). All units are invented.
+- Blanket weave: ambientCG Fabric061 (CC0). Jacket cloth: ambientCG Fabric030 (CC0). Lettering in thread: Archivo Narrow, Noto Serif JP (OFL).
+- pit.bin, pit-c.webp, pit-l.webp: the cockpit, own work, modelled and baked by tools/pit.py. Wear on pit-c and rig-c: ambientCG PaintedMetal004, Scratches005, Fingerprints002, SurfaceImperfections013 (CC0).
+- `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
+- `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
+- `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material
