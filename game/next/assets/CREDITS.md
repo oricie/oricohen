@@ -34,3 +34,5 @@ Designed, sewn, modelled and rendered for this game in Blender Cycles; sources i
 - `rig.bin`, `rig-c.webp`, `rig-l.webp`, `visor-rim.webp`: the kit of the open view and the hardware of the flight helmet, own work, modelled and baked by `tools/rig.py` and `tools/helmet.py`.
 - `grit.webp`: made from Concrete034 and Gravel022, ambientCG (https://ambientcg.com), CC0 1.0
 - `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material
+
+The Ginza slice (tools/slice): slice-c/n/d.webp from Poly Haven surface scans, slice-p.webp and slice-p.bin from Poly Haven models (exterior_aircon_unit, trashbag, cardboard_box_01, plastic_crate_01, plastic_crate_02), all CC0. slice-l/f/g.webp and slice.bin: light and geometry made for this game in Blender. blast.webp: own gas simulation (tools/slice/blast.py).

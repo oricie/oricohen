@@ -53,7 +53,7 @@ export function createFX(scene,cam,town){const fx={onShell:null,gain:1};
         float ed=(1.-smoothstep(.86,1.,max(abs(q.x),abs(q.y))))*smoothstep(.8,4.,vZ),d=clamp((A.a-(1.-A.a)*(n2*.5+n3*.5)*.45)*1.2,0.,1.)*ed,al=d*vQ.y;if(al<.003)discard;
         float fine=.66+.42*n2+.26*n3,h=A.b*A.b/(1.02-A.b*A.b)*mix(1.,fine,.8),g=B.b*B.b/(1.02-B.b*B.b);
         vec3 c=vec3(.040,.036,.034)*(A.r*cR+A.g*cL+B.r*cT+B.g*cB)*1.3*fine+vec3(1.,.17,.02)*g*.07*fine;
-        vec3 fire=mix(vec3(1.,.075,.004),vec3(1.,.36,.030),smoothstep(.10,.9,h))*pow(h,1.7)*3.4+vec3(1.,.62,.14)*max(h-.7,0.)*5.+vec3(.8,.85,.8)*max(h-2.2,0.)*5.;
+        vec3 fire=mix(vec3(1.,.075,.004),vec3(1.,.42,.030),smoothstep(.10,.8,h))*pow(h,1.6)*5.+vec3(1.,.60,.10)*max(h-.45,0.)*7.+vec3(.8,.85,.8)*max(h-2.2,0.)*5.;
         gl_FragColor=vec4((c+fire*ed)*al,al);}`});
   const blasts=new T.Mesh(bg,bm);blasts.frustumCulled=false;blasts.renderOrder=6.5;blasts.visible=false;scene.add(blasts);const Bl=[];
   const TB=t=>63*Math.pow(clamp01((t-.02)/4.2),1/1.7),clamp01=v=>v<0?0:v>1?1:v;
