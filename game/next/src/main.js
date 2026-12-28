@@ -15,7 +15,7 @@ import {Mirror,Shadow} from './scene.js';
 import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
 const $=i=>document.getElementById(i);const LT=window.__load=[];
 // progress is typed on the memo, which has been on the screen since the page opened
-const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY')m.textContent='PREFLIGHT '+Math.round(k)+'%';return new Promise(r=>setTimeout(r,16));};
+const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
@@ -58,6 +58,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   // ---------- loop: motion follows a smoothed clock, so one late frame does not show as a jerk ----------
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;
   function frame(now){requestAnimationFrame(frame);if(window.__bot){was=now;return;}let ms=now-was;was=now;if(ms<=0)return;const raw=Math.min(ms,window.__shot?100:200);avg+=(raw-avg)*(Math.abs(raw-avg)<avg*.5?.08:.25);let d=raw;if(raw<60){d=avg+debt*.12;debt+=raw-d;if(Math.abs(debt)>40)debt=0;}else debt=0;
+    if(!window.__shot&&(document.getElementById('medal')||game.mode==='menu'&&document.getElementById('brief'))){tick(d/1000);window.__frames=++fr;return;} // the start and end screens cover the city: do not draw it
     Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);tick(dt);if(S.free)view();if(S.view)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
     shown+=ms;cnt++;if(now-txt>500){txt=now;$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
   window.G3.draw=draw;
