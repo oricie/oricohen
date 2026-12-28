@@ -7,7 +7,7 @@ Two worlds only. The CITY is film. YOU are gear. Anything that belongs to neithe
 The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier bottle-green and amber look, which was wrong.
 - Photoreal and cinematic, never stylised, never oversaturated. Realism over candy neon.
 - Sky near black with a trace of desaturated purple, a little warmer at the horizon. No teal or olive wash, no green blacks.
-- High contrast, little fill. Walls and roofs away from the street are dark; only windows, signs and lamps burn. Facade colours are muted (src/facade.js).
+- High contrast, little fill. Walls take the real light of their street (src/lightvol.js): bright and tinted by the shops, darker with height, never flat black. Facade colours are muted (src/facade.js).
 - Wet black asphalt is the hero: it mirrors signs in long vertical streaks (src/plan.js).
 - Warm lamps and fire against cool neon. A muted rose is allowed again, as neon only.
 - Far city sinks into haze. A person is small and alone in the picture.
