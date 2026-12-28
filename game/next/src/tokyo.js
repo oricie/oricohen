@@ -120,7 +120,8 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
             const a=(P[i*2]+P[k*2])/2-(P[k*2+1]-P[i*2+1])/l*1.6,b=(P[i*2+1]+P[k*2+1])/2+(P[k*2]-P[i*2])/l*1.6,nh=geo.inside(a,b)===B.i?h:geo.at(a,b),ex=h-nh;if(nh<3||ex>5&&(D.seed+i*31)%100<74)e=1;if(ex>5&&l>5)(D.bare=D.bare||[]).push([i,P[i*2],P[i*2+1],P[k*2],P[k*2+1],nh,e,l]);}
           if(l<1.5||D.kind===8)Object.assign(q,{m,code:15});else if(e===0)Object.assign(q,{m,code:0,t:backT,age:Math.min(1,D.age+.2)});else if(e===1&&!open)Object.assign(q,{m:backM,v:1,alt:BI.smallwin,ap:.25,code:1,t:backT,wk:D.wk===1?2:D.wk,room:D.kind===3?4:base.room,lit:D.lit*.75,bw:backM===BI.corridor?3.6:3});else Object.assign(q,{m,alt,code:e});
           if(!D.shop||e<2){if(e<2)q.gf=g;q.zone=e<2?3:q.zone;}
-          c.W.add(P[i*2],P[i*2+1],P[k*2],P[k*2+1],y0,y1,q,(D.seed+i*7919)&65535);}};
+          c.W.add(P[i*2],P[i*2+1],P[k*2],P[k*2+1],y0,y1,q,(D.seed+i*7919)&65535);
+          if(e>=2&&l>4)for(let y=y0+D.gf+3;y<y1-2;y+=8)for(let a=0,m=Math.max(1,Math.round(l/12));a<m;a++){const t=(a+.5)/m,nx=-(P[k*2+1]-P[i*2+1])/l,nz=(P[k*2]-P[i*2])/l;lights.add(P[i*2]+(P[k*2]-P[i*2])*t+nx*4,P[i*2+1]+(P[k*2+1]-P[i*2+1])*t+nz*4,11,q.room>3&&q.room<8?[1,.8,.55]:[.92,1,.93],.07*D.lit,y,2);}   /* the lit windows themselves */}};
     if(D.pitched){ring(D.P,D.E,0,h-.1,0);pitched(D,c,h-.1);if(B.a<30||D.fill<.72){D.par=.35;flat(D,c,D.P,h-.3,false);}}
     else{let P=D.P,E=D.E,y0=0;const lev=D.set.map(([f,st])=>[D.gf+f*D.fh,st]);const ln=Math.hypot(1,0),i=D.me;const nx=-D.uz,nz=D.ux,cc=D.v1;   // outside of the main side is +v
       let g=D.gf;for(const [y1,st] of lev){const Q=clip(D.P,D.E,nx,nz,cc-st,D.front);if(Q[1].length<3||Math.abs(area(Q[0]))<D.B.a*.35)break;ring(P,E,y0,y1+D.par,D.gf);flat(D,c,P,y1+D.par,false);[P,E]=Q;y0=y1;}
@@ -163,14 +164,14 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
   let k=0;for(const B of geo.b){one(B);if(++k%3000===0)await bar(.2+.4*k/geo.b.length);}const t2=performance.now();
   // ---------- streets ----------
   const plan=await buildPlan(scene,ren,geo,{lights,lamp,lamps,C,cell,dens,Ds,own,LM,rng,Solids,air});Object.assign(u,signMirror(air.mir,AT.tex));await bar(.75);const t3=performance.now();
-  lights.bake(ren,o.lightSize||2048);
+  lights.bake(ren,o.lightSize||2048,geo);
   // ---------- meshes: everything of one kind is one draw (store.js), in blocks of 150 m ----------
   const box=(()=>{const g=new T.BoxGeometry(1,1,1).translate(0,.5,0),i=[...g.index.array];i.splice(18,6);g.setIndex(i);g.clearGroups();return g;})(),rm=roofMaterial(u),list=[],ST={};
   const store=(key,kind,near,far,name,pack,slots=0,per=0)=>{const s=ST[key]=new Store(kind,near,far,{name});for(const c of C){const q=pack(c);if(q)s.add(q.box,q.size,q.words);}return s.build(slots,per);},put=(s,m,d,cast)=>{for(const o of s.meshes(m,d)){o.castShadow=false;if(cast)o.layers.enable(2);scene.add(o);}};
   for(const [k,key] of [['box','box'],['cyl','cyl'],['leaf','leaf']])store(key,'solid',SHAPE.near[k],SHAPE.far[k]||null,k,c=>c.S.k[k].n?packSolids(c.S.k[k]):null,k==='box'?46:0,4096);
   store('wall','wall',QUADG(),null,'walls',c=>c.W.n?packWalls(c.W):null);store('sign','sign',box,null,'signs',c=>{c.ns=c.G.length;return c.G.length?packSigns(c.G):null;});await bar(.85);
   // what stands on roofs and high walls (tanks, coolers, rails) goes dark and neutral with them; lamps (code 200 and up) keep burning
-  const sooty=m=>{const p=m.onBeforeCompile,k=m.customProgramCacheKey.bind(m);m.onBeforeCompile=(s,r)=>{p.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','if(vC.a<199.5){float up=smoothstep(4.,14.,vWp.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),up*.6)*mix(1.,.42,up);}\n#include <roughnessmap_fragment>');};m.customProgramCacheKey=()=>k()+'soot';return m;};
+  const sooty=m=>{const p=m.onBeforeCompile,k=m.customProgramCacheKey.bind(m);m.onBeforeCompile=(s,r)=>{p.call(m,s,r);s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>','if(vC.a<199.5){float up=smoothstep(4.,14.,vWp.y);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),up*.6)*mix(1.,.8,up);}\n#include <roughnessmap_fragment>');};m.customProgramCacheKey=()=>k()+'soot';return m;};
   const wm=wallMaterial(u),sm=sooty(solidMaterial(u)),wd=wallDepth(),sd=solidDepth(),P2=(m,kind,s)=>pulled(m,kind,s.uni);
   for(const k of ['box','cyl','leaf'])put(ST[k],P2(sooty(solidMaterial(u)),'solid',ST[k]),P2(solidDepth(),'solid',ST[k]),true);put(ST.wall,P2(wallMaterial(u),'wall',ST.wall),P2(wallDepth(),'wall',ST.wall),true);put(ST.sign,P2(signMaterial(AT.tex),'sign',ST.sign),null,false);
   const roofs=new Batch(C.filter(c=>c.R.p.length).map(c=>{const g=plainGeo(c.R.mesh(rm).geometry);g.computeBoundingBox();return{geometry:g,box:g.boundingBox.clone()};}),rm,'roofs');roofs.mesh.layers.enable(2);scene.add(roofs.mesh);

@@ -1,6 +1,6 @@
 // The light field of the whole district: every lamp, shop and sign is a soft disc, added up on the graphics card in linear light.
 // Two maps of 3700 x 3700 m: light from the street (alpha: mean height of its sources) and light from up on the roofs (alpha: height / 64 m).
-import * as T from 'three';import {U} from './world.js';
+import * as T from 'three';import {U} from './world.js';import {bakeVolume} from './lightvol.js';
 export const SPAN=3700,LIFT=25;
 // THE FIVE LIGHTS (ART.md): sodium amber, fluorescent green-white, vermilion, cyan, signal yellow. Whatever colour a lamp or a sign asks for, it burns in one of them.
 const FIVE=[[1,.43,.09],[.88,1,.86],[1,.17,.035],[.10,.86,1],[1,.62,.03],[.10,.55,.26]],W2=[1,.80,.55];
@@ -8,7 +8,7 @@ export const showa=c=>{const r=c.r??c[0],g=c.g??c[1],b=c.b??c[2],m=Math.max(r,g,
 export class Lights{constructor(){this.n=0;this.a=new Float32Array(9*65536);}
   // x,z,radius, colour (linear), strength, height of the source, hi: up on a roof
   add(x,z,r,c,k,y=3,hi=0){if(this.n*9+9>this.a.length){const b=new Float32Array(this.a.length*2);b.set(this.a);this.a=b;}c=showa(c);const a=this.a,i=this.n++*9;a[i]=x;a[i+1]=z;a[i+2]=r*1.35;a[i+3]=c.r??c[0];a[i+4]=c.g??c[1];a[i+5]=c.b??c[2];a[i+6]=k;a[i+7]=y;a[i+8]=hi;}
-  bake(ren,S=2048){const o=ren.getRenderTarget(),ib=new T.InstancedInterleavedBuffer(this.a.subarray(0,this.n*9),9),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('aA',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('aC',new T.InterleavedBufferAttribute(ib,4,3));g.setAttribute('aH',new T.InterleavedBufferAttribute(ib,2,7));g.instanceCount=this.n;
+  bake(ren,S=2048,geo=null){if(geo)this.vol=bakeVolume(ren,this,geo);const o=ren.getRenderTarget(),ib=new T.InstancedInterleavedBuffer(this.a.subarray(0,this.n*9),9),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);g.setAttribute('aA',new T.InterleavedBufferAttribute(ib,3,0));g.setAttribute('aC',new T.InterleavedBufferAttribute(ib,4,3));g.setAttribute('aH',new T.InterleavedBufferAttribute(ib,2,7));g.instanceCount=this.n;
     const hdr=new T.WebGLRenderTarget(S,S,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false}),uh={value:0};
     const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneFactor,uniforms:{uh},vertexShader:`attribute vec3 aA;attribute vec4 aC;attribute vec2 aH;varying vec2 q;varying vec4 c;uniform float uh;void main(){q=position.xy;float r=max(aA.z,${(SPAN/S*1.3).toFixed(2)});c=vec4(aC.rgb*aC.a,aH.x);vec2 p=(aA.xy+position.xy*r)/${(SPAN/2).toFixed(1)};gl_Position=abs(aH.y-uh)>.5?vec4(2.,2.,2.,1.):vec4(p,0.,1.);}`,
       fragmentShader:'varying vec2 q;varying vec4 c;void main(){float r=length(q);if(r>1.)discard;float a=1.-r;a=a*a*(.45+.55*a);float w=dot(c.rgb,vec3(.34))*a;gl_FragColor=vec4(c.rgb*a,c.a*w);}'});

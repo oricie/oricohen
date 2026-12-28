@@ -25,7 +25,7 @@ vec3 cityGloss(vec3 r,vec3 n,float rough){return uPl>0.?cityMirror(r,n,normalize
 // One sheet of eight scans shared by everything (assets/detail.webp): 0 concrete 1 plaster 2 chipped paint 3 cloth 4 fine metal 5 skin and leather 6 rust 7 weathered steel.
 // Per material of lit(): layer, metres per tile, depth of the relief, change of roughness, change of light and dark, own: 1 = the pattern is fixed to the moving thing, not to the world.
 // Not here, because they bring their own at the same or finer scale or have no surface to speak of: ground, glass, water, shop windows, leaves, far walkers and far cars.
-const DET={c:[1,1.7,.55,.30,.30,0],tw:[0,2.3,.6,.32,.34,0],tr:[7,3.1,.5,.5,.45,0],sol:[2,1.9,.6,.35,.30,0],lm:[0,2.6,.6,.3,.28,0],deck:[0,2.2,.6,.4,.3,0],prop:[2,1.3,.5,.35,.24,0],s:[7,2.1,.4,.35,.30,0],st:[6,.9,.5,.3,.3,0],
+const DET={c:[1,1.7,.30,.20,.14,0],tw:[0,2.3,.16,.12,.10,0],tr:[7,3.1,.5,.5,.45,0],sol:[2,1.9,.3,.25,.14,0],lm:[0,2.6,.6,.3,.28,0],deck:[0,2.2,.6,.4,.3,0],prop:[2,1.3,.5,.35,.24,0],s:[7,2.1,.4,.35,.30,0],st:[6,.9,.5,.3,.3,0],
   a:[4,.55,.16,.22,.07,1],car:[4,.9,.10,.10,.05,1],ppl:[3,.24,.8,.15,.25,1],act:[2,1.1,.5,.3,.2,1],db:[6,1.2,.9,.4,.4,1]};
 const det=o=>o.det||DET[o.key]||DET[(o.key||'').replace(/^(st|tw).*/,'$1')];
 const DT={value:null};{const d=new Uint8Array(32).fill(128),t=new T.DataArrayTexture(d,1,1,8);t.needsUpdate=true;DT.value=t;}
