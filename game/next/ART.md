@@ -32,6 +32,16 @@ Everything the player reads is a real object of US Army aviation, about 1989, wo
 - It is the Army, so OD green, Nomex sage, CW2, crew chief, "Zama"; no Air Force ranks or words.
 - Humour is soldier's humour: a patch for the worst landing, a coffee ring, a bad joke on tape.
 
+### 2b. THE KIT, decided 28 Dec 2026: this replaces every older line about steel, rust, paper, folders, patches and amber lettering
+One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for the reference sheet); everything of ours is made from it.
+- **Material:** matt grey aircraft paint, linear (.052,.056,.057), never brown, never rust. Edges worn to bare bright metal, dust in the corners, slotted screws. Backs and recesses near black. Red only for danger and for the guard of the thing that starts the machine.
+- **Light:** ONE hard lamp through a slot: a slanted band with sharp edges falls over the piece from the upper left (`strip()`), the rest is nearly black but readable. No even fill, no glow, no coloured haze.
+- **OUR MARK, "the strip and the arc":** the slanted band of light, and ONE orange arc (`arc()`, #ff7a1a on the screen) that opens clockwise from the lower left (-130 to +130 degrees). The arc is the only gauge there is: speed, height, reload, lock, loading at the start, a held key, progress of a job. Never a bar, never a second orange thing beside it.
+- **In flight:** two round dials (SPEED, HEIGHT) and ONE line of instruction in plain white letters without a frame. Everything else shows only while it matters.
+- **Letters:** Kit Gothic, white #e9e6dc, plain, upper case for names; no glow, no typewriter, no stencil, no lit characters.
+- **Start, pause and end screens:** the same material and light, as a real place or thing of US Army aviation, rendered in Cycles from the game's own aircraft. No drawn art, no portraits, no paper props, no clip art.
+- **The aircraft:** near-black matt green (never mustard or olive drab yellow), worn and oily, seen by rim light and reflections, big sensor turret with coated glass, full racks.
+
 ## 3. Always
 - One glance: next step is seen without searching, in the upper middle, never at the foot of the screen, over a backing that holds against neon. Smallest text 15 px at 1280 x 720. Middle 60% clear.
 - Things have weight: they snap, click, swing, wear, catch light. They come in and leave; they do not fade like a web page.
