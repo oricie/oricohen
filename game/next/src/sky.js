@@ -27,7 +27,7 @@ uniform float fogDensity;
 uniform float fogNear;uniform float fogFar;
 #endif
 #ifndef FOGK
-#define FOGK .50
+#define FOGK .16
 #endif
 vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.001);float ya=max(o.y,0.)/26.,y=max(o.y+d.y,0.)/26.-ya;y=abs(y)<.001?.001:y;
   float low=max((exp(-ya)-exp(-ya-y))/y,0.)*L*.0026*k,hi=L*L*1.3e-6*k*k,f=1.-exp(-low-hi);
@@ -35,7 +35,7 @@ vec3 cityAir(vec3 col,vec3 d,vec3 o,float k){float L=length(d);vec3 r=d/max(L,.0
   vec3 m=o+d*min(1.,90./max(L,1.));
   #ifdef LFOG
   if(uLFs.y>0.){float ww=dot(normalize(r.xz+1e-5),normalize(${WEST}.xz)),a1=pow(ww*.5+.5,1.6),a2=pow(max(ww,0.),3.);c=(vec3(.015,.027,.044)+vec3(.007,.011,.014)*a1*a1+vec3(.028,.020,.016)*a2+vec3(.085,.036,.016)*a2*a2)*mix(.62,.96,smoothstep(900.,5000.,L));
-    float q=L/1800.;vec2 dr=(o.xz+d.xz*.8)*.0061;float bank=.62+.55*sin(dr.x+1.9*sin(dr.y*.83+1.3))*sin(dr.y*1.27+1.4*sin(dr.x*.71));f=1.-exp(-low*(1.05+1.0*bank)-q*q-L*2.e-5);low+=1e-4;vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}{float gl=dot(g,vec3(.3,.5,.2));g=max(mix(vec3(gl)*vec3(.80,1.,1.10),g,1.35),0.);}c*=1.+1.5*exp(-max(o.y+d.y,0.)/34.);c+=g*vec3(.74,.98,1.16)*FOGK*exp(-L/1900.);return mix(col,c,f);}
+    float q=L/2700.;vec2 dr=(o.xz+d.xz*.8)*.0061;float bank=.62+.55*sin(dr.x+1.9*sin(dr.y*.83+1.3))*sin(dr.y*1.27+1.4*sin(dr.x*.71));f=1.-exp(-low*(.30+.26*bank)-q*q-L*2.e-5);low+=1e-4;vec3 g=vec3(0.);for(int i=0;i<3;i++){float t=float(i)*.36+.14;vec3 p=o+d*min(1.,900./max(L,1.))*t;g+=textureLod(uLF,p.xz*uLFs.x+.5,5.5).rgb*exp(-max(p.y,0.)/30.);}{float gl=dot(g,vec3(.3,.5,.2));g=max(mix(vec3(gl)*vec3(.80,1.,1.10),g,1.35),0.);}c+=g*vec3(.86,.98,1.06)*FOGK*exp(-L/1500.);return mix(col,c,f);}
   #endif
   float av=exp(-m.x*m.x/900.)*exp(-max(m.y,0.)/40.);c+=vec3(.030,.038,.044)*(low/(low+hi+1e-5))*(.45+1.7*av);
   return mix(col,c,f);}
