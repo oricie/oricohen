@@ -11,7 +11,7 @@ Measured in December 2026: 373M tokens in two days, about 93% of the cost in 21 
 - Few, larger tool calls. Search first and read only the needed lines; cap output (`| tail -5`, `| cut -c1-300`). Never print bundles, base64 or minified files.
 - Pictures cost: put several on one sheet, look once.
 - Tests: during work only the one that covers the change; the full set once, before an update goes out. Run long ones in the background, never poll.
-- When a task is finished, or the conversation is long, update the handoff file and suggest a new session.
+- Watch the cost of the conversation yourself (owner, 28 Dec 2026): when it gets long or expensive, or a task is finished, commit, update the handoff file and suggest a new session without being asked.
 
 ## Always
 - Push only to `origin` (oricie/oricohen). No pull requests unless asked. No personal details in the repo or in outside requests.
