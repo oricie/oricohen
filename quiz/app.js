@@ -52,6 +52,7 @@ function publicState() {
   };
 }
 function publish() {
+  if (!client) return;          // erst wenn feststeht, welcher Server benutzt wird
   write("sessionStorage", "fq-host", {room, broker, host});
   const s = publicState();
   send("state", s, true);
