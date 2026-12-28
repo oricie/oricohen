@@ -6,7 +6,7 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 
 **Link:** https://claude.ai/artifact/KVknYAuH9aUuCAFwT5yVaf, always update this one. Slug `95c84e13-6958-4647-add4-e43f5c6e3a50`; get the live version first, then publish index.html.
 
-**Build:** `NM=<node_modules with three and esbuild; install package.json with --legacy-peer-deps> NODE_PATH=/opt/node22/lib/node_modules ./build.sh && node pack.js` gives page.html (limit 15.5 MB, now 14.5).
+**Build:** `NM=<node_modules with three and esbuild; install package.json with --legacy-peer-deps> NODE_PATH=/opt/node22/lib/node_modules ./build.sh && node pack.js` gives page.html (limit 23 MB, now 21; over 16 MB it can only be published with `publish_files`, not `publish_version`).
 **Tests:** `packed.js` (WAIT=600000), `keys.js`, `play.js --arrows`; pictures `shot.js`, `phases.js <dir> <names>`, `cockpit.js <dir>`. Browser work is slow here, minutes each.
 
 **Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; steel HUD `src/kneeboard.js`, its live reflections `src/steel-light.js`, `tools/kit/steel.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
@@ -14,6 +14,15 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 **Done on 28 Dec 2026:** steel HUD mirrors the real lights; seat sides, dials and gloves readable (two dim lamps, seat files from one matching bake); walls and roofs from above darker and neutral; sights looked at in a fight (`phases.js <dir> sgun,srkt,slock,skill`), overlaps removed.
 **Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Not checked: seat in a turn, on fire or during a lock, other screen sizes.
 
+**The Ginza slice (28 Dec 2026, second session): built.** Nine buildings of Chuo-dori at Ginza 4-chome (game x 966, z -826) and one explosion. Tools in `tools/slice`, game side `src/slice.js`, `src/fx.js` (hero blast).
+- Remake: `scene.py bake <dir> <samples>` (6 min at 40), `pack.py <dir> assets light|tex|mesh`, `props.py <dir> assets`, `blast.py <workdir> assets 144 256` (2.5 min). Needs bpy 5.3.1, numba, Poly Haven files through `ATLAS`, `ATLASPNG`, `TEX`, `MDL`, `ROOMS`, `GRIME` (read the heads of the files). Atlas and textures are not in the repo: `dl.polyhaven.org` is open.
+- Pictures: `shot.js <dir> sdrive,sstreet,swalk,swall`; explosion `tools/slice/boom.js <prefix>`.
+- How the light works: Cycles light map (direct and bounced) + cage of light meters for grain, people, cars and loose things + three street pictures for box-true reflections + the old planar mirror on the wet ground + flashes on top.
+- Blender's own fluid solver crashes in the bpy module, so the fire ball is our own gas simulation.
+- Still unreal: shop goods and people inside are simple; walls and pavement too clean close up, few posters; shop people and walkers simple up close; parked things few; signs' light is in one layer, so a sign that flickers does not dim its light on the wall; the slice ends abruptly against old buildings. No real photographs of Tokyo were reachable (blocked), only European night panoramas.
+- NEXT: owner looks at it. If liked, spread to the next blocks of Chuo-dori (same tools, new SPEC in `ginza.py`); watch page size. Then the seat and screen (reference below).
+
+**The brief for the slice, kept for what is not done yet:**
 **FIRST, before anything below (owner, 28 Dec 2026: the last iterations are bad; "I said realistic a million times"):** REALISM is the whole demand. Stop polishing small things. Read all of `../ref/REFERENCE_BRIEF.md` before touching code; it holds the owner's full list of requests.
 Rebuild ONE slice, a low flight down one Ginza street with one explosion, until it passes for a photograph next to real night photos of Tokyo; only then spread it to the city. What failed on 28 Dec, judged from pictures:
 - Buildings up close are boxes with a texture: needs real depth, real materials, windows with rooms and people behind them.
