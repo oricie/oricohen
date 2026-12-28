@@ -25,6 +25,12 @@ const mid=(Math.min(...rim.map(p=>p[0]))+Math.max(...rim.map(p=>p[0])))/2,lab=ne
 const panes=[...lab.values()].filter(a=>a.length>40).map(a=>[a.reduce((q,p)=>q+p[0],0)/a.length,a]).sort((a,d)=>a[0]-d[0]).map(a=>a[1]);say(panes.length===2,`windows on the port side: ${panes.length}, should be 2`);
 if(panes.length===2)['front','rear'].forEach((w,j)=>{const P=T.windows[w],r=panes[j];let a=0,d=0,at;for(let i=0;i<P.length;i++){const e=Math.min(...r.map(p=>Math.hypot(p[0]-P[i][0],p[1]-P[i][1])));if(e>a){a=e;at=P[i];}}for(const p of r)d=Math.max(d,Math.min(...P.map((q,i)=>seg(p,q,P[(i+1)%P.length]))));
   say(a<=T.windows.tol,`${w} window: farthest photo corner ${a.toFixed(1)} px from the model, at ${at}, allowed ${T.windows.tol}`);say(d<=T.windows.tol,`${w} window: model rim strays ${d.toFixed(1)} px from the photo, allowed ${T.windows.tol}`);});
+// 2b. every pane is open: straight out from points all over the glass, on both sides, nothing of the body may lie in front of it
+{const g=M.body,F=[];for(let t=0;t<g.i.length;t+=3){const P=[0,1,2].map(j=>{const i=g.i[t+j];return[g.p[i*3],g.p[i*3+1],g.p[i*3+2]];});if(P.some(q=>q[2]<-.9&&q[2]>-4.2&&q[1]>-.4&&Math.abs(q[0])>.3&&Math.abs(q[0])<.75))F.push(P);}
+ const q=M.glass;for(const sd of[-1,1]){let n=0,shut=0,at;for(let t=0;t<q.i.length;t+=3){const P=[0,1,2].map(j=>{const i=q.i[t+j];return[q.p[i*3],q.p[i*3+1],q.p[i*3+2]];});if(!P.every(r=>r[0]*sd>.2))continue;
+  for(const[u,w]of[[.1,.1],[.33,.33],[.1,.75],[.75,.1],[.42,.42],[.05,.42],[.42,.05]]){const c=[0,1,2].map(k=>P[0][k]*(1-u-w)+P[1][k]*u+P[2][k]*w),K=[0,1,2].map(k=>(P[0][k]+P[1][k]+P[2][k])/3);n++;
+   for(const[a,d,e]of F){const D=(d[1]-a[1])*(e[2]-a[2])-(d[2]-a[2])*(e[1]-a[1]);if(Math.abs(D)<1e-9)continue;const i=((c[1]-a[1])*(e[2]-a[2])-(c[2]-a[2])*(e[1]-a[1]))/D,j=((d[1]-a[1])*(c[2]-a[2])-(d[2]-a[2])*(c[1]-a[1]))/D;if(i<0||j<0||i+j>1)continue;const x=(a[0]+i*(d[0]-a[0])+j*(e[0]-a[0])-c[0])*sd;if(x>.002&&x<.3){shut++;at=c;break;}}}}
+  say(n>50&&shut<=n*.06,`side windows, ${sd<0?'port':'starboard'}: ${shut} of ${n} points on the glass are covered by the body${at?', e.g. '+at.map(v=>v.toFixed(2)):''}, allowed 6% (rims, handles)`);}}
 // 3. hubs
 T.points.forEach((q,i)=>{const p=proj(...[HUB,TAIL][i]),e=Math.hypot(p[0]-q.px[0],p[1]-q.px[1]);say(e<=q.tol,`${q.what}: ${e.toFixed(1)} px off, allowed ${q.tol}`);});
 // 4. cockpit and crew stay inside: from every such point, something of the shell lies above and to both sides. Heads are also turned as far as the game turns them

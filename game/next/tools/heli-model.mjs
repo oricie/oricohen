@@ -96,7 +96,7 @@ const A=new Kit();{const k=A;
   // ---- canopy, measured from side photographs (z,h): one unbroken roof line from the nose to the rotor deck, and
   // two big riveted windows a side in a flat sheet-metal wall. No steps, no struts.
   const X=(z,h)=>.55+.02*(z-4.16)-.115*(h-1.7),roof=[[1.42,2.04],[1.78,2.42],[3.0,2.885],[3.85,2.995],[4.16,3.01]];
-  const W1=[[1.44,1.645],[1.43,1.96],[1.71,2.28],[2.68,2.715],[2.80,2.20],[1.84,1.69],[1.73,1.645]],W2=[[2.83,2.765],[3.09,2.845],[3.97,2.90],[3.95,2.76],[3.71,2.29],[3.57,2.155],[2.945,2.04]];
+  const W1=[[1.44,1.645],[1.43,1.96],[1.715,2.27],[2.68,2.715],[2.80,2.20],[1.84,1.69],[1.73,1.645]],W2=[[2.83,2.765],[3.09,2.845],[3.97,2.90],[3.95,2.76],[3.71,2.29],[3.57,2.155],[2.945,2.04]];
   const rnd=(w,r)=>rp(w.map(q=>[...q,r]),3),H1=rnd(W1,.045),H2=rnd(W2,.045);
   const grow=(w,d)=>{const n=w.length;let A=0;w.forEach((q,i)=>{const r=w[(i+1)%n];A+=q[0]*r[1]-r[0]*q[1];});const s=A>0?1:-1;return w.map((q,i)=>{const a=w[(i+n-1)%n],b=w[(i+1)%n],t=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...t);return[q[0]+t[1]/l*d*s,q[1]-t[0]/l*d*s];});};
   const P3=(q,o)=>[X(q[0],q[1])+o,q[1],q[0]];
@@ -105,8 +105,8 @@ const A=new Kit();{const k=A;
       // the outer face is cut fine, so that the baked shade of a corner does not run across the whole panel
       const cut=(a,b,c)=>{const l=[[a,b,c],[b,c,a],[c,a,b]].map(t=>[Math.hypot(t[0][0]-t[1][0],t[0][1]-t[1][1]),t]).sort((x,y)=>y[0]-x[0])[0];if(l[0]<(o1<-.04?.22:9)){F.push([P3(a,o0),P3(c,o0),P3(b,o0),0]);return;}const[p,q,r]=l[1],h=[(p[0]+q[0])/2,(p[1]+q[1])/2];cut(p,h,r);cut(h,q,r);};cut(a,b,c);}
     [poly,...holes].forEach((w,k)=>{const ccw=T.ShapeUtils.area(T2(w))>0,fl=ccw===(k===0);w.forEach((q,i)=>{const r=w[(i+1)%w.length],a=P3(q,o0),b=P3(r,o0),c=P3(r,o1),d=P3(q,o1);F.push(...(fl?[[a,b,c,1],[a,c,d,1]]:[[a,c,b,1],[a,d,c,1]]));});});return F;};
-  const wall=[[1.42,1.5],[4.16,1.5],...roof.slice().reverse()];
-  k.sym(()=>{k.M(m.olive).put(sheet(wall,[grow(H1,.038),grow(H2,.038)],0,-.045),{cr:25});for(const w of[H1,H2])k.put(sheet(grow(w,.038),[w],0,-.045),{cr:25});
+  const wall=[[1.37,1.5],[4.16,1.5],...roof.slice().reverse(),[1.37,2.0]];
+  k.sym(()=>{k.M(m.olive).put(sheet(wall,[grow(H1,.038),grow(H2,.038)],0,-.045),{cr:25});for(const w of[H1,H2]){const g=grow(w,.038),F=[];w.forEach((q,i)=>{const j=(i+1)%w.length,a=P3(g[i],0),b=P3(g[j],0),c=P3(w[j],0),d=P3(w[i],0),e=P3(w[j],-.045),f=P3(w[i],-.045);F.push([a,b,c,0],[a,c,d,0],[d,c,e,1],[d,e,f,1]);});k.put(F,{cr:25,open:1,flip:T.ShapeUtils.area(w.map(q=>new T.Vector2(...q)))>0?0:1});}
     for(const w of[H1,H2]){k.M(m.olive2).put(sheet(grow(w,.036),[grow(w,-.006)],.007,-.01),{cr:25});
       k.M(m.grey).put(sheet(grow(w,.005),[grow(w,-.008)],.011,-.005),{cr:25});
       k.M(m.iron);const r=grow(w,.019);r.forEach((q,i)=>{const n=r[(i+1)%r.length],l=Math.hypot(n[0]-q[0],n[1]-q[1]),c=Math.floor(l/.062);for(let j=0;j<c;j++){const t=(j+.5)/c;k.box(P3([q[0]+(n[0]-q[0])*t,q[1]+(n[1]-q[1])*t],.009),[.006,.013,.013],0);}});}
