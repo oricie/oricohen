@@ -45,7 +45,9 @@ export function createFlight({S,K,H,U,cam,town}){
     S.p.x+=vel.x*h;S.p.z+=vel.z*h;S.p.y+=S.vy*h;
     if(S.p.y<2.7){S.p.y=2.7;if(S.vy<-7)knock(S.p.x,.2,S.p.z,0,1,0,-S.vy);S.vy=Math.max(0,S.vy);}if(S.p.y>TOP){S.p.y+=(TOP-S.p.y)*e(4);S.vy*=.98;}
     if(S.edge>=1){const k=e(1.6);S.p.x-=Math.max(0,Math.abs(S.p.x)-EDGE.x-150)*Math.sign(S.p.x)*k;S.p.z-=Math.max(0,Math.abs(S.p.z)-EDGE.z-150)*Math.sign(S.p.z)*k;}
-    town.push(S,vel,h,knock);S.v=-vel.x*sy-vel.z*cy;S.vx=vel.x*cy-vel.z*sy;if(!S.view)S.shake*=Math.exp(-3.4*h);
+    town.push(S,vel,h,knock);
+    // the upper ledge of the Tower hangs over the deck one lands on: whoever stands on it is eased off, out over the deck, and not left hanging above the mark
+    {const x=S.p.x+846,z=S.p.z-622;if(S.p.y>200&&S.p.y<240&&Math.abs(vel.x)+Math.abs(vel.z)<3&&x*x+z*z<360&&S.vy<=.5){S.p.x+=.74*5*h;S.p.z-=.67*5*h;}}S.v=-vel.x*sy-vel.z*cy;S.vx=vel.x*cy-vel.z*sy;if(!S.view)S.shake*=Math.exp(-3.4*h);
     arm(h);
   }
   // ---- camera arm: every quantity is its own critically damped follower, so it swings and settles ----
