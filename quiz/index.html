@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Familien-Quiz</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#1d1b3a;color:#fff;font:18px/1.4 system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:640px;padding:20px 16px 32px;display:flex;flex-direction:column;gap:16px;text-align:center}
+h1{font-size:2.2rem;margin:8px 0}
+h2{font-size:1.4rem;margin:4px 0}
+p{margin:0}
+[hidden]{display:none!important}
+input,button{font:inherit;border:0;border-radius:12px;padding:14px}
+input{text-align:center;background:#fff;color:#111;width:100%}
+button{cursor:pointer;font-weight:700;background:#fff;color:#1d1b3a}
+.bar{height:12px;background:#ffffff22;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:#ffd23f}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answers button{min-height:110px;color:#fff;overflow-wrap:anywhere}
+.answers button:nth-child(1){background:#c2255c}
+.answers button:nth-child(2){background:#1864ab}
+.answers button:nth-child(3){background:#a85d00}
+.answers button:nth-child(4){background:#2b7a3b}
+.answers button[disabled]{cursor:default}
+.answers .dim{opacity:.3}
+.answers .pick{outline:5px solid #fff}
+.row{display:flex;justify-content:space-between;color:#c9c6ee}
+.share{background:#ffffff14;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.share code{font-size:.8rem;overflow-wrap:anywhere;user-select:all}
+#qr{background:#fff;padding:10px;border-radius:10px;line-height:0}
+ol{text-align:left;padding-left:24px;margin:0;font-size:1rem}
+ol li{margin-bottom:8px}
+.big{font-size:3.5rem;font-weight:800}
+.answers button span{display:block;font-size:1.6rem}
+#board{list-style:none;padding:0;text-align:left;font-size:1.1rem}
+#board li{display:flex;justify-content:space-between;gap:12px;background:#ffffff14;border-radius:10px;padding:10px 14px}
+#board li.me{outline:3px solid #ffd23f}
+#names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#names b{background:#ffffff22;border-radius:20px;padding:6px 14px}
+label{color:#c9c6ee;font-size:1rem}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Familien-Quiz</h1>
+<p id="status" role="status"></p>
+
+<section id="create" style="display:contents" hidden>
+<p>Wie Kahoot: Du startest das Spiel, alle anderen öffnen deinen Link auf dem Handy.</p>
+<input id="hostname" maxlength="20" placeholder="Dein Name (leer: nur moderieren)" aria-label="Dein Name" autocomplete="off">
+<button id="newgame" type="button">Neues Spiel erstellen</button>
+</section>
+
+<section id="join" style="display:contents" hidden>
+<input id="name" maxlength="20" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off">
+<button id="joinbtn" type="button">Mitspielen</button>
+</section>
+
+<section id="lobby" style="display:contents" hidden>
+<div class="share" id="share" hidden>
+<p>Scannen oder Link verschicken</p>
+<div id="qr"></div>
+<code id="url"></code>
+<button id="copy" type="button">Link kopieren</button>
+</div>
+<h2 id="count"></h2>
+<div id="names"></div>
+<p id="wait">Gleich geht es los …</p>
+<button id="startbtn" type="button" hidden>Spiel starten</button>
+</section>
+
+<section id="game" style="display:contents" hidden>
+<div class="row"><span id="num"></span><span id="score"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<p class="big" id="time"></p>
+<h2 id="q"></h2>
+<div class="answers" id="answers"></div>
+<p id="msg" aria-live="polite"></p>
+</section>
+
+<ol id="board" hidden></ol>
+<button id="next" type="button" hidden>Weiter</button>
+</main>
+<script src="mqtt.min.js"></script>
+<script src="qrcode.js"></script>
+<script src="questions.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
