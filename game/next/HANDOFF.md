@@ -12,7 +12,7 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 **Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; steel HUD `src/kneeboard.js`, its live reflections `src/steel-light.js`, `tools/kit/steel.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
 
 **Done on 28 Dec 2026:** steel HUD mirrors the real lights; seat sides, dials and gloves readable (two dim lamps, seat files from one matching bake); walls and roofs from above darker and neutral; sights looked at in a fight (`phases.js <dir> sgun,srkt,slock,skill`), overlaps removed.
-The full tests on this merged version are still running; the link still holds the version before it.
+**Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Not checked: seat in a turn, on fire or during a lock, other screen sizes.
 
 **Open, each a separate small task:**
 1. Gloves: fingers and thumbs look plain and a little like bone up close; wrists sink into the dark corners.
