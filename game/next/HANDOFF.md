@@ -21,6 +21,8 @@ Rebuild ONE slice, a low flight down one Ginza street with one explosion, until 
 - Streets nearly empty: dense traffic, people on the pavements.
 - Too many instruments on the screen: he asked for small and tight with one clear next step.
 - Gloves and hands look fake.
+**The feeling to reach, in the owner's words (28 Dec 2026):** "I want to feel the city from the street, from its dirt and its details, the buildings and the shops and the advertisements and all of that." So judge the slice from street level, close up: grime, stains and streaks on walls, rubbish bags, crates, puddles, cables, vents, posters and stickers in layers, shops with goods and people inside, worn period advertisements.
+
 **Lighting engine first (owner, 28 Dec 2026: "put the emphasis on the lighting engines"), then streets, buildings, materials:**
 - Today light on walls and streets is a cheap light field (`splat()`, `lit()`), one reflection probe and one shadow map. That is why it looks flat. Replace it in the slice, do not tune it.
 - Bake global illumination in Blender Cycles from the real sources (each sign, window, lamp, storefront) into light maps for direct and bounced light, with ambient occlusion; keep signs' colours in separate layers so they can flicker or go out.
