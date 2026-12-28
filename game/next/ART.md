@@ -16,21 +16,7 @@ The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier 
 - Show the era, late Showa turned Heisei 1: small tiles, bronze glass, rooftop beer gardens, pachinko suns, hand painted film boards, snack bar lamps, CRT walls, salarymen, boxy sedans, green telephone boxes. No smartphone, no glass tower after 1989.
 
 ## 2. You are gear
-Everything the player reads is a real object of US Army aviation, about 1989, worn, lit by the same city:
-| What | Object |
-|---|---|
-| Instructions | In flight: one line of plain white words without a frame, a real push button for the key (2b). One step at a time. Paper belongs to the start and end screens only |
-| Objective, stages | Grease pencil and punch tape labels on the acetate over the map; stage card as a mission patch that is sewn on, stitch by stitch, when the stage is done |
-| Radio | A flight helmet earcup and a strip of tape with the call sign; portrait as a service photograph; squelch |
-| Warnings | Caution and advisory lights: engraved caps that light, MASTER CAUTION, MASTER WARNING |
-| Weapons | Armament panel with toggles, guarded MASTER ARM, engraved legends, mechanical counters |
-| Score, kills | Kill marks stencilled below the canopy rail, one more with every aircraft |
-| Rewards | Patches, tabs, aviator wings, rank, ribbons, challenge coins, a Zippo, zapped stickers, dog tags of those you bring home |
-| You | A flight helmet with visor, monocle and boom microphone, your call sign on tape. You put it on when you press TAKE OFF; its rim, visor tint, breath and scratches frame first person |
-- Type: stencil and engraved gothic for metal, typewriter for paper, grease pencil by hand, embroidered capitals for cloth, green stroke letters for the helmet display. Japanese signs in their own period lettering. Nothing else.
-- Unit insignia are invented (RAVEN 2-1, NIGHT RAVENS, TOKYO NIGHT FLIERS, ZAMA AVIATION DET). Rank, badges and forms are drawn after the period's style, never copied from a scan of a real unit's emblem.
-- It is the Army, so OD green, Nomex sage, CW2, crew chief, "Zama"; no Air Force ranks or words.
-- Humour is soldier's humour: a patch for the worst landing, a coffee ring, a bad joke on tape.
+It is the US Army, about 1989: CW2, crew chief, "Zama", no Air Force words. Unit insignia are invented, never copied. Humour is soldier's humour.
 
 ### 2b. THE KIT, decided 28 Dec 2026: this replaces every older line about steel, rust, paper, folders, patches and amber lettering
 One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for the reference sheet); everything of ours is made from it.
@@ -43,6 +29,6 @@ One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for 
 - **The aircraft:** near-black matt green (never mustard or olive drab yellow), worn and oily, seen by rim light and reflections, big sensor turret with coated glass, full racks.
 
 ## 3. Always
-- One glance: next step is seen without searching, in the upper middle, never at the foot of the screen, over a backing that holds against neon. Smallest text 15 px at 1280 x 720. Middle 60% clear.
-- Things have weight: they snap, click, swing, wear, catch light. They come in and leave; they do not fade like a web page.
+- One glance: next step is seen without searching, in the upper middle, never at the foot of the screen, with a tight dark edge that holds against neon. Smallest text 15 px at 1280 x 720. Middle 60% clear.
+- Things have weight: they snap, click, wear, catch light.
 - Fun first. Dark, wet and a little cheeky; not grim.

@@ -17,18 +17,21 @@ def mats():
 def dial(m,x,y,r,marks):G.dial((x,y,.12),r,'','',0,(m['P'],m['B'],m['W'],None,None,m['M']),marks=marks,live=False)
 def light(x=0,y=0,**k):
     a=dict(width=1.5,power=4000,az=-68,el=40,turn=24,dist=6);a.update(k);G.strip((x,y,0),**a)
-def plate(m,w,h,ox=0,oy=0):
-    """the bracket: one thick plate that runs on out of the picture at the corner of the glass"""
-    G.box((w+.6,h+.6,.17),m['P'],(ox+math.copysign(.38,ox),oy-.42,-.085),bev=.045)
+def plate(m,pts):
+    """the bracket: a thick casting whose edge follows the dials and runs on out of the picture at the corner of the glass"""
+    n=len(pts);me=bpy.data.meshes.new('plate');me.from_pydata([(x,y,-.26) for x,y in pts]+[(x,y,0) for x,y in pts],[],[tuple(range(n))[::-1],tuple(range(n,2*n))]+[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]);o=G.obj(me,'plate',m['P']);G.bevel(o,.075,4);return o
+def bow(x,y,r,a0,a1,n=40):return[(x+r*math.cos(math.radians(a0+(a1-a0)*i/n)),y+r*math.sin(math.radians(a0+(a1-a0)*i/n))) for i in range(n+1)]
+R1=1.27   # of the casting round a dial
 def gauges():
-    m=mats();plate(m,5.2,2.73,-.10,-.10)
+    m=mats();v=.30;q=math.degrees(math.acos((1.27-v)/R1))   # the dip between the two dials is a fillet, not a notch
+    k=R1*math.sin(math.radians(q))-.02;plate(m,[(2.54,-3),(2.54,-.02)]+bow(1.27,-.02,R1,0,180-q)+bow(0,k+.10,v,-20,-160,14)+bow(-1.27,-.02,R1,q,90)+[(-3.4,1.25),(-3.4,-3)])
     for x in(-1.27,1.27):dial(m,x,-.02,.94,8)
-    for x,y in((0,1.02),(0,-1.08)):G.screw((x,y,0),.09,m['M'],m['S'],.5+y)
+    for x,y in((0,.50),(0,-.98)):G.screw((x,y,0),.09,m['M'],m['S'],.5+y)
     light(-.1,.05)
-ROW=[(.88-i*.50) for i in range(5)]
+ROW=[(.80-i*.48) for i in range(5)]
 def weapons(state):
     def f():
-        m=mats();plate(m,3.8,2.73,.10,-.10);dial(m,.62,-.02,.94,8)
+        m=mats();plate(m,[(3,-3),(3,1.25)]+bow(.62,-.02,R1,90,100,6)+bow(-1.12,.80,.45,90,180,16)+[(-1.57,-3)]);dial(m,.62,-.02,.94,8)
         for i,y in enumerate(ROW):
             if state=='plug':G.lathe([(0,.035),(.07,.03),(.092,.012),(.096,0)],m['M'],(-1.02,y,0),n=40,name='plug')
             else:G.toggle((-1.02,y,0),m['M'],m['M'],.95 if state=='up' else -.95,.86)
