@@ -10,7 +10,7 @@ export const loadImage=load;
 const BLACK=new T.DataTexture(new Uint8Array([0,0,0,0]),1,1);BLACK.needsUpdate=true;
 // lfs: world to light map scale, height of a light at full alpha, unused. lfh: second map for light up at roof height (signs), alpha = its height / 64 m
 const VOL=new T.Data3DTexture(new Uint8Array([10,9,11,255]),1,1,1);VOL.needsUpdate=true;
-export const U={lv:{value:VOL},lf:{value:null},lfh:{value:BLACK},lfs:{value:new T.Vector3(1/3700,0,0)},time:{value:0},refl:{value:null},reflM:{value:new T.Matrix4()},heli:{value:new T.Vector3(0,40,0)},wet:{value:1},eye:{value:new T.Vector3()},
+export const U={lv:{value:VOL},lf:{value:null},lfh:{value:BLACK},lfs:{value:new T.Vector3(1/3700,0,0)},time:{value:0},refl:{value:null},reflM:{value:new T.Matrix4()},heli:{value:new T.Vector3(0,40,0)},wet:{value:1},mirK:{value:0},eye:{value:new T.Vector3()},
   fl:{value:[0,1,2,3].map(()=>new T.Vector4(0,0,0,1))},flc:{value:[0,1,2,3].map(()=>new T.Vector3())},fln:{value:0}};   // up to four flashes (fx.js): xyz + falloff, colour, count
 // o.night = [y0, y1, light left, colour left]: street light dies off between these heights, so upper walls and roofs stay dark and neutral
 // lit(): any material picks up the light field by world position and facing

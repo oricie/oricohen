@@ -12,7 +12,7 @@ import {createGame} from './game.js';
 import {createFlight} from './flight.js';
 import {Post} from './post.js';
 import {Mirror,Shadow} from './scene.js';
-import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {Probe,loadDetail} from './surface.js';
+import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {createWalk} from './walk.js';import {Probe,loadDetail} from './surface.js';
 const $=i=>document.getElementById(i);const LT=window.__load=[];
 // progress is typed on the memo, which has been on the screen since the page opened
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
@@ -45,24 +45,24 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
   const FL=createFlight({S,K,H,U,cam,town});window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
-  let fr=0,drawn=false,game=null;
+  let fr=0,drawn=false,game=null,walk=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;const hi=cam.position.y;if(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam)){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;const hi=cam.position.y;const sea=hi<60||C.waterNear(cam.position);U.mirK.value=sea?1:0;if(sea&&(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam))){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game
   function tick(dt){dt*=S.tm||1;U.time.value+=dt;if(!game||!game.G){const u=S.in;u.thr=ax('KeyW','ArrowUp','KeyS','ArrowDown');u.turn=ax('KeyA','ArrowLeft','KeyD','ArrowRight');u.lift=ax('Space','KeyE','ShiftLeft','KeyQ');u.boost=K.ShiftRight||K.KeyF?1.6:1;}
     city.cull(cam);FL.step(dt);if(S.free)view();U.eye.value.copy(S.free?tmp.set(...S.free[0]):S.p);U.heli.value.copy(S.p);
     if(!S.off){H.rot.rotation.y+=31*dt;H.tr.rotation.x+=60*dt;}H.st.visible=U.time.value%1.2<.09;if(H.update)H.update(dt,U.time.value,S);C.update(dt,U.time.value);TR.update(Math.min(dt,.1),cam);PP.update(Math.min(dt,.1),cam);if(game)game.update(dt,U.time.value);}
-  window.G3.tick=tick;
+  window.G3.tick=dt=>{tick(dt);walk&&stroll(dt);};const stroll=dt=>{walk.update(dt,game.au);view();};
   // ---------- loop: motion follows a smoothed clock, so one late frame does not show as a jerk ----------
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;
   function frame(now){requestAnimationFrame(frame);if(window.__bot){was=now;return;}let ms=now-was;was=now;if(ms<=0)return;const raw=Math.min(ms,window.__shot?100:200);avg+=(raw-avg)*(Math.abs(raw-avg)<avg*.5?.08:.25);let d=raw;if(raw<60){d=avg+debt*.12;debt+=raw-d;if(Math.abs(debt)>40)debt=0;}else debt=0;
-    if(!window.__shot&&(document.getElementById('medal')||game.mode==='menu'&&document.getElementById('brief'))){tick(d/1000);window.__frames=++fr;return;} // the start and end screens cover the city: do not draw it
-    Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);tick(dt);if(S.free)view();if(S.view)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
+    if(!walk&&!window.__shot&&(document.getElementById('medal')||game.mode==='menu'&&document.getElementById('brief'))){tick(d/1000);window.__frames=++fr;return;} // the start and end screens cover the city: do not draw it
+    Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);window.G3.tick(dt);if(S.free)view();if(S.view&&!walk)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
     shown+=ms;cnt++;if(now-txt>500){txt=now;$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
   window.G3.draw=draw;
-  game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;
+  game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;if(window.__walk){walk=createWalk({S,K,H,TR,town,touch:matchMedia('(pointer:coarse)').matches});window.G3.walk=walk;const on=()=>{game.au&&game.au.start();};addEventListener('pointerdown',on,{once:true});addEventListener('keydown',on,{once:true});}
   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
   await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);const all=ren.compileAsync(scene,cam).catch(()=>{});post.warm();LT.push(['programs '+ren.info.programs.length,performance.now()]);await all;ren.setRenderTarget(null);await bar('LIGHTS',90);
   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}

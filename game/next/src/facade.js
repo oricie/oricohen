@@ -119,7 +119,7 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
     s.fragmentShader=`precision highp sampler2DArray;flat varying vec2 vI;flat varying vec3 vT;varying vec2 vU;varying vec3 vLn;uniform highp sampler2DArray tC,tN;uniform sampler2D tG;vec3 gNm;float gRo,gWet;
       //MIRROR
       float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\n`+s.fragmentShader.replace('#include <map_fragment>',`{
-      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=mix(vec3(dot(vT,vec3(.34))),vT,.30)*.48;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.62,.70,(a.r-.5)*.12+vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*step(k,5.5);
+      float k=vI.x,sd=vI.y/255.;vec2 w=vU;vec3 a=texture2D(tG,w/3.1+sd*5.).rgb,b=texture2D(tG,w/17.+sd*3.).rgb,d=texture2D(tG,w/1.1).rgb;float fp=fwidth(w.x)+fwidth(w.y);vec3 c=mix(vec3(dot(vT,vec3(.34))),vT,.30)*.48;gNm=vec3(0.,0.,1.);gRo=.8;float pond=smoothstep(.62,.70,(a.r-.5)*.12+vn(w*.13+sd*9.)*.7+vn(w*.41+sd*5.)*.3)*0.;
       if(k<.5){c*=.45+1.1*mix(.5,d.g,exp(-fp*6.));gNm=normalize(vec3((d.g-.5)*1.2,(a.g-.5)*1.2,1.));gRo=.9;pond*=.5;}
       else if(k<2.5||k>3.5&&k<5.5){vec2 j=abs(fract(w/vec2(1.02,7.5))-.5)*vec2(1.02,7.5);float jl=max(1.-smoothstep(0.,.03+fp,.51-j.x),1.-smoothstep(0.,.04+fp,3.75-j.y));c*=(.62+.75*a.r)*(1.-.28*jl/(1.+fp*14.));float pt=h2(floor(w/vec2(4.1,3.3))+sd*9.);if(pt>.84)c=mix(c,vec3(.05,.055,.06),.75);else if(pt<.10)c=mix(c,vec3(.36,.35,.36),.65);else if(pt<.17)c=mix(c,vec3(.13,.20,.15),.6);else if(pt>.79)c=mix(c,vec3(.20,.11,.09),.6);c*=.82+.36*h2(floor(w/vec2(1.02,7.5))+sd);c*=.5+1.05*b.r;gRo=k<1.5?.45:.6;
         // a wide roof was never laid or mended in one go: fields of other age, bald concrete, tar along the joints, a trodden path
@@ -131,7 +131,7 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       else if(k<9.5){c*=(.5+d.g)*(.6+.8*b.r);gRo=.95;}
       else if(k<10.5){c*=(.6+.8*d.g*exp(-fp*4.)+.2)*(.6+.8*b.r);float ln=1.-smoothstep(.05,.08+fp,abs(fract(w.x/2.5)-.5)*2.5);c=mix(c,vec3(.45),ln*.7*step(.5,fract(w.y/11.)));}
       else{float r=fract(w.x/.14);c*=(.6+.6*h2(vec2(floor(w.x/.14),sd)))*(1.-.5*smoothstep(.4,.48,abs(r-.5))*exp(-fp*10.));}
-      gWet=k<5.5?.34*(.4+.6*a.r)+.66*pond:k>9.5?.45:k>5.5&&k<8.5?.12:0.;c*=1.-.45*pond-.16*gWet;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);c=mix(vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),c,.4)*.5;diffuseColor.rgb*=c;}`)
+      gWet=k<5.5?0.:k>9.5?.10:k>5.5&&k<8.5?.12:0.;c*=1.-.45*pond-.16*gWet;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);c=mix(vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),c,.4)*.5;diffuseColor.rgb*=c;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>

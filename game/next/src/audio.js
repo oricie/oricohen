@@ -31,6 +31,7 @@ function samples(){const S={};
   // the street answers: early slaps, then a grey tail that loses its top
   S.ir=[(()=>{const n=SR*2.3|0,L=new Float32Array(n),R=new Float32Array(n);for(const d of[L,R]){const a=lp();for(let i=0;i<n;i++){const t=i/SR;d[i]=a(N(),300+5200*Math.exp(-t*3.2))*Math.exp(-t*2.6)*(1-Math.exp(-t*40))*.5;}for(let k=0;k<9;k++){const q=(.03+Math.random()*.26)*SR|0;for(let i=0;i<90;i++)d[q+i]+=N()*.5*Math.exp(-i/25)*(1-k*.08);}}return[L,R];})()];
   return S;}
+const WK=typeof window!=='undefined'&&!!window.__walk;   // the street page: no rotor, no music, the city itself
 export function createAudio(){
 let AC=null,radioSpeaking=false;const AU={mode:0,bus:{},off:0,g:null};const ST={menu:true,down:false,cockpit:false,roll:0,thr:0,alt:20,speed:0,mood:'menu',heat:0,hp:100,wide:12,open:0,er:0,erD:200,erV:0,erPan:0};
 try{AU.mode=+(localStorage.getItem('onit-sound')||0)%3;}catch(e){}
@@ -91,15 +92,15 @@ function audioTick(){if(!AC||AC.state!=='running')return;beds(AC.currentTime);mu
 function beds(t){
   const {menu,down,cockpit,roll,thr,alt}=ST,sp=Math.min(1.3,ST.speed/46);
   const set=(p,v,k)=>{if(Number.isFinite(v))p.setTargetAtTime(v,t,k||0.15);},dn=down,duck=radioSpeaking?0.6:1;
-  set(AU.rotor.gain,(menu?0.05:dn?0:0.235+0.05*thr+Math.min(.07,Math.abs(roll)*.1))*duck);set(AU.rotSrc.playbackRate,0.95+0.05*thr+Math.min(0.05,Math.abs(roll)*0.12),0.3);
+  set(AU.rotor.gain,(menu?(WK?0:0.05):dn?0:0.235+0.05*thr+Math.min(.07,Math.abs(roll)*.1))*duck);set(AU.rotSrc.playbackRate,0.95+0.05*thr+Math.min(0.05,Math.abs(roll)*0.12),0.3);
   set(AU.er.g.gain,menu||dn?0:ST.er*.42*_far(ST.erD*1.5),.1);set(AU.er.s.playbackRate,1.22*Math.max(.7,Math.min(1.45,1/(1+ST.erV/340*1.8))),.08);set(AU.erF.frequency,Math.max(300,5200*Math.exp(-ST.erD/70)),.1);set(AU.erP.pan,ST.erPan,.08);
   set(AU.turb.gain,menu||dn?0:0.006+0.007*thr);AU.tw.forEach(([o,f])=>set(o.frequency,f*(0.93+0.09*thr),0.4));
   set(AU.wind.g.gain,menu?0.01:0.02+0.12*sp*sp);set(AU.wind.f.frequency,420+520*sp);
-  const cl=menu?0.35:Math.max(0,1-alt/130);set(AU.city.g.gain,0.13*cl);set(AU.hum.g.gain,.012*cl*cl);
+  const cl=menu?(WK?1:0.35):Math.max(0,1-alt/130);set(AU.city.g.gain,0.13*cl);set(AU.hum.g.gain,.012*cl*cl);
   set(AU.muf.frequency,cockpit?1500:9000,0.2);set(AU.sf.frequency,cockpit?5200:17000,.2);set(AU.bus.sfx.gain,radioSpeaking?.86:1,.1);
   {const w=Math.max(6,Math.min(60,ST.wide)),o=ST.open;set(AU.eL.delayTime,(w*1.7+o*70)/340,.25);set(AU.eR.delayTime,(w*2.3+o*96)/340,.25);set(AU.fb.gain,.42-.3*o,.3);set(AU.slap.gain,.62-.36*o,.3);set(AU.tail.gain,.62-.3*o,.3);}
   if(!menu&&!dn&&ST.hp<34&&t>_hb&&ST.hp>0){_hb=t+.62+ST.hp*.014;_play('heart',.62,{j:0,t});}
-  if(!menu&&t>_cityEv){_cityEv=t+7+Math.random()*12;const v=0.05*cl,o=AU.bus.beds,r=Math.random();
+  if((!menu||WK)&&t>_cityEv){_cityEv=t+7+Math.random()*12;const v=0.05*cl,o=AU.bus.beds,r=Math.random();
     if(r<0.35)[0,0.24].forEach((d,i)=>[415,518].forEach(f=>_tone({f,t:t+d,a:0.02,d:i?0.4:0.12,v:v*0.5,type:'square',lp:900,out:o})));          // a horn, twice
     else if(r<0.6)for(let k=0;k<6;k++)_tone({f:k%2?770:960,t:t+k*0.65,a:0.03,d:0.6,v:v*0.4,type:'triangle',out:o});                             // pee-po: a Tokyo ambulance somewhere
     else if(r<0.8)for(let k=0;k<4;k++)_tone({f:2100,f2:1500,t:t+k*0.5,a:0.01,d:0.13,v:v*0.4,out:o});                                             // the crossing signal's cuckoo
@@ -119,7 +120,7 @@ function _snare(t,v,o){_noise({t,f:1500,type:'highpass',d:0.05,v:v*0.5,out:o});_
 function _hat(t,v,o){_noise({t,f:8200,type:'highpass',d:0.035,v,out:o});}
 function _koto(n,t,d,v,o){const f=_mf(n);_tone({f:f*1.012,f2:f,fd:0.05,t,a:0.002,d,v,type:'triangle',out:o});_tone({f:f*3,t,d:d*0.25,v:v*0.2,out:o});}
 const BPM={menu:76,fly:92,fight:126,finale:134,quiet:70,clock:112};
-function musicTick(t){
+function musicTick(t){if(WK)return;
   const m=ST.mood;
   if(m!==MU.mood){MU.mood=m;MU.step=0;MU.bar=0;MU.next=t+0.12;}
   if(!m||AU.mode!==0){MU.next=t+0.1;return;}
@@ -186,7 +187,7 @@ function sfxAboard(){[67,71,74].forEach((n,i)=>_ep(n,now()+i*0.09,1.2,0.09,AU.bu
 function sfxHome(){[[65,69,72,76],[67,71,74,79],[72,76,79,84]].forEach((c,i)=>c.forEach(n=>_ep(n,now()+i*0.34,i===2?2.6:0.9,0.07,AU.bus.sfx)));}
 const lockBeep=()=>_tone({f:1480,d:0.045,v:0.05,type:'square',lp:3200}),lockOn=()=>_tone({f:1480,a:0.01,d:0.42,v:0.05,type:'square',lp:3200}),dry=()=>{_play('clunk',.3,{r:2.1});_tone({f:260,f2:200,d:0.05,v:0.08,type:'square',lp:900});},winch=()=>_noise({f:900,f2:1100,type:'bandpass',q:5,d:0.12,v:0.05});
 const one=(n,v,o)=>dist=>{const h=here(),d=dist===undefined?h.d:dist;_play(n,v*_far(d*1.3),{pan:h.pan*.8,cut:_cut(d),e:.14,j:.2,...o});};
-let alT=0;const api={ST,noise:_noise,tone:_tone,L,start:startAudio,render,cycle:cycleSound,get mode(){return AU.mode;},radio:speakRadio,suspend(h){if(AC)try{h?AC.suspend():AC.resume();}catch(e){}},
+let alT=0;const api={ST,noise:_noise,tone:_tone,L,start:startAudio,render,foot(run){_noise({f:run?1500:1150,f2:260,d:.07,v:run?.085:.05,q:.9});_noise({f:3200,type:'highpass',d:.03,v:.012,t:now()+.02});},cycle:cycleSound,get mode(){return AU.mode;},radio:speakRadio,suspend(h){if(AC)try{h?AC.suspend():AC.resume();}catch(e){}},
   from(p){const dx=p.x-L.x,dz=p.z-L.z,d=Math.hypot(dx,dz);DIST=Math.hypot(d,p.y-L.y);PAN=d<2?0:(dx*Math.cos(L.yaw)-dz*Math.sin(L.yaw))/d;return api;},
   gun:sfxGunshot,rocket:sfxRocketLaunch,boom:sfxExplosion,aim:sfxAim,enemyGun:sfxEnemyGun,friendGun:sfxFriendGun,hit:sfxHit,hull:sfxHullHit,whip:sfxWhip,alarm:sfxAlarm,tick:sfxTick,aboard:sfxAboard,home:sfxHome,lockBeep,lockOn,dry,winch,
   glass:one('glass',.6),zap:one('zap',.5),splash:one('splash',.7),shell:one('shell',.22),metal:one('clunk',.4,{r:1.6}),kill(){_play('clunk',.72,{j:.03,t:now()+.1});_play('taiko',.4,{b:1,t:now()+.1,j:0});},

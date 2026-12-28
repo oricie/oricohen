@@ -4,4 +4,6 @@ for(const n of new Set([...js.matchAll(/assets\/[\w-]+\.(?:webp|json|bin)/g)].ma
 // what the memo shows comes first in the file, so that it can be read while the rest is still on its way
 let h=fs.readFileSync(D+'index.html','utf8');const E={};for(const [n] of h.matchAll(/assets\/[\w-]+\.webp/g)){E[n]=A[n]||'data:image/webp;base64,'+fs.readFileSync(D+n).toString('base64');delete A[n];}
 h=h.replace('<script>',()=>'<script>window.__ASSETS='+JSON.stringify(E)+';</script>\n<script>').replace('<script src="bundle.js"></script>',()=>'<script>Object.assign(window.__ASSETS,'+JSON.stringify(A)+');</script>\n<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
-fs.writeFileSync(D+'page.html',h);console.log(Object.keys(A).length,'assets',(h.length/1048576).toFixed(1),'MB');if(h.length>23*1048576)process.exit(1);
+// node pack.js street -> street.html : the same city, on foot
+const ST=process.argv[2]==='street';if(ST)h=h.replace('<title>One Night in Tokyo</title>','<title>Tokyo Streets, 1989</title>').replace(/<meta name="claude:search"[^>]*>/,'').replace('</head>',()=>fs.readFileSync(D+'street.css.html','utf8')+'</head>');
+fs.writeFileSync(D+(ST?'street.html':'page.html'),h);console.log(Object.keys(A).length,'assets',(h.length/1048576).toFixed(1),'MB');if(h.length>23*1048576)process.exit(1);
