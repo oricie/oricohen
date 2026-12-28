@@ -41,6 +41,13 @@ Rebuild ONE slice, a low flight down one Ginza street with one explosion, until 
 - Differences from that prompt: his asks for a rendered 15 second film; ours must be played live in a browser under 15.5 MB. And no motion blur: the owner wants perfect sharpness.
 The reference picture itself is not in the repo, only its description: use it if the owner attaches it, otherwise work from real photographs.
 
+**Reference the owner sent (28 Dec 2026, "a beautiful rendering of the inside of a spacecraft"): a lunar lander cabin in a playable game.** The bar for our seat and screen, after the street. What makes it real:
+- ONE strong light, through the window. A hard, narrow strip of it falls across panel, cables and stick; everything else is nearly black but still readable. No even fill, no coloured glow everywhere.
+- Few, large, real things: toggle switches with collars, slotted screws, two round dials with an orange arc, a cable bundle in clamps, a hand controller. Matt grey paint, edges worn to metal, dust in corners.
+- The hand: a thick glove with sewn seams, a wrist ring with a red latch, cloth folds on the sleeve; fingers wrap the grip.
+- Screen: only two readings (ALTITUDE, FUEL), one line of instruction ("On course, release stick") and a small ESC MENU. Plain white letters, no frames. This is "small and tight, one clear next step".
+- Muted warm grey palette, one red, one orange; crisp, no blur or glow.
+
 **Small leftovers, only after that:**
 1. Gloves: fingers and thumbs look plain and a little like bone up close; wrists sink into the dark corners.
 2. A very large roof seen from close by is almost black; low walls by bright streets are still slightly warm.
