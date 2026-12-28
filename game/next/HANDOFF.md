@@ -18,6 +18,13 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 - The model hangs in flight with its legs out; `scene.py` presses them in for the pad. After a change of the painted lines: `node tools/start/skin.mjs <out.png>`, saved as `tools/start/skin.webp`.
 - Still to do before publishing: `sh build.sh && node pack.js`, all four tests (packed.js, keys.js, play.js --arrows, doctest.js).
 
+**ONE SESSION DOES EVERYTHING (owner, 28 Dec 2026: "work in the relevant conversation, do not split me between several").** Lines below about "own session" or "the other session" are void. Never open a further session beside it. Order:
+1. Undo the fog that swallows houses (commit caf9b2d followed a wrong brief; the owner rejects it, ART.md 1b). Keep the colour, darker walls and neon spill if they hold up against Tokyo photographs.
+2. The helicopter, which matters most: surface, wear, edges, gun, wing and pylons; it still looks like smooth plastic.
+3. The city's mood and density, ART.md 1b.
+4. The flight instruments, ART.md 2c.
+5. People, then street and wall textures.
+
 **NEXT TASK (owner, 28 Dec 2026): hyper-realism, "the highest level there is". The helicopter matters most, then people, then street textures.** The owner's words: textures and people in the streets "are not at a high level"; "research how people do it", "bring their repo and integrate it if needed", Blender or anything else. Also: never claim something is done or checked when it is not; do not ask for what can be found alone; this is an ENGINE: one source for every place, not picture by picture.
 
 Look at it first: `node walk.js <dir> 0:0:0:5,1:0:0:6,2:0:-.3:12` (street, eye height; place:turn:tilt:metres:side), and `python3 tools/heli-check/render.py <prefix>`.
