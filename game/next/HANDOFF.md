@@ -21,6 +21,15 @@ Rebuild ONE slice, a low flight down one Ginza street with one explosion, until 
 - Streets nearly empty: dense traffic, people on the pavements.
 - Too many instruments on the screen: he asked for small and tight with one clear next step.
 - Gloves and hands look fake.
+**Lighting engine first (owner, 28 Dec 2026: "put the emphasis on the lighting engines"), then streets, buildings, materials:**
+- Today light on walls and streets is a cheap light field (`splat()`, `lit()`), one reflection probe and one shadow map. That is why it looks flat. Replace it in the slice, do not tune it.
+- Bake global illumination in Blender Cycles from the real sources (each sign, window, lamp, storefront) into light maps for direct and bounced light, with ambient occlusion; keep signs' colours in separate layers so they can flicker or go out.
+- Real reflections: local probes corrected for position along the street, planar mirror on wet asphalt with roughness from the material, never one probe for the whole city.
+- Moving light on top: explosions, tracers, headlights and rotor lamps light walls, smoke and wet ground, with contact shadows. Light count fixed at start (adding lights recompiles shaders).
+- Volumetric light in haze and steam; filmic tone curve with real exposure, highlights that keep their colour.
+- Buildings: grey, white, small tiles, bronze glass, not brown; windows not a random checkerboard, rooms behind them; city, sky and aircraft reflected in the glass. Real scanned worn asphalt, kerbs, drains, puddles, no visible tiling. True scale for people, cars, signs.
+- Older requests are also in `../qa/BRIEF.md` (git history if missing). Ignore `../WORLD_MODEL_PROMPT.md`: it describes the old low-poly look and calls photorealism a failure, the opposite of what the owner wants.
+- His original messages about the game engine live in the old conversation and were NOT found in the repo. If he repeats them, write them here word for word.
 **How to work (the owner sent a Blender prompt for a snowboard game as the model, 28 Dec 2026), put into our game:**
 - Build the slice in Blender (`bpy`), not from boxes in code: sculpted facades, storefronts, frames, pipes, signs in cages, high resolution PBR materials, ambient occlusion and contact shadows, global illumination baked into light maps, then into the game page.
 - Layered depth: near signs, mid street, far towers in haze; smoke and steam with volume; wet asphalt; drifting particles.
