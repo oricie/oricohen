@@ -54,13 +54,13 @@ class Sh:
         for k,v in a.items():q.put(v,q.p.inputs[k.replace('_',' ')])
         return q.m
 # ------------------------------------------------------------------ the aircraft's own materials
-def paint(name,col,skin=False,rough=.47,wear=1.0,wet=True):
+def paint(name,col,skin=False,rough=.60,wear=1.0,wet=True):
     q=Sh(name);big=q.noise(1.3,6);mid=q.noise(9,6,.65,(1,1,.5),3);fine=q.noise(70,3,.6)
     c=q.mix(q.step(big,.3,.7),tuple(v*.72 for v in col),tuple(v*1.28 for v in col));n=q.bevel(.006);h=q.math('MULTIPLY',fine,.10);streak=q.step(q.noise(8,6,.72,(1,1,.09),9),.50,.68)
     r=q.math('ADD',rough-.16,q.math('MULTIPLY',mid,.34))
     if skin:
         i=img(q.t,os.path.join(D,'skin.webp'),True);sp=G._n(q.t,'ShaderNodeSeparateColor');q.L(i.outputs[0],sp.inputs[0]);tone,ht,soot=sp.outputs
-        c=q.mix(q.step(tone,.44,.10),c,(.0022,.0022,.002));c=q.mix(q.math('MULTIPLY',q.step(tone,.66,.9),q.step(mid,.2,.55,.35,.8)),c,(.060,.064,.054));c=q.mix(q.math('MULTIPLY',soot,.9,clamp=True),c,(.003,.0028,.0025));h=q.math('ADD',h,q.math('MULTIPLY',ht,2.2));r=q.math('ADD',r,q.math('MULTIPLY',soot,.25))
+        c=q.mix(q.step(tone,.50,.06),c,(.0030,.0030,.0027));c=q.mix(q.math('MULTIPLY',q.step(tone,.50,.68),.55),c,tuple(v*1.9 for v in col));c=q.mix(q.math('MULTIPLY',q.step(tone,.74,.92),q.step(mid,.2,.55,.35,.8)),c,(.105,.108,.095));c=q.mix(q.math('MULTIPLY',soot,.9,clamp=True),c,(.003,.0028,.0025));h=q.math('ADD',h,q.math('MULTIPLY',ht,2.2));r=q.math('ADD',r,q.math('MULTIPLY',soot,.25))
     c=q.mix(q.math('MULTIPLY',streak,.55),c,(.004,.0036,.003));r=q.math('SUBTRACT',r,q.math('MULTIPLY',streak,.14))
     e=q.math('MULTIPLY',q.attr('edge'),wear);w=q.step(q.math('ADD',q.math('MULTIPLY',e,.62),q.math('MULTIPLY',q.noise(26,7,.72),.9)),.97,1.06)
     prim=q.step(q.math('ADD',q.math('MULTIPLY',e,.62),q.math('MULTIPLY',q.noise(26,7,.72),.9)),.88,.97);c=q.mix(q.math('MULTIPLY',prim,.5),c,(.055,.056,.048));c=q.mix(w,c,(.30,.30,.29));h=q.math('SUBTRACT',h,q.math('MULTIPLY',w,.25))
@@ -80,8 +80,8 @@ def lens(name,tint=(.16,.42,1.0)):
     q=Sh(name);return q.set(Base_Color=(.0006,.0009,.0022),Roughness=.02,IOR=1.75,Specular_Tint=tint,Normal=q.bump(q.noise(3.5,1),.5,.03))
 def canopy():
     q=Sh('canopy');t=q.t;f=G._n(t,'ShaderNodeFresnel');f.inputs[0].default_value=1.62;tr=G._n(t,'ShaderNodeBsdfTransparent');tr.inputs[0].default_value=(.10,.125,.12,1);gl=G._n(t,'ShaderNodeBsdfGlossy');gl.inputs['Roughness'].default_value=.012;x=G._n(t,'ShaderNodeMixShader');b=q.bump(q.math('ADD',q.math('MULTIPLY',q.noise(2.2,2),1.0),q.math('MULTIPLY',q.drops(70,.36,.22),.16)),.35,.006);q.L(b,gl.inputs['Normal']);q.L(q.math('ADD',f.outputs[0],.03,clamp=True),x.inputs[0]);q.L(tr.outputs[0],x.inputs[1]);q.L(gl.outputs[0],x.inputs[2]);q.L(x.outputs[0],t.nodes['Material Output'].inputs[0]);return q.m
-GREEN=(.0125,.0150,.0118)
-MAT={'olive':lambda:paint('olive',GREEN,True),'olive2':lambda:paint('olive2',(.0115,.0138,.0110)),'black':lambda:paint('black',(.007,.007,.0072),False,.42,.8),'tyre':lambda:rubber('tyre'),'iron':lambda:metal('iron',(.050,.050,.047),.42,.75),'chrome':lambda:metal('chrome',(.62,.62,.60),.16,1,.1),'burnt':lambda:metal('burnt',(.05,.036,.026),.5,.8),'duct':lambda:flat('duct',(.002,.002,.002),.9),'lens':lambda:lens('lens'),
+GREEN=(.0300,.0312,.0250)
+MAT={'olive':lambda:paint('olive',GREEN,True),'olive2':lambda:paint('olive2',(.0262,.0275,.0222)),'black':lambda:paint('black',(.007,.007,.0072),False,.42,.8),'tyre':lambda:rubber('tyre'),'iron':lambda:metal('iron',(.050,.050,.047),.42,.75),'chrome':lambda:metal('chrome',(.62,.62,.60),.16,1,.1),'burnt':lambda:metal('burnt',(.05,.036,.026),.5,.8),'duct':lambda:flat('duct',(.002,.002,.002),.9),'lens':lambda:lens('lens'),
  'missile':lambda:paint('missile',(.026,.029,.017),False,.40,.7),'rocket':lambda:paint('rocket',(.036,.037,.031),False,.45,.8),'yellow':lambda:flat('yellow',(.16,.10,.010),.55),'brown':lambda:flat('brown',(.05,.022,.010),.5),'navR':lambda:flat('navR',(.25,.006,.003),.12),'navG':lambda:flat('navG',(.004,.12,.04),.12),'navW':lambda:flat('navW',(.5,.5,.48),.12),'strip':lambda:flat('strip',(.035,.045,.026),.5),
  'lamp':lambda:flat('lamp',(.5,.5,.48),.06,.6),'tube':lambda:flat('tube',(.001,.001,.001),.9),'ir':lambda:lens('ir'),'brass':lambda:lens('brass',(1.0,.40,.13)),'steelw':lambda:metal('steelw',(.34,.34,.33),.34,.9),'blade':lambda:paint('blade',(.0065,.0066,.0066),False,.45,.9),'bladeTip':lambda:paint('bladeTip',(.16,.11,.012),False,.5,.8),'inside':lambda:flat('inside',(.010,.011,.011),.6),'seat':lambda:flat('seat',(.018,.018,.014),.9),'crt':lambda:flat('crt',(.004,.012,.007),.1),'amber':lambda:flat('amber',(.02,.010,.003),.2),'grey':lambda:metal('grey',(.12,.12,.12),.5,.3)}
 PEOPLE={'helmet','suit','skin','visor','vest'}

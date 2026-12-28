@@ -123,7 +123,7 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
           if(l<1.5||D.kind===8)Object.assign(q,{m,code:15});else if(e===0)Object.assign(q,{m,code:0,t:backT,age:Math.min(1,D.age+.2)});else if(e===1&&!open)Object.assign(q,{m:backM,v:1,alt:BI.smallwin,ap:.25,code:1,t:backT,wk:D.wk===1?2:D.wk,room:D.kind===3?4:base.room,lit:D.lit*.75,bw:backM===BI.corridor?3.6:3});else Object.assign(q,{m,alt,code:e});
           if(!D.shop||e<2){if(e<2)q.gf=g;q.zone=e<2?3:q.zone;}
           c.W.add(P[i*2],P[i*2+1],P[k*2],P[k*2+1],y0,y1,q,(D.seed+i*7919)&65535);
-          if(e>=2&&l>4)for(let y=y0+D.gf+3;y<y1-2;y+=8)for(let a=0,m=Math.max(1,Math.round(l/12));a<m;a++){const t=(a+.5)/m,nx=-(P[k*2+1]-P[i*2+1])/l,nz=(P[k*2]-P[i*2])/l;lights.add(P[i*2]+(P[k*2]-P[i*2])*t+nx*4,P[i*2+1]+(P[k*2+1]-P[i*2+1])*t+nz*4,11,q.room>3&&q.room<8?[1,.76,.44]:[.74,1,.94],.05*D.lit,y,2);}   /* the lit windows themselves */}};
+          if(e>=2&&l>4)for(let y=y0+D.gf+3;y<y1-2;y+=8)for(let a=0,m=Math.max(1,Math.round(l/12));a<m;a++){const t=(a+.5)/m,nx=-(P[k*2+1]-P[i*2+1])/l,nz=(P[k*2]-P[i*2])/l;lights.add(P[i*2]+(P[k*2]-P[i*2])*t+nx*4,P[i*2+1]+(P[k*2+1]-P[i*2+1])*t+nz*4,11,q.room>3&&q.room<8?[1,.76,.44]:[.88,1,.95],.05*D.lit,y,2);}   /* the lit windows themselves */}};
     if(D.pitched){ring(D.P,D.E,0,h-.1,0);pitched(D,c,h-.1);if(B.a<30||D.fill<.72){D.par=.35;flat(D,c,D.P,h-.3,false);}}
     else{let P=D.P,E=D.E,y0=0;const lev=D.set.map(([f,st])=>[D.gf+f*D.fh,st]);const ln=Math.hypot(1,0),i=D.me;const nx=-D.uz,nz=D.ux,cc=D.v1;   // outside of the main side is +v
       let g=D.gf;for(const [y1,st] of lev){const Q=clip(D.P,D.E,nx,nz,cc-st,D.front);if(Q[1].length<3||Math.abs(area(Q[0]))<D.B.a*.35)break;ring(P,E,y0,y1+D.par,D.gf);flat(D,c,P,y1+D.par,false);[P,E]=Q;y0=y1;}
@@ -145,7 +145,7 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
       if(e<2)continue;const hot=D.zone===0?1:D.zone===1?.8:.45,main=e>=4?1:e===3?.66:.3;
       if(D.shop){const ns=slots(L),bw=L/ns;for(let s=0;s<ns;s++){const kk=uh(es,s),t=TRADE[D.zone][kk&15],o=(s+.5)*bw,X=x0+tx*o,Z=z0+tz*o;D.slots.push([X,Z,nx,nz,bw,t,kk,ry]);
           if(t<0){if(t===-1){lights.add(X+nx*2,Z+nz*2,6,[1,.92,.75],.16);}continue;}
-          const a=shopM.avg[t],m=Math.max(a.r,a.g,a.b,.05),dim=t===13?.12:1;lights.add(X+nx*2.8,Z+nz*2.8,D.zone===0?11:9,[[.55,1,.78],[.48,.78,1],[1,.80,.26],[a.r/m*.8+.2,a.g/m*.8+.2,a.b/m*.8+.2]][kk>>>11&3],(D.zone===0?.42:D.zone===1?.44:.42)*dim*Math.min(1,m*2.4));
+          const a=shopM.avg[t],m=Math.max(a.r,a.g,a.b,.05),dim=t===13?.12:1;lights.add(X+nx*2.8,Z+nz*2.8,D.zone===0?11:9,[[.74,1,.86],[.70,.88,1],[1,.86,.52],[a.r/m*.8+.2,a.g/m*.8+.2,a.b/m*.8+.2]][kk>>>11&3],(D.zone===0?.42:D.zone===1?.44:.42)*dim*Math.min(1,m*2.4));
           const nm=SHOPS[t];if((nm==='izakaya'||nm==='ramen'||nm==='restaurant')&&(kk>>5&3)<(D.d>.4?2:1)){air.steam.push(X+nx*.5,3.6,Z+nz*.5,2+(kk>>8&3)*.5);c.S.box(X+tx*bw*.36+nx*.3,2.7,Z+tz*bw*.36+nz*.3,.45,(kk>>7&1?h-3:2.2),.45,ry,[150,152,146],0);}
           if(nm==='pachinko'&&h>10&&(kk>>4&1)){const q=AT.rects.sun[kk>>6&1],w=Math.min(6.4,L*.9);sign(c,X+nx*.6,D.gf+.3,Z+nz*.6,w,w,.4,ry,q,3.0,-.3);lights.add(X+nx*5,Z+nz*5,13,[1,.42,.08],.42,6);}
           if(nm==='electronics'){const w=Math.min(bw-.6,3.5);sign(c,X+nx*.10,.55,Z+nz*.10,w,Math.min(2.3,w*.76),.12,ry,AT.rects.crt[0],2.2,.97);lights.add(X+nx*2.5,Z+nz*2.5,8,[.2,.8,1],.45);}

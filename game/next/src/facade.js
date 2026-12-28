@@ -95,7 +95,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
       }
       // soot and night above the shop fronts: the paint loses its colour, glass and rooms are not touched (gEm)
-      {float up=smoothstep(4.,15.,vF.y);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.92,1.,1.07),up*.6)*mix(1.,.80,up);}
+      {float up=smoothstep(4.,15.,vF.y);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.97,1.,1.04),up*.45)*mix(1.,.80,up);}
       diffuseColor.rgb*=col;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
