@@ -30,6 +30,8 @@ export class Walls{constructor(){this.n=0;this.f=new Float32Array(6*96);this.b=n
     const o=new T.Mesh(g,m);o.customDepthMaterial=dm;o.matrixAutoUpdate=false;return o;}}
 const VTX=`attribute vec4 aA;attribute vec2 aB;attribute vec4 aI,aT,aW,aP,aE;attribute vec2 aS;`;
 export function wallDepth(){const m=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});m.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aA;attribute vec2 aB;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=vec3(mix(aA.x,aA.z,position.x),mix(aB.x,aB.y,position.y),mix(aA.y,aA.w,position.x));');};return m;}
+// the same bays as depth only, drawn before everything: whatever stands behind them is then never shaded
+export function bayDepth(){const m=new T.MeshBasicMaterial({colorWrite:false,fog:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:4});m.onBeforeCompile=s=>{s.vertexShader='attribute vec4 aA;attribute vec2 aB;attribute vec4 aP;attribute vec3 aN;varying float vT;\n'+s.vertexShader.replace('#include <begin_vertex>',`vec2 dw=aA.zw-aA.xy;float wl=length(dw);float gC=max(1.,floor(wl/(aP.y/40.)+.5)),gW=wl/gC,gX=(aN.x+position.x)*gW,gY=aP.z/40.+(aN.y+position.y)*(aP.x/50.);vec2 gT=dw/max(wl,.001);vec3 transformed=vec3(aA.x+gT.x*gX+gT.y*position.z,gY,aA.y+gT.y*gX-gT.x*position.z);vT=gY-aB.y+aP.w/50.;`);s.fragmentShader='varying float vT;\n'+s.fragmentShader.replace('void main() {','void main() {\nif(vT>0.)discard;');};return m;}
 export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({roughness:.8,metalness:0,envMapIntensity:1});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
     s.vertexShader=VTX+'flat varying vec4 vI,vT,vW,vP,vE;flat varying vec2 vS;varying vec3 vF;flat varying vec3 vLn;flat varying float vH;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','vec2 dw=aA.zw-aA.xy;float wl=length(dw);vec3 objectNormal=vec3(-dw.y,0.,dw.x)/max(wl,.001);')
@@ -98,7 +100,7 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
         gGl=gl;col*=mix(1.,.35,gl);
         // who is still at work, who is home: by storey, by tenant, by window
         uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
-        float bz=uf(sB,903u),la=vT.a*(home?.62:bz<.30?.22:bz<.72?.60:1.);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
+        float bz=uf(sB,903u),la=vT.a*(home?.62:bz<.16?.40:bz<.50?.80:1.);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
         float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(la*.8,on,seen);
         if(gl>.0){vec2 fr=fract(p);uint rk=uh(sB+f*7u,home?r:uint(id.x/wd));float ro=home?4.+float(rk&3u):room>7.5?(room>8.5&&room<9.5?8.+float(rk%4u):room):float(rk&3u);if(room>12.5)ro=room;
           vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);

@@ -25,18 +25,18 @@ export function createFlight({S,K,H,U,cam,town}){
     const e=k=>1-Math.exp(-k*h);
     S.dash+=((dash?1:0)-S.dash)*e(dash?5:2.2);if(dash&&!wasDash){kick=1;S.shake=Math.min(1,S.shake+.16);}wasDash=dash;kick*=Math.exp(-3.2*h);
     // yaw has inertia; it tightens at low speed and opens up when fast
-    const as=Math.abs(S.v);let yt=turn*(1.62-.72*Math.min(1,as/62));
+    const as=Math.abs(S.v);let yt=turn*(1.38-.58*Math.min(1,as/62));
     // the edge of the map: the nose comes round towards the city by itself, softly at first, and the pilot has it back as soon as it points home
     {const o=Math.max(Math.abs(S.p.x)-EDGE.x,Math.abs(S.p.z)-EDGE.z);S.edge=o>0?Math.min(1,o/70):0;if(o>0){const w=wrap(Math.atan2(S.p.x,S.p.z)-S.yaw);if(Math.abs(w)>.5)yt+=(Math.max(-1.25,Math.min(1.25,w*1.4))-yt)*S.edge;}}S.yr+=(yt-S.yr)*e(turn?5.2:6.5);
     let sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);vel.set(-sy*S.v+cy*S.vx,0,-cy*S.v-sy*S.vx);S.yaw+=S.yr*h;sy=Math.sin(S.yaw);cy=Math.cos(S.yaw);
     let f=-vel.x*sy-vel.z*cy,q=vel.x*cy-vel.z*sy;const f0=f;
     // engine: strong first metre, long top end; the dash is a shove followed by thrust
-    const push=dash?(46+kick*22)*bk:thr>0?32*thr:thr*(f>2?34:15),vmax=50;
+    const push=dash?(37+kick*15)*bk:thr>0?24.5*thr:thr*(f>2?30:12),vmax=50;
     f+=push*h;f-=f*(dash?46/50:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
-    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);S.vy+=(lift*(lift>0?18:16)-S.vy)*e(lift?3.1:2.5);
+    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);S.vy+=(lift*(lift>0?14.5:13.5)-S.vy)*e(lift?3.1:2.5);
     const sink=-(gd-2.9)*1.7;if(S.vy<sink)S.vy+=(sink-S.vy)*e(16);S.vy+=cush*cush*(1-Math.max(0,-lift))*3.4*h;
     // attitude: two damped springs that follow thrust and turn, so nose and bank overshoot a touch
     const pt0=-Math.max(-.30,Math.min(.36,acc*.0085+f*.0021+S.dash*.10))+Math.max(-.12,Math.min(.12,S.vy*.004)),rt0=Math.max(-.95,Math.min(.95,S.yr*(.13+as*.0098)+q*-.012));

@@ -1,6 +1,6 @@
 // Real bays near the camera. Far walls are one flat quad whose shader draws the storeys; inside a radius each bay is the model itself (tools/tokyo/bays3d.py):
 // sills, frames, balconies, coolers and pipes with true edges and true depth. Both use one shader and one hash, so nothing changes but the shape when the camera comes near.
-import * as T from 'three';import {uh,wallMaterial} from './facade.js';import {buf} from './util.js';
+import * as T from 'three';import {uh,wallMaterial,bayDepth} from './facade.js';import {buf} from './util.js';
 const G=64,uf=(a,b)=>(uh(a,b)&0xFFFF)/65536,STR=15,FN=[[0,0,1],[-1,0,0],[1,0,0],[0,-1,0],[0,1,0]];
 function model(D,o,n,w,h){const P=[],N=[],C=[],I=[];let back=.2;const B=[];
   for(let i=0;i<n;i++){const q=[];for(let e=0;e<6;e++)q.push(D.getInt16(o+i*16+e*2,true)/1000);B.push([...q,D.getUint8(o+i*16+12),D.getUint8(o+i*16+13),D.getUint8(o+i*16+14),D.getUint8(o+i*16+15)]);back=Math.max(back,q[5]);}
@@ -15,9 +15,9 @@ function model(D,o,n,w,h){const P=[],N=[],C=[],I=[];let back=.2;const B=[];
   return{P:new Float32Array(P),N:new Int8Array(N.map(v=>v*127)),C:new Uint8Array(C),I:new Uint16Array(I),d};}
 export class Bays{
   static async load(){return buf('assets/bays.bin');}
-  constructor(scene,u,ab,max=7000){this.u=u.uBay;this.w=[];this.g=new Map();this.R=0;this.max=max;this.at=new T.Vector3(1e9,0,0);this.job=null;const m=this.mat=wallMaterial(u,true),D=new DataView(ab);let o=4;this.m=[];this.tri=0;
+  constructor(scene,u,ab,max=7000){this.u=u.uBay;this.w=[];this.g=new Map();this.R=0;this.max=max;this.at=new T.Vector3(1e9,0,0);this.job=null;const m=this.mat=wallMaterial(u,true),pm=bayDepth(),D=new DataView(ab);let o=4;this.m=[];this.tri=0;
     for(let k=0,n=D.getUint32(0,true);k<n;k++){const c=D.getUint32(o,true),w=D.getUint16(o+4,true)/1000,h=D.getUint16(o+6,true)/1000,q=model(D,o+8,c,w,h);o+=8+c*16;const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.BufferAttribute(q.P,3));g.setAttribute('normal',new T.BufferAttribute(q.N,3,true));g.setAttribute('aM',new T.BufferAttribute(q.C,4,true));g.setIndex(new T.BufferAttribute(q.I,1));g.instanceCount=0;
-      const s=new T.Mesh(g,m);s.frustumCulled=false;s.matrixAutoUpdate=false;s.receiveShadow=true;s.name='bay3d';s.visible=false;scene.add(s);this.m.push({g,s,cap:0,n:0,t:q.I.length/3});}}
+      const s=new T.Mesh(g,m);s.frustumCulled=false;s.matrixAutoUpdate=false;s.receiveShadow=true;s.name='bay3d';s.visible=false;const d=new T.Mesh(g,pm);d.frustumCulled=false;d.matrixAutoUpdate=false;d.renderOrder=-50;d.name='bay3d depth';d.visible=false;scene.add(s,d);this.m.push({g,s,d,cap:0,n:0,t:q.I.length/3});}}
   add(W){for(let i=0;i<W.n;i++){const f=W.f.subarray(i*6,i*6+6),b=W.b.subarray(i*20,i*20+20),code=b[2]&15;if(!code||code===15)continue;const r={f:f.slice(),b:b.slice(),s:W.s.slice(i*2,i*2+2)},k=Math.floor((f[0]+f[2])/2/G)+'_'+Math.floor((f[1]+f[3])/2/G);(this.g.get(k)||this.g.set(k,[]).get(k)).push(r);}}
   grow(e,n){if(n<=e.cap)return;e.cap=Math.ceil(n*1.4/64)*64;const ab=new ArrayBuffer(e.cap*STR*4);e.F=new Float32Array(ab);e.B=new Uint8Array(ab);e.S=new Uint16Array(ab);const F=new T.InstancedInterleavedBuffer(e.F,STR).setUsage(T.DynamicDrawUsage),B=new T.InstancedInterleavedBuffer(e.B,STR*4).setUsage(T.DynamicDrawUsage),S=new T.InstancedInterleavedBuffer(e.S,STR*2).setUsage(T.DynamicDrawUsage);e.bufs=[F,B,S];
     const g=e.g;g.dispose();g.setAttribute('aA',new T.InterleavedBufferAttribute(F,4,0));g.setAttribute('aB',new T.InterleavedBufferAttribute(F,2,4));g.setAttribute('aN',new T.InterleavedBufferAttribute(F,3,12));['aI','aT','aW','aP','aE'].forEach((k,i)=>g.setAttribute(k,new T.InterleavedBufferAttribute(B,4,24+i*4)));g.setAttribute('aS',new T.InterleavedBufferAttribute(S,2,22));}
@@ -27,9 +27,9 @@ export class Bays{
         for(let y=Math.max(0,Math.floor((f[4]-gf)/fh+.001));gf+y*fh<top-.05;y++){const dy=gf+(y+.5)*fh-c.y;if(gf<=0&&0)continue;for(let x=0;x<cols;x++){const s=(x+.5)*bw,ax=f[0]+tx*s-c.x,az=f[1]+tz*s-c.z;if(ax*ax+az*az+dy*dy>R2)continue;
           let l=b[0];if(b[1]!==b[0]&&uf(sE+31,x)<b[16]/255)l=b[1];else if(v>1)l=b[0]+Math.floor(uf(sE+y*57,x+3)*v);if(!L[l])continue;L[l].push(r,x,y);}}
         if(++t%160===0)yield;}}
-    yield;let tri=0,left=this.max;L.forEach((a,k)=>{const e=this.m[k],n=Math.min(left,a.length/3);left-=n;this.grow(e,n);for(let i=0;i<n;i++){const r=a[i*3],o=i*STR;e.F.set(r.f,o);e.B.set(r.b,o*4+24);e.S.set(r.s,o*2+22);e.F[o+12]=a[i*3+1];e.F[o+13]=a[i*3+2];e.F[o+14]=k;}e.n=n;tri+=n*e.t;if(n)for(const q of e.bufs){q.clearUpdateRanges();q.addUpdateRange(0,n*q.stride);q.needsUpdate=true;}e.g.instanceCount=n;e.s.visible=n>0;});
+    yield;let tri=0,left=this.max;L.forEach((a,k)=>{const e=this.m[k],n=Math.min(left,a.length/3);left-=n;this.grow(e,n);for(let i=0;i<n;i++){const r=a[i*3],o=i*STR;e.F.set(r.f,o);e.B.set(r.b,o*4+24);e.S.set(r.s,o*2+22);e.F[o+12]=a[i*3+1];e.F[o+13]=a[i*3+2];e.F[o+14]=k;}e.n=n;tri+=n*e.t;if(n)for(const q of e.bufs){q.clearUpdateRanges();q.addUpdateRange(0,n*q.stride);q.needsUpdate=true;}e.g.instanceCount=n;e.s.visible=e.d.visible=n>0;});
     this.tri=tri;this.n=this.max-left;this.u.value.set(c.x,c.y,c.z,left>0?R:0);if(left<=0)this.over=true;}
   // a new set is made while the old one stands, then both walls and bays change in the same frame
-  update(p,now){if(!this.R){if(this.u.value.w){this.u.value.w=0;for(const e of this.m)e.s.visible=false;this.at.x=1e9;}return;}if(!this.job&&(this.r0!==this.R||p.distanceToSquared(this.at)>64)){this.at.copy(p);this.r0=this.R;this.job=this.build(p.clone(),this.R);}
+  update(p,now){if(!this.R){if(this.u.value.w){this.u.value.w=0;for(const e of this.m)e.s.visible=e.d.visible=false;this.at.x=1e9;}return;}if(!this.job&&(this.r0!==this.R||p.distanceToSquared(this.at)>64)){this.at.copy(p);this.r0=this.R;this.job=this.build(p.clone(),this.R);}
     if(this.job){const t=performance.now();do{if(this.job.next().done){this.job=null;break;}}while(now||performance.now()-t<1.2);}}
 }

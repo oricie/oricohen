@@ -7,13 +7,18 @@
 //   geo.top(x,z,r) highest roof within r; geo.at(x,z) roof height there; geo.los(a,b,m) clear line; geo.inside(x,z) building index or -1; geo.near(x,z,r,fn) buildings nearby; geo.road(x,z,max,classes) nearest street point
 import {buf} from './util.js';
 const RES=2;
+// roofs one lands on and the lanes of the missions keep their own height: x, z, radius
+const KEEP=[[393,-366,62],[61,-521,62],[548,-718,62],[1,-204,62],[673,-563,40],[-60,-104,40],[476,96,50]];
 export async function loadGeo(){const ab=await buf('assets/tokyo.bin'),dv=new DataView(ab),jl=dv.getUint32(4,true),n=[0,1,2,3].map(i=>dv.getUint32(8+i*4,true)),H=JSON.parse(new TextDecoder().decode(new Uint8Array(ab,24,jl)));
   let o=24+jl,r=o+n[0],p=r+n[1],e=p+n[2],pi=p;const pts=c=>{const a=new Float32Array(c*2);for(let i=0;i<c*2;i++){a[i]=dv.getInt16(pi,true)/10;pi+=2;}return a;};
   const [X0,Z0,X1,Z1]=H.box,W=Math.ceil((X1-X0)/RES),D=Math.ceil((Z1-Z0)/RES),hm=new Uint16Array(W*D),id=new Int32Array(W*D).fill(-1),b=[],G={X0,Z0,X1,Z1,W,D,RES,hm,id,b,H,roads:[],rails:[],areas:[],landmarks:H.landmarks};
   const scan=(P,f)=>{let z0=1e9,z1=-1e9;for(let i=1;i<P.length;i+=2){z0=Math.min(z0,P[i]);z1=Math.max(z1,P[i]);}const m=P.length/2,X=[];for(let j=Math.max(0,Math.ceil((z0-Z0)/RES-.5));j<D;j++){const z=Z0+(j+.5)*RES;if(z>z1)break;X.length=0;for(let i=0,k=m-1;i<m;k=i++){const a=P[i*2+1],c=P[k*2+1];if(a>z!==c>z)X.push(P[i*2]+(z-a)/(c-a)*(P[k*2]-P[i*2]));}X.sort((u,v)=>u-v);
       for(let q=0;q+1<X.length;q+=2)for(let i=Math.max(0,Math.ceil((X[q]-X0)/RES-.5));i<W&&X0+(i+.5)*RES<=X[q+1];i++)f(j*W+i);}};G.scan=scan;
   for(let i=0;i<H.nb;i++){const c=dv.getUint8(o),k=dv.getUint8(o+1),h=dv.getUint16(o+2,true)/10;o+=4;const P=pts(c),B={i,p:P,e:new Uint8Array(ab,e,c),h,k:k&127,gz:k>>7,name:H.names[i]||'',x0:1e9,x1:-1e9,z0:1e9,z1:-1e9,cx:0,cz:0,a:0};e+=c;
-    for(let j=0,q=c-1;j<c;q=j++){const x=P[j*2],z=P[j*2+1];B.x0=Math.min(B.x0,x);B.x1=Math.max(B.x1,x);B.z0=Math.min(B.z0,z);B.z1=Math.max(B.z1,z);B.cx+=x/c;B.cz+=z/c;B.a+=(P[q*2]*z-x*P[q*2+1])/2;}B.a=Math.abs(B.a);b.push(B);const hh=Math.round(h*10);scan(P,t=>{if(hh>hm[t]){hm[t]=hh;id[t]=i;}});}
+    for(let j=0,q=c-1;j<c;q=j++){const x=P[j*2],z=P[j*2+1];B.x0=Math.min(B.x0,x);B.x1=Math.max(B.x1,x);B.z0=Math.min(B.z0,z);B.z1=Math.max(B.z1,z);B.cx+=x/c;B.cz+=z/c;B.a+=(P[q*2]*z-x*P[q*2+1])/2;}B.a=Math.abs(B.a);
+    // the scale of the streets: the real plan, but blocks of flats and offices rise half as high again and more, so a street is a canyon (owner, December). Houses, named buildings and the towers keep their height
+    if(!KEEP.some(q=>(B.cx-q[0])**2+(B.cz-q[1])**2<q[2]*q[2])&&!B.name&&B.k!==4&&B.k!==5&&B.k<7&&h>=11&&h<58){const q=((i*2654435761)>>>0)/4294967296;B.h=Math.round(Math.min(84,h*(1.35+q*q*1.05))*10)/10;}
+    b.push(B);const hh=Math.round(B.h*10);scan(P,t=>{if(hh>hm[t]){hm[t]=hh;id[t]=i;}});}
   for(let i=0;i<H.nr+H.nt+H.na;i++){const c=dv.getUint16(r,true),k=dv.getUint8(r+4),w=dv.getUint8(r+5)/10,s=dv.getUint16(r+6,true);r+=8;const P=pts(c);if(i<H.nr)G.roads.push({p:P,c:H.classes[k&15],w,name:H.streets[s],br:!!(k&16),ow:!!(k&32)});else if(i<H.nr+H.nt)G.rails.push({p:P,c:['standard_gauge','narrow_gauge','monorail'][k&15],n:s});else G.areas.push({p:P,k});}
   const ix=x=>Math.floor((x-X0)/RES),iz=z=>Math.floor((z-Z0)/RES);
   G.at=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?0:hm[j*W+i]/10;};G.inside=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?-1:id[j*W+i];};

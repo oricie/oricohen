@@ -120,7 +120,7 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
   const gp=new T.Mesh((hole?new T.PlaneGeometry(geo.X1-geo.X0,geo.Z1-geo.Z0).translate((geo.X0+geo.X1)/2,-(geo.Z0+geo.Z1)/2,0):new T.PlaneGeometry(17000,17000)).rotateX(-Math.PI/2),gm);gp.receiveShadow=true;gp.name='ground';scene.add(gp);
   // ---------- traffic seen from above: paths in a texture, cars moved by the graphics card ----------
   // people who stand: at the kerb of every crossing, in circles outside the bars, and those on the roofs from tokyo.js
-  for(const q of R)if(q.k>=2&&q.k<9&&!q.br)for(let s=8+r()*20;s<q.L-5;s+=22+r()*40){const [x,z,dx,dz]=at(q,s),d=dens(x,z,0);if(r()>d*1.1)continue;const sd=r()<.5?-1:1,o=q.w+(q.k>=3?2.2:.4),X=x-dz*o*sd,Z=z+dx*o*sd,n=2+r()*4|0,a0=r()*6;if(geo.inside(X,Z)>=0||kerb(X,Z)<.4)continue;for(let i=0;i<n;i++){const a=a0+i*6.283/n;SP.push(-1,X+Math.sin(a)*.62,Z+Math.cos(a)*.62,a+Math.PI,0,r()*.5);}}
+  for(const q of R)if(q.k>=2&&q.k<9&&!q.br)for(let s=8+r()*20;s<q.L-5;s+=11+r()*18){const [x,z,dx,dz]=at(q,s),d=dens(x,z,0);if(r()>.35+d)continue;const sd=r()<.5?-1:1,o=q.w+(q.k>=3?2.2:.4),X=x-dz*o*sd,Z=z+dx*o*sd,n=2+r()*4|0,a0=r()*6;if(geo.inside(X,Z)>=0||kerb(X,Z)<.4)continue;for(let i=0;i<n;i++){const a=a0+i*6.283/n;SP.push(-1,X+Math.sin(a)*.62,Z+Math.cos(a)*.62,a+Math.PI,0,r()*.5);}}
   const flow={PK:grid(PK),SP:grid(SP),standing:SP.length/6,uni:{h:{value:700}}};
   // ---------- beyond the plan ----------
   const W=new Walls(),FS=[...Array(8)].map(()=>({W:new Walls(),B:[]})),sea=(x,z)=>z>1250-x*.28&&x>120||x>1790&&z>120;const Sx=C;let nb=0;
