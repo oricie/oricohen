@@ -6,8 +6,10 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 
 **Link:** https://claude.ai/artifact/KVknYAuH9aUuCAFwT5yVaf, always update this one. Slug `95c84e13-6958-4647-add4-e43f5c6e3a50`; get the live version first, then publish index.html.
 
-**Build:** `NM=<node_modules with three and esbuild; install package.json with --legacy-peer-deps> NODE_PATH=/opt/node22/lib/node_modules ./build.sh && node pack.js` gives page.html (limit 23 MB, now 21; over 16 MB it can only be published with `publish_files`, not `publish_version`).
+**Build:** `NM=<node_modules with three and esbuild; install package.json with --legacy-peer-deps> NODE_PATH=/opt/node22/lib/node_modules ./build.sh && node pack.js` gives page.html (limit about 23 MB, now 23.1; over 16 MB it can only be published with `publish_files`, not `publish_version`).
 **Tests:** `packed.js` (WAIT=600000), `keys.js`, `play.js --arrows`; pictures `shot.js`, `phases.js <dir> <names>`, `cockpit.js <dir>`. Browser work is slow here, minutes each.
+
+**How it is built:** `TECH.md`, read it before touching code.
 
 **Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; instruments in flight `src/kneeboard.js`, `src/arms.js`, stills `tools/kit/dash.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
 
