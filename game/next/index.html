@@ -32,6 +32,8 @@
   #brief { --p:0; --s:min(1dvh,.62vw); z-index:60; opacity:1; transition:opacity .6s; } #brief.off { opacity:0; pointer-events:none; } body:not(.load) #brief { --p:1 !important; }
   #brief, #brief *, #medal, #medal * { touch-action:pan-y; box-sizing:border-box; text-shadow:none; }
   .st { position:absolute; width:var(--pw); aspect-ratio:16/9; left:calc((100vw - var(--pw))*.62); top:calc((100dvh - var(--pw)*.5625)*.5); transform-origin:52% 50%; animation:stIn 50s ease-in-out infinite alternate; pointer-events:none; }
+  /* once the city stands, the picture gives way to the real thing, flying */
+  .st { transition:opacity 1.6s; } body:not(.load) .st { opacity:0; } #brief { transition:opacity .6s,background-color 1.6s; } body:not(.load) #brief { background-color:transparent; } body:not(.load) #brief::after { background:linear-gradient(90deg,rgba(3,4,6,.82),rgba(3,4,6,.45) 30%,transparent 56%),linear-gradient(transparent 60%,rgba(3,4,6,.5)); }
   .bf-art { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
   @keyframes stIn { to { transform:scale(1.045); } }
   .st i { position:absolute; left:-4%; right:-4%; top:42%; height:46%; overflow:hidden; opacity:.34; -webkit-mask:linear-gradient(transparent,#000 55%,transparent); mask:linear-gradient(transparent,#000 55%,transparent); } .st i::before { content:""; position:absolute; inset:0 -100% 0 0; background:var(--mist) 0 0/50% 100% repeat-x; animation:stMist 95s linear infinite; } @keyframes stMist { to { transform:translateX(-50%); } }
@@ -65,7 +67,7 @@
 <div class="bf"><h1>ONE NIGHT<br>IN TOKYO</h1><p>24 NOVEMBER 1989. FIVE OF YOUR CREW ARE DOWN IN THE CITY. BRING THEM HOME.</p>
 <label class="bf-call"><span>CALLSIGN</span><input id="pName" maxlength="10" placeholder="PILOT" autocomplete="off" spellcheck="false"></label>
 <button id="startBtn"><i class="bf-d"><svg viewBox="0 0 100 100"><path pathLength="100" d="M21.35 74.04A37.4 37.4 0 1 1 78.65 74.04"/></svg></i><div><span>STAND BY</span><small id="ovStats">PREFLIGHT</small></div></button>
-<div class="bf-keys"><div><b>&#9664; &#9654;</b>TURN</div><div><b>&#9650; &#9660;</b>UP, DOWN</div><div><b>X Z</b>SPEED</div><div><b>1 TO 5</b>WEAPON</div><div><b>SPACE</b>FIRE</div><div><b>TAB</b>MAP</div></div>
+<div class="bf-keys"><div><b>&#9664; &#9654;</b>TURN</div><div><b>&#9650; &#9660;</b>UP, DOWN</div><div><b>X</b>GAS</div><div><b>Z</b>BRAKE</div><div><b>1 TO 5</b>WEAPON</div><div><b>SPACE</b>FIRE</div><div><b>TAB</b>MAP</div></div>
 <div hidden><u class="bf-st"></u><u class="bf-st"></u><u class="bf-st"></u><u class="bf-st"></u><u class="bf-st"></u></div></div></div>
 <script>{const B=document.getElementById('brief'),b=document.getElementById('startBtn');if(window.__shot)B.remove();else{B.querySelector('img').src=__asset('assets/start.webp');b.onclick=window.__hold=()=>{b.classList.toggle('held');b.querySelector('span').textContent=b.classList.contains('held')?'CLEARED':'STAND BY';};}}</script>
 <div id="hud"><div id="hurt"></div><div id="gr"><u></u><u></u><u></u><u></u></div><div id="msg"></div></div>
