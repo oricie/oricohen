@@ -24,7 +24,7 @@ export function bakeVolume(ren,L,geo,{pass=16}={}){
         if(sol){gl_FragColor=vec4(n>0.?s/n:vec3(0.),1.);return;}
         if(l>0){if(h>Y[l-1]+.5)s+=me*.3*1.6;else s+=texelFetch(tP,ivec3(p,l-1),0).rgb*1.6;}else s+=me*.35*1.6;n+=1.6;
         s+=l<11?texelFetch(tP,ivec3(p,l+1),0).rgb*.9:vec3(0.);n+=.9;
-        gl_FragColor=vec4(texelFetch(tD,ivec3(p,l),0).rgb*.34+s/n*.90,1.);}`});
+        gl_FragColor=vec4(texelFetch(tD,ivec3(p,l),0).rgb*.34+s/n*.84,1.);}`});
   const s2=new T.Scene(),fq=new T.Mesh(new T.PlaneGeometry(2,2),f);fq.frustumCulled=false;s2.add(fq);
   for(let k=0;k<pass;k++){for(let i=0;i<VN;i++){f.uniforms.l.value=i;ren.setRenderTarget(B,i);ren.render(s2,cam);}[A,B]=[B,A];f.uniforms.tP.value=A.texture;}
   ren.setRenderTarget(o);U.lv.value=A.texture;D.dispose();B.dispose();tH.dispose();g.dispose();m.dispose();f.dispose();return A;}
