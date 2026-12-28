@@ -1,6 +1,6 @@
 // What only shows from close by, built cell by cell ahead of the camera within a time budget per frame: goods and stands at the shops,
 // poles and cables, railings, ladders, legs of tanks, washing, stairs on the back walls, street furniture.
-import * as T from 'three';import {SHOPS} from './signs.js';import {loadProps,Pool} from './props.js';import {Solids,K} from './kit.js';import {packSolids} from './store.js';import {wireMesh} from './air.js';import {inPoly,rng} from './tokyo.js';
+import {inSlice} from './slice.js';import * as T from 'three';import {SHOPS} from './signs.js';import {loadProps,Pool} from './props.js';import {Solids,K} from './kit.js';import {packSolids} from './store.js';import {wireMesh} from './air.js';import {inPoly,rng} from './tokyo.js';
 const CH=165,PI=Math.PI,BIKES=['#8a1c22','#2a4a7a','#d8d8d0','#3a5a40','#c8a020'],CARS=['#e8e8e4','#b8bcc0','#1c1e22','#5b1418','#28324a','#d8d4c8'];
 export class Near{
   static async create(scene,geo,o){const tex=await loadProps(),n=new Near();Object.assign(n,o,{scene,geo,live:new Map(),jobs:[],reach:310,last:new T.Vector3(1e9,0,0),used:0});
@@ -49,7 +49,7 @@ export class Near{
         else if(ti===-1){if(r()<.6)put('pot',w*.4,.5);if(r()<.4)put('planter',-w*.4,.5);}
         if(r()<(hot?.07:.16))put(pick(['vend1','vend2','vend1','vend2','vend3']),w*.5-.6,.46);if(r()<.08)put('litter',rr(-1.5,1.5),rr(.6,1.6),r()*6);}
     if(D.house&&D.front>=2&&r()<.7){const i=D.me,k=(i+1)%n,t=rr(.2,.8),x=pp[i*2]+(pp[k*2]-pp[i*2])*t+(-D.uz)*.5,z=pp[i*2+1]+(pp[k*2+1]-pp[i*2+1])*t+D.ux*.5;P(pick(['pot','planter','bike','lpg','pot','bin','bag']),x,0,z,r()*6);}}
-  street(q,a,b,S,P,W,r,rr,pick){const {plan,geo}=this,at=s=>plan.at(q,s),side=(s,o)=>{const [x,z,dx,dz]=at(s);return[x-dz*o,z+dx*o,Math.atan2(-dz,dx),dx,dz];},ok=(x,z,m=.15)=>plan.kerb(x,z)>m&&plan.kerb(x,z,1)>-.35&&geo.inside(x,z)<0;
+  street(q,a,b,S,P,W,r,rr,pick){{const P0=P;P=(n,x,y,z,...a)=>inSlice(x,z)&&/^(rail|phone|bus|vend\d)$/.test(n)?0:P0(n,x,y,z,...a);}const {plan,geo}=this,at=s=>plan.at(q,s),side=(s,o)=>{const [x,z,dx,dz]=at(s);return[x-dz*o,z+dx*o,Math.atan2(-dz,dx),dx,dz];},ok=(x,z,m=.15)=>plan.kerb(x,z)>m&&plan.kerb(x,z,1)>-.35&&geo.inside(x,z)<0;
     if(q.lp&&q.w<4.2){ // poles where the lamps are, and what hangs between them
       const L=q.lp;for(let i=0;i<L.length;i++){const p=L[i],[x,z,dx,dz]=p;if(p.s===undefined){let bs=1e9;for(let s=0;s<q.L;s+=4){const [e,f]=at(s),d=(e-x)**2+(f-z)**2;if(d<bs){bs=d;p.s=s;}}}if(p.s<a||p.s>=b)continue;const yaw=Math.atan2(dx,dz);P('pole'+(i%3),x,0,z,yaw);const n=L[i+1];const line=(o,y,r2,sag)=>{const X0=x-dz*o,Z0=z+dx*o,X1=n[0]-n[3]*o,Z1=n[1]+n[2]*o;let p=null;for(let k=0;k<=6;k++){const t=k/6,c=[X0+(X1-X0)*t,y-Math.sin(t*PI)*sag,Z0+(Z1-Z0)*t];if(p)W.push([...p,...c,r2]);p=c;}};
           if(n&&Math.hypot(n[0]-x,n[1]-z)<48){for(const o of [-.9,-.3,.3,.9])line(o,11.2,.012,.5);for(const o of [-.9,.3,.9])line(o,10.2,.013,.6);line(-.1,7.35,.036,.75);line(.12,7.1,.028,.95);line(.02,6.75,.046,.8);line(-.14,6.45,.022,1.1);}

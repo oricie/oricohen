@@ -36,6 +36,30 @@ export function createFX(scene,cam,town){const fx={onShell:null,gain:1};
         float h=A.b*vT.w*(.35+.9*n2*n1+.35*n1);vec3 fire=mix(vec3(1.,.13,.018),vec3(1.,.36,.055),smoothstep(.10,.75,h))*pow(h,1.45)*4.9+vec3(.95,.52,.15)*pow(max(h-.32,0.),2.)*9.+vec3(.55,.48,.34)*pow(max(h-.88,0.),2.)*20.;
         gl_FragColor=vec4((c+fire)*al,al);}`});
   const puffs=new T.Mesh(pg,pm);puffs.frustumCulled=false;puffs.renderOrder=6;puffs.visible=false;scene.add(puffs);
+  // ---------- the big fire ball: a film of a real fuel fire (tools/slice/blast.py), one upright picture a blast, relit from four sides and from within
+  const NB=6,bg=quad(),bP=ia(bg,'aP',NB,4),bQ=ia(bg,'aQ',NB,4),tC={value:blank()},tD={value:blank()};let film=false;
+  loadImage('assets/blast.webp').then(im=>{const S0=im.width/2,S=matchMedia('(pointer:coarse)').matches?S0/2:S0,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true}),A=new Uint8Array(S*S*4),B=new Uint8Array(S*S*4).fill(255);
+    [[A,3],[A,2],[A,0],[A,1],[B,0],[B,1],[B,2]].forEach(([D,o],k)=>{g.setTransform(1,0,0,-1,0,S);g.drawImage(im,k%2*S0,(k>>1)*S0,S0,S0,0,0,S,S);const d=g.getImageData(0,0,S,S).data;for(let i=0;i<S*S;i++)D[i*4+o]=d[i*4];});
+    const mk=a=>{const t=new T.DataTexture(a,S,S);t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;};tC.value=mk(A);tD.value=mk(B);film=true;});
+  const bm=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{tA:tC,tB:tD,uLF:U.lf,uLFs:U.lfs,uFl:U.fl,uFlc:U.flc,uFln:U.fln},
+    // aP: middle, half width. aQ: frame, strength, seed, mirrored
+    vertexShader:pm.vertexShader.slice(0,pm.vertexShader.indexOf('void main'))+`void main(){q=position.xy;vQ=aQ;vT=vec4(0.);vW=vec2(0.);vS=aP.w;float cs=1.,sn=0.;vec3 e=cameraPosition-aP.xyz;float D=length(e),pull=min(aP.w*.45,D*.4);vec3 up=vec3(0.,1.,0.),rt=normalize(cross(up,e)+vec3(1e-4,0.,0.)),tu=normalize(mix(up,cross(e/D,rt),.8*abs(e.y/D)));
+        w=aP.xyz+e/D*pull+(rt*q.x+tu*q.y)*aP.w*(1.-pull/D);vec4 v=viewMatrix*vec4(w,1.);vZ=-v.z;w=aP.xyz+vec3(0.,q.y*aP.w,0.);
+        `+pm.vertexShader.slice(pm.vertexShader.indexOf('cR=cL=cT=cB'))
+        .replace('min(1.,.35+aT.r*2.6)','.5'),
+    fragmentShader:pm.fragmentShader.slice(0,pm.fragmentShader.indexOf('void main'))+`void main(){vec2 u=q*.5+.5;if(vQ.w>.5)u.x=1.-u.x;vec2 s=q*5.+vQ.z*37.;float n1=ns(s-vec2(0.,vQ.x*.03)),n2=ns(s*2.9-vec2(0.,vQ.x*.05)),n3=ns(s*7.3+n1*3.);u+=(vec2(n1,n2)-.5)*.010+(vec2(n3,ns(s*7.3+31.))-.5)*.006;u=clamp(u,.004,.996);
+        float f=clamp(vQ.x,0.,62.99),f0=floor(f),k=f-f0,f1=f0+1.;vec2 a=vec2(mod(f0,8.),7.-floor(f0/8.)),b=vec2(mod(f1,8.),7.-floor(f1/8.));vec2 ua=(a+u)/8.,ub=(b+u)/8.;vec2 dx=dFdx(q)/16.,dy=dFdy(q)/16.;
+        vec4 A=mix(textureGrad(tA,ua,dx,dy),textureGrad(tA,ub,dx,dy),k),B=mix(textureGrad(tB,ua,dx,dy),textureGrad(tB,ub,dx,dy),k);if(vQ.w>.5)A.rg=A.gr;
+        float ed=(1.-smoothstep(.86,1.,max(abs(q.x),abs(q.y))))*smoothstep(.8,4.,vZ),d=clamp((A.a-(1.-A.a)*(n2*.5+n3*.5)*.45)*1.2,0.,1.)*ed,al=d*vQ.y;if(al<.003)discard;
+        float fine=.66+.42*n2+.26*n3,h=A.b*A.b/(1.02-A.b*A.b)*mix(1.,fine,.8),g=B.b*B.b/(1.02-B.b*B.b);
+        vec3 c=vec3(.040,.036,.034)*(A.r*cR+A.g*cL+B.r*cT+B.g*cB)*1.3*fine+vec3(1.,.17,.02)*g*.07*fine;
+        vec3 fire=mix(vec3(1.,.075,.004),vec3(1.,.36,.030),smoothstep(.10,.9,h))*pow(h,1.7)*3.4+vec3(1.,.62,.14)*max(h-.7,0.)*5.+vec3(.8,.85,.8)*max(h-2.2,0.)*5.;
+        gl_FragColor=vec4((c+fire*ed)*al,al);}`});
+  const blasts=new T.Mesh(bg,bm);blasts.frustumCulled=false;blasts.renderOrder=6.5;blasts.visible=false;scene.add(blasts);const Bl=[];
+  const TB=t=>63*Math.pow(clamp01((t-.02)/4.2),1/1.7),clamp01=v=>v<0?0:v>1?1:v;
+  function blastTick(dt){let n=0;for(let i=Bl.length-1;i>=0;i--){const b=Bl[i];b.t+=dt*b.sp;if(b.t>10)Bl.splice(i,1);}Bl.sort((a,b)=>(b.x-cam.position.x)**2+(b.z-cam.position.z)**2-(a.x-cam.position.x)**2-(a.z-cam.position.z)**2);
+    for(const b of Bl){const o=n++*4,l=Math.max(0,b.t-3.4),W=b.w*(1+l*.10);bP[o]=b.x+b.wx*l*.7;bP[o+1]=b.y+W*.8+l*b.w*.10;bP[o+2]=b.z+b.wz*l*.7;bP[o+3]=W;bQ[o]=TB(b.t);bQ[o+1]=1-clamp01((b.t-4.2)/5.8)**1.2;bQ[o+2]=b.seed;bQ[o+3]=b.mir;}
+    bg.instanceCount=n;blasts.visible=n>0;if(n){bg.attributes.aP.needsUpdate=true;bg.attributes.aQ.needsUpdate=true;}}
   const P=Array.from({length:NP},()=>({on:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0,life:1,s0:1,s1:1,r:0,vr:0,f0:0,f1:63,a:1,cr:.1,cg:.1,cb:.1,h:0,drag:1,up:0,wx:0,wd:0,seed:0,light:0,fin:.1}));let pi=0;
   // nearest wall for the softness test and for scorch marks: returns signed axis (1 x, 2 z) and plane
   const wall=town.wall;
@@ -70,10 +94,11 @@ export function createFX(scene,cam,town){const fx={onShell:null,gain:1};
   const O_FIRE={drag:2.2,up:1.4,fin:.02,pow:.33},O_SMOKE={drag:1.1,up:.9,fin:.25},O_DUST={drag:1.7,up:.12,fin:.12},O_TRAIL={drag:1.6,up:.35,fin:.04,now:1},O_STEAM={drag:.35,up:0,fin:.35,light:1,pow:.7},O_SPRAY={drag:1.5,up:.05,fin:.2,light:1,pow:.6};
   function explode(pos,size=6){const s=size,{x,y,z}=pos,gr=roof(x,z,y+1),g=y-gr<s*.75,W=wall(x,y,z,s*.9);const wa=W.a,wx=W.x,wz=W.z,nx=W.nx,nz=W.nz;
     const bx=nx*s*.35,bz=nz*s*.35,by=g?Math.max(s*.35-y+gr,0):0;const slow=Math.pow(s/6,.35);
-    flash(x+bx,y+by+s*.15,z+bz,52,22,7,s*1.25,1.5*slow,1);streak(1,x+bx,y+by,z+bz,0,0,0,.10,s*2.6,9,6,3.6);streak(1,x+bx,y+by,z+bz,0,0,0,.45,s*2.4,.5,.17,.045);
-    for(let i=0;i<6;i++){const p=puff(x+bx+rs(s*.32),y+by+rs(s*.24),z+bz+rs(s*.32),rs(s*.6)+nx*s*.5,rnd(s*.2,s*.8),rs(s*.6)+nz*s*.5,rnd(2.1,3)*slow,s*.55,s*rnd(1.35,1.8),0,52,1,.045,rnd(1.25,1.6),O_FIRE);p.t=-i*.022;}
-    for(let i=0;i<7;i++){const a=rnd(6.28),e=rnd(g?.1:-.6,.9),c=Math.cos(e);puff(x+bx,y+by,z+bz,Math.cos(a)*c*s*rnd(2.2,3.6)+nx*s,Math.sin(e)*s*2.6,Math.sin(a)*c*s*rnd(2.2,3.6)+nz*s,rnd(.8,1.5)*slow,s*.22,s*rnd(.6,.95),2,46,.95,.05,1.7,O_FIRE);}
-    for(let i=0;i<8;i++){const p=puff(x+bx+rs(s*.45),y+by+rnd(-.1,.6)*s,z+bz+rs(s*.45),rs(s*.25)+nx*s*.25,rnd(.25,.7)*s*.7,rs(s*.25)+nz*s*.25,rnd(4.5,8)*slow,s*.7,s*rnd(1.7,2.6),20,63,.88,rnd(.014,.035),.42,O_SMOKE);p.t=-rnd(.12,.55);}
+    const H=film&&s>3.4;if(H){if(Bl.length>=NB)Bl.splice(0,1);Bl.push({x:x+bx*1.2,y:(g?gr:y-s*.35),z:z+bz*1.2,w:s*1.3,t:0,sp:1/slow,seed:Math.random(),mir:Math.random()<.5?1:0,wx:rs(1)+.6,wz:rs(1)});}
+    flash(x+bx,y+by+s*.35,z+bz,58,24,7,s*1.35,(H?2.1:1.5)*slow,1);streak(1,x+bx,y+by,z+bz,0,0,0,.10,s*2.6,9,6,3.6);streak(1,x+bx,y+by,z+bz,0,0,0,.45,s*2.4,.5,.17,.045);
+    for(let i=0;i<(H?0:6);i++){const p=puff(x+bx+rs(s*.32),y+by+rs(s*.24),z+bz+rs(s*.32),rs(s*.6)+nx*s*.5,rnd(s*.2,s*.8),rs(s*.6)+nz*s*.5,rnd(2.1,3)*slow,s*.55,s*rnd(1.35,1.8),0,52,1,.045,rnd(1.25,1.6),O_FIRE);p.t=-i*.022;}
+    for(let i=0;i<(H?g?2:4:7);i++){const a=rnd(6.28),e=rnd(g?.1:-.6,.9),c=Math.cos(e);puff(x+bx,y+by,z+bz,Math.cos(a)*c*s*rnd(2.2,3.6)+nx*s,Math.sin(e)*s*2.6,Math.sin(a)*c*s*rnd(2.2,3.6)+nz*s,rnd(.8,1.5)*slow,s*.22,s*rnd(.6,.95),2,46,.95,.05,1.7,O_FIRE);}
+    for(let i=0;i<(H?3:8);i++){const p=puff(x+bx+rs(s*.45),y+by+rnd(-.1,.6)*s,z+bz+rs(s*.45),rs(s*.25)+nx*s*.25,rnd(.25,.7)*s*.7,rs(s*.25)+nz*s*.25,rnd(4.5,8)*slow,s*.7,s*rnd(1.7,2.6),20,63,.88,rnd(.014,.035),.42,O_SMOKE);p.t=-rnd(.12,.55)-(H?1.6:0);}
     if(g){for(let i=0;i<14;i++){const a=i/14*6.28+rs(.2);puff(x+Math.cos(a)*s*.3,gr+.5+rnd(.4),z+Math.sin(a)*s*.3,Math.cos(a)*s*rnd(2.4,3.6),rnd(.4),Math.sin(a)*s*rnd(2.4,3.6),rnd(1.8,3.4),s*.25,s*rnd(.75,1.1),28,63,.34,.30,0,O_DUST);}mark(x,gr,z,0,1,0,s*.85);}
     if(wa)mark(wx,y,wz,nx,0,nz,s*.8);
     for(let i=0;i<110;i++){const a=rnd(6.28),e=rnd(g?0:-1,1.35),c=Math.cos(e),v=s*rnd(1.8,6.2),q=rnd(.5,1.3);streak(0,x+bx,y+by,z+bz,Math.cos(a)*c*v+nx*v*.5,Math.sin(e)*v,Math.sin(a)*c*v+nz*v*.5,rnd(.5,2.1),rnd(.02,.05),14*q,5.6*q*q,1.2*q*q,.035,11,1.1);}
@@ -82,7 +107,7 @@ export function createFX(scene,cam,town){const fx={onShell:null,gain:1};
     // embers ride the hot air and die slowly
     const ne=s>8?46:s>4.5?20:8;for(let i=0;i<ne;i++){const q=streak(0,x+bx+rs(s*.5),y+by+rnd(s*.6),z+bz+rs(s*.5),rs(s*.7)+1.2,rnd(.5,1.7)*s*.7,rs(s*.7)+.5,rnd(2.2,5),rnd(.025,.05),9,2.7,.35,.03,-.5,1.1);q.pure=1;q.em=1;}
     // the hot heart that keeps rolling inside the smoke
-    if(s>6)for(let i=0;i<5;i++){const p=puff(x+bx+rs(s*.4),y+by+rnd(s*.3,s*.9),z+bz+rs(s*.4),rs(s*.3),rnd(.5,1)*s*.8,rs(s*.3),rnd(2.6,3.8)*slow,s*.5,s*rnd(1.1,1.5),4,44,.9,.03,rnd(.8,1.1),O_FIRE);p.t=-rnd(.15,.4);}}
+    if(s>6&&!H)for(let i=0;i<5;i++){const p=puff(x+bx+rs(s*.4),y+by+rnd(s*.3,s*.9),z+bz+rs(s*.4),rs(s*.3),rnd(.5,1)*s*.8,rs(s*.3),rnd(2.6,3.8)*slow,s*.5,s*rnd(1.1,1.5),4,44,.9,.03,rnd(.8,1.1),O_FIRE);p.t=-rnd(.15,.4);}}
   function smoke(pos,size=2,c){const p=puff(pos.x,pos.y,pos.z,rs(.4)+.5,rnd(.8,1.6),rs(.4),rnd(4,7),size*.5,size*rnd(1.5,2.2),24,63,.62,rnd(.05,.10),0,O_SMOKE);if(c&&p){p.cr=c[0];p.cg=c[1];p.cb=c[2];}}
   const flame=(x,y,z,s)=>puff(x,y,z,rs(.5),rnd(2.2,4)*s*.5,rs(.5),rnd(.6,.95),s*.55,s*rnd(.9,1.3),2,24,1,.05,rnd(2,2.6),O_FIRE);
   const fd=new T.Vector3();
@@ -141,7 +166,7 @@ export function createFX(scene,cam,town){const fx={onShell:null,gain:1};
       wL+=dt*k*5;while(wL>1){wL-=1;const a=rnd(6.28),r=rnd(3,8),v=rnd(5,10);const q=rnd();solid(H.x+Math.cos(a)*r,.12,H.z+Math.sin(a)*r,Math.cos(a)*v,rnd(1.5,4.5)*k+.5,Math.sin(a)*v,q<.5?.21:.09,q<.5?.004:.02,q<.5?.297:.07,rnd(3,6),q<.5?.55:.16,q<.5?.53:.10,q<.5?.46:.04,1);}}}
   // ---------- frame
   const key=new Float32Array(NP),ord=new Uint16Array(NP);const GAPS=[701,301,132,57,23,10,4,1];
-  function update(dt){if(!(dt>0))return;dt=Math.min(dt,.1);ambient(dt);const H=U.heli.value;
+  function update(dt){if(!(dt>0))return;dt=Math.min(dt,.1);ambient(dt);blastTick(dt);const H=U.heli.value;
     for(let i=0;i<RK.length;i++)if(RK[i].alive)stepRocket(RK[i],dt);
     let n=0;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
     for(let i=0;i<NP;i++){const p=P[i];if(!p.on)continue;p.t+=dt;if(p.t<0)continue;if(p.t>=p.life){p.on=0;continue;}const e=Math.exp(-p.drag*dt);p.vx*=e;p.vy=p.vy*e+p.up*dt;p.vz*=e;
