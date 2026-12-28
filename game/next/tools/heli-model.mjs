@@ -1,6 +1,6 @@
 // node tools/heli-model.mjs -> assets/heli.bin : AH-64A and the enemy gunship, modelled to measure.
 // x right, y height above ground, z = station from the nose (m). Shifted at the end so the rotor mast keeps its old place in the scene.
-import fs from 'fs';import {Kit,V,rp,stations,foil,finish,pack} from './kit.mjs';
+import fs from 'fs';import * as T from 'three';import {Kit,V,rp,stations,foil,finish,pack} from './kit.mjs';
 const mat=['olive','olive2','black','tyre','iron','chrome','burnt','duct','lens','missile','yellow','brown','helmet','suit','skin','visor','vest','navR','navG','navW','strip','crt','amber','lamp','inside','seat','tube','ir','brass','steelw','foeA','foeB','foeRed','foeGlow','foeGlass','eye','blade','bladeTip','rocket','grey'],m=Object.fromEntries(mat.map((k,i)=>[k,i]));
 const GY=1.86,S0=5.25;
 const rot2=(p,a,o=[0,0])=>{const c=Math.cos(a),s=Math.sin(a);return p.map(q=>{const x=q[0]-o[0],y=q[1]-o[1];return[x*c-y*s+o[0],x*s+y*c+o[1]];});};
@@ -11,22 +11,18 @@ const A=new Kit();{const k=A;
   // ---- core fuselage: slab sides, rounded chines
   k.M(m.olive);
   const core=(tab,step,o)=>k.loft(stations(tab,step).map(([s,hw,yb,yt,r=.12])=>{const ym=yb+(yt-yb)*.3;return ring(rp(symPoly([[hw*.72,yb,r*.7],[hw,ym,r],[hw*.97,yt,r]]),3),s);}),o);
-  core([[.64,.33,1.24,1.66,.07],[.95,.42,1.12,1.76,.08],[1.42,.49,1.01,1.89,.08]],.2);
+  k.loft(stations([[.64,.34,1.15,1.83],[.95,.41,1.02,1.94],[1.42,.492,.96,2.07]],.13).map(([s,w,b,t])=>ring(rp(symPoly([[w*.74,b,.06],[w,b+.2,.08],[w,t-.17,.10],[w*.62,t,.14]]),5),s)),{cr:40});
   core([[1.40,.49,1.01,1.60,.05],[2.2,.54,.93,1.62,.05],[3.2,.55,.90,1.62,.05],[4.14,.56,.90,1.62,.05]],.45);
   core([[4.1,.56,.90,2.02,.1],[5,.60,.90,2.12,.12],[7,.60,.93,2.16,.14],[8,.53,1.04,2.2,.16],[9,.42,1.18,2.2,.15],[10,.365,1.26,2.165,.13],[12,.28,1.39,2.07,.11],[13.3,.215,1.46,2.0,.09],[14.2,.15,1.52,1.92,.07],[14.72,.085,1.6,1.86,.05]],.42);
-  // cockpit side walls up to the sill
-  k.sym(()=>{const S=stations([[1.40,.43,1.88],[2.0,.52,1.93],[2.7,.545,1.96],[4.14,.555,2.01]],.23);k.loft(S.map(([s,x,y])=>ring([[x-.055,1.55],[x+.005,1.55],[x+.012,y-.02],[x,y],[x-.04,y],[x-.055,y-.02]],s)),{cr:35});});
-  // ---- cheek avionics bays (EFAB): the long flat-sided boxes each side
-  k.sym(()=>{k.loft(stations([[.74,.42,1.31,1.60],[.95,.60,1.22,1.68],[1.3,.78,1.11,1.73],[1.8,.90,1.03,1.755],[2.6,.94,.985,1.77],[4.5,.945,.975,1.77],[5.1,.92,1.0,1.75],[5.5,.80,1.08,1.68],[5.75,.62,1.16,1.6]],.4).map(([s,x,yb,yt])=>ring(rp([[.2,yb-.02,.0],[x-.15,yb,.06],[x,yb+.17,.05],[x-.015,yt-.11,.045],[x-.11,yt,.05],[.2,yt+.05,0]],3),s)),{cr:38});
-    // raised access doors with latches, as on the photograph
-    for(let i=0;i<5;i++){const z=1.95+i*.63;k.box([.945,1.40,z],[.014,.40,.57],.006);for(const d of[-.2,.2]){k.M(m.iron).box([.956,1.225,z+d],[.012,.03,.055],.004);k.box([.956,1.575,z+d],[.012,.03,.055],.004);k.M(m.olive);}}
-    k.M(m.iron);for(let i=0;i<7;i++)k.box([.80,1.755,4.62+i*.055],[.2,.02,.022],.006,[0,0,-.42]);
+  // ---- cheek avionics bays: flat slab sides, straight from the nose bulkhead to the wing; the top edge climbs aft
+  k.sym(()=>{k.loft([[.80,.40,1.17,1.44],[.90,.47,1.09,1.47],[1.5,.585,1.02,1.545],[2.4,.70,.975,1.65],[3.4,.745,.95,1.77],[4.3,.755,.95,1.87],[5.0,.75,.97,1.88],[5.5,.68,1.05,1.80],[5.75,.60,1.16,1.68]].map(([s,x,yb,yt])=>ring(rp([[.2,yb-.02,0],[x-.09,yb,.03],[x,yb+.11,.03],[x-.012,yt-.045,.022],[x-.06,yt,.022],[.2,yt+.05,0]],2),s)),{cr:30});
+    k.M(m.duct);for(const[z,y]of[[4.32,1.52],[4.05,1.13]])k.box([.752,y,z],[.012,.15,.2],0);k.M(m.iron);for(let i=0;i<4;i++)k.box([.752,1.36-i*.075,4.32],[.02,.02,.2],0);
     // grab handles and step
-    for(const[z,y]of[[2.25,1.83],[3.4,1.86]])k.tube([[.57,y,z],[.63,y,z],[.63,y,z+.26],[.57,y,z+.26]],.011,6,{sm:9});
-    k.box([.93,.96,4.72],[.16,.02,.16],.006);k.tube([[.86,1.0,4.65],[.98,.86,4.65],[.98,.86,4.79],[.86,1.0,4.79]],.012,6);
+    k.tube([[.50,2.22,4.36],[.57,2.24,4.36],[.55,2.62,4.44],[.49,2.62,4.44]],.011,6);
+    k.box([.74,.94,4.72],[.16,.02,.16],.006);k.tube([[.68,.98,4.65],[.80,.84,4.65],[.80,.84,4.79],[.68,.98,4.79]],.012,6);
     k.M(m.olive);});
   // ---- turtledeck: transmission and engine deck running back to the boom
-  k.loft(stations([[4.08,.40,2.0,2.93],[4.5,.45,2.0,3.02],[5.2,.47,2.0,3.05],[5.8,.46,2.0,3.04],[6.5,.42,2.0,2.94],[7.3,.355,2.05,2.72],[8.2,.27,2.05,2.45],[9.1,.17,2.0,2.24]],.36).map(([s,w,yb,yt])=>{const h=yt-yb;return ring(rp(symPoly([[w*1.12,yb,0],[w*1.08,yb+h*.55,.12],[w*.72,yt,.13]]),4),s);}),{cr:42});
+  k.loft(stations([[4.14,.42,2.0,3.07],[4.5,.45,2.0,3.12],[5.2,.47,2.0,3.12],[5.8,.46,2.0,3.04],[6.5,.42,2.0,2.94],[7.3,.355,2.05,2.72],[8.2,.27,2.05,2.45],[9.1,.17,2.0,2.24]],.36).map(([s,w,yb,yt])=>{const h=yt-yb;return ring(rp(symPoly([[w*1.12,yb,0],[w*1.08,yb+h*.55,.12],[w*(.72+.2*Math.min(1,Math.max(0,(6.2-s)/1.6))),yt,.13]]),4),s);}),{cr:42});
   k.lathe;                                                                         // mast fairing
   k.at([0,3.0,5.5],[-Math.PI/2,0,0],()=>{k.lathe([[.40,-.06],[.37,.05],[.27,.09],[.2,.11],[.17,.16],[.16,.24],[0,.24]],24,{open:0});});
   k.M(m.iron);k.at([0,3.0,5.5],[-Math.PI/2,0,0],()=>{k.lathe([[0,.15],[.27,.15],[.285,.165],[.285,.2],[.25,.215],[.12,.215],[0,.215]],24,{edge:i=>i===1||i===3});});   // fixed swashplate
@@ -84,31 +80,44 @@ const A=new Kit();{const k=A;
   // ---- nose sensors: TADS drum, PNVS above
   k.M(m.olive);k.at([0,1.16,.56],[-Math.PI/2,0,0],()=>{k.lathe([[0,0],[.24,0],[.29,.04],[.29,.10],[.25,.14],[.25,.54],[.29,.57],[.29,.62],[.22,.66],[0,.66]],26,{cr:30,edge:i=>[1,3,6,7].includes(i)});});
   k.bone=1;k.M(m.olive2);
-  k.box([0,1.50,.40],[.22,.40,.42],.05);k.cyl([-.44,1.5,.46],[.44,1.5,.46],.12,.12,18,.02);
-  const can=(x,w,h,y,z0,z1,n)=>k.loft([[z0+.0,.92],[z0+.035,1],[z1-.24,1],[z1-.09,.92],[z1,.72]].map(([z,q])=>ring(rp([[x-w*q,y-h*q,.12],[x+w*q,y-h*q,.12],[x+w*q,y+h*q,.12],[x-w*q,y+h*q,.12]],5),z)),{cr:32,edge:i=>i===0});
-  can(-.265,.155,.215,1.50,.04,.70);can(.265,.155,.215,1.50,.06,.70);
+  k.box([0,1.50,.40],[.24,.34,.40],.05);k.box([0,1.735,.42],[.50,.07,.30],.03);
+  const drum=s=>k.loft([[.105,.225],[.125,.25],[.30,.255],[.365,.235],[.41,.185],[.435,.11],[.442,.03]].map(([x,r])=>Array.from({length:28},(_,i)=>{const a=i/28*Math.PI*2;return[x*s,1.5+Math.cos(a)*r,.345+Math.sin(a)*r];})),{cr:32,edge:i=>i===0});
+  drum(1);drum(-1);for(const x of[-.265,.265])k.loft([[.068,.95],[.08,1],[.26,1]].map(([z,q])=>ring(rp([[x-.13*q,1.51-.165*q,.05],[x+.13*q,1.51-.165*q,.05],[x+.13*q,1.51+.165*q,.05],[x-.13*q,1.51+.165*q,.05]],4),z)),{cr:32,edge:i=>i===0});
   // left: large germanium night window in a deep bezel. right: direct-view optics, TV and laser windows
   const bez=(x,y,w,h,r,z,mt=m.lens,d=.035)=>{const q=(a,zz)=>ring(rp([[x-w-a,y-h-a,r],[x+w+a,y-h-a,r],[x+w+a,y+h+a,r],[x-w-a,y+h+a,r]],2),zz);k.M(m.black).loft([q(.022,z+.03),q(.024,z-.022),q(.014,z-.03),q(.0,z-.026),q(-.004,z+d-.03)],{cr:35,capA:false,capB:false,open:1,flip:1});k.M(mt).loft([q(-.002,z+d-.034),q(-.002,z+d-.03)],{cr:30});};
-  bez(-.265,1.525,.095,.115,.05,.035,m.brass);bez(.265,1.59,.09,.058,.03,.055);bez(.21,1.44,.04,.04,.04,.055);bez(.325,1.44,.036,.05,.02,.055,m.brass);
-  k.M(m.iron);for(const x of[-.275,.275])for(const[dx,dy]of[[-.13,-.19],[.13,-.19],[-.13,.19],[.13,.19]])k.cyl([x+dx,1.5+dy,.05],[x+dx,1.5+dy,.028],.009,.009,6,.001);
-  k.sym(()=>{k.box([.445,1.5,.42],[.016,.2,.3],.005);for(const z of[.31,.53])k.cyl([.45,1.42,z],[.46,1.42,z],.012,.012,6,.001);k.tube([[.40,1.29,.6],[.36,1.18,.66],[.24,1.15,.62]],.014,6,{sm:7});});
+  bez(-.265,1.52,.10,.125,.05,.065,m.brass);bez(.265,1.59,.09,.058,.03,.065);bez(.21,1.44,.04,.04,.04,.065);bez(.325,1.44,.036,.05,.02,.065,m.brass);
   k.bone=2;k.M(m.olive2);k.at([0,1.82,.56],[-Math.PI/2,0,0],()=>k.lathe([[0,0],[.17,0],[.18,.02],[.17,.05],[.12,.06],[0,.06]],20));
   k.loft([[.36,.88],[.40,1],[.62,1],[.72,.85],[.76,.6]].map(([z,q])=>ring(rp([[-.15*q,1.985-.115*q,.05],[.15*q,1.985-.115*q,.05],[.15*q,1.985+.115*q,.05],[-.15*q,1.985+.115*q,.05]],4),z)),{cr:32});bez(-.01,1.985,.088,.066,.03,.355,m.brass);k.M(m.iron).box([.162,1.98,.52],[.02,.1,.14],.006);
   k.bone=0;
   // nose side: pitot-like air data probe, hinges
   k.M(m.iron);k.sym(()=>{for(const y of[1.36,1.55])k.box([.405,y,.85],[.02,.05,.03],.005);});
-  // ---- canopy: flat panes in a stepped frame
-  const c0=[.43,1.89,1.42],c1=[.525,1.94,2.02],r1=[.355,2.50,1.93],c2=[.55,1.965,2.66],r2=[.375,2.57,2.62],c3=[.553,1.985,3.16],r3=[.385,2.995,3.02],c4=[.557,2.0,3.76],r4=[.395,3.02,3.72],c5=[.557,2.01,4.12],r5=[.40,2.94,4.1];
-  const mir=p=>[-p[0],p[1],p[2]];k.M(m.olive2);const fr=(a,b,w=.05,h=.045)=>k.bar(a,b,w,h,.011);
-  k.sym(()=>{fr(c0,c1);fr(c1,c2);fr(c2,c3);fr(c3,c4);fr(c4,c5);fr(c0,r1,.055,.05);fr(c1,r1,.035,.035);fr(r1,r2);fr(c2,r2,.075,.05);fr(r2,r3,.055,.05);fr(c3,r3,.035,.035);fr(r3,r4);fr(c4,r4,.075,.05);fr(r4,r5);fr(c5,r5,.05,.05);
-    k.M(m.iron);for(const t of[.25,.75])k.box([c1[0]+(c2[0]-c1[0])*t+.018,1.945,c1[2]+(c2[2]-c1[2])*t],[.02,.05,.07],.006);k.box([.562,2.02,3.46],[.02,.03,.14],.006);k.M(m.olive2);});
-  for(const p of[c0,r1,r2,r3,r4])fr(mir(p),p,.05,.05);k.bar([0,1.89,1.42],[0,2.5,1.93],.022,.03,.006);k.bar([0,2.57,2.62],[0,2.995,3.02],.022,.03,.006);
-  // windscreen wipers
-  k.M(m.black);k.bar([.10,1.93,1.40],[.24,2.32,1.74],.012,.014,.003);k.bar([.10,2.60,2.60],[.23,2.86,2.86],.012,.014,.003);
-  // overhead structure and gutter behind the pilot
-  k.M(m.olive2);k.loft([ring(rp(symPoly([[.42,2.0,.02],[.405,2.93,.06]]),2),4.08),ring(rp(symPoly([[.42,2.0,.02],[.405,2.95,.06]]),2),4.16)]);
+  // ---- canopy, measured from side photographs (z,h): one unbroken roof line from the nose to the rotor deck, and
+  // two big riveted windows a side in a flat sheet-metal wall. No steps, no struts.
+  const X=(z,h)=>.55+.02*(z-4.16)-.115*(h-1.7),roof=[[1.38,2.05],[1.87,2.51],[2.97,2.94],[3.84,3.06],[4.16,3.07]];
+  const W1=[[1.60,1.72],[1.585,1.98],[1.85,2.36],[2.86,2.79],[2.96,2.28],[2.07,1.80],[1.95,1.72]],W2=[[3.06,2.86],[3.35,2.925],[4.03,2.96],[3.94,2.40],[3.84,2.27],[3.18,2.13]];
+  const rnd=(w,r)=>rp(w.map(q=>[...q,r]),3),H1=rnd(W1,.045),H2=rnd(W2,.045);
+  const grow=(w,d)=>{const n=w.length;let A=0;w.forEach((q,i)=>{const r=w[(i+1)%n];A+=q[0]*r[1]-r[0]*q[1];});const s=A>0?1:-1;return w.map((q,i)=>{const a=w[(i+n-1)%n],b=w[(i+1)%n],t=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...t);return[q[0]+t[1]/l*d*s,q[1]-t[0]/l*d*s];});};
+  const P3=(q,o)=>[X(q[0],q[1])+o,q[1],q[0]];
+  const sheet=(poly,holes,o0,o1)=>{const T2=a=>a.map(q=>new T.Vector2(q[0],q[1])),all=[...poly,...holes.flat()],F=[];
+    const area=T.ShapeUtils.area(T2(poly));for(const f of T.ShapeUtils.triangulateShape(T2(poly),holes.map(T2))){let[a,b,c]=f.map(i=>all[i]);const s=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);if(s<0)[b,c]=[c,b];F.push([P3(a,o0),P3(c,o0),P3(b,o0),0],[P3(a,o1),P3(b,o1),P3(c,o1),0]);}
+    [poly,...holes].forEach((w,k)=>{const ccw=T.ShapeUtils.area(T2(w))>0,fl=ccw===(k===0);w.forEach((q,i)=>{const r=w[(i+1)%w.length],a=P3(q,o0),b=P3(r,o0),c=P3(r,o1),d=P3(q,o1);F.push(...(fl?[[a,b,c,1],[a,c,d,1]]:[[a,c,b,1],[a,d,c,1]]));});});return F;};
+  const wall=[[1.38,1.5],[4.16,1.5],...roof.slice().reverse()];
+  k.sym(()=>{k.M(m.olive).put(sheet(wall,[H1,H2],0,-.045),{cr:25});
+    for(const w of[H1,H2]){k.M(m.olive2).put(sheet(grow(w,.036),[grow(w,-.006)],.007,-.01),{cr:25});
+      k.M(m.iron);const r=grow(w,.017);r.forEach((q,i)=>{const n=r[(i+1)%r.length],l=Math.hypot(n[0]-q[0],n[1]-q[1]),c=Math.floor(l/.062);for(let j=0;j<c;j++){const t=(j+.5)/c;k.box(P3([q[0]+(n[0]-q[0])*t,q[1]+(n[1]-q[1])*t],.009),[.006,.013,.013],0);}});}
+    // edge rails along the roof line, hinges and door handles
+    k.M(m.olive2);for(let i=0;i<roof.length-1;i++)k.bar(P3(roof[i],-.022),P3(roof[i+1],-.022),.062,.034,.008);
+    k.M(m.iron);k.tube([P3([3.03,2.42],0),P3([3.03,2.42],.035),P3([3.07,2.22],.035),P3([3.07,2.22],0)],.009,5);k.tube([P3([3.42,2.02],0),P3([3.42,2.02],.04),P3([3.68,2.03],.04),P3([3.68,2.03],0)],.009,5);});
+  const E=(i,o=-.03)=>P3(roof[i],o),mir=p=>[-p[0],p[1],p[2]];k.M(m.olive2);
+  for(const[i,w]of[[0,.05],[1,.07],[2,.08],[3,.08]])k.bar(mir(E(i)),E(i),w,.034,.008);
+  k.bar([0,roof[1][1],roof[1][0]],[0,roof[2][1],roof[2][0]],.03,.03,.006);
+  {const a=E(3,0),b=E(4,0);k.loft([ring([[-a[0],a[1]-.03],[a[0],a[1]-.03],[a[0],a[1]+.012],[-a[0],a[1]+.012]],a[2]),ring([[-b[0],b[1]-.03],[b[0],b[1]-.03],[b[0],b[1]+.012],[-b[0],b[1]+.012]],b[2])]);}
+  // wipers with their motors, and the wire cutter ahead of the roof
+  k.M(m.black);k.bar([-.06,2.09,1.385],[.27,2.30,1.61],.012,.014,.003);k.box([-.06,2.075,1.375],[.05,.04,.05],.01);k.bar([-.05,2.56,1.90],[.20,2.82,2.55],.012,.014,.003);k.box([-.05,2.55,1.885],[.05,.05,.06],.01);
+  k.loft([ring(rp(symPoly([[.42,2.0,.02],[.375,3.03,.06]]),2),4.08),ring(rp(symPoly([[.42,2.0,.02],[.375,3.03,.06]]),2),4.16)]);
   const G=(a,b,c,d,n=3)=>{const P=(u,v)=>[0,1,2].map(i=>(a[i]*(1-u)+b[i]*u)*(1-v)+(d[i]*(1-u)+c[i]*u)*v);const F=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const q=[P(i/n,j/n),P((i+1)/n,j/n),P((i+1)/n,(j+1)/n),P(i/n,(j+1)/n)];F.push([q[0],q[1],q[2],0],[q[0],q[2],q[3],0]);}k.M(m.lens).put(F,{open:1,glass:1});};
-  G(mir(c0),c0,r1,mir(r1));G(mir(r1),r1,r2,mir(r2));G(mir(r2),r2,r3,mir(r3));G(mir(r3),r3,r4,mir(r4));for(const f of[p=>p,mir]){const q=(a,b,c,d)=>f===mir?G(f(b),f(a),f(d),f(c)):G(a,b,c,d);q(c1,c0,r1,r1);q(c2,c1,r1,r2);q(c3,c2,r2,r3);q(c4,c3,r3,r4);q(c5,c4,r4,r5);}
+  for(let i=0;i<3;i++)G(mir(E(i)),E(i),E(i+1),mir(E(i+1)));
+  k.sym(()=>{for(const w of[H1,H2]){const c=w.reduce((a,q)=>[a[0]+q[0]/w.length,a[1]+q[1]/w.length],[0,0]);k.M(m.lens).put(w.map((q,i)=>[P3(c,-.02),P3(w[(i+1)%w.length],-.02),P3(q,-.02),0]),{open:1,glass:1});}});
   // ---- cockpit: consoles, instrument panels, seats, blast screen
   k.M(m.inside);k.box([0,1.645,2.75],[.98,.03,2.68],.01);k.box([0,1.80,1.72],[.72,.24,.44],.05);k.box([0,2.10,2.74],[.80,.72,.10],.03);k.box([0,2.44,2.80],[.62,.12,.16],.04);k.box([0,2.3,4.04],[.8,1.2,.06],.02);k.sym(()=>{k.box([.40,1.84,2.3],[.15,.16,.8],.03);k.box([.40,1.98,3.4],[.17,.18,.85],.03);});
   k.M(m.black);k.box([0,2.02,1.86],[.24,.20,.16],.03);k.box([0,2.03,1.96],[.13,.12,.10],.025);                        // CPG optical relay tube
