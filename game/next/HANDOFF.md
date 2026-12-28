@@ -14,7 +14,16 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 **Done on 28 Dec 2026:** steel HUD mirrors the real lights; seat sides, dials and gloves readable (two dim lamps, seat files from one matching bake); walls and roofs from above darker and neutral; sights looked at in a fight (`phases.js <dir> sgun,srkt,slock,skill`), overlaps removed.
 **Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Not checked: seat in a turn, on fire or during a lock, other screen sizes.
 
-**Open, each a separate small task:**
+**FIRST, before anything below (owner, 28 Dec 2026: the last iterations are bad; "I said realistic a million times"):** REALISM is the whole demand. Stop polishing small things. Read all of `../ref/REFERENCE_BRIEF.md` before touching code; it holds the owner's full list of requests.
+Rebuild ONE slice, a low flight down one Ginza street with one explosion, until it passes for a photograph next to real night photos of Tokyo; only then spread it to the city. What failed on 28 Dec, judged from pictures:
+- Buildings up close are boxes with a texture: needs real depth, real materials, windows with rooms and people behind them.
+- Explosions: hardly any black smoke; needs a white core, orange, deep red, thick rolling black smoke, debris, light on the walls.
+- Streets nearly empty: dense traffic, people on the pavements.
+- Too many instruments on the screen: he asked for small and tight with one clear next step.
+- Gloves and hands look fake.
+The reference picture itself is not in the repo, only its description: use it if the owner attaches it, otherwise work from real photographs.
+
+**Small leftovers, only after that:**
 1. Gloves: fingers and thumbs look plain and a little like bone up close; wrists sink into the dark corners.
 2. A very large roof seen from close by is almost black; low walls by bright streets are still slightly warm.
 3. Small labels on the steel HUD (STEP, MHZ) lose contrast during a flash.
