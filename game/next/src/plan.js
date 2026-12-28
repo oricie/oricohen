@@ -1,7 +1,7 @@
 // Streets, ground, lamps, trees, moving lights and the city beyond the plan.
 // The ground is one plane: a signed distance to the kerb (for avenues) and to the edge of the lanes is drawn once on the graphics card,
 // so carriageway, kerb, gutter and pavement are sharp at any height. Paint is real geometry, cut at every junction.
-import * as T from 'three';import {Batch} from './store.js';import {U,lit,loadImage} from './world.js';import {SPAN,showa} from './lightmap.js';import {K} from './kit.js';import {BI,Walls} from './facade.js';import {inPoly} from './tokyo.js';
+import * as T from 'three';import {inSlice} from './slice.js';import {Batch} from './store.js';import {U,lit,loadImage} from './world.js';import {SPAN,showa} from './lightmap.js';import {K} from './kit.js';import {BI,Walls} from './facade.js';import {inPoly} from './tokyo.js';
 const RANK={motorway:9,trunk:4,primary:4,secondary:4,tertiary:3,unclassified:2,residential:2,pedestrian:2,living_street:2,service:1};
 export const lanesOf=q=>q.ow?Math.max(1,Math.round(q.w*2/3.4)):Math.max(1,Math.round(q.w/3.6));   // in each direction
 export function streets(geo){ // where streets cross: for each street a list of [position along it, half gap, rank of the other]
@@ -25,7 +25,7 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
   const S1=Math.min(4096,ren.capabilities.maxTextureSize),sdf=mk(S1,T.RGFormat),sr=mk(2048,T.RGBAFormat),px=new Uint8Array(2048*2048*4);ren.readRenderTargetPixels(sr,0,0,2048,2048,px);sr.dispose();ren.setClearColor(0,1);ren.setRenderTarget(old);sg.dispose();
   // metres to the kerb (c=0) or lane edge (c=1), negative on the carriageway
   const kerb=(x,z,c=0)=>{const u=(x/SPAN+.5)*2048-.5,v=(z/SPAN+.5)*2048-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>2046||j>2046)return 8;const f=u-i,g=v-j,q=(a,b)=>px[((j+b)*2048+i+a)*4+c];return((q(0,0)*(1-f)+q(1,0)*f)*(1-g)+(q(0,1)*(1-f)+q(1,1)*f)*g)/255*16-8;};
-  const holeAt=(x,z)=>!!(LM&&LM.hole)&&(LM.hole.water(x,z)>-1.5||LM.hole.cut(x,z)>-1.5),free=(x,z,m=.4)=>!holeAt(x,z)&&kerb(x,z)>m&&kerb(x,z,1)>-.3&&geo.inside(x,z)<0;
+  const holeAt=(x,z)=>!!(LM&&LM.hole)&&(LM.hole.water(x,z)>-1.5||LM.hole.cut(x,z)>-1.5),free=(x,z,m=.4)=>!inSlice(x,z)&&!holeAt(x,z)&&kerb(x,z)>m&&kerb(x,z,1)>-.3&&geo.inside(x,z)<0;
   // ---------- parks, water, schools ----------
   const AS=2048,cv=document.createElement('canvas');cv.width=cv.height=AS;const g2=cv.getContext('2d');g2.fillStyle='#000';g2.fillRect(0,0,AS,AS);for(const a of [...geo.areas].sort((a,b)=>(a.k===10)-(b.k===10))){g2.fillStyle=a.k===10?'#00f':a.k===0?'#f00':a.k===1?'#a0a000':a.k===3?'#50c000':'#00ff00';g2.beginPath();for(let i=0;i<a.p.length;i+=2)g2.lineTo((a.p[i]/SPAN+.5)*AS,(a.p[i+1]/SPAN+.5)*AS);g2.fill();}
   for(const [q,c] of [[geo.H.yard,'#006000'],[geo.H.market,'#005000']])if(q){g2.fillStyle=c;g2.beginPath();for(const p of q)g2.lineTo((p[0]/SPAN+.5)*AS,(p[1]/SPAN+.5)*AS);g2.fill();}

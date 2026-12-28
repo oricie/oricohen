@@ -11,7 +11,7 @@ GAINS=[1.35,2.2,1.5,.95,1.35,1.5,1.0,1.,1.6,.8,1.0,1.1,1.,2.2,1.]               
 B2=lambda p:(p[0],-p[2],p[1])
 def scene():
     bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;S.render.engine='CYCLES';C=S.cycles;C.device='CPU';C.use_light_tree=True;C.max_bounces=6;C.diffuse_bounces=4;C.glossy_bounces=3;C.transparent_max_bounces=12;C.sample_clamp_indirect=6;C.caustics_reflective=C.caustics_refractive=False;C.use_fast_gi=False
-    w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.034,.028,.045,1);S.view_settings.view_transform='Standard'
+    w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.020,.017,.026,1);S.view_settings.view_transform='Standard'
     q,props,streaks,wires=ginza.build();n=len(q.P);V=np.array(q.P,np.float32).reshape(-1,3);V=np.stack([V[:,0],-V[:,2],V[:,1]],1);M=np.array(q.M,int)
     me=bpy.data.meshes.new('street');me.vertices.add(4*n);me.vertices.foreach_set('co',V.ravel());me.loops.add(4*n);me.loops.foreach_set('vertex_index',np.arange(4*n));me.polygons.add(n);me.polygons.foreach_set('loop_start',np.arange(n)*4)
     uv=me.uv_layers.new(name='m');D=np.array(q.UV,np.float32);D2=D.copy()

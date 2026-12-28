@@ -46,7 +46,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;const hi=cam.position.y;if(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam)){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.seat>0||S.cockpit?2.6:0;const hi=cam.position.y;if(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam)){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game

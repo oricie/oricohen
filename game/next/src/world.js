@@ -1,5 +1,5 @@
 // What every part of the city shares: loading pictures, one seeded chance, the uniforms, and lit(), which lets any material pick up the light of the streets.
-import * as T from 'three';import {ENV,head,relief} from './surface.js';
+import * as T from 'three';import {ENV,head,relief} from './surface.js';import {floorLight as FL} from './slice.js';
 
 let seed=1989;export const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const load=u=>new Promise((a,e)=>{const i=new Image();i.onload=()=>a(i);i.onerror=()=>e(new Error('asset '+u));i.src=(window.__asset||(p=>p))(u);});
@@ -13,7 +13,7 @@ export const U={lf:{value:null},lfh:{value:BLACK},lfs:{value:new T.Vector3(1/370
 // o.night = [y0, y1, light left, colour left]: street light dies off between these heights, so upper walls and roofs stay dark and neutral
 // lit(): any material picks up the light field by world position and facing
 export function lit(m,o={}){const prev=m.onBeforeCompile;
-  m.onBeforeCompile=(s,r)=>{prev&&prev(s,r);s.uniforms.uLF=U.lf;s.uniforms.uLFh=U.lfh;s.uniforms.uLFs=U.lfs;s.uniforms.uFl=U.fl;s.uniforms.uFlc=U.flc;s.uniforms.uFln=U.fln;Object.assign(s.uniforms,ENV);
+  m.onBeforeCompile=(s,r)=>{prev&&prev(s,r);s.uniforms.uLF=U.lf;s.uniforms.uLFh=U.lfh;s.uniforms.uLFs=U.lfs;s.uniforms.uFl=U.fl;s.uniforms.uFlc=U.flc;s.uniforms.uFln=U.fln;Object.assign(s.uniforms,ENV);const own=/^(tg|pt)$/.test(o.key||'');if(own)Object.assign(s.uniforms,FL.uniforms);
     s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
       {vec4 q=vec4(transformed,1.);
       #ifdef USE_INSTANCING
@@ -23,10 +23,11 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
       q=batchingMatrix*q;
       #endif
       vWp=(modelMatrix*q).xyz;}`);
-    s.fragmentShader=head(o)+'#define LFOG\nvarying vec3 vWp;uniform sampler2D uLF;uniform sampler2D uLFh;uniform vec3 uLFs;uniform vec4 uFl[4];uniform vec3 uFlc[4];uniform float uFln;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    s.fragmentShader=head(o)+'#define LFOG\nvarying vec3 vWp;uniform sampler2D uLF;uniform sampler2D uLFh;uniform vec3 uLFs;uniform vec4 uFl[4];uniform vec3 uFlc[4];uniform float uFln;\n'+(own?FL.head:'')+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 q=(vWp.xz+wn.xz*4.5)*uLFs.x+.5;
        vec4 L4=texture2D(uLF,q),L5=texture2D(uLFh,q);vec3 L=L4.rgb;L=mix(vec3(dot(L,vec3(.3,.5,.2))),L,.62);L*=L*1.7+.30;float hf=exp(-max(vWp.y-3.-L4.a*uLFs.y,0.)/(${(o.fall||11).toFixed(1)}+L4.a*uLFs.y*.6));L=L*hf;if(uLFs.y>0.){vec3 B=textureLod(uLF,vWp.xz*uLFs.x+.5,4.2).rgb;float bm=dot(B,vec3(.33));L+=max(mix(vec3(bm),B,1.7),0.)*.20*exp(-max(vWp.y-6.,0.)/16.);}L=L+L5.rgb*L5.rgb*1.6*exp(-abs(vWp.y-L5.a*64.)/13.);
        ${o.night?`{float nh=smoothstep(${o.night[0].toFixed(1)},${o.night[1].toFixed(1)},vWp.y);L=mix(L,mix(vec3(dot(L,vec3(.3,.5,.2)))*vec3(.98,.95,1.08),L,${o.night[3].toFixed(2)}),nh)*mix(1.,${o.night[2].toFixed(2)},nh);}`:''}
+       ${own?`{vec4 s4=floorLight(vWp.xz);L=mix(L,s4.rgb*${(2.4/(o.k||2.6)).toFixed(3)},s4.a);}`:''}
        totalEmissiveRadiance+=diffuseColor.rgb*L*${(o.k||2.6).toFixed(2)};
        if(uFln>0.)for(int i=0;i<4;i++){vec3 d=uFl[i].xyz-vWp;float q2=dot(d,d);totalEmissiveRadiance+=diffuseColor.rgb*uFlc[i]*max(dot(wn,d)/sqrt(q2+.01)*.85+.15,0.)/(1.+q2*uFl[i].w);}
        ${o.spec?`{vec3 V=normalize(cameraPosition-vWp),rd=reflect(-V,wn);float fz=${o.spec.toFixed(2)}*(.05+.95*pow(1.-clamp(dot(V,wn),0.,1.),4.))*(1.-smoothstep(.15,.6,roughnessFactor));
