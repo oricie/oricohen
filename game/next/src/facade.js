@@ -36,7 +36,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
     s.fragmentShader=`precision highp sampler2DArray;flat varying vec4 vI,vT,vW,vP,vE;flat varying vec2 vS;varying vec3 vF;flat varying vec3 vLn;flat varying float vH;uniform highp sampler2DArray tC,tN,tR,tS;uniform sampler2D tG;uniform float uT,uQ;uniform float uShop[64];
       ${GLSL_HASH}
       float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-      vec3 gEm;float gRo;vec3 gNm;float gAo;uint sB,sE;float cols;
+      vec3 gEm;float gRo,gGl;vec3 gNm;float gAo;uint sB,sE;float cols;
       float layer(vec2 c){float m=vI.x;if(vI.y!=vI.x&&uf(sE+31u,uint(max(c.x,0.)))<vE.x)return vI.y;float v=floor(vI.z/16.);if(v>1.)m+=floor(uf(sE+uint(max(c.y,0.))*57u,uint(max(c.x,0.))+3u)*v);return m;}
       vec3 cloth(uint k){float q=float(k&7u);return q<2.?vec3(.95,.86,.66):q<3.?vec3(.9,.58,.50):q<4.?vec3(.62,.74,.55):q<5.?vec3(.55,.66,.85):q<6.?vec3(.92,.72,.40):vec3(.86,.84,.80);}
       // the shop pictures carry depth: walk the ray through the room behind the pane
@@ -45,7 +45,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
         for(int i=1;i<=24;i++){t=st*float(i);float d=textureLod(tS,vec3(a+t*b+.5,ly),1.6).a*.5454;if(d<=t&&t-d<th){h=true;break;}pv=t;}if(h){float hi=t;for(int i=0;i<4;i++){float md=(pv+hi)*.5,d=textureLod(tS,vec3(a+md*b+.5,ly),1.6).a*.5454;if(d<=md&&md-d<th)hi=md;else pv=md;}t=hi;}else t=tm*.8;t*=1.-smoothstep(3.5,6.,pix);
         vec2 uq=clamp(a+t*b+.5,.002,.998);return textureGrad(tS,vec3(uq,ly),dx,dy).rgb;}
       `+s.fragmentShader.replace('#include <map_fragment>',`{
-      gEm=vec3(0.);gRo=.85;gAo=1.;gNm=vec3(0.,0.,1.);vec3 col;sB=uint(vS.x);sE=uint(vS.y);float code=mod(vI.z,16.),sd=float(sB&1023u)/1023.;
+      gEm=vec3(0.);gGl=0.;gRo=.85;gAo=1.;gNm=vec3(0.,0.,1.);vec3 col;sB=uint(vS.x);sE=uint(vS.y);float code=mod(vI.z,16.),sd=float(sB&1023u)/1023.;
       vec2 px2=fwidth(vF.xy);float fp=max(px2.x,px2.y);vec3 V=normalize(vWp-cameraPosition),wN=vLn,tX=vec3(wN.z,0.,-wN.x);float dn=max(-dot(V,wN),.1);
       float fh=vP.x,gf=vP.z,zone=floor(vW.w/16.),room=mod(vW.w,16.),top=vF.y-(vH-vP.w);
       vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/14.+sd,vF.y/90.),2.6).rgb;
@@ -79,6 +79,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
         else p=g+clamp(sl*.12,-.12,.12)*(1.-smoothstep(.1,.5,pixm));
         p.y=max(p.y,.001);p.x=clamp(p.x,.001,cols-.001);id=floor(p);float ly=layer(id);vec4 c=textureGrad(tC,vec3(p,ly),gx,gy),e=textureGrad(tN,vec3(p,ly),gx,gy);
         if(abs(ly-13.)<.5&&max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))>.12)c.rgb=cloth(uh(sE+uint(max(id.y,0.))*7u,uint(max(id.x,0.))))*.30;float gl=smoothstep(.78,.96,e.a),fx=smoothstep(.45,.62,e.a),w2=smoothstep(.14,.28,e.a);vec3 k1=c.rgb*1.62;col=mix(mix(skin*k1,vW.rgb*k1*(.8+.3*g1.r),w2),c.rgb,fx)*mix(grime,1.,gl);gAo=mix(1.,e.b,.9);gNm=vec3((e.rg*2.-1.)*vec2(1.,1.),1.);gNm=normalize(mix(sn*vec3(1.,1.,1.),gNm,clamp(length(e.rg*2.-1.)*3.+fx,0.,1.)));gRo=mix(mix(sr,.5,fx),.06,gl);
+        gGl=gl;col*=mix(1.,.35,gl);
         // who is still at work, who is home: by storey, by tenant, by window
         uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
         float on=home?step(1.-vT.a,wn):step(1.-vT.a,tn*.6+fl*.4)*step(.06,wn);on=max(on,step(.985,wn));
@@ -98,7 +99,12 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       diffuseColor.rgb*=col;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
-      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=gEm;\n#include <emissivemap_fragment>')
+      .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gEm;
+        if(gGl>.05){ // dark glass shows the street and the lit fronts across it; no two panes hang quite straight
+          vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pn=floor(vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x));float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*a*.09+vec3(0.,b*.07,0.)),R=reflect(V,N);float f=.07+.93*pow(1.-clamp(-dot(V,N),0.,1.),4.);
+          float D=16./max(dot(R,vLn),.12);vec3 P=vWp+R*min(D,70.);vec3 Lr=lightAt(vec3(P.x,max(P.y,1.),P.z))*(P.y>34.?.25:1.);vec2 g=vec2(dot(P,tx)/2.7,P.y/3.4),fw=fwidth(g);float nr=exp(-max(fw.x,fw.y)*2.),w=step(.62,h2(floor(g)*.193+vS.x*.011))*smoothstep(.0,.08,.34-abs(fract(g.x)-.5))*smoothstep(.0,.08,.26-abs(fract(g.y)-.5))*step(3.,P.y)*step(P.y,30.);
+          totalEmissiveRadiance+=(Lr*.9+mix(vec3(.10),vec3(w)*vec3(.95,1.,.9)*.75,nr)*step(P.y,34.)+vec3(.020,.018,.028))*f*gGl*1.5;}
+#include <emissivemap_fragment>`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
   };m.customProgramCacheKey=()=>'twall';return lit(m,{k:1.55,fall:10,key:'tw',spec:.65});}
 // ---------- roofs: flat polygons and tiled slopes ----------
