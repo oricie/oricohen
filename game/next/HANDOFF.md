@@ -1,5 +1,12 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
+**State, 28 Dec 2026 (evening). Read this first.**
+- `src/story.js`: a page before each of the seven missions (still, what happened, what to do); `tell()` in game.js opens it and the night waits. Stills `assets/story-1..7.webp`, made by `tools/story.py` from Pexels (free licence) 30970419, 18439629, 28315328, 18868533, 11688877, 28608382, 3779201.
+- Views: outside and OPEN now carry the same thin type; the boxes of rig.js are not drawn any more. SEAT keeps its own panel. The remembered view starts again from outside (`onit-view2`).
+- Slower: cruise 27 -> 19 m/s, dash 37 -> 30, climb 14.5 -> 11.5. Grade in post.js: less grey-green, less vignette, more bloom.
+- quality.js: a laptop with a low screen used to fall out of HIGH; now any computer with a mouse stays in it.
+- NOT done: the full 3D alley (first a 5 m corner beside the photograph), the on-foot BULL mission, characters on the pages, speed on a real graphics card.
+
 three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One packed page.
 
 **What the owner wants:** dark, photoreal Tokyo (`../ref/REFERENCE_BRIEF.md`), perfect sharpness and no blur, calm speed, a tactile AAA cockpit of worn grey metal, reflections on metal and glass from the lights really in the scene, exciting sights, menus as glowing night vision graphics (not physical panels).
