@@ -236,8 +236,11 @@ function render(s) {
   $("result").hidden = !over || (!host && !mine) || (!!host && s.phase === "end");
   if (!$("result").hidden) {
     if (host) {
-      const names = right => s.players.filter(p => !!p[3] === right).map(p => p[1]).join(", ") || "niemand";
-      $("result").replaceChildren(paragraph("✔ Richtig: " + names(true)), paragraph("✘ Falsch oder keine Antwort: " + names(false)));
+      // Der Bildschirm des Spielleiters läuft evtl. am Fernseher: nur Anzahlen, keine Namen.
+      const right = s.players.filter(p => p[3]).length;
+      $("result").replaceChildren(
+        paragraph(s.answered.length + " von " + s.players.length + " haben geantwortet"),
+        paragraph(right + " von " + s.players.length + " richtig", "place"));
     } else {
       const lines = s.phase === "end"
         ? ["Du bist auf Platz " + (ranking(s.players).findIndex(p => p[2] === mine[2]) + 1) + " von " + s.players.length + "!"]
