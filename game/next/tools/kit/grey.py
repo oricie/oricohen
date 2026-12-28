@@ -92,12 +92,13 @@ def camera(loc,target,lens=60,ortho=None):
     c=bpy.data.cameras.new('c');o=bpy.data.objects.new('c',c);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler();c.lens=lens
     if ortho:c.type='ORTHO';c.ortho_scale=ortho
     bpy.context.scene.camera=o;return o
-def dial(loc,r,name,val,arc_to,mats,font=None,marks=10,a0=-130,a1=130):
+def dial(loc,r,name,val,arc_to,mats,font=None,marks=10,a0=-130,a1=130,live=True):
     """The round dial of the game: deep black face, white figures, ONE orange arc from the start of the scale to the value."""
     P,B,W,O,GL,M=mats;x,y,z=loc
     lathe([(r*1.20,0),(r*1.20,r*.12),(r*1.14,r*.17),(r*1.03,r*.17),(r*.98,r*.12),(r*.98,-r*.16)],P,loc,n=128,name='bezel');lathe([(0,0),(r,0)],B,(x,y,z-r*.10),name='face');lathe([(r*1.20,-r*.02),(r*1.20,-r*.3)],P,loc,n=128)
     for i in range(marks*2+1):
         a=math.radians(90-(a0+(a1-a0)*i/(marks*2)));L=r*(.13 if i%2==0 else .07);box((L,r*(.022 if i%2==0 else .012),.002),W,(x+math.cos(a)*(r*.90-L/2),y+math.sin(a)*(r*.90-L/2),z-r*.095),(0,0,a),bev=0)
+    if not live:return   # needle, arc, figures and glass are drawn by the game
     arc(r*.62,r*.70,a0,a0+(a1-a0)*arc_to,z-r*.093,O,(x,y,0));a=math.radians(90-(a0+(a1-a0)*arc_to));box((r*.66,r*.030,r*.02),W,(x+math.cos(a)*r*.33,y+math.sin(a)*r*.33,z-r*.05),(0,0,a),bev=0);lathe([(0,r*.05),(r*.09,r*.045),(r*.11,0)],P,(x,y,z-r*.05),n=48)
     text(name,r*.15,W,(x,y-r*.72,z-r*.09),font=font);text(val,r*.30,W,(x,y-r*.42,z-r*.09),font=font);lathe([(0,r*.10),(r*.6,r*.07),(r*.99,0)],GL,(x,y,z+r*.02),name='glass')
 if __name__=='__main__':

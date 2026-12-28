@@ -253,15 +253,13 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const nameOf=id=>local(id)?callOf(id):id==='EVENT'?(G.ev?G.ev.t:''):id==='HOME'?'HOME':id;
   const recommend=()=>{if(G.course)return;const T=targets(),can=id=>T.some(t=>t.id===id)&&(id!=='DOC'||openDoc());let b=null;for(const s of STAGES)if(!done(s)&&can(s.id)){if(s.id!==G.metSkip){b=s.id;break;}b=b||s.id;}if(!b)b=['ONIZUKA','SAYO','KURODA'].find(can)||'HOME';G.course=b;G.auto=true;cC=null;};
   const stages=()=>{const w=where();const L=STAGES.map(s=>({id:s.id,name:nameOf(s.id),place:s.place,done:done(s),now:s.id===w&&!done(s)}));L.sort((a,b)=>(b.done-a.done)||(b.now-a.now));L.forEach((s,i)=>s.n=i+1);return L;};
-  const mini=createMini({town}),DS={x:0,z:0,name:'',dist:0},PL=LOCALS.map(id=>AT[id]),near=[];let sgN=0,sgW='',sgT=0;const kitP=createPatches(),bunk=createBunk(kitP,gear);
+  const mini=createMini();let sgN=0,sgW='',sgT=0;const kitP=createPatches(),bunk=createBunk(kitP,gear);
   // every finished stage is a patch; what else was earned waits its turn
   const sew=()=>STAGES.forEach((s,i)=>{const id=STAGE_PATCH[i];if(!kitP.night.includes(id)&&done(s))kitP.give(id);});
   const newStages=()=>{sgN=0;sgW='';sgT=0;mini.clear();kitP.begin();};
   const stageTick=dt=>{const n=count(),w=where();if(n>sgN){const was=kitP.night.length;sew();if(n<STAGES.length)mini.say('STAGE '+n+' DONE',(STAGES.length-n)+' to go',kitP.night[was]||STAGE_PATCH[n-1]);sgN=n;sgW='';}
     if(w!==sgW){sgT+=dt;if(sgT>.5&&w&&w!=='EVENT'&&w!=='HOME'){sgT=0;sgW=w;const s=STAGES.find(s=>s.id===w);if(s&&!done(s))mini.say(nameOf(w),s.place);else if(local(w)&&G.met[w]!==2)mini.say(nameOf(w),'Side job. '+WHO[w].where);}}else sgT=0;if(kitP.fresh.length){const id=kitP.fresh.shift();mini.say(SEW[id][0],'New patch. '+SEW[id][2],id);}kitP.tick(dt,G,S,town);mini.tick(dt);
-    let m=G.mark;G.dest=null;if(!m){const e=nearest();if(e){G.dest=m={x:e.p.x,y:e.p.y-2,z:e.p.z,d:Math.round(e.d)};}}
-    if(m){DS.x=m.x;DS.z=m.z;DS.dist=Math.hypot(m.x-S.p.x,m.z-S.p.z);DS.name=G.dest?'GUNSHIP':G.aboard?'HOME':PHID()==='lure'?(G.lured?'AWAY':'GUNSHIP'):PHID()==='soup'?'THE CLUB':PHID()==='dragon'?'BLACK DRAGON':G.evNear?'':nameOf(w)||'';}
-    near.length=0;for(const p of PL)if(G.met[p.id]!==2)near.push(p);for(const o of G.rearm)if(o.on)near.push(o);mini.draw(dt,S.p,S.yaw,m?DS:null,near,G.foes);};
+    let m=G.mark;G.dest=null;if(!m){const e=nearest();if(e){G.dest=m={x:e.p.x,y:e.p.y-2,z:e.p.z,d:Math.round(e.d)};}}};
   const nearest=()=>{let b=null,q=1e9;for(const e of G.foes)if(e.hp>0&&!e.gone&&!e.leave&&e.k!=='part'&&e.k!=='van'&&e.d<q){q=e.d;b=e;}return b;};
   const freeTick=dt=>{recommend();vanS+=14*dt;ph0={x:S.p.x,z:S.p.z};const p=S.p,D=(o)=>Math.hypot(o.x-p.x,o.z-p.z);
     if(!G.rescued.has('ROSIE')){const y=route(vanS,_r3),d=D(_r3);if(d<300){vans.add(_r3.x,0,_r3.z,y);for(const k of [13,26]){const y2=route(vanS-k,a1);vans.add(a1.x,0,a1.z,y2,0,k===26);}}if(G.know.ROSIE&&d<(G.course==='ROSIE'?125:85)&&p.y<95&&los(p,a1.copy(_r3).setY(2))){now('ROSIE');go('chase');return false;}}

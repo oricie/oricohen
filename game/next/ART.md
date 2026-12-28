@@ -19,7 +19,7 @@ The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier 
 Everything the player reads is a real object of US Army aviation, about 1989, worn, lit by the same city:
 | What | Object |
 |---|---|
-| Instructions | In flight: a worn steel instrument from the panel with a deep window and lit characters, a real push button for the key. One step at a time. Paper belongs to the start and end screens only |
+| Instructions | In flight: one line of plain white words without a frame, a real push button for the key (2b). One step at a time. Paper belongs to the start and end screens only |
 | Objective, stages | Grease pencil and punch tape labels on the acetate over the map; stage card as a mission patch that is sewn on, stitch by stitch, when the stage is done |
 | Radio | A flight helmet earcup and a strip of tape with the call sign; portrait as a service photograph; squelch |
 | Warnings | Caution and advisory lights: engraved caps that light, MASTER CAUTION, MASTER WARNING |
