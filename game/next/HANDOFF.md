@@ -9,7 +9,7 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 **Build:** `NM=<node_modules with three and esbuild; install package.json with --legacy-peer-deps> NODE_PATH=/opt/node22/lib/node_modules ./build.sh && node pack.js` gives page.html (limit 23 MB, now 21; over 16 MB it can only be published with `publish_files`, not `publish_version`).
 **Tests:** `packed.js` (WAIT=600000), `keys.js`, `play.js --arrows`; pictures `shot.js`, `phases.js <dir> <names>`, `cockpit.js <dir>`. Browser work is slow here, minutes each.
 
-**Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; steel HUD `src/kneeboard.js`, its live reflections `src/steel-light.js`, `tools/kit/steel.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
+**Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; instruments in flight `src/kneeboard.js`, `src/arms.js`, stills `tools/kit/dash.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
 
 **Done on 28 Dec 2026:** steel HUD mirrors the real lights; seat sides, dials and gloves readable (two dim lamps, seat files from one matching bake); walls and roofs from above darker and neutral; sights looked at in a fight (`phases.js <dir> sgun,srkt,slock,skill`), overlaps removed.
 **Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Same three passed with the Ginza slice, now behind the link (version 1798464717-5e64). Not checked: frame rate on a real graphics card or phone with the slice, whether the 21 MB page opens fast enough, `phases.js` pictures, seat in a turn, on fire or during a lock, other screen sizes.
@@ -77,5 +77,4 @@ The reference picture itself is not in the repo, only its description: use it if
 **Small leftovers, only after that:**
 1. Gloves: fingers and thumbs look plain and a little like bone up close; wrists sink into the dark corners.
 2. A very large roof seen from close by is almost black; low walls by bright streets are still slightly warm.
-3. Small labels on the steel HUD (STEP, MHZ) lose contrast during a flash.
 4. Frame rate on a real graphics card was never measured; phones, Safari and Firefox never checked.
