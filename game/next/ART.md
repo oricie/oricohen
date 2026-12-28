@@ -18,6 +18,11 @@ The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier 
 ## 2. You are gear
 It is the US Army, about 1989: CW2, crew chief, "Zama", no Air Force words. Unit insignia are invented, never copied. Humour is soldier's humour.
 
+### 1a. THE REFERENCE BY NAME, owner, 28 Dec 2026
+The game he had in mind for the mood is **Ghostwire: Tokyo** ("I meant number 1"); **Cyberpunk 2077, Japantown** is "fine too". Yakuza 0 is not it, but he found it interesting (it is set in 1988: use it for period facts only). Mood only: no names, signs, characters or pictures are copied. The road stays mostly dry and the year stays in the 80s.
+**The cover (start screen):** he likes its TYPOGRAPHY and layout ("it started to look like an AAA game"): keep them. The aircraft must be the rebuilt AH-64A, and the scene must be action film, "boom boom boom", not a parked aircraft. No helmet anywhere at the start or while loading. Mission pages and characters must reach the same level; the portraits in assets/faces.webp are puppets and have to go.
+**Progress pictures:** he wants to see pictures while work goes on, after every step (this replaces "do not send pictures").
+
 ### 1b. THE CITY'S MOOD, owner, 28 Dec 2026 (wins over every older line about colour and air)
 "The city is in the 80s, but it must not be all beige. Mysterious, super urban, busy, packed, and super, super, super realistic. That is the most important. Neon: green, blue, yellow."
 - **Wrong now:** brown-beige walls everywhere, evenly lit, clear air, every window equally readable; dark brown light over the whole picture.
