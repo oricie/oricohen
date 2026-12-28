@@ -4,10 +4,10 @@ The owner writes Hebrew: answer in short, plain Hebrew. Say what is not done or 
 
 ## Spend little
 Measured in December 2026: 373M tokens in two days, about 93% of the cost in 21 subagents, about 80% of it re-reading long context rather than writing.
-- No subagents unless the owner asks for one in that message. An old "use a swarm" does not count. Then one, with a small closed task.
-- One task at a time. Look and feel: show one picture or a rough version and get a yes before building it fully.
-- Before a large job (over about 30 tool calls, or a rewrite) say in one line what it involves and wait for a yes.
-- Same thing rejected twice: stop building and ask what is wrong, with two concrete options.
+- Parallel tasks are welcome (owner, 28 Dec 2026). Keep them cheap: at most 3 at once, each a small closed task on separate files with a fresh short context, a clear end and a short report. Never resume an old agent with a long history; start a new one.
+- Do not ask the owner for approval and do not send pictures to approve. Decide, build, check it yourself, update the link, and give the link.
+- Before a large job, split it into small steps that each end in a commit.
+- Same thing rejected twice: do not polish it again; go back to the reference and take a different approach.
 - Few, larger tool calls. Search first and read only the needed lines; cap output (`| tail -5`, `| cut -c1-300`). Never print bundles, base64 or minified files.
 - Pictures cost: put several on one sheet, look once.
 - Tests: during work only the one that covers the change; the full set once, before an update goes out. Run long ones in the background, never poll.

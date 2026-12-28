@@ -11,8 +11,11 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 
 **Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; steel HUD `src/kneeboard.js`, `tools/kit/steel.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
 
-**Open:**
-1. Reflections on the steel HUD: half done, branch `new-grit`, only in the old session's container.
-2. Seat: later bake unfinished, branch `new-cockpit`, same place. Hands and grips need to be readable.
-3. Walls and roofs from above may still be too light and yellow.
-4. Frame rate on a real graphics card never measured.
+**Checked on 28 Dec 2026 (the version behind the link):** packed page opens, all keys, whole campaign with arrows, pictures of chase, pause, seat and map. Not checked: sights during a fight, phones, real graphics card.
+
+**Open, each a separate small task:**
+1. Live reflections on the steel HUD: half done in commit `bd7e80e` (`src/steel-light.js`, `assets/kit-light.webp`, `src/kneeboard.js`, `src/rig.js`, `tools/kit/`). Its history is joined here but its content is NOT in the files: take it with `git checkout bd7e80e -- <files>`, compare kneeboard.js and rig.js by hand, then finish.
+2. Seat: panel sides and gloved hands are too dark to read. A later unfinished bake is in commit `7dc66a3` (`assets/pit*`, `tools/pit.py`), same way.
+3. Walls and roofs from above are still too light and brown.
+4. Sights in a real fight: look at them with `phases.js <dir> gun volley` and judge the excitement.
+5. Frame rate on a real graphics card was never measured.
