@@ -7,7 +7,7 @@ import numpy as np,truth as T
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
 PL=dict(hs=[4,4,420,156],radio=[430,4,440,128],ring=[876,4,168,168],up=[1048,4,34,40],down=[1084,4,34,40],jo=[1048,48,16,16],jn=[1066,48,16,16],jr=[1084,48,16,16],flo=[1048,68,20,12],fln=[1070,68,20,12],dig=[1124,4,20,300],
  panel=[4,166,206,166],key=[216,166,82,58],keyo=[302,166,82,58],keyd=[388,166,82,58],pho=[474,140,96,100],gls=[574,140,296,108],spd=[876,176,92,92],alt=[970,176,92,92],needle=[1066,176,16,92],
- drw=[216,230,46,40],win=[266,230,46,26],count=[316,230,116,38],off=[216,276,54,28],amber=[274,276,54,28],red=[332,276,54,28],moff=[390,276,90,40],mred=[484,276,90,40],mamber=[578,276,90,40],plate=[672,256,120,70],kn=[796,256,72,72],knd=[876,274,72,72],rail=[216,322,210,30],card=[432,334,200,96])
+ drw=[216,230,46,40],win=[266,230,46,26],count=[316,230,116,38],off=[216,276,54,28],amber=[274,276,54,28],red=[332,276,54,28],moff=[390,276,90,40],mred=[484,276,90,40],mamber=[578,276,90,40],plate=[672,256,120,70],kn=[796,256,72,72],knd=[876,274,72,72],rail=[216,322,210,30],card=[432,334,200,96],rfl=[640,338,230,90])
 A,B=1148,434
 if __name__!='__main__':raise SystemExit
 wk,out=sys.argv[1:3];sc=float(sys.argv[3]) if len(sys.argv)>3 else 2.5;sm=int(sys.argv[4]) if len(sys.argv)>4 else 40
@@ -145,9 +145,21 @@ x,y,w,h=PL['card'];slab([(x+1,y+3),(x+3,y+1),(x+126,y+1),(x+129,y+4),(x+131,y+33
 x,y,w,h=PL['pho'];q=x+50;slab(rr(q-17,y+3,34,17,2.5),16,2.4,steel,.9);slab(rr(q-19,y+16,38,5,2),17,4.5,bright,1.8);tube([(q-9,y+15,20),(q-11,y+5,22),(q-5,y+1.5,23),(q+5,y+1.5,23),(q+11,y+5,22),(q+9,y+15,20)],1.4,bright)
 # ---- light: a sodium lamp low on the left, a cold window on the right, the sky hardly there; what the metal mirrors is a street at night
 c=V((A/200,-B/200,0))
-def lamp(loc,size,e,col):area(c+V(loc),c,size,e,col)
-lamp((-11,5.5,4.6),3.2,1500,(1,.70,.42));lamp((12,-2.0,4.6),3.0,900,(.52,.72,1));lamp((1.5,7,12),6,820,(.86,.92,1))
-wo=bpy.data.worlds.new('w');bpy.context.scene.world=wo;wo.use_nodes=True;N=wo.node_tree.nodes;K=wo.node_tree.links.new;co=N.new('ShaderNodeTexCoord');sp=N.new('ShaderNodeSeparateXYZ');K(co.outputs['Generated'],sp.inputs[0]);r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.12;r.color_ramp.elements[0].color=(.24,.15,.08,1);r.color_ramp.elements[1].position=.88;r.color_ramp.elements[1].color=(.07,.10,.15,1);e=r.color_ramp.elements.new(.48);e.color=(.040,.040,.046,1);mr=N.new('ShaderNodeMapRange');mr.inputs[1].default_value=-1;K(sp.outputs[0],mr.inputs[0]);K(mr.outputs[0],r.inputs[0]);K(r.outputs[0],N['Background'].inputs[0]);N['Background'].inputs[1].default_value=.9
+# LIT=l, r or b in the environment: the same things with everything dark but one white light, from the left, the right or the street below. src/steel-light.js fades these layers by the light that is really there
+LIT=os.environ.get('LIT','')
+def lamp(loc,size,e,col):LIT or area(c+V(loc),c,size,e,col)
+lamp((-11,5.5,4.6),3.2,620,(1,.74,.50));lamp((12,-2.0,4.6),3.0,420,(.56,.74,1));lamp((1.5,7,12),6,820,(.86,.92,1))
+wo=bpy.data.worlds.new('w');bpy.context.scene.world=wo;wo.use_nodes=True;N=wo.node_tree.nodes;K=wo.node_tree.links.new;co=N.new('ShaderNodeTexCoord');sp=N.new('ShaderNodeSeparateXYZ');K(co.outputs['Generated'],sp.inputs[0]);r=N.new('ShaderNodeValToRGB');r.color_ramp.elements[0].position=.12;r.color_ramp.elements[0].color=(.24,.15,.08,1);r.color_ramp.elements[1].position=.88;r.color_ramp.elements[1].color=(.07,.10,.15,1);e=r.color_ramp.elements.new(.48);e.color=(.040,.040,.046,1);mr=N.new('ShaderNodeMapRange');mr.inputs[1].default_value=-1;K(sp.outputs[0],mr.inputs[0]);K(mr.outputs[0],r.inputs[0]);K(r.outputs[0],N['Background'].inputs[0]);N['Background'].inputs[1].default_value=0 if LIT else .8
+if LIT:
+    for o in list(bpy.data.objects):
+        if o.type=='LIGHT':bpy.data.objects.remove(o)
+        elif o.type=='MESH' and not o.visible_camera:bpy.data.objects.remove(o)
+    for m in bpy.data.materials:
+        for n in (m.node_tree.nodes if m.node_tree else ()):
+            if n.type=='BSDF_PRINCIPLED':
+                for l in list(n.inputs['Emission Strength'].links):m.node_tree.links.remove(l)
+                n.inputs['Emission Strength'].default_value=0
+    area(c+V(dict(l=(-11,2.5,4.2),r=(11,2.5,4.2),b=(0,-10,4.2))[LIT]),c,3.4,2300,(1,1,1))
 # ---- painted layers
 def drums():                                                 # figures on the drums: cream paint, rubbed thin where they turn, each set by hand
     s=16;W,H=20*s,300*s;im=Image.new('L',(W,H));f=F(BA,int(27*s));g=ImageDraw.Draw(im)
@@ -156,7 +168,7 @@ def drums():                                                 # figures on the dr
 def pane():                                                  # the glass over the lit words: clear in the middle
     x,y,w,h=PL['gls'];s=5;W,H=w*s,h*s;yy,xx=T.grid(W,H);u,v=xx/W,yy/H;d=np.minimum(np.minimum(xx,W-xx),np.minimum(yy,H-yy))/s;rim=T.ss(20,0,d);n=T.cloud(rng,W,H,60*s,4)
     al=.012+T.ss(.35,.85,T.scan('Scratches005','Opacity',W,H,190*s))*(.10+.22*rim)+T.ss(.35,.85,T.scan('Scratches005','Opacity',W,H,330*s,(90,40),True))*.10+T.scan('Fingerprints002','Opacity',W,H,150*s)*(.05+.16*rim)*np.clip(.6+n,0,1)+T.ss(.35,.9,T.scan('SurfaceImperfections013','Opacity',W,H,170*s))*(.05+.42*rim)
-    st=np.exp(-(((u-.16)+(v-.5)*.16)/.030)**2)*.13+np.exp(-(((u-.235)+(v-.5)*.16)/.010)**2)*.08;cl=np.exp(-(((u-.93)+(v-.5)*.14)/.016)**2)*.12;c_=np.ones((H,W,3))*np.array([.46,.42,.34]);c_=T.cover(c_,np.clip(st*8,0,1),(1,.74,.44));c_=T.cover(c_,np.clip(cl*8,0,1),(.45,.80,1));save(np.dstack([c_,np.clip((al+st+cl)*(.6+.4*T.ss(0,2,d)),0,.8)]),'gls','RGBA')
+    c_=np.ones((H,W,3))*np.array([.46,.42,.34]);save(np.dstack([c_,np.clip(al*(.6+.4*T.ss(0,2,d)),0,.8)]),'gls','RGBA')
 def creases():                                               # over the print: two folds, a lifted corner, yellow tape at the foot
     x,y,w,h=PL['pho'];s=8;W,H=w*s,h*s;yy,xx=T.grid(W,H);X,Y=xx/s,yy/s;col=np.zeros((H,W,3));al=np.zeros((H,W));ph=(X>9)&(X<87)&(Y>12)&(Y<90)
     def over(m,c):
@@ -166,7 +178,12 @@ def creases():                                               # over the print: t
         q=(a*X+b*Y+c+n*.5)/math.hypot(a,b);brk=np.clip(.6+.7*T.cloud(rng,W,H,5*s,3),0,1);over(np.exp(-((q-1.1)/1.6)**2)*.34*ph,(0,0,0));over(np.exp(-((q+1.0)/1.3)**2)*.16*ph,(1,1,1));over(np.exp(-(q/.30)**2)*brk*.85*ph,(.86,.83,.74))
     e=np.minimum(np.minimum(X-9,87-X),np.minimum(Y-12,90-Y));over(np.exp(-e/2.6)*.38*ph*np.clip(.6+.5*n,0,1),(.20,.13,.06));over(T.ss(.3,.85,T.scan('Scratches005','Opacity',W,H,130*s))*.22*ph,(.9,.88,.8));over(T.scan('Fingerprints002','Opacity',W,H,170*s)*.10*ph,(.8,.78,.7))
     q=math.radians(-24);tx,ty=X-78,Y-84;a=tx*math.cos(q)+ty*math.sin(q);b=-tx*math.sin(q)+ty*math.cos(q);m=np.clip((17+.5*np.sin(b*4.1)-np.abs(a))*s*.7,0,1)*np.clip((6.2-np.abs(b))*s*.7,0,1);over(T.blur(m,1.2*s)*.35*(1-m),(0,0,0));over(m*(.66+.10*n),(.50,.41,.24));over(m*np.exp(-((np.abs(b)-5.6)/.6)**2)*.35,(.75,.66,.46));over(m*np.clip(T.cloud(rng,W,H,3*s,3)-.6,0,1)*.5,(.12,.09,.05));save(np.dstack([col,al]),'pho','RGBA')
+def street():                                                # what stands behind the pilot, mirrored in the glass: signs and windows as soft upright bands; the ends meet, it slides with the heading
+    x,y,w,h=PL['rfl'];s=5;W,H=w*s,h*s;yy,xx=T.grid(W,H);C=np.zeros((H,W,3));g=np.random.default_rng(89);P=[(1,.62,.28),(1,.86,.62),(.80,.95,1),(.30,.80,1),(1,.20,.08),(1,.74,.40)]
+    for i in range(26):
+        x0,wd,y0,y1=g.uniform(0,W),g.uniform(1.2,7)*s,g.uniform(-.1,.45),g.uniform(.6,1.1);d=np.abs((xx+(yy-H/2)*.16-x0+W/2)%W-W/2);C+=(T.ss(wd*.5+.9*s,wd*.5,d)*T.ss(y0-.06,y0+.06,yy/H)*T.ss(y1+.06,y1-.06,yy/H)*g.uniform(.25,1)*(.8+.2*np.sin(yy/s*g.uniform(.5,1.1))))[...,None]*np.array(P[g.integers(6)])
+    a=np.clip(C.max(-1),0,1);save(np.dstack([C/np.maximum(C.max(-1),1e-3)[...,None],a*.9]),'rfl','RGBA')
 def ringglass():D=146*6;glass('ringp',D,73,5)
-drums();pane();creases();ringglass();json.dump(PL,open(f'{wk}/s_pl.json','w'))
+drums();pane();creases();ringglass();street();json.dump(PL,open(f'{wk}/s_pl.json','w'))
 if sm>0:
-    crop=tuple(map(int,sys.argv[5].split(','))) if len(sys.argv)>5 else None;shoot(out,A,B,sc,sm,.0,crop)
+    crop=tuple(map(int,sys.argv[5].split(','))) if len(sys.argv)>5 else None;shoot(out,A,B,sc,sm,.0,crop,view='Standard' if LIT else 'AgX')

@@ -90,11 +90,11 @@ def city(w,h,k=1.):
     c=V((w/200,-h/200,0));s=max(w,h)/100
     area(c+V((-.75*s,.8*s,.95*s)),c,.22*s,34*s*s*k,(1,.80,.55));area(c+V((1.0*s,-.35*s,.55*s)),c,.35*s,9*s*s*k,(.45,.80,1));area(c+V((0,.1*s,1.8*s)),c,1.2*s,26*s*s*k,(.93,1,.93))
     wo=bpy.data.worlds.new('w');bpy.context.scene.world=wo;wo.use_nodes=True;b=wo.node_tree.nodes['Background'];b.inputs[0].default_value=(.07,.08,.085,1)
-def shoot(out,w,h,scale=2,samples=48,exp=0.,crop=None,shadow=True):
+def shoot(out,w,h,scale=2,samples=48,exp=0.,crop=None,shadow=True,view='AgX'):
     sc=bpy.context.scene;r=sc.render;c=bpy.data.cameras.new('c');c.type='ORTHO';c.ortho_scale=max(w,h)/100;o=bpy.data.objects.new('c',c);o.location=(w/200,-h/200,20);link(o);sc.camera=o
     r.engine='CYCLES';C=sc.cycles;C.samples=samples;C.use_denoising=True;C.denoiser='OPENIMAGEDENOISE';C.max_bounces=5;C.transparent_max_bounces=12;r.film_transparent=True;r.resolution_x=int(w*scale);r.resolution_y=int(h*scale);r.threads_mode='FIXED';r.threads=2
     if crop:r.use_border=True;r.use_crop_to_border=True;x,y,cw,ch=crop;r.border_min_x=x/w;r.border_max_x=(x+cw)/w;r.border_min_y=1-(y+ch)/h;r.border_max_y=1-y/h
-    v=sc.view_settings;v.view_transform='AgX';v.look='AgX - Medium High Contrast';v.exposure=exp;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=out;bpy.ops.render.render(write_still=True)
+    v=sc.view_settings;v.view_transform=view;v.look='AgX - Medium High Contrast' if view=='AgX' else 'None';v.exposure=exp;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.filepath=out;bpy.ops.render.render(write_still=True)
 
 # ---- true surfaces: paint over primer over aluminium, worn where hands and tools reach it, with dust in the corners and grease where it is touched
 TX=['']                                                      # folder with the scans
