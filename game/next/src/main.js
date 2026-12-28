@@ -31,6 +31,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR});
   const mir=new Mirror(ren,scene,city,[...C.ground,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);
   // ---------- quality and size ----------
+  mir.lampH=C.lampM.uniforms.h;
   const DPR=()=>Math.max(.5,devicePixelRatio||1);let out=1,last='';
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;const d=out=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.max(16,w*d|0),HH=Math.max(16,h*d|0),key=W+'x'+HH;
     if(key!==last){last=key;ren.setPixelRatio(1);ren.setSize(W,HH,false);}cam.aspect=w/h;cam.updateProjectionMatrix();

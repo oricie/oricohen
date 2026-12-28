@@ -87,8 +87,8 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
           vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);
           vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);float rl=dot(rm,vec3(.3,.5,.2));vec3 em=rm*(.42+1.1*rl+3.2*rl*rl*rl)*(home?1.25:1.15)*(.65+.7*w3);
           // curtains and blinds, lit from behind
-          float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*(.16+.34*smoothstep(.15,.95,fr.y))*(.6+.6*w3),dr);col=mix(col,mix(col,cc*.13*fo,dr),gl);}
-          else if(cu<vE.z*.42){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*(.22+.40*fr.y),b);col=mix(col,vec3(.42,.41,.37)*sl2*.16,b*gl);}
+          float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z*.55?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*(.16+.34*smoothstep(.15,.95,fr.y))*(.6+.6*w3),dr);col=mix(col,mix(col,cc*.13*fo,dr),gl);}
+          else if(cu<vE.z*.26){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*(.22+.40*fr.y),b);col=mix(col,vec3(.42,.41,.37)*sl2*.16,b*gl);}
           vec3 tint=home?mix(vec3(1.,.80,.55),vec3(.92,1.,.96),step(.72,wn)):mix(vec3(.93,1.,.97),vec3(1.,.88,.68),step(.70,tn));
           gEm=em*tint*gl*on*.95;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
