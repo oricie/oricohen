@@ -7,6 +7,9 @@ const BROKERS = [
 ];
 const ASK = 20000;
 const SYMBOLS = ["★", "●", "♥", "☾"];
+const FACES = ["🦊", "🐼", "🐸", "🦁", "🐧", "🐙", "🦄", "🐵", "🐶", "🐱"];
+const COLORS = ["#e8590c", "#c2255c", "#7048e8", "#1971c2", "#0c8599", "#2f9e44"];
+const EXTRAS = ["", "👑", "🎩", "🎀", "⭐", "🎅"];
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const random = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => "abcdefghjkmnpqrstuvwxyz23456789"[x % 31]).join("");
@@ -15,8 +18,8 @@ const write = (store, key, value) => { try { window[store].setItem(key, JSON.str
 const status = text => { $("status").textContent = text; };
 
 let client, room = params.get("r"), broker = Number(params.get("b")) || 0;
-let host = null;              // nur beim Spielleiter
-let me = null;                // nur beim Mitspieler (und beim Spielleiter, wenn er mitspielt)
+let host = null;              // nur beim Spielleiter (er spielt nicht mit)
+let me = null;                // nur beim Mitspieler
 let view = null, choice = null, lastSeen = 0, deadline = 0, drawn = "";
 const topic = name => "familienquiz/v1/" + room + "/" + name;
 
@@ -48,7 +51,7 @@ function publicState() {
     c: host.phase === "reveal" ? item.c : null,
     left: host.phase === "ask" ? Math.max(0, host.until - Date.now()) : 0,
     answered: ids.filter(id => host.answers[id]),
-    players: ids.map(id => [id, host.players[id].name, host.players[id].score, host.players[id].gain])
+    players: ids.map(id => [id, host.players[id].name, host.players[id].score, host.players[id].gain, host.players[id].av])
   };
 }
 function publish() {
@@ -58,9 +61,9 @@ function publish() {
   send("state", s, true);
   render(s);
 }
-function addPlayer(id, name) {
+function addPlayer(id, name, av) {
   if (Object.hasOwn(host.players, id) || Object.keys(host.players).length >= 30) return false;
-  host.players[id] = {name, score: 0, gain: 0};
+  host.players[id] = {name, score: 0, gain: 0, av: cleanAvatar(av)};
   return true;
 }
 function answer(id, q, i) {
@@ -71,7 +74,7 @@ function answer(id, q, i) {
 }
 function fromPlayer(m) {
   if (!m || typeof m.id !== "string" || !/^p-[a-z0-9]{8}$/.test(m.id)) return;
-  if (m.t === "join" && typeof m.name === "string") { if (addPlayer(m.id, m.name.slice(0, 20))) publish(); }
+  if (m.t === "join" && typeof m.name === "string") { if (addPlayer(m.id, m.name.slice(0, 20), m.av)) publish(); }
   if (m.t === "answer") answer(m.id, m.q, m.i);
 }
 function ask(q) {
@@ -88,7 +91,6 @@ function reveal() {
   publish();
 }
 function runHost() {
-  if (host.self) me = {id: host.self};
   setInterval(() => {
     if (host.phase === "ask" && Date.now() >= host.until) reveal(); else publish();
   }, 1000);
@@ -102,9 +104,7 @@ function createGame(index) {
 $("newgame").onclick = () => {
   $("newgame").disabled = true; status("Verbinde …");
   room = random(8);
-  host = {phase: "lobby", q: 0, players: {}, answers: {}, until: 0, self: null};
-  const name = $("hostname").value.trim();
-  if (name) { host.self = "p-" + random(8); addPlayer(host.self, name); }
+  host = {phase: "lobby", q: 0, players: {}, answers: {}, until: 0};
   runHost(); createGame(0);
 };
 $("startbtn").onclick = () => ask(0);
@@ -119,21 +119,65 @@ function fromHost(s) {
   lastSeen = Date.now(); status("");
   render(s);
   if (!me?.name) return;
-  if (!s.players.some(p => p[0] === me.id)) send("up", {t: "join", id: me.id, name: me.name});
+  if (!s.players.some(p => p[0] === me.id)) send("up", {t: "join", id: me.id, name: me.name, av: me.av});
   else if (s.phase === "ask" && choice?.q === s.q && !s.answered.includes(me.id)) send("up", {t: "answer", id: me.id, q: s.q, i: choice.i});
 }
 $("joinbtn").onclick = () => {
   const name = $("name").value.trim();
   if (!name) { $("name").focus(); return; }
   me.name = name; write("localStorage", "fq-" + room, me);
-  if (view) { render(view); send("up", {t: "join", id: me.id, name}); }
+  if (view) { render(view); send("up", {t: "join", id: me.id, name, av: me.av}); }
 };
 
+// ---------- Avatar ----------
+function cleanAvatar(av) {
+  return [FACES, COLORS, EXTRAS].map((list, i) => Array.isArray(av) && Number.isInteger(av[i]) && av[i] >= 0 && av[i] < list.length ? av[i] : 0);
+}
+function avatar(av) {
+  const [f, c, e] = cleanAvatar(av);
+  const el = Object.assign(document.createElement("span"), {className: "av", textContent: FACES[f]});
+  el.style.background = COLORS[c];
+  if (EXTRAS[e]) el.append(Object.assign(document.createElement("i"), {textContent: EXTRAS[e]}));
+  return el;
+}
+function editor() {
+  $("preview").replaceChildren(avatar(me.av));
+  [["faces", FACES], ["colors", COLORS], ["extras", EXTRAS]].forEach(([id, list], part) => {
+    $(id).replaceChildren(...list.map((item, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      if (id === "colors") { b.style.background = item; b.setAttribute("aria-label", "Farbe " + (i + 1)); }
+      else b.textContent = item || "✕";
+      b.setAttribute("aria-pressed", me.av[part] === i);
+      b.onclick = () => { me.av[part] = i; write("localStorage", "fq-" + room, me); editor(); };
+      return b;
+    }));
+  });
+}
+
 // ---------- Anzeige ----------
+const ranking = players => [...players].sort((a, b) => b[2] - a[2]);
+// Persönliche Rückmeldung nach jeder Frage: Platz, Abstand und ein Tipp.
+function feedback(s, mine, chosen) {
+  const ranked = ranking(s.players);
+  const place = ranked.findIndex(p => p[2] === mine[2]) + 1;
+  const ahead = ranked.filter(p => p[2] > mine[2]).pop();
+  const gain = mine[3];
+  const lines = [
+    gain ? "Richtig! +" + gain + " Punkte" : chosen === null && !s.answered.includes(me.id) ? "Zeit abgelaufen." : "Leider falsch.",
+    "Du bist auf Platz " + place + " von " + s.players.length + ".",
+    ahead ? "Noch " + (ahead[2] - mine[2]) + " Punkte bis " + ahead[1] + "."
+          : ranked.some(p => p !== mine && p[0] !== mine[0] && p[2] === mine[2]) ? "Gleichstand an der Spitze!" : "Du führst!"
+  ];
+  if (s.phase === "reveal") lines.push(!gain ? "Tipp: Lies alle vier Antworten. Die nächste Frage bringt bis zu 1000 Punkte!"
+    : gain < 850 ? "Tipp: Antworte schneller, dann gibt es mehr Punkte." : "Stark und schnell, weiter so!");
+  return lines;
+}
+const paragraph = (text, className) => Object.assign(document.createElement("p"), {textContent: text, className: className || ""});
 function pick(i) {
   choice = {q: view.q, i};
-  if (host) answer(me.id, view.q, i);
-  else { send("up", {t: "answer", id: me.id, q: view.q, i}); render(view); }
+  send("up", {t: "answer", id: me.id, q: view.q, i});
+  render(view);
 }
 function render(s) {
   view = s;
@@ -154,7 +198,7 @@ function render(s) {
     $("startbtn").disabled = !s.players.length;
     $("wait").hidden = !!host;
     $("count").textContent = s.players.length + " Mitspieler";
-    $("names").replaceChildren(...s.players.map(p => Object.assign(document.createElement("b"), {textContent: p[1]})));
+    $("names").replaceChildren(...s.players.map(p => { const b = document.createElement("b"); b.append(avatar(p[4]), p[1]); return b; }));
     if (host && !$("url").textContent) {
       const link = location.origin + location.pathname + "?r=" + room + "&b=" + broker;
       $("url").textContent = link;
@@ -167,7 +211,7 @@ function render(s) {
   const chosen = choice?.q === s.q ? choice.i : null;
   if (s.phase === "ask" || s.phase === "reveal") {
     $("num").textContent = "Frage " + (s.q + 1) + " von " + s.total;
-    $("score").textContent = mine ? mine[2] + " Punkte" : s.answered.length + " von " + s.players.length + " Antworten";
+    $("score").textContent = mine ? mine[2] + " Punkte" : "Spielleiter";
     $("q").textContent = s.text;
     const reveals = s.phase === "reveal";
     const key = [s.q, s.phase, chosen, answered, !!mine].join();
@@ -184,21 +228,34 @@ function render(s) {
         return b;
       }));
     }
-    $("msg").textContent = reveals
-      ? (!mine ? "" : mine[3] ? "Richtig! +" + mine[3] : chosen === null && !answered ? "Zeit abgelaufen." : "Leider falsch.")
+    $("msg").textContent = reveals ? ""
       : (answered || chosen !== null ? "Eingeloggt! " : "") + s.answered.length + " von " + s.players.length + " haben geantwortet";
   }
 
-  const board = joined && (s.phase === "reveal" || s.phase === "end");
-  $("board").hidden = !board;
-  if (board) {
-    const ranked = [...s.players].sort((a, b) => b[2] - a[2]);
-    $("board").replaceChildren(...ranked.map((p, i) => {
+  const over = joined && (s.phase === "reveal" || s.phase === "end");
+  $("result").hidden = !over || (!host && !mine) || (!!host && s.phase === "end");
+  if (!$("result").hidden) {
+    if (host) {
+      const names = right => s.players.filter(p => !!p[3] === right).map(p => p[1]).join(", ") || "niemand";
+      $("result").replaceChildren(paragraph("✔ Richtig: " + names(true)), paragraph("✘ Falsch oder keine Antwort: " + names(false)));
+    } else {
+      const lines = s.phase === "end"
+        ? ["Du bist auf Platz " + (ranking(s.players).findIndex(p => p[2] === mine[2]) + 1) + " von " + s.players.length + "!"]
+        : feedback(s, mine, chosen);
+      $("result").replaceChildren(...lines.map((line, i) => paragraph(line, i === 1 ? "place" : "")));
+    }
+  }
+  $("board").hidden = $("boardtitle").hidden = !over;
+  if (over) {
+    $("boardtitle").textContent = s.phase === "end" ? "Endstand" : "Zwischenstand";
+    $("board").replaceChildren(...ranking(s.players).map((p, i, ranked) => {
       const li = document.createElement("li");
       if (me && p[0] === me.id) li.className = "me";
-      const place = s.phase === "end" && i < 3 ? ["🥇", "🥈", "🥉"][i] : (i + 1) + ".";
-      li.append(Object.assign(document.createElement("span"), {textContent: place + " " + p[1]}),
-                Object.assign(document.createElement("b"), {textContent: p[2]}));
+      const rank = ranked.findIndex(o => o[2] === p[2]);
+      const place = s.phase === "end" && rank < 3 ? ["🥇", "🥈", "🥉"][rank] : (rank + 1) + ".";
+      const who = document.createElement("span");
+      who.append(place, avatar(p[4]), p[1]);
+      li.append(who, Object.assign(document.createElement("b"), {textContent: p[2]}));
       return li;
     }));
   }
@@ -229,7 +286,9 @@ if (!room && saved?.host) {                       // Spielleiter hat neu geladen
   $("create").hidden = false;
 } else {
   me = read("fq-" + room) || {id: "p-" + random(8), name: ""};
+  me.av = me.av ? cleanAvatar(me.av) : [Math.floor(Math.random() * FACES.length), Math.floor(Math.random() * COLORS.length), 0];
   write("localStorage", "fq-" + room, me);
+  editor();
   $("join").hidden = !!me.name;
   status("Verbinde …");
   connect(broker);
