@@ -63,7 +63,7 @@ export class Post{
     this.mEx=mk(`uniform sampler2D t,p;uniform float k;out vec4 o;void main(){float s=0.;for(int y=0;y<4;y++)for(int x=0;x<6;x++)s+=textureLod(t,(vec2(x,y)+.5)/vec2(6.,4.),0.).a;s/=24.;float l=textureLod(p,vec2(.5),0.).r;o=vec4(mix(l,s,k),0.,0.,1.);}`,U({t:null,p:null,k:1}));
     // ---- grade ----
     // halation (light scattered back through the film base) and the flat cyan streaks of the anamorphic lens are soft: they are made once, small
-    this.mS=mk(`uniform sampler2D tH;out vec4 o;void main(){vec3 h=textureLod(tH,uv0,0.).rgb,c=vec3(1.,.17,.03)*dot(h,vec3(.45,.45,.1))*.05;vec3 st=vec3(0.);for(int i=1;i<6;i++){float x=float(i)*.021;st+=(textureLod(tH,uv0+vec2(x,0.),0.).rgb+textureLod(tH,uv0-vec2(x,0.),0.).rgb)*(1.-float(i)/6.);}float sl=max(dot(st,vec3(.33))/5.-.55,0.);c+=vec3(.10,.42,.50)*sl*.04;o=vec4(c,1.);}`,U({tH:null}));
+    this.mS=mk(`uniform sampler2D tH;out vec4 o;void main(){vec3 h=textureLod(tH,uv0,0.).rgb,c=vec3(1.,.17,.03)*dot(h,vec3(.45,.45,.1))*.11;vec3 st=vec3(0.);for(int i=1;i<6;i++){float x=float(i)*.021;st+=(textureLod(tH,uv0+vec2(x,0.),0.).rgb+textureLod(tH,uv0-vec2(x,0.),0.).rgb)*(1.-float(i)/6.);}float sl=max(dot(st,vec3(.33))/5.-.55,0.);c+=vec3(.50,.20,.12)*sl*.07;o=vec4(c,1.);}`,U({tH:null}));
     this.mG=mk(`uniform sampler2D tS,tB,tH,tE;uniform float asp,bK,ex,tm;uniform vec4 hz[4];out vec4 o;
       // hot air and pressure: xy place on the screen, z size (negative: hot air, positive: the ring of a blast), w strength
       vec2 bend(vec2 u){vec2 s=u;for(int i=0;i<4;i++){vec4 h=hz[i];if(h.w<=0.)continue;vec2 d=(u-h.xy)*vec2(asp,1.);float r=length(d)+1e-4;if(h.z>0.){float e=(r-h.z)/(.018+h.z*.16);s-=d/r*exp(-e*e)*h.w/vec2(asp,1.);}else{float k=smoothstep(-h.z,0.,r)*h.w;s+=vec2(sin(u.y*190.-tm*11.+sin(u.x*90.+tm*4.)*1.7),cos(u.x*150.+u.y*70.-tm*8.))*k;}}return clamp(s,0.,1.);}
@@ -75,7 +75,7 @@ export class Post{
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
         // THE LOOK (ART.md, game/ref): a real night. Near-black, night blue in the shadows, colour only where something burns.
-        c=mix(vec3(l),c,1.02+.12*smoothstep(.10,.55,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.90,1.,1.10),vec3(1.02,1.,.97),smoothstep(.02,.45,l));
+        c=mix(vec3(l),c,.66+.34*smoothstep(.12,.60,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.80,1.,1.12),vec3(1.03,1.,.95),smoothstep(.05,.62,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
       U({tS:null,tB:null,tH:null,tE:null,asp:1.7,bK:.30,ex:1,tm:0,hz:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))}));
     // ---- edges (directional blend along the contour), limited sharpening, grain ----
@@ -96,7 +96,7 @@ export class Post{
           vec4 a=.5*(textureLod(t,u-d*.1667,0.)+textureLod(t,u+d*.1667,0.)),b=a*.5+.25*(textureLod(t,u-d*.5,0.)+textureLod(t,u+d*.5,0.));vec3 z=(b.a<lo||b.a>hi)?a.rgb:b.rgb;c=mix(c,z,.80);}
         // grain: two overlapping random layers, strongest in the mid tones, never a fixed pattern; it also dithers the gradients
         float l=dot(c,vec3(.3,.6,.1));vec3 n=rnd(uvec3(gl_FragCoord.xy,fr)),n2=rnd(uvec3(gl_FragCoord.xy*.5,fr+7u));float g=(n.x+n.y-1.)*.75+(n2.x-.5)*.5;
-        c+=(g+(n-.5)*.3)*(gr*(.35+2.2*l*(1.-l))+.0022);o=vec4(c,1.);}`,U({t:null,px:v2(),sh:.1,gr:.005,fr:0,tD:null,nf:v2()}));
+        c+=(g+(n-.5)*.3)*(gr*(.35+2.2*l*(1.-l))+.0022);o=vec4(c,1.);}`,U({t:null,px:v2(),sh:.1,gr:.013,fr:0,tD:null,nf:v2()}));
     this.ex=[0,1].map(()=>new T.WebGLRenderTarget(1,1,{type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter}));this.mips=[];this.levels=6;
   }
   configure(o){for(const k of ['samples','fmt','aoScale','aoTaps','contact','ssr','air','bloomDiv','sharp'])this[k]=o[k];this.aoOn=o.aoOn??o.ao;}

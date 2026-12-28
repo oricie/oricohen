@@ -36,7 +36,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   const apply=(c,s)=>{const w=innerWidth,h=innerHeight,a=w*h;const d=out=Math.min(DPR(),Math.sqrt(c.px/a))*s;const W=Math.max(16,w*d|0),HH=Math.max(16,h*d|0),key=W+'x'+HH;
     if(key!==last){last=key;ren.setPixelRatio(1);ren.setSize(W,HH,false);}cam.aspect=w/h;cam.updateProjectionMatrix();
     post.configure(c);post.setSize(W,HH);Q.shown=d/DPR();
-    mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;C.near.reach=c.detail>450?330:c.detail>300?260:180;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);C.lampM.uniforms.h.value=C.plan.flow.uni.h.value=h*d*.5;};
+    mir.size(w*d*c.mirror,h*d*c.mirror*.8);mir.far=c.mFar;pb.setup(c.probe,c.pEvery);city.detail=c.detail;C.near.reach=c.detail>450?330:c.detail>300?260:180;C.bays.R=/[?&]flat/.test(location.search)?0:c.detail>450?120:c.detail>300?85:50;if(sh.l.shadow.mapSize.x!==c.shadow||sh.ext!==c.sExt)sh.setup(c.shadow,c.sExt);C.lampM.uniforms.h.value=C.plan.flow.uni.h.value=h*d*.5;};
   let Q={};Q=new Quality(ren,(c,s)=>apply(c,s));apply(Q.c,Q.s);addEventListener('resize',()=>apply(Q.c,Q.s));
   const tip=document.createElement('div');tip.style.cssText='position:absolute;right:14px;top:30px;font-size:12px;letter-spacing:.12em;opacity:0;transition:opacity .4s;text-shadow:0 1px 3px #000;pointer-events:none';document.body.append(tip);let tipT=0;
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};

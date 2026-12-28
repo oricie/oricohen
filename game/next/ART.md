@@ -23,6 +23,14 @@ The game he had in mind for the mood is **Ghostwire: Tokyo** ("I meant number 1"
 **The cover (start screen):** he likes its TYPOGRAPHY and layout ("it started to look like an AAA game"): keep them. The aircraft must be the rebuilt AH-64A, and the scene must be action film, "boom boom boom", not a parked aircraft. No helmet anywhere at the start or while loading. Mission pages and characters must reach the same level; the portraits in assets/faces.webp are puppets and have to go.
 **Progress pictures:** he wants to see pictures while work goes on, after every step (this replaces "do not send pictures").
 
+### 1a2. TACTILE GREY CITY, owner, 28 Dec 2026 (newest, wins over 1a and 1b where they differ)
+- Benchmark: Neon Zenith (browser game). Take its proportions, scale, streets and crowding. Not its purple and not its comic look.
+- Mega-urban and grey: raw concrete, mortar, tile, steel, soot, water stains, patched repairs. You must be able to feel the surface with your hand.
+- Neon is a touch, never a wash: it lights the wall right beside it and stops. No building and no aircraft turns red or green all over.
+- Cinema frame he loves (28 Dec, a still of an elevated train at blue hour): the SKY IS LIGHTER than the buildings, a flat luminous steel teal; buildings are blue-grey masses against it; the bottom of the picture falls to deep blue black; almost one hue; warm light is only small amber windows; fine film grain. So: no black sky, no coloured walls.
+- Three more film stills, "a serious reference" (28 Dec; described here, the pictures stay out of the repo): (1) a tiny soba counter seen from a dark wet lane: the shop is a lit box, warm tungsten, steam, white tile, steel pots, one cook, one guest, one red lantern; (2) young people by a yellow 80s sedan against a stained concrete wall with graffiti, lit by its own tail lamps; (3) two people talking in front of yellow tiles through a dirty window, one red neon character. Their one language: most of the frame dark and quiet; ONE warm source inside it; ONE red accent; red halation round lights and a thin horizontal lens streak; skin and cloth true, never shiny; every surface used and dirty; real people doing small things. This is the target for mission pages, characters and shops as well as for the street.
+- Near the camera every window, balcony, cooler and pipe is real geometry (src/bays3d.js), never a picture on a flat wall.
+
 ### 1b. THE CITY'S MOOD, owner, 28 Dec 2026 (wins over every older line about colour and air)
 "The city is in the 80s, but it must not be all beige. Mysterious, super urban, busy, packed, and super, super, super realistic. That is the most important. Neon: green, blue, yellow."
 - **Wrong now:** brown-beige walls everywhere, evenly lit, clear air, every window equally readable; dark brown light over the whole picture.
