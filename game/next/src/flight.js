@@ -81,5 +81,5 @@ export function createFlight({S,K,H,U,cam,town}){
     H.g.rotation.set(S.pitch+Math.sin(t*.93)*.012*hv,S.yaw+Math.sin(t*.41)*.012*hv,S.roll+Math.sin(t*.79+1)*.016*hv,'YXZ');}
   let gt=0;
   return{hit,clear,look,arm:A,step(dt){if(S.off)return;if(!(dt>0)){pose(0);camera(0);return;}if((gt-=dt)<=0){gt=.08;S.gnd=town.floor(S.p.x,S.p.z,S.p.y);}const n=Math.max(1,Math.ceil(dt*120)),h=dt/n;for(let i=0;i<n;i++)sub(h);pose(dt);camera(dt);},
-    snap(){A.yaw=S.yaw;A.y=S.p.y;A.occ=1;camera(0);}};
+    snap(){const sp=Math.min(1,Math.abs(S.v)/60);A.yaw=S.yaw;A.y=S.p.y;A.back=15.8+sp*2.6;A.up=7.2-sp*.6;A.fov=57+sp*10;A.side=A.lead=A.cb=A.ty=A.tp=0;A.occ=1;camera(0);}};
 }
