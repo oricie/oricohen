@@ -67,6 +67,6 @@ export function findPlaces(town){const {top,geo,C}=town,free=(x,z,nx,nz,d)=>{for
   return P;}
 
 // The night in stages, in the order we would fly it. ask = the local who knows the way to that friend; finding the friend yourself settles both.
-export const STAGES=[{id:'DUSTY',place:'a back street in Ginza'},{id:'GENZO',ask:'SPARKS',place:'the ramen shop, Shimbashi'},{id:'SPARKS',place:'a roof by Sukiyabashi'},{id:'MINA',ask:'BULL',place:'the roof of DENKI-DŌ'},{id:'BULL',place:'Toranomon, under the towers'},{id:'KEN',ask:'ROSIE',place:'Ginza 4-chome crossing'},{id:'ROSIE',place:'a black van on the move'},{id:'DOC',place:'Tokyo Tower. BLACK DRAGON'}];
+export const STAGES=[{id:'DUSTY',title:'DUSTY',clk:10,place:'A back street in Ginza'},{id:'SPARKS',title:'SPARKS',clk:50,place:'A roof by Sukiyabashi'},{id:'BULL',title:'BULL',clk:90,place:'Toranomon, under the searchlights'},{id:'ROSIE',title:'ROSIE',clk:150,place:'A black van on the avenue'},{id:'RAID',title:'HOME IS BURNING',clk:200,place:'Your own roof'},{id:'DRAGON',title:'BLACK DRAGON',clk:260,place:'Tokyo Tower'},{id:'DOC',title:'DOC',clk:290,place:'Top of the Tower'}];
 // streets the Black Dragon holds tonight: Yurakucho under the tracks, the station square at Shimbashi, Uchisaiwaicho, the expressway by the bay, the road to Zojo-ji
 export const ZONES=[{x:700,z:-1050,r:62,kind:'ship'},{x:290,z:-60,r:58,kind:'vans'},{x:-150,z:-470,r:56,kind:'light'},{x:470,z:560,r:60,kind:'mix'},{x:-400,z:520,r:58,kind:'mix'}];

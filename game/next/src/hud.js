@@ -1,6 +1,6 @@
 // Everything on the glass and on paper: flight HUD, radio lines, the Army memo, the medal, pause, touch controls.
 // DOM only; each value is written only when it changes.
-import * as T from 'three';import {CREW} from './crew.js';import {createKit} from './kneeboard.js';
+import * as T from 'three';import {CREW} from './crew.js';import {createKit} from './kneeboard.js';import {createMission} from './mission.js';
 const art=p=>window.__ASSETS&&window.__ASSETS[p]||p;
 // portraits: one strip of square prints, crew in silver, the people of the city in colour
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
@@ -12,14 +12,14 @@ export function createHUD(){
   const last=new Map(),set=(e,k,v)=>{let m=last.get(e);if(!m)last.set(e,m={});if(m[k]===v)return;m[k]=v;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.style[k]=v;};
   const hud=$('hud'),mk=(c,h)=>{const d=document.createElement('div');d.className=c;d.innerHTML=h||'';hud.appendChild(d);return d;};
   const hurt=$('hurt'),blk=$('blk'),body=document.body.classList;
-  const kit=createKit(hud);const v=new T.Vector3();let msgT=0,W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
+  const kit=createKit(hud),panel=createMission(hud);let fin=false;const v=new T.Vector3();let msgT=0,W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
   // world point to screen; behind the camera is flagged and mirrored so an edge marker still points the right way
   const P={x:0,y:0,on:false,back:false},proj=(cam,x,y,z)=>{v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);P.back=v.z>-.1;const f=1/Math.tan(cam.fov*Math.PI/360),d=Math.max(.1,Math.abs(v.z));P.x=(v.x*f/cam.aspect/d*.5+.5)*W;P.y=(.5-v.y*f/d*.5)*H;if(P.back)P.y=H*2;P.on=!P.back&&P.x>0&&P.x<W&&P.y>0&&P.y<H;return P;};
   const api={proj,W:()=>W,
-    mode(m){body.toggle('fly',m==='play');body.toggle('cine',m==='cine');},
+    mode(m){if(m!=='play')panel.clear();body.toggle('fly',m==='play');body.toggle('cine',m==='cine');},
     cap(t){set($('cap'),'text',t);},
     // the present step, written last in every tick: hover orders and keys to press come first, then the objective
-    obj(n,t,d,h){const o=kit.ob;o.n=n;o.t=t;o.h=h;kit.dist(d);kit.bar();kit.sync();},done(){kit.tick();},
+    obj(o){kit.ob.h=/^MISSILE/.test(o.w||'')?o.w:'';kit.bar();kit.sync();panel.show(o,fin);fin=false;},done(){fin=true;},panel,
     vitals(hp,rk,hf,score,kills,msl){kit.vitals(hp,score,kills||0);},air(kmh,m){kit.air(kmh,m);},
     hurt(k){set(hurt,'opacity',k.toFixed(2));},help(){},
     hoist(on,t,k,bad){const h=kit.ho;h.on=!!on;if(on){h.t=t;h.k=k;h.bad=bad;}},

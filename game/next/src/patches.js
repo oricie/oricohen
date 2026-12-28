@@ -2,7 +2,7 @@
 // Kept between nights in localStorage; without it the kit lasts as long as the page.
 import {COLS,ROWS,ORDER,RIM} from './sewn.js';import {CREW} from './crew.js';
 const art=p=>new URL(window.__ASSETS&&window.__ASSETS[p]||p,location.href).href;
-export const STAGE_PATCH=['s1','s2','s3','s4','s5','s6','s7','s8'];
+export const STAGE_PATCH=['s1','s3','s5','s7',null,'s8',null];
 // id: name on the tag, how to earn it, what the crew says about it
 export const SEW={
   s1:['DUSTY','Stage 1. Winch DUSTY out of the alley.','He says you took your time.'],s2:['TWELVE BOWLS','Stage 2. Ask the ramen cook.','Delivery fee: one gunship.'],s3:['ROOF DUTY','Stage 3. Take SPARKS off the roof.','The moustache was never in danger.'],s4:['DENKI-DŌ','Stage 4. Ask the radio woman.','Tallest aerial in the district.'],
