@@ -2,7 +2,7 @@
 
 three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One packed page.
 
-**What the owner wants:** dark, photoreal Tokyo (`../ref/REFERENCE_BRIEF.md`), perfect sharpness and no blur, calm speed, a tactile AAA cockpit of worn steel, reflections on metal and glass from the lights really in the scene, exciting sights, menus as glowing night vision graphics (not physical panels).
+**What the owner wants:** dark, photoreal Tokyo (`../ref/REFERENCE_BRIEF.md`), perfect sharpness and no blur, calm speed, a tactile AAA cockpit of worn grey metal, reflections on metal and glass from the lights really in the scene, exciting sights, menus as glowing night vision graphics (not physical panels).
 
 **Link:** https://claude.ai/artifact/KVknYAuH9aUuCAFwT5yVaf, always update this one. Slug `95c84e13-6958-4647-add4-e43f5c6e3a50`; get the live version first, then publish index.html.
 
@@ -11,11 +11,15 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 
 **Where things are:** flight and speed `src/pilot.js`, `src/flight.js`; sights `src/sight.js`; seat `src/cockpit.js`, `assets/pit*`, `tools/pit.py`; instruments in flight `src/kneeboard.js`, `src/arms.js`, stills `tools/kit/dash.py`; pause, TAB map and words on the visor `src/scope.js`, `src/map.js`; sky and grade `src/sky.js`, `src/post.js`; walls `src/facade.js`, `src/world.js`.
 
-**Done on 28 Dec 2026:** steel HUD mirrors the real lights; seat sides, dials and gloves readable (two dim lamps, seat files from one matching bake); walls and roofs from above darker and neutral; sights looked at in a fight (`phases.js <dir> sgun,srkt,slock,skill`), overlaps removed.
-**Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Same three passed with the Ginza slice, now behind the link (version 1798464717-5e64). Not checked: frame rate on a real graphics card or phone with the slice, whether the 21 MB page opens fast enough, `phases.js` pictures, seat in a turn, on fire or during a lock, other screen sizes.
 
-@@NEW@@
-@@START The start picture: `python3 tools/start/scene.py out.png 128 1920` (reads `assets/heli.bin`; render again after a change of the aircraft, then save as `assets/start.webp`; if the camera moved, put the beacon from `out.json` into `--bx/--by` in index.html). Control: `tools/start/control.py`. Painted skin for it: `tools/start/skin.mjs`. Blender: `pip install bpy==5.3.1` works on Python 3.13.
+**FOURTH SESSION, 28 Dec 2026. The owner had said:** "The game seems to be very heavy, and all the graphics of the systems with the panels and the metals still look like complete shit, without an identified unique game art." and "Also, the beginning with the clipboard and the illustrations, they look so bad. This looks like an ugly art. It's not realistic. It doesn't look like the army. The initial clip also is cut in a funny way, and you see an old-style helicopter. It doesn't look like AAA super realistic game at all. Just fix all of it. Make no mistakes. Double-check yourself. Use the references."
+- **One look, ART.md 2b:** grey paint, one slanted hard strip of light, one orange arc. Blender library `tools/kit/grey.py`. The rusty steel kit, the folder, portraits, helmet, foot locker, live steel reflections and the minimap in flight are deleted.
+- **Instruments:** `src/kneeboard.js`, `src/arms.js`, `assets/kit-hud.webp`; made by `tools/kit/dash.py <work dir> <out.webp> [samples] [only]`.
+- **Start screen:** `python3 tools/start/scene.py out.png 128 1920` (reads `assets/heli.bin`; render again after a change of the aircraft, then save as `assets/start.webp`; if the camera moved, put the beacon from `out.json` into `--bx/--by` in index.html). Control: `tools/start/control.py`. Painted skin for it: `tools/start/skin.mjs`. Blender: `pip install bpy==5.3.1` works on Python 3.13. The city is not drawn while it is up.
+- **Aircraft, `src/airframe.js`:** the "old helicopter" was mustard fill light, drawn black panel lines and a glassy rotor plate, not the shape. Now near-black matt green, dark canopy.
+- **Clip, `src/clip.js`:** three shots, 8.9 s, no black bars; the last ends in the chase camera at flight speed. `node clip.js <dir> [times]` takes pictures and prints roof clearance, blocked sight and the size of the hand-over step.
+- **Speed:** the volume light spreads in 8 m cells first, then two fine steps: about 4 s instead of 16 in the software renderer on a busy machine, same picture. Ceilings: 5.6 / 4.0 / 2.4 million pixels (only screens above that are touched; 1920 x 1080 is not), street mirror and shadow map smaller. The scene pass is about 88% of a frame (`perf.js`); traffic is the largest part of the script time.
+- **Not done:** the big cost left is the scene pass itself (wall shader, 2.2 million triangles). The Ginza slice is still 8.6 MB.
 
 **LIVE NOW: version 1798467292-cc62 = the third-session build (whole city).** packed.js, keys.js and play.js --arrows all passed on it. The Tower upper ledge no longer traps the aircraft (`node doctest.js`: 13 of 13 approaches land, was 8). Frame time in the software renderer, medium, avenue view: 2126 ms before, 2068 ms now; page load there 11 s before, 17 s now. Never measured on a real graphics card; phones, Safari, Firefox never checked. Left: near trees are flat cards, plain pavements, simple people and shop goods, walls have no real depth at the edges. The sign atlas is full.
 
@@ -24,7 +28,6 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 - **Walls, `src/facade.js`:** torn noise gone, neutral greys, rooms with contrast instead of white panes, fewer blinds, dark glass that shows the street and the lit windows across it, each pane tilted a little.
 - **Street:** black asphalt, long reflections (6 taps), lamps mirrored at true size, dim road paint, grey rails.
 - **Signs and adverts:** upright signs differ in width, height and gaps; adverts go round (`turn()` in `src/tokyo.js`) so the same one does not repeat side by side; 12 new printed boards in `src/signs.js`. The sign sheet is now FULL: anything new must be small, or the page stops with "sign atlas full".
-- **Instruments:** 30% smaller on a desktop, warning caps show only when lit.
 - **Pictures:** `view.js <dir> start,ave,up,lane q=high|medium|low [hud]` loads once and takes the player's view in about a minute; places as x:height:z:heading. `phases.js` has f12, f30, f55 (the first minute, flown by the test pilot, low quality).
 - Cost in the software renderer: the volume light costs the same per frame as the old one (2.10 s against 2.13 s, medium). The glass reflections came after and were not compared. Page still 21 MB.
 - **Next:** trees up close are still flat cards; pavements are plain; people and shop goods simple; walls are still flat quads, so their edges have no depth; explosions other than the big one; seat. The FACADE KIT in Blender was not built: the shader way held.
