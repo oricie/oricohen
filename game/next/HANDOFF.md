@@ -21,6 +21,13 @@ Rebuild ONE slice, a low flight down one Ginza street with one explosion, until 
 - Streets nearly empty: dense traffic, people on the pavements.
 - Too many instruments on the screen: he asked for small and tight with one clear next step.
 - Gloves and hands look fake.
+**How to work (the owner sent a Blender prompt for a snowboard game as the model, 28 Dec 2026), put into our game:**
+- Build the slice in Blender (`bpy`), not from boxes in code: sculpted facades, storefronts, frames, pipes, signs in cages, high resolution PBR materials, ambient occlusion and contact shadows, global illumination baked into light maps, then into the game page.
+- Layered depth: near signs, mid street, far towers in haze; smoke and steam with volume; wet asphalt; drifting particles.
+- Smooth 24 mm chase camera: banking, slight inertia, strong parallax from passing close to things. Aircraft with weight, never robotic.
+- Compare Blender frame, game frame and photograph on one sheet; name every unrealistic detail (flat light, repetition, floating things, toy scale), fix, repeat.
+- Judge the slice first with no HUD and no overlays.
+- Differences from that prompt: his asks for a rendered 15 second film; ours must be played live in a browser under 15.5 MB. And no motion blur: the owner wants perfect sharpness.
 The reference picture itself is not in the repo, only its description: use it if the owner attaches it, otherwise work from real photographs.
 
 **Small leftovers, only after that:**
