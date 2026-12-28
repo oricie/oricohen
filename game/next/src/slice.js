@@ -46,7 +46,7 @@ export async function buildSlice(scene,ren,AT){
     s.fragmentShader='precision highp sampler2DArray;\n'+PRE+`const float SZ[15]=float[15](${SIZE.map(v=>v.toFixed(2))});vec3 gN,gE=vec3(0.);float gR=.6,gM=0.,gS=1.;
 `+s.fragmentShader
       .replace('#include <map_fragment>',`{vec3 nw=normalize((vec4(vNormal,0.)*viewMatrix).xyz);gN=nw;int kd=int(vK.y+.5),la=int(vK.x+.5);vec3 V=normalize(vWp-cameraPosition),tx=abs(nw.y)>.7?vec3(SU.x,0.,SU.y):normalize(vec3(nw.z,0.,-nw.x)),ty=cross(nw,tx);vec3 al=vT*vT;
-        vec3 E=dec(textureLod(sL,vL,0.).rgb)*3.;
+        vec3 E=dec(textureLod(sL,vL,0.).rgb)*4.4;
         if(kd==0){float z=SZ[la];vec2 q=vU/z;if(la<14){vec4 c=texture(sC,vec3(q,la)),k=texture(sN,vec3(q,la));float big=ns(vWp.xz*.35+vWp.y*.27)*.6+ns(vWp.xz*1.7+vWp.y*1.3)*.4;al*=c.rgb*mix(.72,1.18,big);gR=clamp(k.b*mix(1.,.8,big),.12,1.);vec2 b=k.xy*2.-1.;float near=1.-smoothstep(25.,70.,length(vWp-cameraPosition));gN=normalize(nw+(tx*b.x+ty*b.y)*.9*near);}
           else{gR=mix(.30,.55,ns(vU*3.));gM=.45;al*=mix(.7,1.1,ns(vU*vec2(9.,2.)));al=mix(al,vec3(.10,.045,.02),smoothstep(.68,.86,ns(vU*2.3+7.)*.7+ns(vU*11.)*.3)*.8);}
           vec3 a=cage(vWp+nw*.8,nw),b=cage(vWp+nw*.8,gN);E*=clamp((b+.004)/(a+.004),.45,1.9);}
