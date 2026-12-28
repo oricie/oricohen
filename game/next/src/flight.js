@@ -31,12 +31,12 @@ export function createFlight({S,K,H,U,cam,town}){
     let sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);vel.set(-sy*S.v+cy*S.vx,0,-cy*S.v-sy*S.vx);S.yaw+=S.yr*h;sy=Math.sin(S.yaw);cy=Math.cos(S.yaw);
     let f=-vel.x*sy-vel.z*cy,q=vel.x*cy-vel.z*sy;const f0=f;
     // engine: strong first metre, long top end; the dash is a shove followed by thrust
-    const push=dash?(37+kick*15)*bk:thr>0?24.5*thr:thr*(f>2?30:12),vmax=50;
+    const push=dash?(30+kick*8)*bk:thr>0?24.5*thr:thr*(f>2?30:12),vmax=50;
     f+=push*h;f-=f*(dash?46/50:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
-    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);S.vy+=(lift*(lift>0?14.5:13.5)-S.vy)*e(lift?3.1:2.5);
+    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);S.vy+=(lift*(lift>0?11.5:11)-S.vy)*e(lift?3.1:2.5);
     const sink=-(gd-2.9)*1.7;if(S.vy<sink)S.vy+=(sink-S.vy)*e(16);S.vy+=cush*cush*(1-Math.max(0,-lift))*3.4*h;
     // attitude: two damped springs that follow thrust and turn, so nose and bank overshoot a touch
     const pt0=-Math.max(-.30,Math.min(.36,acc*.0085+f*.0021+S.dash*.10))+Math.max(-.12,Math.min(.12,S.vy*.004)),rt0=Math.max(-.95,Math.min(.95,S.yr*(.13+as*.0098)+q*-.012));

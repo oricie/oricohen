@@ -67,17 +67,17 @@ export class Post{
     this.mG=mk(`uniform sampler2D tS,tB,tH,tE;uniform float asp,bK,ex,tm;uniform vec4 hz[4];out vec4 o;
       // hot air and pressure: xy place on the screen, z size (negative: hot air, positive: the ring of a blast), w strength
       vec2 bend(vec2 u){vec2 s=u;for(int i=0;i<4;i++){vec4 h=hz[i];if(h.w<=0.)continue;vec2 d=(u-h.xy)*vec2(asp,1.);float r=length(d)+1e-4;if(h.z>0.){float e=(r-h.z)/(.018+h.z*.16);s-=d/r*exp(-e*e)*h.w/vec2(asp,1.);}else{float k=smoothstep(-h.z,0.,r)*h.w;s+=vec2(sin(u.y*190.-tm*11.+sin(u.x*90.+tm*4.)*1.7),cos(u.x*150.+u.y*70.-tm*8.))*k;}}return clamp(s,0.,1.);}
-      vec3 film(vec3 x){x=max(x,0.);x=mat3(.905,.045,.055,.065,.895,.075,.030,.060,.870)*x;                         // dye crosstalk: strong neon burns towards white, not to flat colour
+      vec3 film(vec3 x){x=max(x,0.);x=mat3(.955,.020,.025,.030,.945,.035,.015,.030,.930)*x;                         // dye crosstalk: strong neon burns towards white, not to flat colour
         vec3 y=pow(x,vec3(1.22))*2.25;y=y*(1.+y/9.)/(1.+y);return y;}
       void main(){vec2 uh=bend(uv0);vec3 c=min(textureLod(tS,uh,0.).rgb,vec3(60.));
         vec3 b=textureLod(tB,uv0,0.).rgb,h=textureLod(tH,uv0,0.).rgb;c+=b*bK+h;
                 float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.46),.50,1.08);
-        vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
+        vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.36*smoothstep(.30,1.10,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
         // THE LOOK (ART.md, game/ref): a real night. Near-black, night blue in the shadows, colour only where something burns.
-        c=mix(vec3(l),c,.74+.46*smoothstep(.10,.50,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.80,1.,1.12),vec3(1.03,1.,.95),smoothstep(.05,.62,l));
+        c=mix(vec3(l),c,1.02+.26*smoothstep(.10,.50,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.93,.95,1.20),vec3(1.06,1.,.97),smoothstep(.04,.45,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
-      U({tS:null,tB:null,tH:null,tE:null,asp:1.7,bK:.30,ex:1,tm:0,hz:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))}));
+      U({tS:null,tB:null,tH:null,tE:null,asp:1.7,bK:.42,ex:1,tm:0,hz:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))}));
     // ---- edges (directional blend along the contour), limited sharpening, grain ----
     this.mF=mk(`uniform sampler2D t;uniform highp sampler2D tD;uniform vec2 px,nf;uniform float sh,gr;uniform uint fr;out vec4 o;
       vec3 rnd(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return vec3(v>>8u)/16777216.;}

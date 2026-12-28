@@ -14,7 +14,7 @@ export class Quality{
     const url=new URLSearchParams(location.search).get('q');let sv=null;try{sv=localStorage.getItem('ont.q');if(this.desk&&sv&&!localStorage.getItem('ont.q9')){localStorage.removeItem('ont.q');sv=null;}localStorage.setItem('ont.q9','1');}catch(e){}const want=TIERS[url]?url:TIERS[sv]?sv:null;
     if(want){this.tier=want;this.auto=false;}else this.tier=window.__shot?'high':this.guess();if(window.__shot)this.auto=false;this.set();}
   // on a computer the picture is always HIGH, at the full pixels of the screen (owner, December). When frames are late only things that nobody sees are taken away: rays, soft extras, how often a mirror is drawn
-  get desk(){return!/mali|adreno|powervr|videocore|swiftshader|llvmpipe|software|basic render/i.test(this.name)&&Math.min(screen.width,screen.height)>=900;}
+  get desk(){return!/mali|adreno|powervr|videocore|swiftshader|llvmpipe|software|basic render/i.test(this.name)&&(Math.min(screen.width,screen.height)>=900||matchMedia('(pointer:fine)').matches&&!/android|iphone|ipad/i.test(navigator.userAgent));}
   guess(){if(this.desk)return'high';const n=this.name,px=innerWidth*innerHeight*Math.min(4,(devicePixelRatio||1)**2);
     if(/swiftshader|llvmpipe|software|basic render|mali|adreno|powervr|videocore/i.test(n))return'low';
     if(/nvidia|geforce|quadro|rtx|gtx|radeon (rx|pro)|\barc\b.*(a|b)\d|apple m\d/i.test(n))return'high';

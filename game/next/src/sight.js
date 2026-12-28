@@ -31,7 +31,7 @@ export function createSight(scene,{S,I,au,H,hud}){
     const breath=1+.9*Math.sin(tt*1.7)+.4*Math.sin(tt*2.9);
     // ---------- the others: a hard caret on each, heavier when it aims ----------
     const cy=fp?0:-8,Rr=fp?204:214,warn=wp===3?166:122;let nb=0;for(let i=0;i<G.foes.length;i++){const o=G.foes[i];if(o.hp<=0||o.gone||o.leave||o.k==='van'&&o.hold)continue;const am=o.st==='aim'||o.st==='fire',bl=tt*9%1<.62;proj(cam,o.p);const x=P.x,y=P.y,on=!P.b&&Math.abs(x)<v.W-14&&Math.abs(y)<346;
-      if(on){if(o===e||o.d>340)continue;if(fp&&y>96&&Math.abs(x)>230)continue;const r=cl((o.size||9)*f/Math.max(6,o.d)*.36,11,64),s=am?11:7.5,a=am?1:cl(1.25-o.d/340,.45,1);foe(a);
+      if(on){if(o===e||o.d>340)continue;if(S.seat===2&&y>96&&Math.abs(x)>230)continue;const r=cl((o.size||9)*f/Math.max(6,o.d)*.36,11,64),s=am?11:7.5,a=am?1:cl(1.25-o.d/340,.45,1);foe(a);
         v.line(x-s,y-r-8-s,x,y-r-8,am?4.2:2.8);v.line(x+s,y-r-8-s,x,y-r-8,am?4.2:2.8);if(am){if(bl){box(x,y,r+5,.5,3.4);v.line(x-s,y-r-17-s,x,y-r-17,3);v.line(x+s,y-r-17-s,x,y-r-17,3);}v.num(o.d,x+r+11,y-r+4,16,0);}else if(o.d<200)v.num(o.d,x+s+7,y-r-13,15,0);}
       else if(o.d<270&&nb<6){nb++;const b=G.bearing(o),n=cl(1.15-o.d/270,.15,1),h=am?1:n*.7,s=Math.sin(b),c=-Math.cos(b),r=Rr+(am?6*Math.sin(tt*20):0),wd=.07+.13*h;if(am&&!bl)foe(.45);else foe(.55+.45*h);
         // a piece of rim that thickens with the danger, and a blade that points the way
@@ -75,6 +75,6 @@ export function createSight(scene,{S,I,au,H,hud}){
     // ---------- the task: an amber diamond, or a blade on the edge that shows the way (chase; in the helmet the monocle does it) ----------
     const g=hud.way,gx=g?(g.x/g.W*2-1)*v.W:0,gy=g?(g.y/g.H*2-1)*360:0,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot(gx-tx,gy-ty)<tr+20;
     // when the one in the sight is the task, his brackets say it all
-    if(!fp&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge){const s=Math.sin(g.a),c=Math.cos(g.a),k=17+2*Math.sin(tt*6);for(let i=0;i<2;i++){const X=x+c*(9-i*13),Y=y+s*(9-i*13);task(i?.55:1);v.line(X-c*k*.7+s*k,Y-s*k*.7-c*k,X,Y,5.5-i);v.line(X-c*k*.7-s*k,Y-s*k*.7+c*k,X,Y,5.5-i);}task(1);}else{const s=11+1.4*Math.sin(tt*5);v.line(x,y-s,x+s,y,3);v.line(x+s,y,x,y+s,3);v.line(x,y+s,x-s,y,3);v.line(x-s,y,x,y-s,3);v.line(x-1.5,y,x+1.5,y,3);}const r=x>v.W-90,l=x<90-v.W,X=r?x-22:l?x+22:x,Y=g.edge&&(r||l)?y+30:y+(g.edge?34:28),z=v.num(g.d,X-(r||l?0:7),Y,18,r?1:l?0:.5);v.text('M',z+4,Y+1,15);}
+    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge){const s=Math.sin(g.a),c=Math.cos(g.a),k=17+2*Math.sin(tt*6);for(let i=0;i<2;i++){const X=x+c*(9-i*13),Y=y+s*(9-i*13);task(i?.55:1);v.line(X-c*k*.7+s*k,Y-s*k*.7-c*k,X,Y,5.5-i);v.line(X-c*k*.7-s*k,Y-s*k*.7+c*k,X,Y,5.5-i);}task(1);}else{const s=11+1.4*Math.sin(tt*5);v.line(x,y-s,x+s,y,3);v.line(x+s,y,x,y+s,3);v.line(x,y+s,x-s,y,3);v.line(x-s,y,x,y-s,3);v.line(x-1.5,y,x+1.5,y,3);}const r=x>v.W-90,l=x<90-v.W,X=r?x-22:l?x+22:x,Y=g.edge&&(r||l)?y+30:y+(g.edge?34:28),z=v.num(g.d,X-(r||l?0:7),Y,18,r?1:l?0:.5);v.text('M',z+4,Y+1,15);}
     v.end();}
   return{draw,off(){m.visible=false;sel=null;hit=kill=0;for(const o of SH)o.t=0;for(const b of FLY)b.t=0;},mesh:m,v};}
