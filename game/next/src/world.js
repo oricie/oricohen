@@ -26,10 +26,10 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
       #endif
       vWp=(modelMatrix*q).xyz;}`);
     s.fragmentShader=head(o)+'#define LFOG\nvarying vec3 vWp;uniform sampler2D uLF;uniform sampler2D uLFh;uniform vec3 uLFs;uniform vec4 uFl[4];uniform vec3 uFlc[4];uniform float uFln;\n'+LVGLSL+(own?FL.head:'')+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      {vec3 wn=inverseTransformDirection(normal,viewMatrix);vec2 q=(vWp.xz+wn.xz*4.5)*uLFs.x+.5;
-       vec4 L4=texture2D(uLF,q),L5=texture2D(uLFh,q);vec3 L=L4.rgb;L=mix(vec3(dot(L,vec3(.3,.5,.2))),L,.62);L*=L*1.7+.30;float hf=exp(-max(vWp.y-3.-L4.a*uLFs.y,0.)/(${(o.fall||11).toFixed(1)}+L4.a*uLFs.y*.6));L=L*hf;if(uLFs.y>0.){vec3 B=textureLod(uLF,vWp.xz*uLFs.x+.5,4.2).rgb;float bm=dot(B,vec3(.33));L+=max(mix(vec3(bm),B,1.7),0.)*.20*exp(-max(vWp.y-6.,0.)/16.);}L=L+L5.rgb*L5.rgb*1.6*exp(-abs(vWp.y-L5.a*64.)/13.);
-       ${/^(tg|pt)$/.test(o.key||'')?'':`if(max(abs(vWp.x),abs(vWp.z))<1500.){vec3 p0=vWp+wn*vec3(3.2,1.5,3.2);p0.y=max(p0.y,.6);vec3 a=lightAt(p0+vec3(0.,3.5,0.)),b=lightAt(vec3(p0.x,max(p0.y-3.5,.6),p0.z));L=mix(a,b,clamp(.5-.62*wn.y,0.,1.))*1.12*(.62+.38*exp(-max(vWp.y-6.,0.)/16.))${/ppl|walk|gear/.test(o.key||'')?'*.42':''};}
-       L+=mix(vec3(.050,.041,.045),vec3(.026,.025,.036),.5+.5*wn.y)*(.45+.55*smoothstep(2.,26.,vWp.y));`}
+      {vec3 wn=inverseTransformDirection(normal,viewMatrix),L;
+       ${/^(tg|pt)$/.test(o.key||'')?'':`if(max(abs(vWp.x),abs(vWp.z))<1500.){vec3 p0=vWp+wn*vec3(3.2,1.5,3.2);p0.y=max(p0.y,.6);vec3 a=lightAt(p0+vec3(0.,3.5,0.)),b=lightAt(vec3(p0.x,max(p0.y-3.5,.6),p0.z));L=mix(a,b,clamp(.5-.62*wn.y,0.,1.))*.88*(.62+.38*exp(-max(vWp.y-6.,0.)/16.))${/ppl|walk|gear/.test(o.key||'')?'*.42':''};}else`}{vec2 q=(vWp.xz+wn.xz*4.5)*uLFs.x+.5;
+       vec4 L4=texture2D(uLF,q),L5=texture2D(uLFh,q);L=L4.rgb;L=mix(vec3(dot(L,vec3(.3,.5,.2))),L,.62);L*=L*1.7+.30;float hf=exp(-max(vWp.y-3.-L4.a*uLFs.y,0.)/(${(o.fall||11).toFixed(1)}+L4.a*uLFs.y*.6));L=L*hf;if(uLFs.y>0.){vec3 B=textureLod(uLF,vWp.xz*uLFs.x+.5,4.2).rgb;float bm=dot(B,vec3(.33));L+=max(mix(vec3(bm),B,1.7),0.)*.20*exp(-max(vWp.y-6.,0.)/16.);}L=L+L5.rgb*L5.rgb*1.6*exp(-abs(vWp.y-L5.a*64.)/13.);}
+       ${/^(tg|pt)$/.test(o.key||'')?'':`L+=mix(vec3(.050,.041,.045),vec3(.026,.025,.036),.5+.5*wn.y)*(.45+.55*smoothstep(2.,26.,vWp.y));`}
        ${own?`{vec4 s4=floorLight(vWp.xz);L=mix(L,s4.rgb*${((o.key==='ppl'?5.4:stand?2.6:2.4)/(o.k||2.6)).toFixed(3)}${stand?'*(.45+.55*exp(-max(vWp.y,0.)/7.))*(.75+.35*wn.y)':''},s4.a${stand?'*exp(-max(vWp.y-3.,0.)/8.)':''});}`:''}
        totalEmissiveRadiance+=diffuseColor.rgb*L*${(o.k||2.6).toFixed(2)};
        if(uFln>0.)for(int i=0;i<4;i++){vec3 d=uFl[i].xyz-vWp;float q2=dot(d,d);totalEmissiveRadiance+=diffuseColor.rgb*uFlc[i]*max(dot(wn,d)/sqrt(q2+.01)*.85+.15,0.)/(1.+q2*uFl[i].w);}

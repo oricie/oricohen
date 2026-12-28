@@ -51,7 +51,7 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/14.+sd,vF.y/90.),2.6).rgb;
       float grime=mix(1.,(1.-.42*smoothstep(.55,.25,g3.b)*exp(min(top,0.)*.09)-.12*smoothstep(.5,.3,g3.b))*(.90+.20*g2.r)*(1.-.22*exp(-vF.y*.5)),vE.y);
       // the skin of the solid wall, in true size whatever the bay does
-      float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));skin=mix(vec3(sl)*vec3(1.,.985,.97),skin,.34)*mix(1.35,.72,smoothstep(.05,.7,sl));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
+      float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));skin=mix(vec3(sl)*vec3(.985,.99,1.),skin,.27)*mix(1.35,.72,smoothstep(.05,.7,sl));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
       if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
       else if(wk<1.5){vec2 t=vF.xy/vec2(.1,.05),ti=floor(t),tf=abs(fract(t)-.5);float nr=exp(-fp*24.),gr=max(smoothstep(.43,.48,tf.x),smoothstep(.38,.46,tf.y));skin*=(1.+(h2(ti*.137+sd)-.5)*.34*nr)*(1.-.34*gr*nr)*(.92+.16*g1.r);sr=.38;}
       else if(wk<2.5){skin*=.93+.14*g1.r;}
