@@ -15,6 +15,7 @@ three.js game, US Army AH-64A over the real Tokyo, night of 24 Nov 1989. One pac
 **Checked (the version behind the link):** packed page opens and fires, all keys, the whole campaign with arrows. Same three passed with the Ginza slice, now behind the link (version 1798464717-5e64). Not checked: frame rate on a real graphics card or phone with the slice, whether the 21 MB page opens fast enough, `phases.js` pictures, seat in a turn, on fire or during a lock, other screen sizes.
 
 @@NEW@@
+@@START The start picture: `python3 tools/start/scene.py out.png 128 1920` (reads `assets/heli.bin`; render again after a change of the aircraft, then save as `assets/start.webp`; if the camera moved, put the beacon from `out.json` into `--bx/--by` in index.html). Control: `tools/start/control.py`. Painted skin for it: `tools/start/skin.mjs`. Blender: `pip install bpy==5.3.1` works on Python 3.13.
 
 **LIVE NOW: version 1798467292-cc62 = the third-session build (whole city).** packed.js, keys.js and play.js --arrows all passed on it. The Tower upper ledge no longer traps the aircraft (`node doctest.js`: 13 of 13 approaches land, was 8). Frame time in the software renderer, medium, avenue view: 2126 ms before, 2068 ms now; page load there 11 s before, 17 s now. Never measured on a real graphics card; phones, Safari, Firefox never checked. Left: near trees are flat cards, plain pavements, simple people and shop goods, walls have no real depth at the edges. The sign atlas is full.
 

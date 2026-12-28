@@ -33,13 +33,13 @@ export function createHUD(){
       const m=g.mark||g.dest,Y=api.way;Y.on=!!m;if(m){proj(cam,m.x,m.y+2.6,m.z);{const a=Math.atan2(v.x,-v.z),w=kit.way;w.s=Math.abs(a)>(w.s?.22:.38)?Math.sign(a):0;}let x=P.x,y=P.y;const M=54,Z=kit.k,dn=W>900||W>H,lo=dn?(X=>Math.abs(X-W/2)<470*Z?128*Z:M):()=>300*Z,hi=dn?(X=>H-(X<330*Z?240*Z:X>W-245*Z?206*Z:Math.abs(X-W/2)<360*Z?84*Z:M)):()=>H-150,edge=P.back||x<M||x>W-M||y<lo(x)||y>hi(x);if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;y=Math.max(lo(x),Math.min(hi(x),y));Y.a=Math.atan2(y-H/2,x-W/2);}Y.x=x;Y.y=y;Y.W=W;Y.H=H;Y.edge=edge;Y.d=m.d;}}};
   api.weapon=()=>{};api.kit=kit;
   api.gear=n=>document.querySelectorAll('#gr u').forEach((d,i)=>d.classList.toggle('on',i<n));api.gear(3);
-  // ---------- the memo ----------
+  // ---------- the start screen ----------
   // its markup stands in index.html: it is on the screen before this code runs
   const B=$('brief')||document.createElement('div');
-  api.brief=(on,stats,home)=>{B.classList.toggle('off',!on);if(stats!==undefined&&B.isConnected&&!document.body.classList.contains('load')){$('ovStats').innerHTML=stats;B.querySelectorAll('.bf-st').forEach(e=>{e.classList.toggle('home',!!home);e.setAttribute('aria-label',home?'home':'missing in action');});q($('startBtn'),'span').textContent=home?'FLY AGAIN':'TAKE OFF';}};
+  api.brief=(on,stats,home)=>{B.classList.toggle('off',!on);if(stats!==undefined&&B.isConnected&&!document.body.classList.contains('load')){$('ovStats').innerHTML=stats;B.querySelectorAll('.bf-st').forEach(e=>e.classList.toggle('home',!!home));q($('startBtn'),'span').textContent=home?'FLY AGAIN':'TAKE OFF';}};
   // ---------- the Distinguished Flying Cross ----------
-  api.medal=(o,done)=>{const m=document.createElement('div');m.id='medal';m.innerHTML=`<div class="md-card"><img class="bf-art" src="${art('assets/cert.webp')}" alt="The Distinguished Flying Cross"><div class="md-body"><div class="md-cite">is awarded to <b></b>, Zama Aviation Detachment, for heroism in aerial flight over Tokyo, Japan, on the night of 24 November 1989. Without orders, alone and under fire, this pilot brought home all five members of RAVEN 2-1${o.downs?', and went back in after being shot down':' without the loss of an aircraft'}.</div>
-    <div class="md-crew">${CREW.map(c=>`<span>${face(c.id)}${c.id}</span>`).join('')}</div>
+  api.medal=(o,done)=>{const m=document.createElement('div');m.id='medal';m.innerHTML=`<div class="st"><img class="bf-art" src="${art('assets/start.webp')}" alt=""></div><div class="md-card"><h2>THE DISTINGUISHED<br>FLYING CROSS</h2><div class="md-body"><div class="md-cite">is awarded to <b></b>, Zama Aviation Detachment, for heroism in aerial flight over Tokyo, Japan, on the night of 24 November 1989. Without orders, alone and under fire, this pilot brought home all five members of RAVEN 2-1${o.downs?', and went back in after being shot down':' without the loss of an aircraft'}.</div>
+    <div class="md-crew">${CREW.map(c=>`<span>${c.id}</span>`).join('')}</div>
     <div class="md-stats">SCORE <b>${o.score.toLocaleString('en-US')}</b> &nbsp;TIME <b>${o.time}</b> &nbsp;GUNSHIPS <b>${o.kills}</b> &nbsp;SHOT DOWN <b>${o.downs}</b></div><button id="mdClose">CONTINUE</button></div></div>`;q(m,'.md-cite b').textContent='CW2 '+o.name;document.body.appendChild(m);if(o.more)o.more(m);
     $('mdClose').onclick=()=>{m.remove();done();};};
   window.__hud=api;return api;}

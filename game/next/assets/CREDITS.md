@@ -11,7 +11,7 @@
 | props.webp, props.bin | tools/props.py: simplified Poly Haven models (Barrel_01, cardboard_box_01, hand_truck, korean_public_payphone_01, metal_stool_03, metal_trash_can, old_tyre, planter_box_01, planter_pot_clay, plastic_crate_02, plastic_monobloc_chair_01, propane_tank, trashbag, utility_box_01, wooden_crate_02); vending machines, foliage, signs and plates made for this game | CC0 / own |
 | shops-c.webp, shops-d.webp | path-traced for this game (tools/shops.py, shop-pack.py), set dressing from Poly Haven (CashRegister_01, ClassicConsole_01, anthurium_botany_01, bananas, boombox, brass_pot_01, brass_pot_02, carrot_cake, cassette_player, croissant, food_apple_01, food_lime_01, food_lychee_01, food_pears_asian_01, hand_truck, lemon, metal_stool_01, modern_arm_chair_01, pachira_aquatica_01, painted_wooden_chair_01, portable_cassette_player, potted_plant_01, potted_plant_02, round_wooden_table_01, strawberry_chocolate_cake, sweet_potato, tea_set_01, television_02, vintage_video_camera, wooden_stool_01, yellow_onion), people from people.bin | CC0 / own |
 
-## Briefing folder, citation, portraits (brief, cert, stamps, faces .webp)
+## Portraits (faces.webp)
 Rendered for this game in Blender Cycles; sources in tools/dossier.
 - Paper and card scans: ambientCG Paper001, 003, 005 (CC0); wear: Fingerprints002, Scratches005, SurfaceImperfections013 (CC0). Lighter: Poly Haven "vintage_lighter" (CC0).
 - People: invented faces built with the ara3d character generator (built on MakeHuman CC0 bodies). Nobody real. Hair, brows and moustaches are grown strand by strand in tools/dossier/por.py.
@@ -36,3 +36,4 @@ Designed, sewn, modelled and rendered for this game in Blender Cycles; sources i
 - `bays-c.webp`, `bays-n.webp`, `bays-i.webp`, `rooms.webp`: modelled and baked for this game in Blender (tools/tokyo/facades.py, tools/tokyo/rooms.py), no outside material
 
 The Ginza slice (tools/slice): slice-c/n/d.webp from Poly Haven surface scans, slice-p.webp and slice-p.bin from Poly Haven models (exterior_aircon_unit, trashbag, cardboard_box_01, plastic_crate_01, plastic_crate_02), all CC0. slice-l/f/g.webp and slice.bin: light and geometry made for this game in Blender. blast.webp: own gas simulation (tools/slice/blast.py).
+- Start screen (start.webp, start-btn.webp, start-mist.webp): our own, rendered by tools/start/scene.py and tools/start/control.py. Its concrete (hangar_concrete_floor, concrete_wall_006) and night reflections (modern_buildings_night) are from Poly Haven, CC0.
