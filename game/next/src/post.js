@@ -74,8 +74,8 @@ export class Post{
                 float av=textureLod(tE,vec2(.5),0.).r;c*=ex*clamp(exp2((-3.6-av)*.46),.50,1.08);
         vec2 v=(uv0-.5)*vec2(mix(1.,asp,.45),1.);c*=1.-.62*smoothstep(.20,1.05,dot(v,v)*2.1);
         c=film(c);float l=dot(c,vec3(.24,.68,.08));
-        // THE LOOK (ART.md, game/ref): a real night. Near-black, a trace of violet in the shadows, colour only where something burns.
-        c=mix(vec3(l),c,.90+.14*smoothstep(.10,.55,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.97,.94,1.07),vec3(1.03,1.,.95),smoothstep(.02,.45,l));
+        // THE LOOK (ART.md, game/ref): a real night. Near-black, night blue in the shadows, colour only where something burns.
+        c=mix(vec3(l),c,1.02+.12*smoothstep(.10,.55,l));c=max(c,0.);c=mix(c,c*c*(3.-2.*min(c,1.)),.55);c*=mix(vec3(.90,1.,1.10),vec3(1.02,1.,.97),smoothstep(.02,.45,l));
         c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,dot(c,vec3(.299,.587,.114)));}`,
       U({tS:null,tB:null,tH:null,tE:null,asp:1.7,bK:.30,ex:1,tm:0,hz:[0,1,2,3].map(()=>new T.Vector4(0,0,0,0))}));
     // ---- edges (directional blend along the contour), limited sharpening, grain ----
@@ -130,7 +130,7 @@ export class Post{
     ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);sw.w=0;mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
     this.aoK+=((this.aoOn?1:0)-this.aoK)*Math.min(1,dt*3);const ao=this.aoK>.02;let pic=sc.texture;
     if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');}
-    const to=this.haze>0?this.air:0;this.airK=(this.airK||0)+((to>0?1:0)-(this.airK||0))*Math.min(1,dt*2);if(to>0)this.airN=to;const air=this.airK>.02&&!!this.w0;let wt=null;if(air){const m=this.mV,a=this.n&1?this.w0:this.w1,b=this.n&1?this.w1:this.w0,th=Math.tan(cam.fov*Math.PI/360);u(m,{tD:D,tL:G.lf.value,tR:G.lfh.value,tH:b.texture,nf,lfs:G.lfs.value,cw:cam.matrixWorld,pv:this.vq,tm:G.time.value%1e4,fr:this.n&15,keep:this.first||this.skip?0:1,amt:this.haze*.0013,AIR:this.airN||8,fn:G.fln.value,fl:G.fl.value,fc:G.flc.value});m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,a);wt=a.texture;mark&&mark('air');}
+    const to=this.haze>0?this.air:0;this.airK=(this.airK||0)+((to>0?1:0)-(this.airK||0))*Math.min(1,dt*2);if(to>0)this.airN=to;const air=this.airK>.02&&!!this.w0;let wt=null;if(air){const m=this.mV,a=this.n&1?this.w0:this.w1,b=this.n&1?this.w1:this.w0,th=Math.tan(cam.fov*Math.PI/360);u(m,{tD:D,tL:G.lf.value,tR:G.lfh.value,tH:b.texture,nf,lfs:G.lfs.value,cw:cam.matrixWorld,pv:this.vq,tm:G.time.value%1e4,fr:this.n&15,keep:this.first||this.skip?0:1,amt:this.haze*.0021,AIR:this.airN||8,fn:G.fln.value,fl:G.fl.value,fc:G.flc.value});m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,a);wt=a.texture;mark&&mark('air');}
     this.seen=ao||air||this.ssr>0||face;if(this.seen){u(this.mM,{tW:wt,wp:this.wpx.set(1/Math.ceil(this.w/4),1/Math.ceil(this.h/4)),air:air?this.airK:0,tS:pic,tA:this.a1.texture,tD:D,nf,ap:this.apx.set(1/this.a0.width,1/this.a0.height),aoK:ao?this.aoK:0});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
     // in first person the room, the boxes and the sight get the scene's own multisampled target once more, over the finished city; from outside the marks are laid straight on it
     if(face){if(this.hold){this.mC.uniforms.t.value=pic;this.front(sc);pic=sc.texture;}else this.front(this.mx);}this.vq.copy(now);mark&&mark('front');

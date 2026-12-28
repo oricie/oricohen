@@ -20,9 +20,9 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
-  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x100e18,.0017);
+  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x0a121b,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
-  const moon=new T.DirectionalLight(0x8f98cc,.40);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x4a4c7a,0x33242a,.17));
+  const moon=new T.DirectionalLight(0x7f9fcc,.40);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3a5578,0x1c262c,.17));
   await bar('TOKYO',9);const geo=await loadGeo(),C=await buildTokyo(scene,ren,geo,{bar:k=>bar('TOKYO',10+k*62),landmarks:buildLandmarks,ctx:{ren,cam}}),city=C.city,town=createTown(C,geo);
   await bar('AIRCRAFT',74);const H=await buildHeli(scene);
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight

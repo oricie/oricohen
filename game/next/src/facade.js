@@ -51,16 +51,16 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/14.+sd,vF.y/90.),2.6).rgb;
       float grime=mix(1.,(1.-.42*smoothstep(.55,.25,g3.b)*exp(min(top,0.)*.09)-.12*smoothstep(.5,.3,g3.b))*(.90+.20*g2.r)*(1.-.22*exp(-vF.y*.5)),vE.y);
       // the skin of the solid wall, in true size whatever the bay does
-      float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));skin=mix(vec3(sl)*vec3(.985,.99,1.),skin,.27)*mix(1.35,.72,smoothstep(.05,.7,sl));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
+      float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));float hu=uf(sB,901u);vec3 hc=hu<.34?vec3(.80,.94,1.12):hu<.60?vec3(.84,1.02,.96):hu<.86?vec3(.95,1.,1.):vec3(1.12,.98,.82);skin=mix(vec3(sl)*hc,skin*hc,.16)*mix(1.10,.62,smoothstep(.05,.7,sl))*(.62+.55*uf(sB,902u));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
       if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
       else if(wk<1.5){vec2 t=vF.xy/vec2(.1,.05),ti=floor(t),tf=abs(fract(t)-.5);float nr=exp(-fp*24.),gr=max(smoothstep(.43,.48,tf.x),smoothstep(.38,.46,tf.y));skin*=(1.+(h2(ti*.137+sd)-.5)*.34*nr)*(1.-.34*gr*nr)*(.92+.16*g1.r);sr=.38;}
       else if(wk<2.5){skin*=.93+.14*g1.r;}
-      else if(wk<3.5){skin=mix(vec3(.30,.295,.28),skin,.45)*(.88+.24*g1.r);vec2 t=vF.xy/vec2(1.8,.9),d=abs(fract(t)-.5)*vec2(1.8,.9);float jn=max(1.-smoothstep(0.,.012+fp,.9-d.x),1.-smoothstep(0.,.012+fp,.45-d.y));skin*=1.-.35*jn/(1.+fp*30.);vec2 h=abs(fract(vF.xy/.9)-.5)*.9-vec2(.22);skin*=1.-.5*(1.-smoothstep(.015,.03+fp,length(h)))/(1.+fp*20.);}
+      else if(wk<3.5){skin=mix(vec3(.17,.185,.19),skin,.55)*(.88+.24*g1.r);vec2 t=vF.xy/vec2(1.8,.9),d=abs(fract(t)-.5)*vec2(1.8,.9);float jn=max(1.-smoothstep(0.,.012+fp,.9-d.x),1.-smoothstep(0.,.012+fp,.45-d.y));skin*=1.-.35*jn/(1.+fp*30.);vec2 h=abs(fract(vF.xy/.9)-.5)*.9-vec2(.22);skin*=1.-.5*(1.-smoothstep(.015,.03+fp,length(h)))/(1.+fp*20.);}
       else if(wk<4.5){vec2 t=vF.xy/vec2(.9,.6);t.x+=.5*mod(floor(t.y),2.);vec2 ti=floor(t),d=(.5-abs(fract(t)-.5))*vec2(.9,.6);float jn=1.-smoothstep(.004,.012+fp,min(d.x,d.y));skin*=(1.+(h2(ti*.31+sd)-.5)*.22)*(1.-.5*jn/(1.+fp*22.))*(.85+.3*g1.r);sr=.5;}
       else{float r=vF.x/.2,nr=exp(-fp*10.);skin*=1.-.3*smoothstep(.3,.46,abs(fract(r)-.5))*nr;sn=normalize(vec3(clamp((fract(r)-.5)*3.,-1.,1.)*.4*nr,0.,1.));sr=.5;}
       bool blind=code<.5,par=top>0.||code>14.5,low=!blind&&vF.y<gf&&vP.z>0.;
       if(blind||par){ // party walls: mortar or block, rain streaks, ghosts of the neighbour that was pulled down
-        col=skin;if(blind){float sc2=uf(sE,77u);col=mix(skin,vec3(.33,.32,.30),wk>.5&&wk<1.5?.30:.12);
+        col=skin;if(blind){float sc2=uf(sE,77u);col=mix(skin,vec3(.19,.21,.22),wk>.5&&wk<1.5?.30:.12);
           if(sc2<.30){float cy=step(.5,fract(vF.x/.076));col*=mix(1.,.72+.4*cy,exp(-fp*26.));} // corrugated sheet
           else if(sc2<.55){vec2 b=vF.xy/vec2(.40,.20);b.x+=.5*mod(floor(b.y),2.);vec2 bf=(.5-abs(fract(b)-.5))*vec2(.40,.20);col*=(1.+(h2(floor(b)*.21+sd)-.5)*.45*exp(-fp*7.))*(1.-.45*(1.-smoothstep(.004,.014+fp,min(bf.x,bf.y)))/(1.+fp*30.));} // block
           float gh=fh*(1.5+2.*uf(sE,5u)),gx=smoothstep(.0,.05+fp,vF.x-vF.z*.08)*smoothstep(.0,.05+fp,vF.z*(.6+.35*uf(sE,6u))-vF.x)*smoothstep(.05+fp,.0,vF.y-gh-min(vF.x,vF.z*.7-vF.x)*.5);col=mix(col,col.bgr*vec3(.62,.60,.58)+vec3(.02,.03,.03),gx*.75); // the gable of the house that stood here
@@ -82,20 +82,20 @@ export function wallMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
         gGl=gl;col*=mix(1.,.35,gl);
         // who is still at work, who is home: by storey, by tenant, by window
         uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
-        float on=home?step(1.-vT.a,wn):step(1.-vT.a,tn*.6+fl*.4)*step(.06,wn);on=max(on,step(.985,wn));
-        float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(vT.a*.8,on,seen);
+        float bz=uf(sB,903u),la=vT.a*(home?.62:bz<.30?.22:bz<.72?.60:1.);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
+        float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(la*.8,on,seen);
         if(gl>.0){vec2 fr=fract(p);uint rk=uh(sB+f*7u,home?r:uint(id.x/wd));float ro=home?4.+float(rk&3u):room>7.5?(room>8.5&&room<9.5?8.+float(rk%4u):room):float(rk&3u);if(room>12.5)ro=room;
           vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);
           vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);float rl=dot(rm,vec3(.3,.5,.2));vec3 em=rm*(.42+1.1*rl+3.2*rl*rl*rl)*(home?1.25:1.15)*(.65+.7*w3);
           // curtains and blinds, lit from behind
           float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z*.55?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*(.16+.34*smoothstep(.15,.95,fr.y))*(.6+.6*w3),dr);col=mix(col,mix(col,cc*.13*fo,dr),gl);}
           else if(cu<vE.z*.26){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*(.22+.40*fr.y),b);col=mix(col,vec3(.42,.41,.37)*sl2*.16,b*gl);}
-          vec3 tint=home?mix(vec3(1.,.80,.55),vec3(.92,1.,.96),step(.72,wn)):mix(vec3(.93,1.,.97),vec3(1.,.88,.68),step(.70,tn));
+          vec3 tint=home?mix(vec3(1.,.74,.40),vec3(.74,1.,.90),step(.62,wn)):tn<.45?vec3(.72,1.,.86):tn<.72?vec3(.76,.93,1.12):tn<.90?vec3(1.,.82,.46):vec3(.96,1.,.98);
           gEm=em*tint*gl*on*.95;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
       }
       // soot and night above the shop fronts: the paint loses its colour, glass and rooms are not touched (gEm)
-      {float up=smoothstep(4.,15.,vF.y);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),up*.6)*mix(1.,.92,up);}
+      {float up=smoothstep(4.,15.,vF.y);col=mix(col,vec3(dot(col,vec3(.3,.5,.2)))*vec3(.92,1.,1.07),up*.6)*mix(1.,.80,up);}
       diffuseColor.rgb*=col;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*max(gNm.z,.25));normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
@@ -131,7 +131,7 @@ export function roofMaterial(u){const m=new T.MeshStandardMaterial({roughness:.8
       else if(k<9.5){c*=(.5+d.g)*(.6+.8*b.r);gRo=.95;}
       else if(k<10.5){c*=(.6+.8*d.g*exp(-fp*4.)+.2)*(.6+.8*b.r);float ln=1.-smoothstep(.05,.08+fp,abs(fract(w.x/2.5)-.5)*2.5);c=mix(c,vec3(.45),ln*.7*step(.5,fract(w.y/11.)));}
       else{float r=fract(w.x/.14);c*=(.6+.6*h2(vec2(floor(w.x/.14),sd)))*(1.-.5*smoothstep(.4,.48,abs(r-.5))*exp(-fp*10.));}
-      gWet=k<5.5?0.:k>9.5?.10:k>5.5&&k<8.5?.12:0.;c*=1.-.45*pond-.16*gWet;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);c=mix(vec3(dot(c,vec3(.3,.5,.2)))*vec3(1.,.97,1.05),c,.4)*.5;diffuseColor.rgb*=c;}`)
+      gWet=k<5.5?0.:k>9.5?.10:k>5.5&&k<8.5?.12:0.;c*=1.-.45*pond-.16*gWet;gNm=normalize(mix(gNm,vec3(0.,0.,1.),pond));gRo=mix(gRo,.05,pond);c=mix(vec3(dot(c,vec3(.3,.5,.2)))*vec3(.88,1.,1.10),c,.4)*.42;diffuseColor.rgb*=c;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 n=normalize(vLn),tx=abs(n.y)>.985?vec3(1.,0.,0.):normalize(cross(vec3(0.,1.,0.),n)),ty=cross(n,tx);vec3 w=normalize(tx*gNm.x+ty*gNm.y+n*gNm.z);normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
