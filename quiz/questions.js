@@ -8,5 +8,6 @@ window.QUESTIONS = [
   {q:"Was gab’s als Hauptspeise an Heiligabend?", a:["Wildschwein","Gans","Fisch","Reh"], c:0},
   {q:"Wer war der Gründer von Facebook?", a:["Mark Zuckerberg","Juliane Petersen","Peppa Pig","Cristiano Ronaldo"], c:0},
   {q:"Wer kommt immer zu spät an den Tisch?", a:["Jan","Opa","Oma","Mami"], c:2},
-  {q:"Wie heißt das Wahrzeichen von Rom?", a:["Der Schiefe Turm von Pisa","Das Brandenburger Tor","Das Kolosseum","Die Pizza-Pyramide"], c:2}
+  {q:"Wie heißt das Wahrzeichen von Rom?", a:["Der Schiefe Turm von Pisa","Das Brandenburger Tor","Das Kolosseum","Die Pizza-Pyramide"], c:2},
+  {q:"Wie heißen die Gardaus wirklich mit Familiennamen?", a:["Zuckerbergs","Schirmers","Müllers","Gartenzwergs"], c:1}
 ];
