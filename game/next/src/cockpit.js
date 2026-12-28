@@ -43,9 +43,11 @@ ${SURF}
       if(m==t.y)return r.y<0.?0.:b*smoothstep(.030-sf,.040+sf,abs(abs(q.x)-.42));if(m==t.x)return b*smoothstep(-.29-sf*3.,-.25+sf*3.,q.y);return r.z>0.?0.:smoothstep(-.02-sf*3.,.02+sf*3.,q.y);}
     vec3 city(vec3 p,vec3 r,float rough){return min(cityProbe(vM*r,uPl*rough*(2.-rough)*.86),vec3(16.))*win(p,r,rough*.30);}`;
   const VCAB='varying vec3 vWp;varying mat3 vM;',VSET='vM=mat3(normalize(modelMatrix[0].xyz),normalize(modelMatrix[1].xyz),normalize(modelMatrix[2].xyz));';
-  const room=new T.Mesh(geo,new T.ShaderMaterial({defines:{NP,ND},uniforms:{...L3,...LIVE,tC:{value:tm(im_)},tV:{value:tm(iv)},tG:{value:tg},uDet:dt_.uniforms.uDet,tP:{value:pan.ptex},uB:{value:B},lo:{value:V(...h.lo)},sz:{value:V(...h.hi).sub(V(...h.lo))},uW:{value:V()},uSc:{value:uSc},uSp:{value:uSp},uN_:{value:NS}},
+  // the grips as the hands hold them (the same frames as in tools/pit.py), so that the gloves are cut and sewn per pixel
+  const HA=[[-.512,-.342,-.505,-6,-46,-10,-1],[.500,-.338,-.505,-8,-14,7,1]].map(([x,y,z,a,b,c,m])=>new T.Matrix4().makeRotationY(a*RAD).multiply(new T.Matrix4().makeRotationX(b*RAD)).multiply(new T.Matrix4().makeRotationZ(c*RAD)).scale(V(m,1,1)).setPosition(x,y,z).invert());
+  const room=new T.Mesh(geo,new T.ShaderMaterial({defines:{NP,ND},uniforms:{...L3,...LIVE,tC:{value:tm(im_)},tV:{value:tm(iv)},tG:{value:tg},uDet:dt_.uniforms.uDet,tP:{value:pan.ptex},uB:{value:B},lo:{value:V(...h.lo)},sz:{value:V(...h.hi).sub(V(...h.lo))},uW:{value:V()},uSc:{value:uSc},uSp:{value:uSp},uN_:{value:NS},uHa:{value:HA}},
     vertexShader:`uniform mat4 uB[NP];uniform vec3 lo,sz;attribute vec4 nk;attribute float mt;attribute vec2 uv2;attribute vec3 dq,cc;varying vec2 u,w;varying vec3 n,nr,p,o,c0,dl;varying float m;${VCAB}void main(){mat4 b=uB[int(nk.w+.5)];o=position*sz+lo;vec4 q=b*vec4(o,1.);p=q.xyz;nr=nk.xyz;n=mat3(b)*nk.xyz;m=mt;u=vec2(uv.x,1.-uv.y);w=uv2;c0=cc*cc;dl=dq;${VSET}vWp=(modelMatrix*q).xyz;gl_Position=projectionMatrix*modelViewMatrix*q;${NEAR}}`,
-    fragmentShader:`precision highp sampler2DArray;uniform sampler2D tC,tV,tG,tP;uniform sampler2DArray uDet;uniform vec3 uW,uSc[4],uSp[4];uniform vec4 uN_[ND];varying vec2 u,w;varying vec3 n,nr,p,o,c0,dl;varying float m;${CAB}
+    fragmentShader:`precision highp sampler2DArray;uniform sampler2D tC,tV,tG,tP;uniform sampler2DArray uDet;uniform vec3 uW,uSc[4],uSp[4];uniform vec4 uN_[ND];uniform mat4 uHa[2];varying vec2 u,w;varying vec3 n,nr,p,o,c0,dl;varying float m;${CAB}
       float aa(float x,float w_){return clamp(x/max(w_,1e-4)+.5,0.,1.);}
       float seg(vec2 q,float a,float l,float hw){vec2 d=vec2(sin(a),cos(a));float t=clamp(dot(q,d),-.24*l,l);return length(q-d*t)-hw*(1.-.75*max(t,0.)/max(l,.01));}
       void main(){vec3 N=normalize(n),V=normalize(transpose(vM)*(cameraPosition-vWp));if(dot(N,V)<0.)N=reflect(N,V);
@@ -62,6 +64,11 @@ ${SURF}
           c=mix(c,vec3(.19,.20,.045)*(.7+.6*G.b),pr);ro=mix(ro,.62,pr);c=mix(c,vec3(.56,.57,.57)*(.72+.35*G.g+.2*d.a),ba);me=ba;ro=mix(ro,.33+.18*(1.-G.g)*d.b,ba);}
         else if(m<1.5){vec4 d=textureGrad(uDet,vec3(g*16.,4.),gx*16.,gy*16.);me=1.;c=c*1.55*(.72+.5*d.a);ro=.33+(d.b-.5)*.30+G.b*.16-G.g*.08;bp=(d.xy-.5)*.35+vec2(G.g-.1,0.)*.25;float du=(1.-M.g)*.8;c*=1.-.55*du;ro=mix(ro,.85,du*.6);me=1.-du*.5;}
         else if(m<2.5){vec4 d=textureGrad(uDet,vec3(g*30.,1.),gx*30.,gy*30.);bp=(d.xy-.5)*.45;ro=.50+(d.b-.5)*.2-hand*.16-M.r*.10;c*=.85+.4*(d.a-.5)+M.r*.9+G.b*.35;c+=aa(G.g-.62,.12)*.018*M.g;}
+        else if(m<3.5&&abs(o.x)>.44&&o.y<-.25&&o.z<-.02){ // the pilot: sage cloth on the back of the hand, grey leather in the palm and on the thumb, dark gussets between the fingers, a knitted cuff, then the sleeve
+          vec3 q=((o.x<0.?uHa[0]:uHa[1])*vec4(o,1.)).xyz;float fw=max(length(fwidth(q))*.7,.0003),lea=max(aa(.0245-length(q.xz),fw)*aa(.050-q.z,fw),aa(.012-q.x,fw)*aa(q.z,fw)),cuff=aa(q.z-.060,fw)*aa(.073-q.z,fw),slv=aa(q.z-.073,fw);
+          float gap=min(abs(q.y-.0240),min(abs(q.y-.0008),abs(q.y+.0208))),gus=aa(.0011-gap,fw)*aa(-.004-q.z,fw),pts=min(abs(q.y-.030),min(abs(q.y-.008),abs(q.y+.014))),rib=aa(.0007-pts,fw)*aa(q.z-.004,fw)*aa(.052-q.z,fw)*(1.-lea);
+          vec4 d=textureGrad(uDet,vec3(g*22.,3.),gx*22.,gy*22.),e=textureGrad(uDet,vec3(g*7.5,5.),gx*7.5,gy*7.5);bp=mix((d.xy-.5)*1.7,(e.xy-.5)*.7,lea*(1.-slv));
+          c=mix(mix(vec3(.172,.190,.132)*(.80+.9*(d.a-.5)),vec3(.150,.142,.122)*(.94+.30*(e.a-.5)),lea),vec3(.090,.100,.068),cuff*(.65+.35*sin(q.y*2600.)));c=mix(c,c0*1.35*(.80+.9*(d.a-.5)),slv);c*=(1.-.62*gus*(1.-slv))*(1.-.45*rib)*(.90+.25*G.b)*mix(.45,1.,M.g);ro=mix(.82,.48+(e.b-.5)*.15,lea*(1.-slv));}
         else if(m<3.5){vec4 d=textureGrad(uDet,vec3(g*22.,3.),gx*22.,gy*22.),d2=textureGrad(uDet,vec3(g*3.4,3.),gx*3.4,gy*3.4);bp=(d.xy-.5)*2.2*(1.-k.a);ro=.84;c*=.66+1.5*(d.a-.5)+.36*d2.a+M.r*.6;c*=mix(.28,1.,M.g*M.g)*(1.-.22*aa(G.b-.42,.12));}
         else if(m<4.5){vec4 d=textureGrad(uDet,vec3(g*7.5,5.),gx*7.5,gy*7.5);bp=(d.xy-.5)*2.4;vec3 G2=textureGrad(tG,g*S*1.7+.31,gx*S*1.7,gy*S*1.7).rgb;float cr=aa(G2.g-.30,.14)*(.55+.45*G.r);c*=.80+1.3*(d.a-.5)+M.r*1.2;c=mix(c,vec3(.085,.070,.050),aa(M.r*.8+(G.r-.5)*1.1-.52,.06)*.85);c*=1.-.6*cr;ro=.46+(d.b-.5)*.3-hand*.1;}
         else ro=.4;
@@ -75,10 +82,14 @@ ${SURF}
         vec3 sky=vec3(.060,.078,.120)+(uL+uR)*.12;float wl=.45+.75*clamp(-N.x*.8+N.y*.35+.2,0.,1.),wr=.45+.75*clamp(N.x*.8+N.y*.35+.2,0.,1.);
         vec3 I=(uL*l.r*wl+uR*l.g*wr)*4.6+sky*l.b*(.5+.8*up_)*4.2+uBl*(l.r+l.g)*.7*clamp(.5-N.y,0.,1.);
         // the dim flood under the glare shield, cold green
-        vec3 fd=vec3(clamp(p.x,-.34,.34),-.150,-.600)-p;float fr=dot(fd,fd);vec3 fn=fd/sqrt(fr);vec3 fl=vec3(.16,.62,.44)*uP*.034/(fr+.012)*clamp(dot(N,fn)*.8+.2,0.,1.)*step(p.y,-.128)*step(p.z,-.55);I+=fl*ao;
+        vec3 fd=vec3(clamp(p.x,-.62,.62),-.150,-.600)-p;float fr=dot(fd,fd);vec3 fn=fd/sqrt(fr);vec3 fl=vec3(.16,.62,.44)*uP*.034/(fr+.012)*clamp(dot(N,fn)*.8+.2,0.,1.)*step(p.y,-.128)*step(p.z,-.55);I+=fl*ao;
         vec3 sp=vec3(0.),F0=mix(vec3(.045),c,me);float a2=ro*ro;a2*=a2;
         // each screen lights its own frame and whatever stands near it
         for(int i=0;i<4;i++){vec3 d=uSp[i]-p;d.z+=.012;float r2=dot(d,d);if(r2>.12)continue;vec3 L=d/sqrt(r2);float nl=clamp(dot(N,L),0.,1.),fo=.0075/(r2+.0035);I+=uSc[i]*uP*fo*nl*ao;vec3 H=normalize(L+V);float nh=clamp(dot(N,H),0.,1.),b_=nh*nh*(a2-1.)+1.;sp+=uSc[i]*uP*fo*nl*min(a2/(b_*b_)*.25,8.);}
+        // the two utility lamps clipped under the canopy rails, behind the shoulders, one on each hand and the panel past it; the hand throws its shadow on the panel
+        {float sd=p.x<0.?-1.:1.;vec3 d=vec3(sd*.66,-.02,-.30)-p;float r2=dot(d,d);vec3 L=d/sqrt(r2);float co=smoothstep(.76,.95,dot(L,vec3(sd*.423,.719,.550)));
+          if(co>0.){vec3 hq=vec3(sd*.505,-.335,-.500)-p;float t=dot(hq,L),sh=1.-.80*smoothstep(.052,.030,length(hq-L*t))*smoothstep(.05,.09,t);float dn=dot(N,L),e=.36*co*sh/(r2+.03)*(m>5.5&&m<7.5?.22:1.);vec3 E=vec3(.90,.95,.78)*uP*e;I+=E*clamp(dn*.92+.08,0.,1.);
+            vec3 H=normalize(L+V);float nh=clamp(dot(N,H),0.,1.),b_=nh*nh*(a2-1.)+1.;sp+=E*max(dn,0.)*min(a2/(b_*b_)*.25,5.)*ao;}}
         // post lights and the ring of a dial, and the needles' shadows under them
         if(dl.x<5.){vec2 q=dl.xy,a=q-vec2(-.86,1.30),b=q-vec2(.86,1.30);float pl=1./(1.+dot(a,a)*1.5)+1./(1.+dot(b,b)*1.5),sh=1.;if(m>5.5&&m<6.5){vec4 z=uN_[int(dl.z+.5)];vec2 s=q+vec2(.0,.075);float e=min(seg(s,z.x,z.y,.055),z.w>0.?seg(s+vec2(0.,.03),z.z,z.w,.05):9.);sh=.28+.72*smoothstep(-.015,.030,e);sh*=.35+.65*smoothstep(1.06,.80,length(q+vec2(0.,.06)));I*=mix(1.,sh,.6);ao=1.;}
           I+=vec3(1.,.63,.27)*uP*pl*sh*(m>5.5?1.5:.60)*mix(ao,1.,step(5.5,m));}
