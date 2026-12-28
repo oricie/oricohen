@@ -213,7 +213,7 @@ function render(s) {
     $("num").textContent = "Frage " + (s.q + 1) + " von " + s.total;
     $("score").textContent = mine ? mine[2] + " Punkte" : "Spielleiter";
     $("q").textContent = s.text;
-    const reveals = s.phase === "reveal";
+    const reveals = s.phase === "reveal" && !host;   // am Fernseher wird die Lösung nie gezeigt
     const key = [s.q, s.phase, chosen, answered, !!mine].join();
     if (key !== drawn) {         // nur neu zeichnen, wenn sich etwas ändert, sonst gehen Klicks verloren
       drawn = key;
@@ -228,7 +228,7 @@ function render(s) {
         return b;
       }));
     }
-    $("msg").textContent = reveals ? ""
+    $("msg").textContent = s.phase === "reveal" ? ""
       : (answered || chosen !== null ? "Eingeloggt! " : "") + s.answered.length + " von " + s.players.length + " haben geantwortet";
   }
 
