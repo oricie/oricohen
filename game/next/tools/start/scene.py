@@ -86,10 +86,15 @@ MAT={'olive':lambda:paint('olive',GREEN,True),'olive2':lambda:paint('olive2',(.0
  'lamp':lambda:flat('lamp',(.5,.5,.48),.06,.6),'tube':lambda:flat('tube',(.001,.001,.001),.9),'ir':lambda:lens('ir'),'brass':lambda:lens('brass',(1.0,.40,.13)),'steelw':lambda:metal('steelw',(.34,.34,.33),.34,.9),'blade':lambda:paint('blade',(.0065,.0066,.0066),False,.45,.9),'bladeTip':lambda:paint('bladeTip',(.16,.11,.012),False,.5,.8),'inside':lambda:flat('inside',(.010,.011,.011),.6),'seat':lambda:flat('seat',(.018,.018,.014),.9),'crt':lambda:flat('crt',(.004,.012,.007),.1),'amber':lambda:flat('amber',(.02,.010,.003),.2),'grey':lambda:metal('grey',(.12,.12,.12),.5,.3)}
 PEOPLE={'helmet','suit','skin','visor','vest'}
 js=open(os.path.join(ROOT,'src','heli-mats.js')).read();MATS=json.loads(re.search(r'MATS=(\[.*?\])',js).group(1));V3=lambda k:json.loads(re.search(k+r'=(\[[^\]]*\])',js).group(1));HUB,TAIL=V3(r'\bHUB'),V3(r'\bTAIL')
-GROUND=1.86;AIM=(.20,-.10);PIV={1:(0,-.36,-4.79),2:(0,.1,-4.69),3:(0,-.93,-2.7),6:(0,-.39,9.1)}   # the sensor and the gun look a little to the left of the picture
+GROUND=1.86;AIM=(.20,-.10);_h=open(os.path.join(ROOT,'src','heli.js')).read();PIV={i:[float(v) for v in re.search(r'[{,]%d:\[([^\]]*)\]'%i,_h).group(1).split(',')] for i in(1,2,3,6)};BEACON=[float(v) for v in re.search(r'st\.position\.set\(([^)]*)\)',_h).group(1).split(',')]
+SK={k:float(v) for k,v in re.findall(r'\b(TW|YT|SH|TH)=(\d+)',open(os.path.join(ROOT,'src','airframe.js')).read())}   # layout of the painted skin   # the sensor and the gun look a little to the left of the picture
 def rotY(p,o,a):q=p-o;c,n=math.cos(a),math.sin(a);return np.stack([q[:,0]*c+q[:,2]*n,q[:,1],-q[:,0]*n+q[:,2]*c],1)+o
 def rotX(p,o,a):q=p-o;c,n=math.cos(a),math.sin(a);return np.stack([q[:,0],q[:,1]*c-q[:,2]*n,q[:,1]*n+q[:,2]*c],1)+o
 Z3=np.zeros(3);cache={}
+# The model hangs in flight, legs out. On the pad the main legs are pressed in by .235 m and the aircraft leans back on to its tail wheel (its foot is .35 m up, 10.22 m behind the main wheels)
+def stand(p):p=np.array(p,float).reshape(-1,3);return rotX(p,np.array([0,-GROUND,-1.27]),math.atan(.35/10.22))
+def squat(p):
+    h=p[:,1]+GROUND;z=p[:,2]+5.25;w=(np.abs(p[:,0])>.55)&(h<.98)&(z>3.1)&(z<4.55);p[w,1]+=.235*np.clip((.98-h[w])/.56,0,1);return p
 def material(n):
     if n not in cache:cache[n]=canopy() if n=='CANOPY' else MAT.get(n,MAT['olive2'])()
     return cache[n]
@@ -100,18 +105,20 @@ def aircraft():
         if k not in('body','glass','rotor','tail'):continue
         N=m['n'];rd=lambda t,c,i:np.frombuffer(b,t,c,o+m['o'][i]);p=rd('<i2',N*3,0).reshape(-1,3)/2048.;nr=rd('i1',N*3,1).reshape(-1,3)/127.;ao=rd('u1',N,2)/255.;mt=rd('u1',N,3);bn=rd('u1',N,4);ed=rd('u1',N,5)/255.;ix=rd('<u4' if m['w']==4 else '<u2',m['i'],6).reshape(-1,3).astype(int);p0=p.copy();n0=nr.copy()
         if k=='body':
+            p=squat(p)
             for i,(y,x) in {1:(AIM[0],0),2:(AIM[0]*1.5,.0),3:(AIM[0]*1.3,AIM[1]),6:(0,.24)}.items():
                 w=bn==i
                 if w.any():c=np.array(PIV[i]);p[w]=rotY(rotX(p[w],c,x),c,y);nr[w]=rotY(rotX(nr[w],Z3,x),Z3,y)
         if k=='rotor':
             w=bn==7;r=np.hypot(p[w,0],p[w,2]);p[w,1]-=(r*.55+r*r*.062)*.075;p=rotY(p,Z3,ROT);nr=rotY(nr,Z3,ROT);p=p+np.array(HUB)
         if k=='tail':p=p+np.array(TAIL)
+        p=stand(p);nr=rotX(nr,Z3,math.atan(.35/10.22))
         keep=np.array([MATS[i] not in PEOPLE for i in mt])[ix[:,0]];ix=ix[keep];q=np.stack([p[:,0],-p[:,2],p[:,1]+GROUND],1);nq=np.stack([nr[:,0],-nr[:,2],nr[:,1]],1);nq/=np.maximum(np.linalg.norm(nq,axis=1,keepdims=True),1e-6)
         me=bpy.data.meshes.new(k);me.from_pydata(q.tolist(),[],ix.tolist());ids=sorted(set(mt[ix[:,0]].tolist()));me.polygons.foreach_set('material_index',np.array([ids.index(v) for v in mt[ix[:,0]]],dtype=np.int32));me.polygons.foreach_set('use_smooth',np.ones(len(ix),bool))
         for i in ids:me.materials.append(material('CANOPY' if k=='glass' else MATS[i]))
         for nm,a in(('ao',ao),('edge',ed)):me.attributes.new(nm,'FLOAT','POINT').data.foreach_set('value',a.astype(np.float32))
         if k=='body':   # the same projection as the shader of the game: side views and plan
-            fn=np.abs(n0[ix].mean(1));f=ix.reshape(-1);side=np.repeat(fn[:,0]/np.maximum(np.linalg.norm(fn,axis=1),1e-6)>.52,3);cx=np.repeat(p0[ix].mean(1)[:,0]>0,3);U0=(p0[f,2]+5.25)/15;PX=3072/15;u=np.where(side&cx,1-U0,U0);v=np.where(side,(np.clip(1.75-p0[f,1],.004,2.846)*PX+cx*584)/1712,(np.minimum(np.abs(p0[f,0]),2.64)*PX+2*584)/1712);me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.stack([u,1-v],1).astype(np.float32).ravel())
+            fn=np.abs(n0[ix].mean(1));f=ix.reshape(-1);side=np.repeat(fn[:,0]/np.maximum(np.linalg.norm(fn,axis=1),1e-6)>.52,3);cx=np.repeat(p0[ix].mean(1)[:,0]>0,3);U0=(p0[f,2]+5.25)/15;PX=SK['TW']/15;u=np.where(side&cx,1-U0,U0);v=np.where(side,(np.clip(SK['YT']-GROUND-p0[f,1],.004,3.31)*PX+cx*SK['SH'])/SK['TH'],(np.minimum(np.abs(p0[f,0]),2.64)*PX+2*SK['SH'])/SK['TH']);me.uv_layers.new(name='UVMap').data.foreach_set('uv',np.stack([u,1-v],1).astype(np.float32).ravel())
         me.normals_split_custom_set_from_vertices(nq.tolist());x=bpy.data.objects.new(k,me);bpy.context.collection.objects.link(x)
 ROT=math.radians(52);aircraft()
 # ------------------------------------------------------------------ the pad
@@ -158,7 +165,7 @@ CH=G.paint('chock',(.006,.0055,.004),.3,.01,3,.7,.05)
 def chock(x,y,a):
     me=bpy.data.meshes.new('chock');w=.20;me.from_pydata([(u,v,z) for u in(-w,w) for v,z in((-.13,0),(.13,0),(.05,.15),(-.03,.15))],[],[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)]);G.bevel(G.obj(me,'chock',CH,(x,y,0),(0,0,a)),.012)
 for x in(-1.02,1.02):
-    chock(x,1.62,math.pi);chock(x,.72,0)
+    chock(x,1.67,math.pi);chock(x,.87,0)
 # ------------------------------------------------------------------ light: one floodlight through a slot, and what the base lights leave on the edges
 T=Vector((-.45,3.75,1.62));G.strip(T,dist=26,az=203,el=21,width=1.55,length=14,turn=-52,power=175000,size=.07,col=(1.0,.95,.87))
 def spot(p,to,power,col,size,cone=40):
@@ -171,6 +178,6 @@ v=bpy.data.materials.new('mist');v.use_nodes=True;n=v.node_tree;n.nodes.clear();
 cam=G.camera(CAM,LOOK,LENS);cam.data.dof.use_dof=True;cam.data.dof.focus_distance=6.4;cam.data.dof.aperture_fstop=5.6
 s.view_settings.exposure=0
 from bpy_extras.object_utils import world_to_camera_view as wc
-bpy.context.view_layer.update();json.dump({k:[round(100*q.x,2),round(100-100*q.y,2)] for k,q in(('beacon',wc(s,cam,Vector((0,-9.37,1.8+GROUND)))),('nose',wc(s,cam,Vector((0,5.0,1.4)))),('hub',wc(s,cam,Vector((0,-HUB[2],HUB[1]+GROUND)))))},open(OUT.rsplit('.',1)[0]+'.json','w'))
+bpy.context.view_layer.update();json.dump({k:[round(100*q.x,2),round(100-100*q.y,2)] for k,q in(('beacon',wc(s,cam,(lambda b:Vector((0,-b[2],b[1]+GROUND)))(stand(BEACON)[0]))),('nose',wc(s,cam,Vector((0,5.0,1.4)))),('hub',wc(s,cam,Vector((0,-HUB[2],HUB[1]+GROUND)))))},open(OUT.rsplit('.',1)[0]+'.json','w'))
 if OUT.endswith('.webp'):s.render.image_settings.file_format='WEBP';s.render.image_settings.quality=86
 s.render.filepath=os.path.abspath(OUT);bpy.ops.render.render(write_still=True)

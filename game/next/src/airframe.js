@@ -13,11 +13,11 @@ let cache;export const loadAir=()=>cache||(cache=buf('assets/heli.bin').then(b=>
   return R;}));
 
 // ---------- the painted skin: panel lines, rivets, vents, stencils, soot. r = tone (128 plain, up = pale stencil, down = dark), g = height, b = grime
-const TW=3072,PX=TW/15,SH=584,TH=1712;
+const TW=3072,PX=TW/15,YT=4,SH=680,TH=1904;
 export function paintSkin(){const mk=()=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d',{willReadFrequently:true});return[c,g];};const[,t]=mk(),[,h]=mk(),[,s]=mk();t.fillStyle=h.fillStyle='#808080';t.fillRect(0,0,TW,TH);h.fillRect(0,0,TW,TH);s.fillStyle='#000';s.fillRect(0,0,TW,TH);
   let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
-  // side views: station z from the nose, y height above ground (.76..3.61). region 0 = port, 1 = starboard (mirrored so lettering reads), 2 = plan (x 0..2.65)
-  const view=(k,f)=>{for(const g of[t,h,s]){g.save();g.beginPath();g.rect(0,k*SH,TW,k<2?SH:TH-2*SH);g.clip();if(k===2)g.translate(0,2*SH);else g.translate(0,k*SH);}f({X:z=>(k===1?15-z:z)*PX,Y:k===2?x=>x*PX:y=>(3.61-y)*PX,dir:k===1?-1:1,k});for(const g of[t,h,s])g.restore();};
+  // side views: station z from the nose, y height above ground (.70..4.0). region 0 = port, 1 = starboard (mirrored so lettering reads), 2 = plan (x 0..2.65)
+  const view=(k,f)=>{for(const g of[t,h,s]){g.save();g.beginPath();g.rect(0,k*SH,TW,k<2?SH:TH-2*SH);g.clip();if(k===2)g.translate(0,2*SH);else g.translate(0,k*SH);}f({X:z=>(k===1?15-z:z)*PX,Y:k===2?x=>x*PX:y=>(YT-y)*PX,dir:k===1?-1:1,k});for(const g of[t,h,s])g.restore();};
   const kit=v=>{const{X,Y}=v;const path=(g,p,w,c,close)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));close&&g.closePath();g.stroke();};
     const riv=(p,close)=>{const q=close?[...p,p[0]]:p;for(let i=0;i<q.length-1;i++){const a=[X(q[i][0]),Y(q[i][1])],b=[X(q[i+1][0]),Y(q[i+1][1])],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/9.5);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;h.fillStyle='#b8b8b8';h.beginPath();h.arc(x,y,1.7,0,7);h.fill();t.fillStyle='rgba(140,140,140,.18)';t.beginPath();t.arc(x-.4,y-.4,1.1,0,7);t.fill();t.fillStyle='rgba(40,40,40,.45)';t.beginPath();t.arc(x+.9,y+1,1.1,0,7);t.fill();}}};
     const seam=(p,close,rv=1)=>{path(t,p,5,'rgba(60,60,60,.10)',close);path(t,p,1.4,'rgba(30,30,30,.55)',close);path(h,p,3,'#3c3c3c',close);if(rv){const o=.035,c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);if(close)riv(p.map(q=>[q[0]+Math.sign(c[0]-q[0])*o,q[1]+Math.sign(c[1]-q[1])*o]),1);else{const d=[p.at(-1)[0]-p[0][0],p.at(-1)[1]-p[0][1]],l=Math.hypot(...d),n=[-d[1]/l*o,d[0]/l*o];riv(p.map(q=>[q[0]+n[0],q[1]+n[1]]));riv(p.map(q=>[q[0]-n[0],q[1]-n[1]]));}}};
@@ -31,26 +31,29 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
     const patch=(z,y,w,hh,a)=>{t.fillStyle=`rgba(${a>0?'165,165,165':'70,70,70'},${Math.abs(a)})`;t.fillRect(X(z)-w*PX/2,Y(y)-hh*PX/2,w*PX,hh*PX);};
     return{...v,seam,door,vent,text,stencil,arrow,soot,patch,riv};};
   for(const k of[0,1])view(k,v=>{const q=kit(v);for(let i=0;i<46;i++)q.patch(R()*14,.9+R()*2.2,.2+R()*.7,.12+R()*.4,(R()-.5)*.20);
-    // avionics bay doors
-    for(let i=0;i<5;i++){const z=1.64+i*.63;q.door(z,1.17,z+.60,1.63,(R()-.5)*.3);q.text(z+.3,1.60,['FWD AVIONICS','ECS ACCESS','NO STEP','GND PWR 28V','HYD SERVICE'][i],.034,'center',.55,'700');}
-    q.door(1.02,1.24,1.58,1.62);q.door(4.84,1.12,5.42,1.60);q.seam([[1.0,1.13],[5.6,1.10]]);q.text(1.30,1.31,'JACK HERE',.03);q.arrow(4.95,1.08,.045);
-    q.seam([[1.45,1.80],[4.1,1.82]]);q.text(2.3,1.90,'RESCUE',.055);q.arrow(2.3,1.83,.03);q.text(3.45,1.915,'CANOPY JETTISON',.036);
-    // centre fuselage and turtledeck
-    q.seam([[4.55,1.7],[4.55,2.95]]);q.seam([[5.3,2.0],[5.3,3.0]]);q.seam([[6.2,2.0],[6.2,2.95]]);q.seam([[7.1,1.0],[7.1,2.75]]);q.seam([[4.2,2.62],[7.8,2.56]]);q.door(6.35,1.1,6.95,1.7,.12);q.vent(7.25,1.55,7.7,1.95,9);q.door(7.2,1.5,7.75,2.0,0,0);
+    // cheek bay doors: their top edge follows the climbing edge of the bay (stations of the bay in tools/heli-model.mjs)
+    const ck=[[.88,1.415],[1.5,1.50],[2.1,1.58],[2.75,1.695],[3.5,1.80],[4.38,1.915],[4.95,1.91],[5.4,1.84]],top=z=>{let i=0;while(i<6&&z>ck[i+1][0])i++;const a=ck[i],b=ck[i+1];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])-.075;};
+    const bay=(a,b)=>q.seam([[a,1.09],[b,1.09],[b,top(b)],[a,top(a)]],1);
+    [[1.0,1.55],[1.6,2.17],[2.21,2.78],[2.82,3.42],[4.16,4.66],[4.72,5.28]].forEach(([a,b],i)=>{bay(a,b);q.text((a+b)/2,top(a)-.05,['','FWD AVIONICS','ECS ACCESS','NO STEP','GND PWR 28V','HYD SERVICE'][i],.03,'center',.55,'700');});
+    q.text(1.28,1.17,'JACK HERE',.03);q.arrow(4.95,1.06,.04);
+    // canopy wall: one sill seam between the bay and the windows; nothing is painted across the glass or its frames
+    q.seam([[2.2,1.70],[2.84,1.96],[3.55,1.97],[4.1,2.02]]);q.text(3.25,1.905,'RESCUE',.05);q.arrow(3.02,1.90,.03);q.text(3.93,2.055,'CANOPY JETTISON',.03);
+    // shoulder and rotor deck
+    q.seam([[4.14,2.0],[4.14,2.88]]);q.seam([[4.62,2.0],[4.62,2.88]]);q.seam([[5.12,2.0],[5.12,2.84]]);q.seam([[4.14,2.72],[5.3,2.68]]);q.seam([[4.62,2.36],[5.12,2.36]]);q.seam([[7.1,1.0],[7.1,2.0]]);q.door(6.35,1.1,6.95,1.7,.12);q.vent(7.25,1.55,7.7,1.9,8);q.door(7.2,1.5,7.75,1.95,0,0);
     // nacelle
-    q.door(5.36,2.03,6.02,2.70,-.12);q.door(6.06,2.03,6.66,2.70,.1);q.seam([[5.2,2.36],[5.33,2.36]]);q.text(5.70,2.62,'ENGINE NO '+(k+1),.05);q.text(6.35,2.10,'WARNING HOT EXHAUST AFT',.034);q.text(5.68,2.12,'T700-GE-701',.034);q.arrow(6.9,2.62,.04);
+    q.door(5.86,2.11,6.36,2.77,-.12);q.door(6.40,2.11,6.90,2.77,.1);q.seam([[7.32,2.06],[7.32,2.82]]);q.text(6.11,2.70,'ENGINE NO '+(k+1),.045);q.text(6.65,2.17,'WARNING HOT EXHAUST AFT',.026);q.text(6.11,2.17,'T700-GE-701',.03);q.arrow(7.45,2.68,.04);
     // boom frames, stringers, lettering
-    for(let i=0;i<9;i++){const z=8.05+i*.62;q.seam([[z,1.05+i*.045],[z,2.24-i*.028]]);}q.seam([[7.8,1.64],[13.3,1.73]]);q.seam([[7.9,2.02],[13.2,1.94]],0,1);q.door(8.75,1.38,9.2,1.60,.15);q.door(11.0,1.52,11.4,1.68,0);
-    q.stencil(9.85,1.83,'U.S. ARMY',.22,1);q.stencil(12.35,1.86,'25'+'417',.10,.95);
+    for(let i=0;i<9;i++){const z=8.05+i*.62;q.seam([[z,.90+i*.015],[z,2.03-i*.036]]);}q.seam([[7.8,1.36],[13.3,1.30]]);q.seam([[7.9,1.86],[13.2,1.62]],0,1);q.door(8.75,1.08,9.2,1.30,.15);q.door(10.4,1.10,10.8,1.26,0);
+    q.stencil(9.75,1.58,'U.S. ARMY',.22,1);q.stencil(12.1,1.49,'25'+'417',.10,.95);
     // fin
-    q.seam([[13.45,1.95],[14.5,1.95]]);q.seam([[13.75,2.45],[14.72,2.45]]);q.seam([[14.05,2.95],[14.86,2.95]]);q.seam([[13.95,1.9],[14.62,3.2]]);q.stencil(14.20,2.62,'88',.15,1);q.stencil(14.24,2.30,'25417',.085,.95);q.text(14.6,3.12,'DANGER',.05);q.text(13.0,1.60,'DANGER  KEEP CLEAR OF TAIL ROTOR',.042);q.arrow(13.62,1.60,.04);
+    q.seam([[12.9,1.95],[13.85,1.95]]);q.seam([[13.15,2.45],[14.08,2.45]]);q.seam([[13.42,2.95],[14.3,2.95]]);q.seam([[13.28,1.9],[13.98,3.2]]);q.stencil(13.72,2.68,'88',.15,1);q.stencil(13.62,2.25,'25417',.085,.95);q.text(14.12,3.10,'DANGER',.05);q.text(12.5,1.18,'DANGER  KEEP CLEAR OF TAIL ROTOR',.042);q.arrow(13.2,1.18,.04);
     // red-warning band of the tail rotor, muted
     q.soot(7.2,1.9,11.5,2.35,.10);q.soot(6.9,1.95,8.4,2.75,.09);q.soot(1.8,.8,4.2,1.15,.05);
     s.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<260;i++){const z=1+R()*13,y=1.0+R()*1.9;s.lineWidth=.6+R()*1.8;s.beginPath();s.moveTo(v.X(z),v.Y(y));s.lineTo(v.X(z+R()*.03),v.Y(y-.08-R()*.35));s.stroke();}});
   view(2,v=>{const q=kit(v);for(let i=0;i<40;i++)q.patch(R()*14,R()*2.5,.2+R()*.7,.12+R()*.4,(R()-.5)*.18);
-    for(const x of[.95,1.45,1.95,2.42])q.seam([[5.55,x],[6.72,x]]);q.seam([[5.86,.5],[5.95,2.5]]);q.seam([[6.42,.5],[6.42,2.5]]);q.text(6.15,1.7,'NO STEP',.07);q.text(6.62,1.2,'NO STEP',.05);
-    q.seam([[5.3,.7],[5.3,1.35]]);q.seam([[6.05,.7],[6.05,1.35]]);q.seam([[6.7,.7],[6.7,1.35]]);q.vent(6.3,.85,6.6,1.15,7);for(const z of[4.6,5.0,5.9,6.7,7.4,8.1])q.seam([[z,0],[z,.45]]);q.seam([[4.2,.24],[8.4,.14]]);for(let i=0;i<9;i++)q.seam([[8.05+i*.62,.0],[8.05+i*.62,.4]]);
-    q.seam([[14.1,.2],[14.1,1.6]]);q.seam([[14.7,.2],[14.7,1.6]]);q.seam([[14.05,.9],[14.95,.9]]);q.text(14.4,1.25,'NO PUSH',.05);for(let i=0;i<4;i++)q.door(1.7+i*.8,.62,2.4+i*.8,.88);q.soot(7.2,.4,11,.0,.12);q.soot(5,.6,8.2,1.3,.07);});
+    for(const x of[.95,1.45,1.95,2.42])q.seam([[4.95,x],[6.12,x]]);q.seam([[5.26,.5],[5.35,2.5]]);q.seam([[5.82,.5],[5.82,2.5]]);q.text(5.55,1.7,'NO STEP',.07);q.text(6.02,1.6,'NO STEP',.05);
+    q.seam([[5.86,.7],[5.86,1.35]]);q.seam([[6.4,.7],[6.4,1.35]]);q.seam([[6.92,.7],[6.92,1.35]]);q.vent(6.5,.85,6.8,1.15,7);for(const z of[4.6,5.0,5.9,6.7,7.4,8.1])q.seam([[z,0],[z,.45]]);q.seam([[4.2,.24],[8.4,.14]]);for(let i=0;i<9;i++)q.seam([[8.05+i*.62,.0],[8.05+i*.62,.4]]);
+    q.seam([[13.85,.2],[13.95,1.6]]);q.seam([[14.28,.2],[14.28,1.6]]);q.seam([[13.75,.9],[14.42,.9]]);q.text(14.1,1.25,'NO PUSH',.05);for(let i=0;i<4;i++)q.door(1.7+i*.8,.62,2.4+i*.8,.88);q.soot(7.2,.4,11,.0,.12);q.soot(5,.6,8.2,1.3,.07);});
   const a=t.getImageData(0,0,TW,TH),b=h.getImageData(0,0,TW,TH).data,c=s.getImageData(0,0,TW,TH).data;for(let i=0;i<b.length;i+=4){a.data[i+1]=b[i];a.data[i+2]=c[i];}
   const tx=new T.DataTexture(new Uint8Array(a.data.buffer),TW,TH,T.RGBAFormat);tx.generateMipmaps=true;tx.minFilter=T.LinearMipmapLinearFilter;tx.magFilter=T.LinearFilter;tx.anisotropy=8;tx.needsUpdate=true;return tx;}
 
@@ -68,7 +71,7 @@ export function airMat(skin,key,nb=9,k=4.6,sp=2.2){const hero=key==='h';const u=
       {gAO=vX.x;gRo=vMt.x;gMe=vMt.y;gNo=vec3(0.);gTx=step(.9,vX.z);vec3 fw=fwidth(vL);float px=max(fw.x,max(fw.y,fw.z));float fine=1.-smoothstep(.004,.03,px);
        float a=n3(vL*vec3(2.1,2.6,1.2)),b=n3(vL*vec3(9.,13.,5.)),c=n3(vL*46.);float grime=0.;
        if(gTx>.5){vec3 an=abs(vLn);float U0=(vL.z+5.25)/15.;vec2 uv,du,dv;vec3 tu=vec3(0,0,1),tv;
-         if(an.x>.52){float rt=step(0.,vL.x);uv=vec2(mix(U0,1.-U0,rt),(clamp(1.75-vL.y,.004,2.846)*${PX.toFixed(2)}+rt*${SH}.)/${TH}.);tu.z=mix(1.,-1.,rt);tv=vec3(0,-1,0);}
+         if(an.x>.52){float rt=step(0.,vL.x);uv=vec2(mix(U0,1.-U0,rt),(clamp(2.14-vL.y,.004,3.31)*${PX.toFixed(2)}+rt*${SH}.)/${TH}.);tu.z=mix(1.,-1.,rt);tv=vec3(0,-1,0);}
          else{uv=vec2(U0,(min(abs(vL.x),2.64)*${PX.toFixed(2)}+${2*SH}.)/${TH}.);tv=vec3(sign(vL.x),0,0);}
          vec2 gx=vec2(dFdx(vL.z)/15.*tu.z,dot(dFdx(vL),tv)*${PX.toFixed(2)}/${TH}.),gy=vec2(dFdy(vL.z)/15.*tu.z,dot(dFdy(vL),tv)*${PX.toFixed(2)}/${TH}.);
          vec3 k=textureGrad(tSk,uv,gx*.8,gy*.8).rgb;float e=1.3;float hu=textureGrad(tSk,uv+vec2(e/${TW}.,0),gx,gy).g-textureGrad(tSk,uv-vec2(e/${TW}.,0),gx,gy).g,hv=textureGrad(tSk,uv+vec2(0,e/${TH}.),gx,gy).g-textureGrad(tSk,uv-vec2(0,e/${TH}.),gx,gy).g;

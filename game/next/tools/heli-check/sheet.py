@@ -1,5 +1,12 @@
+# python3 tools/heli-check/sheet.py <folder of photographs> <prefix of render.py> <out.png> : photo beside model, and the side view laid over the photo
+import sys,json,os
 from PIL import Image
-S='/tmp/claude-0/s/079872964498/scratchpad/'
-I=lambda p,b=None,z=None:(lambda a:(a.crop(b) if b else a).resize(z))(Image.open(S+p).convert('RGB'))
-o=Image.new('RGB',(1960,1740));o.paste(I('ref/side.jpg',(215,330,865,635),(980,460)),(0,0));o.paste(I('v_side.png',None,(980,460)),(980,0))
-o.paste(I('ref/tq.jpg',(270,180,850,560),(980,640)),(0,460));o.paste(I('v_tq.png',None,(980,640)),(980,460));o.paste(I('ref/tq2.jpg',(1000,420,1980,1060),(980,640)),(0,1100));o.paste(I('v_tq2.png'),(980,1100));o.save(S+'cmp.png')
+D=os.path.dirname(os.path.abspath(__file__))+'/';ref,pre,out=sys.argv[1:4];C=json.load(open(D+'cams.json'));N={k:v for k,v in json.load(open(D+'truth.json'))['photos'].items()}
+o=Image.new('RGB',(1960,4000));y=0
+for k,q in C.items():
+    if not os.path.exists(f'{pre}_{k}.png'):continue
+    a=Image.open(os.path.join(ref,N[k])).convert('RGB').crop(q['crop']);b=Image.open(f'{pre}_{k}.png').convert('RGB');h=round(980*b.height/b.width);a,b=a.resize((980,h)),b.resize((980,h))
+    o.paste(a,(0,y));o.paste(b,(980,y));y+=h
+    if k=='side':
+        o.paste(Image.blend(a,b,.5).resize((1960,2*h)),(0,y));y+=2*h
+o.crop((0,0,1960,y)).save(out);print(out,y)
