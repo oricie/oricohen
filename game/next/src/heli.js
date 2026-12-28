@@ -5,7 +5,11 @@ export async function buildHeli(scene){
   const A=await loadAir(),H=new T.Group(),mat=airMat(paintSkin(),'h'),u=mat.userData.u,B=u.uB.value;
   const body=new T.Mesh(A.body,mat);body.castShadow=true;H.add(body);
   const glass=new T.Mesh(A.glass,lit(new T.MeshPhysicalMaterial({color:0x05090a,roughness:.045,metalness:0,transparent:true,opacity:.4,envMapIntensity:2.6,side:T.DoubleSide,depthWrite:false}),{k:.4,fall:30,key:'gl',spec:1.5}));
-  vcol(glass.material,s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','{float f=pow(1.-abs(dot(normal,geometryViewDir)),4.);diffuseColor.a=clamp(.40+.5*f+max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b))*.9,0.,.94);outgoingLight/=max(diffuseColor.a,.3);}\n#include <opaque_fragment>');});glass.renderOrder=2;H.add(glass);
+  vcol(glass.material,s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{
+    // two clear panes: the street stands in them at a glancing angle, the crew shows through them head on; a film of dust catches the lamps
+    vec3 V=normalize(cameraPosition-vWp),N=inverseTransformDirection(normal,viewMatrix);float nv=abs(dot(N,V)),F=min(.075+1.25*pow(1.-nv,4.2),.92);
+    vec3 r=uPl>0.?min(cityProbe(reflect(-V,N),uPl*.05),vec3(9.)):outgoingLight,fl=min(outgoingLight,vec3(.05))*.22;float a=clamp(.15+F*.85,0.,.94);
+    outgoingLight=(r*F+fl)/a;diffuseColor.a=a;}\n#include <opaque_fragment>`);});glass.renderOrder=2;H.add(glass);
   // main rotor: hub, links and blades turn as solid metal; at speed the blades give way to their own smear
   const rot=new T.Group();rot.position.set(...HUB);const hub=new T.Mesh(A.rotor,mat);hub.frustumCulled=false;
   // grips and links whirl too: at speed only the round middle stays solid, the rest goes into the smear with the blades (bone 8 folds away with them)
