@@ -18,6 +18,14 @@ The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier 
 ## 2. You are gear
 It is the US Army, about 1989: CW2, crew chief, "Zama", no Air Force words. Unit insignia are invented, never copied. Humour is soldier's humour.
 
+### 2c. INSTRUMENTS IN FLIGHT, decided 28 Dec 2026 after the owner rejected 2b in flight. Where 2b and 2c differ, 2c wins
+The owner, on a picture of the flight view: "I understand the direction of the new gauges, but it is really, really not good, it does not connect to the graphics. The graphics should be like at the beginning: modern, cool, tactile, with textures."
+- **Why both kits failed** (black worn boxes, then grey plates): flat pictures glued on the screen, with a light of their own. No recolouring can fix that. Never again a pre-lit picture as an instrument.
+- **The method:** real 3D objects in front of the camera, drawn by the game's own renderer: lit by the city light where the aircraft is, reflecting the real signs as they pass, in the same tone, grain and bloom. Everything that moves has weight: needles overshoot and settle, switches throw, drums roll, all of it trembles a little with the rotor and the gun.
+- **The objects:** no plate and no filled corner behind them. A few small, separate, beautiful pieces with air between them: dark anodised and machined metal, knurled rings, fine engraved scales, thick curved glass with dust and fine scratches at its edge, numbers lit from inside. Scanned or baked surface detail that holds at real size. Modern in its making, 1989 in its parts.
+- **Little on the screen:** speed, height, weapon. Anything else comes when it matters and goes. Together under a tenth of the picture at 1280 x 720.
+- **Words** never touch or go under an instrument (the radio line was cut off at the left by the dial plate).
+
 ### 2b. THE KIT, decided 28 Dec 2026: this replaces every older line about steel, rust, paper, folders, patches and amber lettering
 One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for the reference sheet); everything of ours is made from it.
 - **Material:** matt grey aircraft paint, linear (.052,.056,.057), never brown, never rust. Edges worn to bare bright metal, dust in the corners, slotted screws. Backs and recesses near black. Red only for danger and for the guard of the thing that starts the machine.
