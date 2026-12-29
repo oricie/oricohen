@@ -57,7 +57,7 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
       vec3 g1=texture2D(tG,vF.xy/vec2(4.2,4.2)+sd*7.).rgb,g2=texture2D(tG,vec2(vF.x/15.+sd*3.,vF.y/21.)).rgb,g3=texture2D(tG,vec2(vF.x/14.+sd,vF.y/90.),2.6).rgb;
       float grime=mix(1.,(1.-.42*smoothstep(.55,.25,g3.b)*exp(min(top,0.)*.09)-.12*smoothstep(.5,.3,g3.b))*(.90+.20*g2.r)*(1.-.22*exp(-vF.y*.5)),vE.y);
       // the skin of the solid wall, in true size whatever the bay does
-      float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));float hu=uf(sB,901u);vec3 hc=hu<.34?vec3(.80,.94,1.12):hu<.60?vec3(.84,1.02,.96):hu<.86?vec3(.95,1.,1.):vec3(1.12,.98,.82);skin=mix(vec3(sl)*hc,skin*hc,.16)*mix(1.10,.62,smoothstep(.05,.7,sl))*(.62+.55*uf(sB,902u));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
+      float wk=vI.w;vec3 skin=vT.rgb*mix(.36,1.02,smoothstep(.04,.75,vT.a));{float sl=dot(skin,vec3(.3,.5,.2));float hu=uf(sB,901u);vec3 hc=hu<.34?vec3(.80,.94,1.12):hu<.60?vec3(.84,1.02,.96):hu<.86?vec3(.95,1.,1.):vec3(1.12,.98,.82);skin=mix(vec3(sl)*hc,skin*hc,.16)*mix(1.10,.62,smoothstep(.05,.7,sl))*(.62+.55*uf(sB,902u));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
       if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
       else if(wk<3.5)skin*=.94+.12*g1.r;
       else if(wk<4.5){vec2 t=vF.xy/vec2(.9,.6);t.x+=.5*mod(floor(t.y),2.);vec2 ti=floor(t),d=(.5-abs(fract(t)-.5))*vec2(.9,.6);float jn=1.-smoothstep(.004,.012+fp,min(d.x,d.y));skin*=(1.+(h2(ti*.31+sd)-.5)*.22)*(1.-.5*jn/(1.+fp*22.))*(.85+.3*g1.r);sr=.5;}
@@ -108,7 +108,7 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
         gGl=gl;col*=mix(1.,.35,gl);
         // who is still at work, who is home: by storey, by tenant, by window
         uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
-        float bz=uf(sB,903u),la=vT.a*(home?.60:bz<.16?.36:bz<.50?.72:.95);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
+        float bz=uf(sB,903u),la=vT.a*(home?.35+.40*bz:.70+.30*bz);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
         float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(la*.8,on,seen);
         if(gl>.0){vec2 fr=fract(p);uint rk=uh(sB+f*7u,home?r:uint(id.x/wd));float ro=home?4.+float(rk&3u):room>7.5?(room>8.5&&room<9.5?8.+float(rk%4u):room):float(rk&3u);if(room>12.5)ro=room;
           vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);
@@ -118,7 +118,7 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
           if(cu<(home?.86:fun?.45:.30+vE.z*.5)){int di=home?HM[pk]:fun?BR[pk]:OF[pk];vec2 dq=vec2((dk&4096u)>0u&&di!=11?1.-fr.x:fr.x,fr.y);vec4 dr=textureGrad(tR,vec3(clamp(dq,.003,.997),float(16+di)),gx,gy);vec3 dc=dr.rgb;if(di<3||di==12||di==8){vec3 cc=cloth(dk>>14);dc*=mix(vec3(1.),cc*cc*1.5,di==8?.5:1.);}
             em=mix(em,dc*(di<3||di==6||di==12||di==15?1.8+1.0*fr.y:3.)*(.7+.6*w3),dr.a);col=mix(col,dc*.10,dr.a*gl);}}
           vec3 tint=home?mix(vec3(1.,.74,.40),vec3(.74,1.,.90),step(.62,wn)):tn<.45?vec3(.72,1.,.86):tn<.72?vec3(.76,.93,1.12):tn<.90?vec3(1.,.82,.46):vec3(.96,1.,.98);
-          gEm=em*tint*gl*on*.95;}
+          gEm=em*tint*gl*on*(.45+1.15*smoothstep(.1,.9,vT.a));}   // no two houses burn equally bright: some are nearly dark, a few blaze
         if(gl>.5&&!home&&code>1.5&&id.y>.5&&id.y<9.5&&mod(id.x+floor(sd*3.),3.)<.5){vec2 q=(fract(p)-vec2(.36,.66))*sc;float tr=smoothstep(.0,.008+fp,min(q.y+.10,.10-q.y))*smoothstep(.0,.008+fp,(q.y+.10)*.58-abs(q.x));col=mix(col,vec3(.42,.02,.015),tr);gEm=mix(gEm,vec3(.10,.004,.002),tr);gGl*=1.-tr;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
       }
