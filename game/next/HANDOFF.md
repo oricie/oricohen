@@ -1,6 +1,17 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
-## LATEST, 29 Dec 2026, fourth session: DUSTY's yard and the glass panel
+## LATEST, 29 Dec 2026, fifth session: the owner's list after playing
+- **Flying:** gas is constant (17 m/s), X slows down, SHIFT sprints (`src/pilot.js`). Bots never set the gas any more.
+- **DUSTY:** the yard is the only place: clear it, land on the painted H (`SPOT`), a short scene shows the pilot getting out and running to the green lamps (`MOUTH`, `onFoot()` in game.js, state `G.out`), then the lane; two men run back. BULL uses the same scene with a door on his roof (`HUT`). Stills: `node foot.js <dir> DUSTY|BULL`.
+- **Panel:** flat cards one behind the other (`src/mission.js`); the owner rejected any tilt. The TAB map itself is the small map (`src/radar.js`, `src/pulse.js`), with the NEXT place on it after each man.
+- **Sights** `src/sight.js`; **gunships** stay ahead at 48 to 62 m with a searchlight; SPARKS: hold the roof 60 s, then she sinks to him by herself.
+- **Chapters:** row on the start screen (`#bfCh`) and the list in TAB, `chapter(id)` in game.js.
+- **City after `../ref/city/J-glass-canyon-buildings-THE-GOAL.webp`** (he loves it; buildings only): glass towers = style 6 in `src/canyon.js`, material `wk` 6 in the wall shader of `src/facade.js`; `SIGHT` = lines kept clear to Tokyo Tower.
+- **Stills:** `node threat.js <dir>` with PH=raid|tail|free, one phase per process.
+- **Live: version VERSION.** Not checked: real graphics card, phone, Safari, Firefox.
+- **Next:** hear the owner; sign H in the lane; lane walls.
+
+## 29 Dec 2026, fourth session: DUSTY's yard and the glass panel
 - **Reference:** `../ref/city/I-dusty-lot-and-panel-THE-GOAL.webp` (owner), for the panel upper left AND for the yard.
 - **Yard:** `src/lot.js` (hoarding, chain link, lamps, hut, drums, tyres, rubble, weeds), its ground is a branch in the ground shader of `src/plan.js` (`lot`), measures `YARD`, `POSTS`, `GUNS`, `GUARDS` in `src/quiet.js`. Four army trucks (`armyTruck()` in `src/actors.js`, `e.army` in game.js), 48 hull each. DUSTY's roof has its own deck, kind `pad`: red lamps, worn paint.
 - **Panel:** `src/mission.js` = two panes of frosted glass (backdrop-filter), `src/radar.js` draws the map inside the right pane; on phones the map stands alone at the right edge.
