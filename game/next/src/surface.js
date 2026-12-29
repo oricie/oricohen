@@ -7,7 +7,10 @@ import * as T from 'three';
 const none=[],blank=new T.DataTexture(new Uint16Array(4),1,1,T.RGBAFormat,T.HalfFloatType);blank.needsUpdate=true;const face=()=>{const t=new T.WebGLCubeRenderTarget(4,{type:T.HalfFloatType}).texture;none.push(t);return t;};
 export const ENV={uPA:{value:face()},uPB:{value:face()},uPk:{value:0},uPa:{value:new T.Vector4(0,20,0,1/60)},uPb:{value:new T.Vector4(0,20,0,1/60)},uPl:{value:0},tPrev:{value:blank},uPrevM:{value:new T.Matrix4()},uSsr:{value:new T.Vector4(0,0,0,0)}};
 export const SURF=`#ifdef LFOG
-uniform samplerCube uPA,uPB;uniform float uPk,uPl;uniform vec4 uPa,uPb,uSsr;uniform sampler2D tPrev;uniform mat4 uPrevM;
+uniform samplerCube uPA,uPB;uniform float uPk,uPl;uniform vec4 uPa,uPb;
+#ifndef OWNGLASS
+uniform vec4 uSsr;uniform sampler2D tPrev;uniform mat4 uPrevM;
+#endif
 // the probe stands at one point; bend the ray as if the houses stood on a drum of 60 m around it, so reflections slide along as one flies
 vec3 cityProbe(vec3 r,float lod){vec3 d=(vWp-uPa.xyz)*uPa.w;d*=min(1.,.75/max(length(d),1e-3));vec3 c=textureLod(uPA,r+d,lod).rgb;if(uPk>0.){d=(vWp-uPb.xyz)*uPb.w;d*=min(1.,.75/max(length(d),1e-3));c=mix(c,textureLod(uPB,r+d,lod).rgb,uPk);}return c;}
 // uSsr: steps, reach in metres, frame, on. Steps grow with the distance; what lies behind a thing by more than a step is not hit
@@ -16,7 +19,11 @@ vec4 walkPicture(vec3 P,vec3 r,float rough){float j=fract(52.9829189*fract(dot(g
     if(d>0.){if(d>(t-t0)*1.3+.25)continue;for(int k=0;k<4;k++){float m=(t0+t)*.5;q=a+b*m;u=q.xy/q.w*.5+.5;if(q.w-textureLod(tPrev,u,0.).a>0.)t=m;else t0=m;}q=a+b*t;u=q.xy/q.w*.5+.5;
       vec2 e=smoothstep(vec2(0.),vec2(.10,.14),u)*smoothstep(vec2(0.),vec2(.10,.14),1.-u);return vec4(min(textureLod(tPrev,u,0.).rgb,vec3(14.)),e.x*e.y);}}
   return vec4(0.);}
-vec3 cityMirror(vec3 r,vec3 wn,vec3 V,float rough){vec3 c=cityProbe(r,uPl*rough*(2.-rough)*.86);
+vec3 cityMirror(vec3 r,vec3 wn,vec3 V,float rough){
+#ifdef OWNGLASS
+  if(rough<.34)return vec3(0.);   // the panes of the houses carry their own mirror (facade.js)
+#endif
+  vec3 c=cityProbe(r,uPl*rough*(2.-rough)*.86);
   if(uSsr.w>.5&&rough<.34){float up=smoothstep(.6,.9,wn.y),fr=pow(1.-clamp(dot(V,wn),0.,1.),3.);if(up+fr>.12){vec4 s=walkPicture(vWp+wn*.03,r,rough);c=mix(c,s.rgb,s.a*smoothstep(.34,.18,rough));}}return c;}
 vec3 cityGloss(vec3 r,vec3 n,float rough){return uPl>0.?cityMirror(r,n,normalize(cameraPosition-vWp),rough):vec3(-1.);}
 #endif

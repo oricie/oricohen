@@ -42,6 +42,26 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
     s.fragmentShader=`precision highp sampler2DArray;flat varying vec4 vI,vT,vW,vP,vE;flat varying vec2 vS;varying vec3 vF;flat varying vec3 vLn;flat varying float vH;uniform highp sampler2DArray tC,tN,tR,tS,tK;uniform sampler2D tG;uniform float uT,uQ;uniform vec4 uBay;`+(solid?'\n#define BAY3D\nflat varying vec3 vGi;varying vec4 vCm;varying vec3 vGn;varying float vDp;\n':'')+`uniform float uShop[64];
       ${GLSL_HASH}
       float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+      // the street in the glass. First the ray walks through the finished picture of the last frame (surface.js): what stands in the street is what the pane shows. Where that picture ends, a drawn street answers: houses with their own rhythm of windows, thin upright signs at their corners, a lit band of shops at the foot
+      vec3 across(vec3 P,vec3 tX,float sd0){float u=dot(P,tX),bi=floor(u/27.),bu=fract(u/27.)*27.,q1=h2(vec2(bi,3.7)*.317+.11),q2=h2(vec2(bi,9.1)*.291+.23),H=16.+90.*q1*q1,pw=mix(1.5,3.2,q2),fh=3.5;vec2 g=vec2(bu/pw,P.y/fh),fw=min(vec2(fwidth(u)/pw,fwidth(P.y)/fh),vec2(8.)),f=abs(fract(g)-.5);
+        float in1=smoothstep(1.,1.6,bu)*smoothstep(26.4,25.8,bu)*step(P.y,H),run=h2(vec2(floor(g.x/3.)+bi*5.,floor(g.y))*.193),one=h2(floor(g)*.371+bi*.77),on=step(.80-.18*q2,run)*step(.25,one),w=smoothstep(.44,.38,f.x)*smoothstep(.34,.28,f.y),k=exp(-max(fw.x,fw.y)*1.6);
+        vec3 tint=run>.93?vec3(1.,.70,.36):q2<.45?vec3(.72,.95,1.):vec3(1.,.93,.74);vec3 c=tint*mix(.06,on*w*(.25+.9*one*one),k)*in1*step(4.5,P.y);
+        float sy=(P.y-5.)/(7.+15.*q2),si=floor(sy),sh=h2(vec2(bi,si)*.413+.7),sb=smoothstep(.62,.40,abs(bu-1.1))*step(0.,sy)*step(P.y,min(H,46.))*smoothstep(.0,.03,.46-abs(fract(sy)-.5))*step(.35,sh)*(.55+.45*smoothstep(-.3,.5,sin(P.y*4.6+sh*40.)));
+        vec3 sc=sh>.88?vec3(.10,.85,1.):sh>.76?vec3(1.,.12,.10):sh>.66?vec3(.12,1.,.42):sh>.56?vec3(1.,.55,.08):vec3(1.,.88,.72);c+=sc*sb*1.5*exp(-fwidth(u)*.5);
+        c+=vec3(1.,.80,.55)*.55*smoothstep(4.6,3.6,P.y)*smoothstep(.2,1.2,P.y)*(.4+.6*h2(vec2(floor(u/4.5),1.)*.37));
+        vec3 sky=mix(vec3(.030,.050,.088),vec3(.010,.018,.040),smoothstep(20.,240.,P.y));return c+sky*(1.-in1*.72);}
+
+      #ifdef LFOG
+      uniform vec4 uSsr;uniform highp sampler2D tPrev;uniform mat4 uPrevM;
+      #endif
+      vec3 mirrorCity(vec3 N,vec3 V,vec3 wN,vec3 tX,float fogd){vec3 R=reflect(V,N);float rn=max(dot(R,wN),.08);vec3 c=across(vWp+R*min(30./rn,230.),tX,0.);
+      #ifdef LFOG
+        if(uSsr.w>.5){vec3 P0=vWp+wN*.08;float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),n=uSsr.x+3.,t0=0.,t=0.;vec4 a=uPrevM*vec4(P0,1.),b=uPrevM*vec4(R,0.);
+          for(float i=0.;i<n;i++){t0=t;float f=(i+.55+.10*j)/n;t=340.*f*f*f+f*4.;vec4 q=a+b*t;if(q.w<.5)break;vec2 u=q.xy/q.w*.5+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)break;float d=q.w-textureLod(tPrev,u,0.).a;
+            if(d>0.){if(d>(t-t0)*1.2+.4)continue;for(int k=0;k<5;k++){float m=(t0+t)*.5;q=a+b*m;u=q.xy/q.w*.5+.5;if(q.w-textureLod(tPrev,u,0.).a>0.)t=m;else t0=m;}
+              q=a+b*t;u=q.xy/q.w*.5+.5;vec2 e=smoothstep(vec2(0.),vec2(.12),u)*smoothstep(vec2(0.),vec2(.12),1.-u);c=mix(c,min(textureLod(tPrev,u,0.).rgb,vec3(6.)),e.x*e.y);break;}}}
+      #endif
+        return c;}
       vec3 gEm;float gRo,gGl;vec3 gNm;float gAo;uint sB,sE;float cols;
       float layer(vec2 c){float m=vI.x;if(vI.y!=vI.x&&uf(sE+31u,uint(max(c.x,0.)))<vE.x)return vI.y;float v=floor(vI.z/16.);if(v>1.)m+=floor(uf(sE+uint(max(c.y,0.))*57u,uint(max(c.x,0.))+3u)*v);return m;}
       vec3 cloth(uint k){float q=float(k&7u);return q<2.?vec3(.95,.86,.66):q<3.?vec3(.9,.58,.50):q<4.?vec3(.62,.74,.55):q<5.?vec3(.55,.66,.85):q<6.?vec3(.92,.72,.40):vec3(.86,.84,.80);}
@@ -98,9 +118,8 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
         b*=mix(1.,.6,z/9.);{float bl=uf(sE+ci*77u,fi+400u),dr=bl<.22?1.:bl<.42?.35+.4*fract(bl*37.):0.;b=mix(b,.34,step(1.-y,dr*.69)*.85);}   // blinds, down or half down
         vec3 ti=tn<.60?vec3(.78,.95,1.08):tn<.90?vec3(1.05,.84,.55):tn<.925?vec3(.10,.30,1.4):vec3(.70,1.,.84);float br=uf(sE+fi*7u,uint(floor(px/wd))+5u);
         gEm=b*ti*vis*(1.-line)*on*(.55+.8*br);
-        vec2 kq=vec2(ci,f);vec3 N=normalize(wN+tX*(h2(kq*.37+sd)-.5)*.035+vec3(0.,(h2(kq*.71+sd)-.5)*.03,0.)),R=reflect(V,N);float fr=min(.06+.94*pow(1.-clamp(-dot(V,N),0.,1.),4.),.6);
-        vec3 P=vWp+R*min(26./max(dot(R,wN),.1),160.);vec2 g=vec2(dot(P,tX)/1.6,P.y/3.7),gw=fwidth(g);float rr=step(.74,h2(vec2(floor(g.x/2.),floor(g.y))*.193+sd))*smoothstep(.0,.1,.34-abs(fract(g.y)-.5))*step(P.y,190.)*step(18.,P.y)*exp(-max(gw.x,gw.y)*.8);
-        gEm+=(mix(vec3(.012,.020,.034),vec3(.030,.056,.105),smoothstep(-.2,.7,R.y))+rr*vec3(.17,.21,.25))*fr*(1.-line)*1.5+vec3(.0016,.0030,.0060);
+        vec2 kq=vec2(ci,f),bw2=vec2(fract(px)-.5,y-.5)*exp(-mx*3.);vec3 N=normalize(wN+tX*((h2(kq*.37+sd)-.5)*.022+bw2.x*.016)+vec3(0.,(h2(kq*.71+sd)-.5)*.018+bw2.y*.014,0.));float fr=min(.10+.90*pow(1.-clamp(-dot(V,N),0.,1.),3.6),.82);
+        gEm*=1.-fr*.6;gEm+=mirrorCity(N,V,wN,tX,0.)*vec3(.80,.92,1.06)*fr*(1.-line)*.85+vec3(.0016,.0030,.0060);
         col=mix(mix(vec3(.017,.024,.036),vec3(.007,.011,.018),vis),vec3(.060,.072,.088),line);gNm=sn;gRo=mix(.09,.45,line);gGl=(1.-line)*.9;}
       else{
         cols=max(1.,floor(vF.z/vP.y+.5));float bw=vF.z/cols;vec2 sc=vec2(bw,fh),g=vec2(vF.x,vF.y-gf)/sc,gx=dFdx(g)*.65,gy=dFdy(g)*.65;vec2 id=floor(g);
@@ -147,10 +166,8 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gEm+diffuseColor.rgb*vec3(.17,.145,.125)*smoothstep(45.,130.,vF.y);   // over the reach of the light volume the towers stand in the glow of the city
 
         if(gGl>.05){ // dark glass shows the street and the lit fronts across it; no two panes hang quite straight
-          vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pn=floor(vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x));float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*a*.09+vec3(0.,b*.07,0.)),R=reflect(V,N);float f=min(.05+.95*pow(1.-clamp(-dot(V,N),0.,1.),4.5),.55);
-          float D=16./max(dot(R,vLn),.12);vec3 P=vWp+R*min(D,70.);vec3 Lr=lightAt(vec3(P.x,max(P.y,1.),P.z))*(P.y>34.?.25:1.);vec2 g=vec2(dot(P,tx)/2.7,P.y/3.4),fw=fwidth(g);float nr=exp(-max(fw.x,fw.y)*2.),w=step(.62,h2(floor(g)*.193+vS.x*.011))*smoothstep(.0,.08,.34-abs(fract(g.x)-.5))*smoothstep(.0,.08,.26-abs(fract(g.y)-.5))*step(3.,P.y)*step(P.y,30.);
-          vec2 sg=vec2(dot(P,tx)/1.3,P.y/5.5),si=floor(sg);float sh=h2(si*.317+vS.x*.013),sn=exp(-max(fwidth(sg.x),fwidth(sg.y))*2.5),bar=step(.74,sh)*smoothstep(.0,.12,.30-abs(fract(sg.x)-.5))*smoothstep(.0,.05,.44-abs(fract(sg.y)-.5));vec3 sc3=sh>.95?vec3(.15,.9,1.):sh>.90?vec3(1.,.16,.12):sh>.86?vec3(.2,1.,.45):sh>.81?vec3(1.,.55,.12):vec3(1.,.9,.8);   // the signs across the street, upright in the glass; between them the pane stays dark
-          totalEmissiveRadiance+=(Lr*mix(.22,.07,sn)+sc3*bar*sn*(.35+dot(Lr,vec3(.33)))*1.1*smoothstep(26.,14.,P.y)*smoothstep(2.,4.,P.y)+mix(vec3(.10),vec3(w)*vec3(.95,1.,.9)*.75,nr)*step(P.y,34.)+vec3(.020,.018,.028))*f*gGl*1.5;}
+          vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pq=vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x),pn=floor(pq);float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*(a*.026+(fract(pq.x)-.5)*.014)+vec3(0.,b*.020+(fract(pq.y)-.5)*.012,0.));float f=min(.07+.93*pow(1.-clamp(-dot(V,N),0.,1.),4.),.74);
+          totalEmissiveRadiance+=mirrorCity(N,V,vLn,tx,0.)*vec3(.90,.95,1.)*f*gGl*.85;}
 #include <emissivemap_fragment>`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
   };m.customProgramCacheKey=()=>'twall'+solid;return lit(m,{k:1.2,fall:10,key:'tw',spec:.16});}

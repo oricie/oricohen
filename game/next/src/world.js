@@ -25,7 +25,7 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
       q=batchingMatrix*q;
       #endif
       vWp=(modelMatrix*q).xyz;}`);
-    s.fragmentShader=head(o)+'#define LFOG\nvarying vec3 vWp;uniform sampler2D uLF;uniform sampler2D uLFh;uniform vec3 uLFs;uniform vec4 uFl[4];uniform vec3 uFlc[4];uniform float uFln;\n'+LVGLSL+(own?FL.head:'')+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    s.fragmentShader=head(o)+(/^tw/.test(o.key||'')?'#define OWNGLASS\n':'')+'#define LFOG\nvarying vec3 vWp;uniform sampler2D uLF;uniform sampler2D uLFh;uniform vec3 uLFs;uniform vec4 uFl[4];uniform vec3 uFlc[4];uniform float uFln;\n'+LVGLSL+(own?FL.head:'')+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec3 wn=inverseTransformDirection(normal,viewMatrix),L;
        ${/^(tg|pt)$/.test(o.key||'')?'':`if(max(abs(vWp.x),abs(vWp.z))<1500.){vec3 p0=vWp+wn*vec3(3.2,1.5,3.2);p0.y=max(p0.y,.6);vec3 a=lightAt(p0+vec3(0.,3.5,0.)),b=lightAt(vec3(p0.x,max(p0.y-3.5,.6),p0.z));L=mix(a,b,clamp(.5-.62*wn.y,0.,1.))*(.30+.70*exp(-max(vWp.y-5.,0.)/13.));{float ql=dot(L,vec3(.3,.5,.2));L*=mix(.40,1.,smoothstep(.03,.40,ql))*.95/(1.+.85*ql);float mx=max(L.r,max(L.g,L.b)),mn=min(L.r,min(L.g,L.b));L=max(mix(vec3(dot(L,vec3(.33))),L,mix(.55,1.30,smoothstep(.22,.62,(mx-mn)/(mx+.01)))),0.);}   
        L*=1.${/ppl|walk|gear/.test(o.key||'')?'*.42':''};}else`}{vec2 q=(vWp.xz+wn.xz*4.5)*uLFs.x+.5;
@@ -34,7 +34,7 @@ export function lit(m,o={}){const prev=m.onBeforeCompile;
        ${own?`{vec4 s4=floorLight(vWp.xz);L=mix(L,s4.rgb*${((o.key==='ppl'?5.4:stand?2.6:2.4)/(o.k||2.6)).toFixed(3)}${stand?'*(.45+.55*exp(-max(vWp.y,0.)/7.))*(.75+.35*wn.y)':''},s4.a${stand?'*exp(-max(vWp.y-3.,0.)/8.)':''});}`:''}
        totalEmissiveRadiance+=diffuseColor.rgb*L*${(o.k||2.6).toFixed(2)};
        if(uFln>0.)for(int i=0;i<4;i++){vec3 d=uFl[i].xyz-vWp;float q2=dot(d,d);totalEmissiveRadiance+=diffuseColor.rgb*uFlc[i]*max(dot(wn,d)/sqrt(q2+.01)*.85+.15,0.)/(1.+q2*uFl[i].w);}
-       ${o.spec?`{vec3 V=normalize(cameraPosition-vWp),rd=reflect(-V,wn);float fz=${o.spec.toFixed(2)}*(.05+.95*pow(1.-clamp(dot(V,wn),0.,1.),4.))*(1.-smoothstep(.15,.6,roughnessFactor));
+       ${o.spec?`{vec3 V=normalize(cameraPosition-vWp),rd=reflect(-V,wn);float fz=${o.spec.toFixed(2)}*(.05+.95*pow(1.-clamp(dot(V,wn),0.,1.),4.))*(1.-smoothstep(.15,.6,roughnessFactor))${/^tw/.test(o.key||'')?'*(1.-gGl)':''};
         vec3 a=texture2D(uLF,(vWp.xz+rd.xz*9.)*uLFs.x+.5).rgb,b=texture2D(uLF,(vWp.xz+rd.xz*22.)*uLFs.x+.5).rgb;float up=clamp(rd.y*2.2,0.,1.);float strp=.8+.35*sin(rd.y*7.+vWp.z*.35);
         totalEmissiveRadiance+=(a*1.6+b)*2.6*fz*mix(strp,.25,up)*(uPl>0.?.3:1.);}`:''}}`).replace('#include <opaque_fragment>','if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=vec3(0.);\n#include <opaque_fragment>');   // one bad pixel would spread through the blur passes
   relief(s,o);};const k=m.customProgramCacheKey();m.customProgramCacheKey=()=>'lit'+(o.k||'')+(o.fall||'')+(o.key||'')+k;return m;}
