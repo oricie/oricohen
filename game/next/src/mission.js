@@ -42,22 +42,27 @@ const CSS=`
 /* the title of a new mission, as on the cover */
 body.cut #hud,body.cut #tc { visibility:hidden!important; } body.cut #hud * { visibility:hidden!important; }
 #hud #sg { left:50%; top:auto; bottom:calc(120px*var(--k)); translate:-50% 0; text-align:center; transform-origin:50% 100%; font:300 15px/24px var(--f)!important; letter-spacing:.2em; } #hud #sg b { font-size:76px; line-height:68px; letter-spacing:-.012em; font-weight:400; } #sg.on b { animation:mni .3s cubic-bezier(.2,.8,.3,1) both; }
+/* what the friends give, for the rest of the night: dark while it waits, lit while it works */
+#mn .gf { display:flex; gap:4px; padding:7px 0 0; } #mn .gf:empty { display:none; } #mn .gf b { flex:1 1 auto; padding:3px 0 2px; border:1px solid rgba(190,246,218,.34); border-radius:5px; font:600 13px/15px var(--f); letter-spacing:0; text-align:center; white-space:nowrap; color:rgba(214,255,230,.86); transition:background .2s,color .2s; } #mn .gf b.on { color:#180d00; background:#ffb242; border-color:#ffb242; text-shadow:none; }
 /* phones: the order in the middle, the map stands at the right edge by itself (radar.js), voices and keys keep their own places */
 .touch #mn { left:50%; top:8px; transform:translateX(-50%) scale(calc(var(--k)*.86)); transform-origin:50% 0; } .touch #mn .pb { display:none; } .touch #mn .pa .w,.touch #mn .wy { display:none; }
 .touch #hud #sg { translate:none; bottom:auto; top:calc(206px*var(--k)); } .touch #kb { top:calc(150px*var(--k)); } .touch #rd { top:calc(212px*var(--k)); } .touch #msg { top:calc(270px*var(--k)); }
 @media (max-width:600px) { .touch #mn { top:52px; } .touch #kb { top:calc(62px + 150px*var(--k)); } .touch #rd { top:calc(62px + 290px*var(--k)); } }
 body.dn #hud #msg,body.dn #hud #kb,body.dn #ax { visibility:hidden!important; }
 @media (prefers-reduced-motion:reduce) { #mn *,#sg b { animation:none!important; transition:none!important; } }`;
-export function createMission(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);const E=document.createElement('div');E.id='mn';E.innerHTML='<div class="pa"><div class="a"><u></u><span></span><time></time></div><div class="v"></div><div class="w"></div><div class="r"><div class="p"></div><div class="b"><i></i></div><div class="c"></div></div><div class="d"></div><div class="wy"><i></i></div></div><div class="pb"><div class="mp"></div><div class="n"></div></div>';hud.append(E);
+export function createMission(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);const E=document.createElement('div');E.id='mn';E.innerHTML='<div class="pa"><div class="a"><u></u><span></span><time></time></div><div class="v"></div><div class="w"></div><div class="r"><div class="p"></div><div class="b"><i></i></div><div class="c"></div></div><div class="d"></div><div class="wy"><i></i></div></div><div class="pb"><div class="mp"></div><div class="gf"></div><div class="n"></div></div>';hud.append(E);
   const q=s=>E.querySelector(s),[no,nm,ck,v,p,b,c,d,w,n]=['u','.a span','time','.v','.p','.b','.c','.d','.w','.n'].map(q),bar=b.firstChild,wy=q('.wy i'),was=new Map(),set=(e,t)=>{if(was.get(e)!==t){was.set(e,t);e.textContent=t;}},cls=(e,k,on)=>{const m=e.id+e.className[0]+k;if(was.get(m)!==on){was.set(m,on);e.classList.toggle(k,on);}};
-  let d0=0,dk='',hT=0,hW='',wyT='',line='',busy=0,pip='',next=null;const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+  let gk='',d0=0,dk='',hT=0,hW='',wyT='',line='',busy=0,pip='',next=null;const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
   const fill=o=>{set(no,o.no||'');set(nm,o.name||'');set(ck,o.clock||'');set(v,o.v);set(w,o.w||'');set(n,o.then||'');set(d,o.d||'');
     const k=o.of>1?o.n+'/'+o.of:'';if(k!==pip){pip=k;p.innerHTML=k?Array.from({length:o.of},(_,i)=>`<i class="${i<o.n?'on':''}"></i>`).join(''):'';}
     set(c,o.time!==undefined?mmss(o.time):'');cls(c,'lo',o.time!==undefined&&o.time<11);const h=o.hp!==undefined;b.style.display=h?'':'none';if(h){bar.style.transform='scaleX('+Math.max(0,Math.min(1,o.hp)).toFixed(3)+')';cls(b,'lo',o.hp<.35);}};
   // the key and the voices belong to this column, on a phone to the screen
   const co=document.getElementById('co'),house=()=>{const p=document.body.classList.contains('touch')?hud:E;if(co&&co.parentNode!==p)p.append(co);};house();
   // o: {no, name, clock, v: the verb line, then, n, of, time, hp, d, w}. done = the line that stood here was carried out
-  return{el:E,get line(){return line;},get then(){return n.textContent;},show(o,done){house();next=o;
+  return{el:E,
+    // L: [word, working now]
+    gifts(L){const k=L.join();if(k===gk)return;gk=k;const e=q('.gf');if(e.children.length!==L.length)e.innerHTML=L.map(()=>'<b></b>').join('');L.forEach(([w,on],i)=>{const b=e.children[i];if(b.textContent!==w)b.textContent=w;b.className=on?'on':'';});},
+    get line(){return line;},get then(){return n.textContent;},show(o,done){house();next=o;
       if(o){const al=/^MISSILE/.test(o.w||''),now=performance.now(),k=o.v+(o.name||'');E.classList.toggle('al',al);if((o.w||'')!==hW){hW=o.w||'';hT=now+9000;}if(k!==dk)hT=now+8000;E.classList.toggle('rd_',!al&&now>hT);if(k!==dk||o.dm>d0){dk=k;d0=o.dm||0;}const w=(o.dm&&d0>30?Math.max(0,1-o.dm/d0):0).toFixed(2);if(w!==wyT){wyT=w;wy.style.transform='scaleX('+w+')';}}
       if(!o||!o.v){E.classList.remove('on');line='';return;}E.classList.add('on');if(busy)return;
       if(o.v!==line){const swap=()=>{busy=0;E.classList.remove('ok','in');line=next.v;fill(next);void E.offsetWidth;E.classList.add('in');};if(line&&done){busy=1;E.classList.remove('in');E.classList.add('ok');setTimeout(()=>{if(next&&next.v)swap();else busy=0;},520);}else swap();return;}fill(o);},

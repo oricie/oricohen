@@ -17,6 +17,7 @@ export function createHUD(){
   const P={x:0,y:0,on:false,back:false},proj=(cam,x,y,z)=>{v.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);P.back=v.z>-.1;const f=1/Math.tan(cam.fov*Math.PI/360),d=Math.max(.1,Math.abs(v.z));P.x=(v.x*f/cam.aspect/d*.5+.5)*W;P.y=(.5-v.y*f/d*.5)*H;if(P.back)P.y=H*2;P.on=!P.back&&P.x>0&&P.x<W&&P.y>0&&P.y<H;return P;};
   const api={proj,W:()=>W,
     mode(m){if(m!=='play')panel.clear();body.toggle('fly',m==='play');body.toggle('cine',m==='cine');},
+    gifts(L){panel.gifts(L);},
     cap(t){set($('cap'),'text',t);},
     // the present step, written last in every tick: hover orders and keys to press come first, then the objective
     obj(o){kit.ob.h=/^MISSILE/.test(o.w||'')?o.w:'';kit.bar();kit.sync();panel.show(o,fin);fin=false;},done(){fin=true;},panel,
