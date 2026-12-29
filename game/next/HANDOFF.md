@@ -1,6 +1,15 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
-## LATEST, 29 Dec 2026, fifth session: the owner's list after playing
+## LATEST, 29 Dec 2026, sixth session: review of stills as played, and what came of it
+- **Owner:** "reach the level of an AAA game in every render". Worst first, seen in stills beside `../ref/city/J`:
+- **Glass** (`mirrorCity`, `across` in `src/facade.js`): panes walk through last frame's picture and show the signs and traffic really there; where that ends a drawn street answers. The general mirror is off for these panes (`OWNGLASS` in `src/surface.js`). Unlit storeys keep a faint blue.
+- **Light:** lamp points are soft close up (`src/kit.js`), marker beams have soft edges (`src/actors.js`, `src/fx.js`), no flat discs of light in the air, neon tints a wall less (`lit()` in `src/world.js`: .50 to .86).
+- **Things:** rubble as broken hunks and real bricks (`heap` in `src/lot.js`), far walkers with a human outline (`farPeople` in `src/crowd.js`), lamps and small puddles on low roofs, cars sent elsewhere when they stand in one another (`apart` in `src/traffic.js`; count with `node overlap.js`: 32 near pairs at the start, 4 after 12 s).
+- **Cost:** `node quickperf.js [folder of another build]`: 2241 ms a frame against 2254 ms before, software renderer, one street. Says nothing about a real graphics card.
+- **Still weak:** people within 10 m (torn clothes), the plain mud between the yard's fence and the pavement, shop goods, flat near trees.
+- **Next:** those; sign H in the lane; lane walls.
+
+## 29 Dec 2026, fifth session: the owner's list after playing
 - **Flying:** gas is constant (17 m/s), X slows down, SHIFT sprints (`src/pilot.js`). Bots never set the gas any more.
 - **DUSTY:** the yard is the only place: clear it, land on the painted H (`SPOT`), a short scene shows the pilot getting out and running to the green lamps (`MOUTH`, `onFoot()` in game.js, state `G.out`), then the lane; two men run back. BULL uses the same scene with a door on his roof (`HUT`). Stills: `node foot.js <dir> DUSTY|BULL`.
 - **Panel:** flat cards one behind the other (`src/mission.js`); the owner rejected any tilt. The TAB map itself is the small map (`src/radar.js`, `src/pulse.js`), with the NEXT place on it after each man.
