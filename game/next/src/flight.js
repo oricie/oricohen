@@ -36,7 +36,8 @@ export function createFlight({S,K,H,U,cam,town}){
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
-    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);S.vy+=(lift*8.5-S.vy)*e(lift?3.6:4.2);
+    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);li+=(lift-li)*e(8);S.vy+=(li*11.5-S.vy)*e(4.6);   // the lever moves softly, so she starts and stops without a jerk (owner, 29 Dec: smoother and a little faster; it was 8.5 m/s)
+    
     const sink=-(gd-2.9)*1.7;if(S.vy<sink)S.vy+=(sink-S.vy)*e(16);S.vy+=cush*cush*(1-Math.max(0,-lift))*3.4*h;
     // attitude: two damped springs that follow thrust and turn, so nose and bank overshoot a touch
     const pt0=-Math.max(-.30,Math.min(.36,acc*.0085+f*.0021+S.dash*.10))+Math.max(-.12,Math.min(.12,S.vy*.004)),rt0=Math.max(-.95,Math.min(.95,S.yr*(.13+as*.0098)+q*-.012));
@@ -51,6 +52,7 @@ export function createFlight({S,K,H,U,cam,town}){
     arm(h);
   }
   // ---- camera arm: every quantity is its own critically damped follower, so it swings and settles ----
+  let li=0;
   const A={yaw:0,back:15.8,up:7.2,side:0,lead:0,y:0,occ:1,rise:0,cb:0,ty:0,tp:0,lx:0,ly:0,fov:57};A.yaw=S.yaw;A.y=S.p.y;
   function arm(h){const e=k=>1-Math.exp(-k*h),sp=Math.min(1,Math.abs(S.v)/60);let d=S.yaw-A.yaw;d-=Math.round(d/6.28318531)*6.28318531;if(Math.abs(d)>2.5)A.yaw=S.yaw;else A.yaw+=d*e(4.6);
     // with something in the sights (S.tg, set by the game) the lens moves out to the right and up, so our own tail never covers what we are shooting at
