@@ -8,7 +8,7 @@
 - **KUROTATSU** is the gunship, BLACK DRAGON only the gang. She is shown once, 5 s at Tokyo Tower, after mission 1 (`pass()`, `G.out.pass`).
 - **Last fight in three acts** (`boss.act`): pods at the tower; she runs for your roof, cut the tail (SPARKS and BULL help there); she comes back, hull open. Bot: 70 to 97 s, it was 17 to 21. Acts are kept when you are shot down. No person has played it: how hard it is, is a guess.
 - **Look and test:** `node res.js <dir> desk|phone|tall 0,1,4`, `node gifts.js <dir>`, `node pass.js <dir>`, `node boss.js [skill] [seed] [dir]`.
-- **Live: version 1798572084-e4b7**, the nine tests and `chapters.js` passed (run that one alone, it loads slowly). Not checked: real graphics card, phone, Safari, Firefox.
+- **Live: version 1798579201-42cb**, the nine tests and `chapters.js` passed (run that one alone, it loads slowly). Not checked: real graphics card, phone, Safari, Firefox.
 - **Next:** the audit's order below without what is done here (van chase still short), sign H in the lane, lane walls.
 
 ## 29 Dec 2026, sixth session: review of stills as played, and what came of it
