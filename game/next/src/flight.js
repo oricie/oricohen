@@ -4,7 +4,7 @@
 // S.off stops the flight model (the game then places the aircraft itself).
 import * as T from 'three';
 import {EDGE} from './town.js';
-const TOP=230,wrap=a=>a-Math.round(a/6.28318531)*6.28318531;
+const TOP=380,wrap=a=>a-Math.round(a/6.28318531)*6.28318531;
 export function createFlight({S,K,H,U,cam,town}){
   const hit=town.hit,clear=town.clear;
   // ---- input ----

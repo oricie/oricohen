@@ -50,7 +50,7 @@ const NB=216,NR=2,RG=26,R0=9,RQ=1.2;
 export class Horizon{constructor(geo,tall){ // tall: metres of solid house per texel of geo.id, 0 where there is none
     this.g=geo;this.h=tall;this.t=[new Float32Array(NB*RG),new Float32Array(NB*RG)];this.r=new Float32Array(RG);for(let i=0;i<RG;i++)this.r[i]=R0*Math.pow(RQ,i);this.at=new T.Vector3(1e9,0,0);this.on=false;this.hid=0;
     const D=[];for(let d=2;d<this.r[RG-1];d+=Math.max(1.9,d*.035))D.push(d);this.d=Float32Array.from(D);this.k=Uint8Array.from(D,d=>{let k=0;while(k<RG-1&&this.r[k]<d)k++;return k;});this.sn=new Float32Array(NB*NR);this.cs=new Float32Array(NB*NR);for(let i=0;i<NB*NR;i++){const a=(i+.5)/(NB*NR)*Math.PI*2;this.sn[i]=Math.sin(a);this.cs[i]=Math.cos(a);}}
-  look(x,y,z){this.on=y<48&&y>-48;if(!this.on)return;const e=this.at;if((e.x-x)**2+(e.z-z)**2<4&&Math.abs(e.y-y)<.4)return;e.set(x,Math.abs(y),z);const{g,h,d,k,sn,cs}=this,W=g.W,H=g.D,n=d.length,ya=Math.abs(y);
+  look(x,y,z){this.on=y<150&&y>-150;if(!this.on)return;const e=this.at;if((e.x-x)**2+(e.z-z)**2<4&&Math.abs(e.y-y)<.4)return;e.set(x,Math.abs(y),z);const{g,h,d,k,sn,cs}=this,W=g.W,H=g.D,n=d.length,ya=Math.abs(y);
     for(const t of this.t)t.fill(9);const A=this.t[0],B=this.t[1];
     for(let i=0;i<NB*NR;i++){const s=sn[i],c=cs[i],b=(i/NR|0)*RG;let pa=-9,pb=-9,last=0,j=0;const px=(x-g.X0)/g.RES,pz=(z-g.Z0)/g.RES,qs=s/g.RES,qc=c/g.RES;
       for(let r=0;r<n;r++){const q=k[r];while(j<q){if(pa<A[b+j])A[b+j]=pa;if(pb<B[b+j])B[b+j]=pb;j++;}const D=d[r],u=px+qs*D|0,v=pz+qc*D|0;if(u<0||v<0||u>=W||v>=H)break;const f=h[v*W+u];if(f>0){const m=f<last?f:last;if(m>0){const a=(m-ya)/D,o=(m+ya)/D;if(a>pa)pa=a;if(o>pb)pb=o;}}last=f;}

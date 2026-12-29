@@ -3,7 +3,7 @@
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
 export const CRUISE=14,GEARS=[0,5,9,CRUISE,18],NORMAL=3;   // metres a second; the last one is full gas, 0 is a hover
 
-const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0,hands=9;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0,hands=9,wayS=0,wayT=0,stopT=0,over=false;
 export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let G0=c.spd??GEARS[c.gear??NORMAL];if(c.spd!==undefined&&G0<1.2)c.gear=0;
   let want=G0,lift=c.lift,auto=false;
   if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
@@ -20,6 +20,10 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
     let k=0,sum=0;for(const r of [14,30,48]){const R=side(r,1),L=side(r,-1);if(!R||!L)continue;sum+=(R-L)/2/r;k++;}if(k>1)turn=cl(-sum/k*2.6,-.4,.4);}
   // a wall ahead: climb over it, or stop short of it while the pilot holds the nose down
   if(!park){const v=Math.max(9,S.v);let h=0,near=0;for(let k=1;k<=5;k++){const r=k*v*.42+4,t=o.top(p.x+fx*r,p.z+fz*r,5,p.y);if(t>h)h=t;if(k<=2&&t>near)near=t;}
-    const need=h+6-p.y,nn=near+3.5-p.y;if(need>0&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
+    // a tower is not climbed: with the hands off she swings round it, to the side that is open. Held against it for a few seconds she goes up after all
+    const need=h+6-p.y,nn=near+3.5-p.y,tall=need>42;wayT-=dt;if(!tall){stopT=0;if(need<=0)over=false;}else if(!over){stopT+=S.v<5?dt:0;if(stopT>4)over=true;
+      if(wayT<=0){wayT=2.5;wayS=0;for(const k of [.35,.7,1.05,1.4,1.8]){for(const s of [1,-1]){const a=S.yaw+k*s;let open=true;for(const r of [16,30,46,64])if(o.top(p.x-Math.sin(a)*r,p.z-Math.cos(a)*r,5,p.y)>p.y+14)open=false;if(open){wayS=s;break;}}if(wayS)break;}}
+      if(!c.turn&&wayS)turn=wayS*.75;}
+    if(need>0&&(!tall||over)&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
   if(c.gear===0)want=0;if(c.dash&&!park)want=22;
   const e=want-S.v;u.thr=park&&c.gear!==0?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.3:1)*c.boost;return park;}
