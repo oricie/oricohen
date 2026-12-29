@@ -19,7 +19,7 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
     const side=(r,s)=>{const x=p.x+fx*r,z=p.z+fz*r;for(let q=2;q<27;q+=2)if(o.at(x-fz*q*s,z+fx*q*s)>p.y-3)return q;return 0;};
     let k=0,sum=0;for(const r of [14,30,48]){const R=side(r,1),L=side(r,-1);if(!R||!L)continue;sum+=(R-L)/2/r;k++;}if(k>1)turn=cl(-sum/k*2.6,-.4,.4);}
   // a wall ahead: climb over it, or stop short of it while the pilot holds the nose down
-  if(!park&&S.v>1.5){const v=Math.max(5,S.v);let h=0,near=0;for(let k=1;k<=5;k++){const r=k*v*.42+4,t=o.top(p.x+fx*r,p.z+fz*r,5,p.y);if(t>h)h=t;if(k<=2&&t>near)near=t;}
-    const need=h+6-p.y,nn=near+3.5-p.y;if(need>0&&c.lift>=0){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
+  if(!park){const v=Math.max(9,S.v);let h=0,near=0;for(let k=1;k<=5;k++){const r=k*v*.42+4,t=o.top(p.x+fx*r,p.z+fz*r,5,p.y);if(t>h)h=t;if(k<=2&&t>near)near=t;}
+    const need=h+6-p.y,nn=near+3.5-p.y;if(need>0&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
   if(c.gear===0)want=0;if(c.dash&&!park)want=22;
   const e=want-S.v;u.thr=park&&c.gear!==0?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.3:1)*c.boost;return park;}
