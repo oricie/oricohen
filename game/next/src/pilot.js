@@ -6,7 +6,8 @@ export const CRUISE=17,GEARS=[0,5,9,14,18],NORMAL=3;   // metres a second; the l
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0,hands=9,wayS=0,wayT=0,stopT=0,over=false;
 export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let G0=c.spd??GEARS[c.gear??NORMAL];if(c.spd!==undefined&&G0<1.2)c.gear=0;if(c.dash)G0=30;
   let want=G0,lift=c.lift,auto=false;
-  if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
+  if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);
+    if(!c.lift&&m.y<8&&p.y>62&&Math.hypot(m.x-p.x,m.z-p.z)<190)lift=-cl((p.y-54)/40,.25,1);}   // a car is followed from low: left high over a tower she would never catch it
   else if(m&&m.r){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz),a=Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)));auto=d<34;
     if(d<16)park=1;else if(d>26)park=0;if(c.dash)park=0;
     if(d<85){want=cl((d-1)*.5,0,G0);if(a>.5)want*=cl(1.7-a*1.35,0,1);if(a>1&&d>20&&hands>1.5)want=Math.max(want,Math.min(G0,16));}   // nobody turned to it: she flies on

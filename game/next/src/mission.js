@@ -14,7 +14,7 @@ const CSS=`
 #mn .pb { z-index:2; width:276px; margin:-9px 0 0 12px; padding:16px 7px 7px; border-top:0; border-radius:0 0 16px 16px; transition:width .4s cubic-bezier(.2,.9,.25,1),margin .4s cubic-bezier(.2,.9,.25,1); }
 #mn .mp canvas { height:120px!important; transition:height .4s cubic-bezier(.2,.9,.25,1); }
 /* a new place to go: the map slides out from behind and opens */
-#mn.wide .pb { width:360px; margin-left:0; } #mn.wide .mp canvas { height:172px!important; }
+#mn.wide .pb { width:360px; margin-left:0; border-top-right-radius:16px; } #mn.wide .mp canvas { height:172px!important; }
 /* danger: the map draws back, the front card is red */
 #mn.al .pb { width:252px; margin-left:24px; } #mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:#ff5a3a; background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:600; font-size:17px; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
 #mn .a { display:flex; align-items:baseline; gap:8px; font:600 14px/17px var(--f); letter-spacing:.09em; color:var(--gn); } #mn .a u { text-decoration:none; opacity:.7; } #mn .a time { margin-left:auto; font-weight:400; color:rgba(200,255,222,.66); font-variant-numeric:tabular-nums; }
