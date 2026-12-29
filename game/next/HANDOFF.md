@@ -1,5 +1,14 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
+## START HERE: state after 29 Dec 2026
+**Owner's pictures** are in `game/ref/city/` (look only, never paste as textures). THE GOAL = `A` (canyon of huge towers with the helicopter between them, not true to Tokyo on purpose), `C` looking down, `D` one tower, `E` the foot of a tower, `01b`/`G` = the light he wants (dark, a few pools of light), `F`/`G` the men, `H` a neon sign he loves.
+**Lantern Lane (`game/world/walk`)**: people are Microsoft Rocketbox bodies with recorded movement (`folk.js`; made by `tools/folk.mjs` + `tools/folk.py` from a public clone of microsoft/microsoft-rocketbox; three yakuza have another man's head on a suit). Light in `main.js`: baked light made less red, 4 cold tubes, one shadow lamp (`shadow()`), half-size mirror for the wet ground (`mirror()`). One gloved hand on the pistol (`tools/hands.js`, `hands.pose.js`). Black cat `cat.js`, cigarettes and steam in `story.js`. Play it by bot: `node walk/play.js <dir>`.
+**Lane in the game:** `next/src/lane.js`; the game artifact holds two files, `index.html` = `next/page.html` and `lane.html` = `world/walk/page.html` (each under 32 MiB, together under 64). Test: `node linktest.js`. If lane.html does not load, the old winch plays.
+**DUSTY:** one order at a time with its key (`way()` in game.js); near him with the keys released she settles over him by herself.
+**Texture packing (BC7)**: branch `gpu-textures`, local only, 897 -> 748 MB, never tried on a real card: not merged.
+**Next, in this order:** 1. the canyon: towers of 60-100 floors along the flight streets with low old houses at their feet (A, C, D, E), darker streets; 2. sign H as real tubes in a black box, transformer, porcelain insulators, red light on wet tiles, in the lane and the city; 3. realism round DUSTY; 4. the lane's walls towards G: dirty tiles, air conditioners, pole with transformer.
+**Not checked:** a real graphics card, phone, Safari, Firefox.
+
 ## NEXT TASK, 29 Dec 2026: the walls of the buildings (owner's choice), part 1 built
 He loved the 3D render of the alley (`game/world`) and wants the whole city to look like that. He wants it in parts, following the story: finish one part, update the link so that he can play, then the next.
 **No photographs as wall materials (owner, 29 Dec): "a render after a photograph, otherwise it is pixelated".** Model it in true size, render it, use photographs only to look at.
