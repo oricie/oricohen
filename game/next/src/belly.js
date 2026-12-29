@@ -7,7 +7,7 @@ export function createBelly({S,hud}){
   const shut=cam=>{if(!on)return;on=false;c.style.display='none';document.body.classList.remove('dn');cam.fov=old;cam.updateProjectionMatrix();};
   return{get on(){return on;},
     // q = {c: where he stands, d, alt, t: what is wrong, f: how far the job is, ok, n: name}
-    view(cam,dt,q){const lim=q?Math.min(14,3+.62*q.alt):0;if(!q||q.alt<2.5||q.d>lim+(on?4:0)){shut(cam);return false;}
+    view(cam,dt,q){const lim=q?Math.min(16.5,5+.75*q.alt):0;if(!q||q.alt<2.5||q.d>lim+(on?4:0)){shut(cam);return false;}
       const alt=Math.max(3,q.alt-1.4),want=Math.min(88,Math.max(20,2*Math.atan(Math.max(4.6,q.d*1.3+3)/alt)*57.3,q.f>.4?74:0));if(!on){on=true;old=cam.fov;fov=want;c.style.display='block';document.body.classList.add('dn');}
       fov+=(want-fov)*Math.min(1,dt*3);f.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));r.set(-f.z,0,f.x);cam.position.copy(S.p).addScaledVector(f,-Math.min(2.4,alt*.22));cam.position.y-=1.5;cam.up.copy(f);cam.lookAt(S.p.x,q.c.y,S.p.z);if(Math.abs(cam.fov-fov)>.01){cam.fov=fov;cam.updateProjectionMatrix();}cam.updateMatrixWorld();
       this.draw(cam,q);return true;},

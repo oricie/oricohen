@@ -119,8 +119,9 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const homeAt=i=>{const k=HOME.s/2-1.2,q=[[k-2,k-.4],[k,k],[k,-k],[-k,k],[-k,-k]][i],o=HOME.at(q[0],q[1]);return[o.x-HOME.x,o.z-HOME.z];};
   let cargo=null;const fig={on:false,p:V(),pose:'wave'};   // the one being picked up
   // hoist: hold still over him inside the ring. He comes up on the cable
-  const hoist=(id,c,dt,sec=4)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let ok=false,t='';if(d<17){if(alt>(c.hi||26))t='LOWER';else if(alt<5)t='HIGHER';else if(d>9)t='CENTRE OVER HIM';else if(sp>9)t='HOLD STILL';else ok=true;}
+  const hoist=(id,c,dt,sec=4)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let ok=false,t='';if(d<17){if(alt>(c.hi||26))t='LOWER';else if(alt<5)t='HIGHER';else if(d>9)t='A LITTLE CLOSER';else if(sp>9)t='HOLD STILL';else ok=true;}
     G.hoist=clamp(G.hoist+(ok?dt/sec:-dt*.5),0,1);G.hoistOn=d<17;if(ok&&Math.random()<dt*7)au.winch();const f=G.hoist;side(d,1,c,dt);
+    if(d<17&&d>1.5&&!K.KeyX&&!I.gas&&sp<9&&!window.__bot){const e=Math.min(3.2,d)*dt/d,x=S.p.x+(c.x-S.p.x)*e,z=S.p.z+(c.z-S.p.z)*e;if(top(x,z,3)<S.p.y-2){S.p.x=x;S.p.z=z;}}
     G.dn={c,d,alt,t,f,ok,n:id,at:G.t};hud.hoist(d<17,t||(c.down?'YOU ARE GOING DOWN':'HOIST'),f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
     if(c.down){fig.on=false;rig.cable(top1,Math.max(.5,reach*f),f>.01,0);if(f>=1){G.hoist=0;hud.hoist(false);G.hoistOn=false;return true;}return false;}
     if(f>=1){aboard(id);return true;}return false;};
@@ -150,7 +151,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // a mission can be lost without losing the aircraft
   const lose=(a,b)=>{if(G.mode!=='play')return;G.why=[a,b];G.fails++;G.mode='down';G.dt=.8;G.downs++;add(-500);S.off=true;hud.hoist(false);rig.cable(a1,1,false);RQ.length=0;Q.length=0;};
   const PH=[
-   {L:0,id:'alley',nx:'tail',t:()=>live('truck').length?'DESTROY THE GUN TRUCKS':'WINCH DUSTY UP',n:()=>live('truck').length?'WINCH DUSTY UP':'GET OUT OF THERE',c:()=>live('truck').length?[2-live('truck').length,2]:null,m:()=>{let b=null;for(const e of live('truck'))if(!b||e.d<b.d)b=e;return b?{x:b.p.x,y:1,z:b.p.z,r:0}:{...at(crew.DUSTY),r:9};},h:()=>live('truck').length||G.hoistOn?'':'Hold still over the red smoke',from:()=>START,
+   {L:0,id:'alley',nx:'tail',t:()=>live('truck').length?'DESTROY THE GUN TRUCKS':'WINCH DUSTY UP',n:()=>live('truck').length?'WINCH DUSTY UP':'GET OUT OF THERE',c:()=>live('truck').length?[2-live('truck').length,2]:null,m:()=>{let b=null;for(const e of live('truck'))if(!b||e.d<b.d)b=e;return b?{x:b.p.x,y:1,z:b.p.z,r:0}:{...at(crew.DUSTY),r:9};},h:()=>live('truck').length?'He comes out when both are gone':G.hoistOn?'':'Stop above him. The winch does the rest',from:()=>START,
     on(first){for(const k of [-1,1]){const e=foe('truck',{hp:70,r:2.7,size:6,score:350,cd:k>0?2.4:4.5});e.p.set(ALLEY.cx+ALLEY.dx*k*31,1.3,ALLEY.cz+ALLEY.dz*k*31);e.yaw=Math.atan2(k*ALLEY.dx,k*ALLEY.dz);}if(first){say('ZAMA','$P, you are not cleared for this flight. Turn back.');say('YOU','They have five of mine.');later(6,()=>say('DUSTY','Two gun trucks, one at each end of my street! I am in a doorway with an empty pistol. Hurry!',true));}else say('DUSTY','Still here. Still ducking. Try again.');},
     tick:dt=>{if(live('truck').length){fig.on=true;fig.pose='wave';fig.p.copy(crew.DUSTY);return false;}return hoist('DUSTY',ALLEY,dt);}},
    {L:0,id:'tail',t:'SHOOT DOWN THE GUNSHIP',n:()=>'GET TO SPARKS',m:()=>null,h:()=>'He glints before he fires. Turn hard, then come round on him',from:()=>away(ALLEY.x,ALLEY.z,90),
@@ -390,6 +391,8 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   I.press=(k,v)=>{if(k==='slow'||k==='quick'){if(v)shift(k==='slow'?-1:1);return;}I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
   // each control is taught once, at the moment it is needed, and goes away when it has been used
+  // on the way to somebody who waits: one plain order at a time, with its key
+  const WHO={alley:'DUSTY',lights:'BULL'},way=()=>{const id=WHO[PHID()],m=G.mark;if(!id||!m||G.hoistOn||G.aboard||live('truck').length||m.d>170)return false;const b=G.bearing({p:m});if(Math.abs(b)>.45){hud.prompt(touchy?'STICK':b<0?'\u25C0':'\u25B6','TURN TO '+id);return true;}hud.prompt(touchy?'GAS':'X','FLY TO '+id+'|'+Math.round(m.d)+' m. Let go of the key above him');return true;};
   const L1={};const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?5:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
     const hv=G.hoistOn&&S.p.y-SC.c.y,up=G.mark&&G.hoistOn&&hv<5;
     const w=I.wep||1,nm=k=>touchy?'MAP':k;if(G.gain){if(w===G.gain||G.t>G.gainT)G.gain=0;else{hud.prompt(touchy?'\u25B8':String(G.gain),G.gainS);return;}}
@@ -397,7 +400,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       ||step('rk',(L1.gun>=1||s&&s.arm)&&s&&(s.arm||s.k==='heli'&&!s.light&&!s.boss&&G.ph>1)&&s.d<130&&G.rk>0&&!(PHID()==='chase'&&!s.arm),I.rkt,w===2?'SPACE':'2',w===2?'FIRE THE SALVO':'PICK ROCKETS|Keys 1 to 5 change weapon','RKT')
       ||step('nail',s&&s.light&&G.nl>0&&s.d<130,I.nl,w===4?'SPACE':'4','FIRE NAILS|For the fast ones','4')||step('fw',G.fw>0&&live('heli').some(e=>e.mode==='chase'&&e.d<120)&&G.hp<75,I.fw,w===5?'SPACE':'5','FIRE HANABI|Blinds them all','5')
       ||step('map',PHID()==='free'&&G.auto&&!RQ.length&&(G.mapT-=FDT)>0,map.on||G.mapped,nm('TAB'),'OPEN THE MAP|Go where you like')
-      ||step('gas',!touchy&&G.ph===0&&G.run>1&&!G.hoistOn,K.KeyX,'X','FLY FORWARD|Hold it. Let go and she stops')||step('fly',G.ph===0&&G.run>1&&!G.hoistOn,u.turn,'\u25C0 \u25B6','TURN','STICK')||step('alt0',G.ph===0&&G.run>1&&!G.hoistOn&&L1.fly>=1,u.lift,'\u25B2 \u25BC','CLIMB AND SINK','STICK')||step('alt',up||G.hoistOn&&hv>(FOOT.hi),u.lift,up?'\u25B2':'\u25BC',up?'GO UP':'GO DOWN',up?'▲':'▼')))hud.prompt('');};
+      ||way()||step('gas',!touchy&&G.ph===0&&G.run>1&&!G.hoistOn,K.KeyX,'X','FLY FORWARD|Hold it. Let go and she stops')||step('fly',G.ph===0&&G.run>1&&!G.hoistOn,u.turn,'\u25C0 \u25B6','TURN','STICK')||step('alt0',G.ph===0&&G.run>1&&!G.hoistOn&&L1.fly>=1,u.lift,'\u25B2 \u25BC','CLIMB AND SINK','STICK')||step('alt',up||G.hoistOn&&hv>(FOOT.hi),u.lift,up?'\u25B2':'\u25BC',up?'GO UP':'GO DOWN',up?'▲':'▼')))hud.prompt('');};
   const sm=t=>t*t*(3-2*t);let bumpT=0,flareT=0,snT=0;
   function update(dt){if(!dt||SHOT&&G.mode==='menu'){if(SHOT)S.off=false;fx.update(dt);return;}
     G.t+=dt;H.g.updateMatrixWorld();fwd.set(-Math.sin(S.yaw),0,-Math.cos(S.yaw));if(dt>0){a1.subVectors(S.p,lastP).multiplyScalar(1/dt);if(a1.lengthSq()>14000)a1.set(0,0,0);pv.lerp(a1,Math.min(1,dt*9));lastP.copy(S.p);}
