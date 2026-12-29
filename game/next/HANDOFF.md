@@ -7,6 +7,11 @@
 - **Things:** rubble as broken hunks and real bricks (`heap` in `src/lot.js`), far walkers with a human outline (`farPeople` in `src/crowd.js`), lamps and small puddles on low roofs, cars sent elsewhere when they stand in one another (`apart` in `src/traffic.js`; count with `node overlap.js`: 32 near pairs at the start, 4 after 12 s).
 - **Cost:** `node quickperf.js [folder of another build]`: 2241 ms a frame against 2254 ms before, software renderer, one street. Says nothing about a real graphics card.
 - **Still weak:** people within 10 m (torn clothes), the plain mud between the yard's fence and the pavement, shop goods, flat near trees.
+- **Live: version 1798564374-e7f9** (29 Dec), all nine tests passed on it. Not checked: real graphics card, phone, Safari, Firefox.
+- **Panel is frosted glass again** (owner: the dark one was "too bulky, not sexy; bring back the milkiness"): `--frost`, `--gls`, `--rim` in `src/mission.js`; map on clear glass (`GLASS` in `src/radar.js`). Flat, no tilt. Stills: `node panel.js <dir> [1]`.
+- **X** pressed once: full stop in the air, stays; X again or SHIFT: flies on (`I.halt`). Tested in `keys.js`.
+- **ROSIE's van:** left high over a tower she never caught it; now she sinks by herself (`src/pilot.js`) and the prompt says so.
+- **Audit asked for by the owner** (improve / keep, honest): `node audit.js mem|rate|soak|tick|robust`, `node ui.js <dir> desk|phone`; report not written yet. Found: no map credit (OpenStreetMap/Overture, ODbL) shown in the game; no handling of a lost WebGL context.
 - **Next:** those; sign H in the lane; lane walls.
 
 ## 29 Dec 2026, fifth session: the owner's list after playing
@@ -17,7 +22,7 @@
 - **Chapters:** row on the start screen (`#bfCh`) and the list in TAB, `chapter(id)` in game.js.
 - **City after `../ref/city/J-glass-canyon-buildings-THE-GOAL.webp`** (he loves it; buildings only): glass towers = style 6 in `src/canyon.js`, material `wk` 6 in the wall shader of `src/facade.js`; `SIGHT` = lines kept clear to Tokyo Tower.
 - **Stills:** `node threat.js <dir>` with PH=raid|tail|free, one phase per process.
-- **Live: version 1798557504-f5d0**, all tests passed on it, also `chapters.js`. Not checked: real graphics card, phone, Safari, Firefox.
+- **Live before that: 1798557504-f5d0**, all tests passed on it, also `chapters.js`. Not checked: real graphics card, phone, Safari, Firefox.
 - **Next:** hear the owner; sign H in the lane; lane walls.
 
 ## 29 Dec 2026, fourth session: DUSTY's yard and the glass panel
