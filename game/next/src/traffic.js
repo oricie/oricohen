@@ -41,6 +41,9 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
   const src=lanes.filter(l=>!l.dead&&l.L>24&&edge(l.x[0],l.z[0])&&!l.link.high),hsrc=lanes.filter(l=>l.link.high&&!l.link.A.in.length),any=lanes.filter(l=>!l.dead&&l.L>40&&l.link.big&&!l.link.high);
   // a vehicle that has left the city comes back somewhere out of sight
   const free=(c)=>{if(c.tail){c.tail.res--;for(const z of c.tail.zeb)z.cars--;c.tail=null;}if(c.ok&&c.nx&&c.on.kind===0){c.nx.res--;for(const z of c.nx.zeb)z.cars--;}c.ok=false;},far=(x,z,r)=>{const w=eye(),d=(x-w.x)**2+(z-w.z)**2;return d>r*r||d>150*150&&U.vis&&!U.vis(x,z,12);},pt={};
+  // where two roads of the plan run into each other two cars can stand in one another: one of them is sent elsewhere before anybody comes near enough to see it
+  const apart=(w,R0)=>{const M=new Map(),K=(x,z)=>Math.floor(x/6)*8192+Math.floor(z/6);for(const c of cars){if(!c.on||c.on.kind!==0||c.wreck)continue;const d=Math.hypot(c.X-w.x,c.Z-w.z);if(d<R0||d>900)continue;let hit=false;const s=Math.sin(c.yaw),k=Math.cos(c.yaw);for(let i=-1;i<2&&!hit;i++)for(let j=-1;j<2&&!hit;j++)for(const o of M.get(K(c.X+i*6,c.Z+j*6))||[]){const x=o.X-c.X,z=o.Z-c.Z;if(Math.abs(c.Y-o.Y)<2&&Math.abs(x*s+z*k)<(o.len+c.len)/2-.4&&Math.abs(x*k-z*s)<1.5){hit=true;break;}}
+    if(hit)again(c);else{const q=K(c.X,c.Z),l=M.get(q);l?l.push(c):M.set(q,[c]);}}};apart.x=1e9;apart.z=0;
   const again=c=>{const hi=c.on.link?.high;free(c);take(c);for(let k=0;k<14;k++){const A=hi&&hsrc.length?hsrc:k<5&&src.length?src:any,l=A[rnd()*A.length|0],s=A===any?rnd()*(l.L-20)+10:c.len/2+1;l.at(s,pt);if(!far(pt.x,pt.z,k<10?420:200))continue;let a=l.back,ok=true;while(a){if(Math.abs(a.s-s)<(a.len+c.len)/2+7){ok=false;break;}a=a.ah;}if(!ok&&k<13)continue;put(l,s,c);c.v=l.v*.7;c.lat=c.lt=0;c.wreck=0;c.wt=0;c.jump=true;choose(c);return;}const l=any[rnd()*any.length|0];put(l,l.L*rnd(),c);c.jump=true;choose(c);};
   // ---------- driving ----------
   const st={},guests=[];let ng=0;
@@ -126,7 +129,7 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
         mark(s,ln=5,v=0){if(ng>=guests.length)guests.push({x:0,z:0,len:0,v:0});const q=guests[ng++];w.at(s,o);q.x=o.x;q.z=o.z;q.len=ln;q.v=v;},end(){}};return w;},
     block(x,z,r){const b={x,z,r,open(){const i=blocks.indexOf(b);if(i>=0){blocks.splice(i,1);reblock();}}};blocks.push(b);reblock();return b;},
     light:(n,g)=>state(n,g,time,L1).main,phase:(n,g,o)=>state(n,g,time,o),get time(){return time;},
-    update(dt,cam){const w=eye(),t=U.time.value,y2=w.y*w.y;stamp.n=stamp.n+1&65535||1;const fr=api.fr=(api.fr||0)+1;if(dt>0){dt=Math.min(dt,.1);time+=dt;nearList.length=0;
+    update(dt,cam){const w=eye(),t=U.time.value,y2=w.y*w.y;stamp.n=stamp.n+1&65535||1;const fr=api.fr=(api.fr||0)+1;if(dt>0){dt=Math.min(dt,.1);time+=dt;nearList.length=0;{const J=Math.hypot(w.x-apart.x,w.z-apart.z)>90;if(J||fr%30===0)apart(w,J?0:100);apart.x=w.x;apart.z=w.z;}
         for(let i=0;i<cars.length;i++){const c=cars[i],d=(c.X-w.x)**2+(c.Z-w.z)**2,nr=d<62500;c.near=nr;if(nr)nearList.push(c);c.tk+=dt;const e=nr?1:d<640000?5:12;if((i+fr)%e)continue;const q=Math.min(c.tk,.7);c.tk=0;const n=Math.max(1,Math.ceil(q/(nr?.06:.17)));for(let k=0;k<n;k++)drive(c,q/n,d<22500);place(c,q);
           if(d<14400&&c.Y<3){const L=c.len/2+Math.min(7,c.v*1.1),x0=c.X,z0=c.Z;for(let e=-c.len/2;e<=L;e+=.9){const x=x0+c.hx*e,z=z0+c.hz*e;wheels[cellOf(x,z)]=wheels[cellOf(x-c.hz*.75,z+c.hx*.75)]=wheels[cellOf(x+c.hz*.75,z-c.hx*.75)]=stamp.n;}}}
         for(const c of still)if(c.wreck)c.wreck+=dt;ng=0;}
