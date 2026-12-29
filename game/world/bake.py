@@ -13,7 +13,7 @@ def bake(k,out,spp=48):
             if n>1500:
                 m=o.modifiers.new('d','DECIMATE');m.ratio=1500/n;dg=bpy.context.evaluated_depsgraph_get();o.data=bpy.data.meshes.new_from_object(o.evaluated_get(dg));o.modifiers.clear()
         else:
-            b=bmesh.new();b.from_mesh(me);big=.24 if me.materials[0].name in('room','wall','plaster','tin','rust','dark','post','grey','cedar','kerb','cream') else .5
+            b=bmesh.new();b.from_mesh(me);big=.24 if me.materials[0].name in('room','art:tatami','art:fusuma','art:tiles','wall','plaster','tin','rust','dark','post','grey','cedar','kerb','cream') else .5
             for q in(8,4,2,1):
                 e=[e for e in b.edges if e.calc_length()>big*q]
                 if e:bmesh.ops.subdivide_edges(b,edges=e,cuts=1,use_grid_fill=True)
@@ -40,11 +40,12 @@ def bake(k,out,spp=48):
     col=c1[inv].astype('f4')
     lo=co.min(0);sz=float((co.max(0)-lo).max());pq=np.round((co-lo)/sz*65535).astype('u2');nq=np.round(nr*127).astype('i1');uq=uv.astype('f2');m=col.max(1);e=np.where(m>1e-6,np.ceil(np.log2(np.maximum(m,1e-6))),-100);e=np.clip(e,-20,20);rgb=np.clip(np.round(col/(2.**e)[:,None]*255),0,255).astype('u1');lq=np.c_[rgb,(e+128).astype('u1')]
     row=np.zeros((N,20),'u1');row[:,0:6]=pq.view('u1').reshape(N,6);row[:,8:11]=nq.view('u1').reshape(N,3);row[:,12:16]=uq.view('u1').reshape(N,4);row[:,16:20]=lq
-    fm=np.repeat(mi,3);cy=co[:,1].reshape(-1,3).mean(1);seg=np.repeat(np.clip((cy//6).astype(int),0,99),3);parts=[];V_=[];I_=[];nv=ni=0;names=[]
+    fm=np.repeat(mi,3);cy=co[:,1].reshape(-1,3).mean(1);cut=getattr(k,'cuts',None);seg=np.repeat(np.clip((cy//6).astype(int),0,99) if cut is None else np.searchsorted(cut,cy),3);parts=[];V_=[];I_=[];nv=ni=0;names=[]
     for j,mt in enumerate(me.materials):
-        nm='p:'+mt['prop'] if mt and 'prop' in mt else mt.name if mt else ''
+        nm='p:'+mt['prop'] if mt and 'prop' in mt else mt.name if mt else '';tag=nm.split('#')[1] if '#' in nm else None;nm=nm.split('#')[0]
+        if tag:seg[fm==j]=int(tag)
         for s in np.unique(seg[fm==j]):
             r=row[(fm==j)&(seg==s)];u,ix=np.unique(r.view('V20').ravel(),return_inverse=True);V_.append(u.view('u1').reshape(-1,20));I_.append(ix.ravel().astype('u4'));parts.append(dict(m=nm,s=int(s),v0=nv,v=len(u),i0=ni,i=len(ix)));nv+=len(u);ni+=len(ix)
     v=np.concatenate(V_);i=np.concatenate(I_);open(out+'/street.bin','wb').write(v.tobytes()+i.tobytes())
     from kit import M
-    json.dump(dict(name=k.name,nv=nv,ni=ni,lo=[float(x) for x in lo],size=sz,parts=parts,mats=M,lights=[dict(p=[round(x,3) for x in l['p']],c=l['c'],w=l['w'],r=l['r']) for l in k.lights],col=k.col,W=k.W),open(out+'/street.json','w'));print('out',nv,ni//3,round(time.time()-t0),flush=True)
+    json.dump(dict(name=k.name,nv=nv,ni=ni,lo=[float(x) for x in lo],size=sz,parts=parts,mats=M,lights=[dict(p=[round(x,3) for x in l['p']],c=l['c'],w=l['w'],r=l['r']) for l in k.lights],col=k.col,W=k.W,**({'cuts':k.cuts,'floor':k.floor} if cut else {})),open(out+'/street.json','w'));print('out',nv,ni//3,round(time.time()-t0),flush=True)

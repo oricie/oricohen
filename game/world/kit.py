@@ -11,6 +11,7 @@ M={
  'tin':dict(t='corrugated_iron',s=1.8,c=(.34,.34,.36),r=.9,m=.5),'rust':dict(t='rusted_shutter',s=1.5,c=(.6,.5,.45),r=.9,m=.3),'cream':dict(c=(.50,.44,.35),r=.42),'plaster':dict(t='damaged_plaster',s=2.4,c=(.50,.47,.45),r=1.),
  'black':dict(c=(.012,.011,.011),r=.42),'cable':dict(c=(.010,.010,.011),r=.5),'grey':dict(c=(.30,.31,.31),r=.45),'steel':dict(c=(.52,.52,.53),r=.32,m=1.),'red':dict(c=(.30,.018,.014),r=.35),'blue':dict(c=(.02,.09,.30),r=.4),'cream2':dict(c=(.55,.47,.33),r=.6),
  'glass':dict(c=(.75,.8,.8),r=.06,glass=1),'vinyl':dict(c=(.78,.68,.50),r=.22,thin=.62),'maple':dict(c=(.62,.07,.02),r=.5,thin=.4),'blossom':dict(c=(.85,.62,.62),r=.6,thin=.4),'twig':dict(c=(.05,.03,.02),r=.8),
+ 'gold':dict(c=(.62,.42,.14),r=.32,m=1.),'white_glaze':dict(c=(.72,.72,.68),r=.18),'flower_red':dict(c=(.55,.03,.04),r=.6,thin=.4),'lacquer':dict(c=(.016,.007,.006),r=.10),'lacquer_red':dict(c=(.20,.010,.008),r=.12),'coal':dict(c=(1,.16,.03),em=14),'flame':dict(c=(1,.62,.22),em=60),'leaf':dict(c=(.035,.10,.03),r=.5,thin=.3),'glass_d':dict(c=(.10,.12,.12),r=.08),'copper':dict(c=(.40,.17,.08),r=.35,m=1.),
  'bulb':dict(c=(1,.62,.28),em=60),'tube':dict(c=(.95,.97,1.),em=16),'room':dict(t='japanese_cedar_planks',s=1.5,c=(.95,.62,.36),r=.8)}
 class Kit:
     def __init__(k,name,ph,art,seed=1):
@@ -229,9 +230,9 @@ class Kit:
         while z<z1:k.tube('iron',[k.P(s,u,d,z),k.P(s,u,d,z+.03)],r+.005,12);z+=.9
     def person(k,*a):pass
     # ---- into Blender ----
-    def mat(k,n):
+    def mat(k,n):   # name#7: a part of its own in the game (it can be moved or taken away)
         if n in k.mats:return k.mats[n]
-        m=k.mats[n]=bpy.data.materials.new(n);m.use_nodes=True;nt=m.node_tree;N=nt.nodes;b=N['Principled BSDF'];L=nt.links.new
+        m=k.mats[n]=bpy.data.materials.new(n);n=n.split('#')[0];m.use_nodes=True;nt=m.node_tree;N=nt.nodes;b=N['Principled BSDF'];L=nt.links.new
         def img(p,cs='sRGB'):
             i=N.new('ShaderNodeTexImage');i.image=bpy.data.images.load(p,check_existing=True);i.image.colorspace_settings.name=cs;return i
         if n.startswith('art:'):
