@@ -62,15 +62,15 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
       else if(wk<3.5)skin*=.94+.12*g1.r;
       else if(wk<4.5){vec2 t=vF.xy/vec2(.9,.6);t.x+=.5*mod(floor(t.y),2.);vec2 ti=floor(t),d=(.5-abs(fract(t)-.5))*vec2(.9,.6);float jn=1.-smoothstep(.004,.012+fp,min(d.x,d.y));skin*=(1.+(h2(ti*.31+sd)-.5)*.22)*(1.-.5*jn/(1.+fp*22.))*(.85+.3*g1.r);sr=.5;}
       else sr=.5;
-      // the skin itself, photographed: raw concrete, precast, broken plaster, tile. Laid in true size, so the hand could feel it from the seat
+      // the skin itself, modelled and rendered in true size (tools/tokyo/skins.py): concrete, render, tile, sheet
       // side faces of the near geometry go into the depth, so the grain runs round the corner instead of being drawn out into streaks
       {vec2 wq=vF.xy;
       #ifdef BAY3D
         wq+=vDp*vec2(abs(vGn.x),abs(vGn.y));
       #endif
-        float kq=uf(sB,907u),kl=wk<.5?(kq<.5?2.:3.):wk<1.5?(kq<.36?6.:kq<.70?5.:4.):wk<2.5?(kq<.45?2.:kq<.8?3.:0.):wk<3.5?(kq<.6?1.:0.):wk<4.5?3.:7.,ks=kl>6.5?2.:kl>5.5?2.27:kl>4.5?1.9:kl>3.5?1.7:kl>2.5?2.6:kl>1.5?3.4:kl>.5?3.6:3.;vec2 kv=wq/ks+vec2(floor(sd*7.),sd*3.);vec4 kk=texture(tK,vec3(kv,kl));
-        float lum=dot(skin,vec3(.3,.5,.2)),soft=texture2D(tG,wq/13.+sd*5.,1.5).g;skin=mix(vec3(lum)*vec3(.97,1.,1.03),skin,.42)*(.16+1.68*kk.r)*(.90+.20*soft);sn=normalize(vec3((kk.gb*2.-1.)*1.7,1.));bool tile=kl>3.5&&kl<6.5;sr=clamp((tile?.42:kl>6.5?.5:.82)+.5*(.5-kk.r),.25,.95);
-        if(tile&&fp<.05){vec2 tq=wq/(kl>5.5?vec2(.227,.081):kl>4.5?vec2(.0864,.146):vec2(.0567,.17));float th=h2(floor(tq)*.137+sd);skin*=1.+(th-.5)*.22*exp(-fp*50.);}}   // no two tiles came from one kiln
+        float kq=uf(sB,907u),kl=wk<.5?(kq<.5?2.:3.):wk<1.5?(kq<.36?6.:kq<.70?5.:4.):wk<2.5?(kq<.45?2.:kq<.8?3.:0.):wk<3.5?(kq<.6?1.:0.):wk<4.5?3.:7.,ks=kl>6.5?1.6:kl>5.5?1.175:kl>4.5?1.:kl>3.5?.9:kl>2.5?1.2:kl>1.5?1.6:kl>.5?1.8:2.4;vec2 kv=wq/ks;vec4 kk=texture(tK,vec3(kv,kl));
+        float lum=dot(skin,vec3(.3,.5,.2)),soft=texture2D(tG,wq/13.+sd*5.,1.5).g;skin=mix(vec3(lum)*vec3(.97,1.,1.03),skin,.32);skin*=max(1.,.105/max(dot(skin,vec3(.3,.5,.2)),.01));skin*=(.16+1.68*kk.r)*(.90+.20*soft);sn=normalize(vec3((kk.gb*2.-1.)*1.7,1.));bool tile=kl>3.5&&kl<6.5;sr=clamp((tile?.42:kl>6.5?.5:.82)+.5*(.5-kk.r),.25,.95);
+        if(tile&&fp<.05){vec2 tq=wq/(kl>5.5?vec2(.235,.0652778):kl>4.5?vec2(.05):vec2(.05,.15));if(kl>5.5)tq.x+=.5*mod(floor(17.999-mod(tq.y,18.))+0.,2.);float th=h2(floor(tq)*.137+sd);skin*=1.+(th-.5)*.22*exp(-fp*50.);}}   // no two tiles came from one kiln
       bool blind=code<.5,par=top>0.||code>14.5,low=!blind&&vF.y<gf&&vP.z>0.;
       if(blind||par){ // party walls: mortar or block, rain streaks, ghosts of the neighbour that was pulled down
         col=skin;if(blind){float sc2=uf(sE,77u);col=mix(skin,vec3(.19,.21,.22),wk>.5&&wk<1.5?.30:.12);
