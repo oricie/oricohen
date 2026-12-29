@@ -119,7 +119,7 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
         vec3 ti=tn<.60?vec3(.78,.95,1.08):tn<.90?vec3(1.05,.84,.55):tn<.925?vec3(.10,.30,1.4):vec3(.70,1.,.84);float br=uf(sE+fi*7u,uint(floor(px/wd))+5u);
         gEm=b*ti*vis*(1.-line)*on*(.55+.8*br);
         vec2 kq=vec2(ci,f),bw2=vec2(fract(px)-.5,y-.5)*exp(-mx*3.);vec3 N=normalize(wN+tX*((h2(kq*.37+sd)-.5)*.022+bw2.x*.016)+vec3(0.,(h2(kq*.71+sd)-.5)*.018+bw2.y*.014,0.));float fr=min(.10+.90*pow(1.-clamp(-dot(V,N),0.,1.),3.6),.82);
-        gEm*=1.-fr*.6;gEm+=mirrorCity(N,V,wN,tX,0.)*vec3(.80,.92,1.06)*fr*(1.-line)*.85+vec3(.0016,.0030,.0060);
+        gEm*=1.-fr*.6;gEm+=mirrorCity(N,V,wN,tX,0.)*vec3(.80,.92,1.06)*fr*(1.-line)*.85+vec3(.0016,.0030,.0060)+vis*(1.-line)*vec3(.018,.032,.058)*(.35+1.5*pn*pn)*(1.-on)*(1.-fr);   // rooms where nobody works still catch a little of the city
         col=mix(mix(vec3(.017,.024,.036),vec3(.007,.011,.018),vis),vec3(.060,.072,.088),line);gNm=sn;gRo=mix(.09,.45,line);gGl=(1.-line)*.9;}
       else{
         cols=max(1.,floor(vF.z/vP.y+.5));float bw=vF.z/cols;vec2 sc=vec2(bw,fh),g=vec2(vF.x,vF.y-gf)/sc,gx=dFdx(g)*.65,gy=dFdy(g)*.65;vec2 id=floor(g);
