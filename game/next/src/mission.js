@@ -7,16 +7,16 @@ const CSS=`
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { #hud { --gls:linear-gradient(160deg,rgba(64,88,80,.90),rgba(34,52,46,.90)); } }
 /* flat cards, one behind the other (owner, 29 Dec: no tilt, minimal, something opens when something changes). In front: what to do now. Behind it the map, behind that the voices and the key to press.
    A card is as large as what it has to say: new order or danger opens it, some seconds later it folds. Night sight green, as the pause page */
-#mn { left:calc(24px*var(--k)); top:calc(22px*var(--k)); width:300px; display:flex; flex-direction:column; align-items:flex-start; transform:scale(var(--k)); transform-origin:0 0; font-family:var(--f); color:var(--wh); text-shadow:var(--soft); visibility:hidden; }
+#mn { left:calc(24px*var(--k)); top:calc(22px*var(--k)); --f:Oxanium,"Kit Gothic",sans-serif; width:320px; display:flex; flex-direction:column; align-items:stretch; transform:scale(var(--k)); transform-origin:0 0; font-family:var(--f); color:var(--wh); text-shadow:var(--soft); visibility:hidden; }
 #mn.on { visibility:visible; }
-#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:1px solid rgba(190,246,218,.38); border-radius:16px; background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); }
-#mn .pa { z-index:3; width:300px; padding:11px 16px 12px; overflow:hidden; transition:border-color .2s; }
-#mn .pb { z-index:2; width:276px; margin:-9px 0 0 12px; padding:16px 7px 7px; border-top:0; border-radius:0 0 16px 16px; transition:width .4s cubic-bezier(.2,.9,.25,1),margin .4s cubic-bezier(.2,.9,.25,1); }
+#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:1px solid rgba(190,246,218,.38); border-radius:5px; background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); }
+#mn .pa { z-index:3; width:320px; padding:12px 15px 13px; overflow:hidden; transition:border-color .2s; }
+#mn .pb { z-index:2; width:320px; margin-top:6px; padding:7px; }
 #mn .mp canvas { height:120px!important; transition:height .4s cubic-bezier(.2,.9,.25,1); }
 /* a new place to go: the map slides out from behind and opens */
-#mn.wide .pb { width:360px; margin-left:0; border-top-right-radius:16px; } #mn.wide .mp canvas { height:172px!important; }
+#mn.wide .mp canvas { height:172px!important; }
 /* danger: the map draws back, the front card is red */
-#mn.al .pb { width:252px; margin-left:24px; } #mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:#ff5a3a; background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:600; font-size:17px; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
+#mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:#ff5a3a; background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:600; font-size:17px; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
 #mn .a { display:flex; align-items:baseline; gap:8px; font:600 14px/17px var(--f); letter-spacing:.09em; color:var(--gn); } #mn .a u { text-decoration:none; opacity:.7; } #mn .a time { margin-left:auto; font-weight:400; color:rgba(200,255,222,.66); font-variant-numeric:tabular-nums; }
 #mn .v { position:relative; width:max-content; max-width:100%; text-wrap:balance; margin-top:5px; font:600 29px/29px var(--f); letter-spacing:.02em; text-transform:uppercase; transition:font-size .3s,line-height .3s; } #mn .v::after { content:""; position:absolute; left:-3px; right:-3px; top:50%; height:2px; background:var(--gn); transform:scaleX(0); transform-origin:0 50%; }
 #mn .pa .w { margin-top:5px; max-height:66px; overflow:hidden; font:400 16px/20px var(--f); color:rgba(224,255,236,.84); transition:max-height .35s,opacity .25s,margin .35s; } #mn .pa .w:empty { display:none; }
@@ -42,8 +42,17 @@ const CSS=`
 /* the title of a new mission, as on the cover */
 body.cut #hud,body.cut #tc { visibility:hidden!important; } body.cut #hud * { visibility:hidden!important; }
 #hud #sg { left:50%; top:auto; bottom:calc(120px*var(--k)); translate:-50% 0; text-align:center; transform-origin:50% 100%; font:300 15px/24px var(--f)!important; letter-spacing:.2em; } #hud #sg b { font-size:76px; line-height:68px; letter-spacing:-.012em; font-weight:400; } #sg.on b { animation:mni .3s cubic-bezier(.2,.8,.3,1) both; }
-/* what the friends give, for the rest of the night: dark while it waits, lit while it works */
-#mn .gf { display:flex; gap:4px; padding:7px 0 0; } #mn .gf:empty { display:none; } #mn .gf b { flex:1 1 auto; padding:3px 0 2px; border:1px solid rgba(190,246,218,.34); border-radius:5px; font:600 13px/15px var(--f); letter-spacing:0; text-align:center; white-space:nowrap; color:rgba(214,255,230,.86); transition:background .2s,color .2s; } #mn .gf b.on { color:#180d00; background:#ffb242; border-color:#ffb242; text-shadow:none; }
+/* the friends who are with you: their faces, dark while they wait; the one at work lights up and a sentence says what he is doing (owner, 29 Dec: bare words in boxes looked like buttons and said nothing) */
+#mn .gf { display:flex; align-items:center; gap:6px; padding:7px 2px 0; } #mn .gf:empty { display:none; } #mn .gf i { flex:none; width:30px; height:30px; box-sizing:border-box; border-radius:50%; background-image:var(--faces); background-size:1100% 100%; filter:grayscale(1) brightness(.85); transition:filter .2s; } #mn .gf i.on { filter:none; box-shadow:0 0 0 2px #ffb242; }
+#mn .gf span { flex:1; margin-left:4px; font:600 14px/16px var(--f); color:#ffc46a; }
+/* one hand for the whole column (owner, 29 Dec: one typography, sharper, every panel the same width, no orange letters): Oxanium in three sizes, 15 small, 17 to read, 27 the order; white says it, green names it, red is danger */
+#mn .a { font:600 15px/18px var(--f); letter-spacing:.06em; } #mn .a time { font-weight:400; } #mn .v { margin-top:7px; font:700 27px/28px var(--f); letter-spacing:-.005em; } #mn .pa .w,#mn.al .pa .w { margin-top:6px; font:400 17px/21px var(--f); }
+#mn .d { margin-top:7px; font:600 17px/20px var(--f); letter-spacing:.02em; color:var(--wh); } #mn .c { font:700 27px/28px var(--f); color:var(--wh); } #mn .wy i { background:var(--gn); } #mn .n { font:600 15px/18px var(--f); letter-spacing:.02em; color:var(--wh); }
+#mn.rd_ .v { font-size:17px; line-height:21px; max-width:calc(100% - 78px); margin-top:6px; } #mn.rd_ .d { top:36px; right:15px; line-height:21px; } #mn.rd_ .c { font-size:17px; line-height:20px; }
+#mn .gf { padding:8px 1px 1px; } #mn .gf i.on { box-shadow:0 0 0 2px var(--gn); } #mn .gf span { font:400 15px/17px var(--f); color:var(--wh); }
+#mn #co { width:320px; } #mn #co #kb:not(.nil),#mn #co #rd.on { width:320px; max-width:320px; border-radius:5px; }
+#mn #co #kb { border-color:var(--gn)!important; } #mn #co #kb .m b { font:600 17px/21px var(--f)!important; letter-spacing:0; } #mn #co #kb .f { font:400 15px/18px var(--f)!important; } #mn #co #kb .key:not(.ho) { border-color:var(--gn); border-radius:3px; font:600 15px/29px var(--f); color:var(--wh); } #mn #co #kb .key.dn { background:var(--gn)!important; color:#02140a; }
+#mn #co #rd { padding:9px 14px 10px; font:400 17px/21px var(--f)!important; letter-spacing:0; } #mn #co #rd b { margin-bottom:2px; font:600 15px/18px var(--f); letter-spacing:.06em; color:var(--gn); }
 /* phones: the order in the middle, the map stands at the right edge by itself (radar.js), voices and keys keep their own places */
 .touch #mn { left:50%; top:8px; transform:translateX(-50%) scale(calc(var(--k)*.86)); transform-origin:50% 0; } .touch #mn .pb { display:none; } .touch #mn .pa .w,.touch #mn .wy { display:none; }
 .touch #hud #sg { translate:none; bottom:auto; top:calc(206px*var(--k)); } .touch #kb { top:calc(150px*var(--k)); } .touch #rd { top:calc(212px*var(--k)); } .touch #msg { top:calc(270px*var(--k)); }
@@ -60,8 +69,8 @@ export function createMission(hud){const st=document.createElement('style');st.t
   const co=document.getElementById('co'),house=()=>{const p=document.body.classList.contains('touch')?hud:E;if(co&&co.parentNode!==p)p.append(co);};house();
   // o: {no, name, clock, v: the verb line, then, n, of, time, hp, d, w}. done = the line that stood here was carried out
   return{el:E,
-    // L: [word, working now]
-    gifts(L){const k=L.join();if(k===gk)return;gk=k;const e=q('.gf');if(e.children.length!==L.length)e.innerHTML=L.map(()=>'<b></b>').join('');L.forEach(([w,on],i)=>{const b=e.children[i];if(b.textContent!==w)b.textContent=w;b.className=on?'on':'';});},
+    // L: [place of the face in the strip in %, working now, what he is doing]
+    gifts(L){const say=([...L].reverse().find(g=>g[1])||[])[2]||'',k=L.map(g=>g[0]+(g[1]?'*':'')).join()+say;if(k===gk)return;gk=k;const e=q('.gf');if(e.children.length!==(L.length?L.length+1:0))e.innerHTML=L.length?L.map(g=>`<i style="background-position:${g[0]} 0"></i>`).join('')+'<span></span>':'';L.forEach((g,i)=>{e.children[i].className=g[1]?'on':'';});if(L.length)e.lastChild.textContent=say;},
     get line(){return line;},get then(){return n.textContent;},show(o,done){house();next=o;
       if(o){const al=/^MISSILE/.test(o.w||''),now=performance.now(),k=o.v+(o.name||'');E.classList.toggle('al',al);if((o.w||'')!==hW){hW=o.w||'';hT=now+9000;}if(k!==dk)hT=now+8000;E.classList.toggle('rd_',!al&&now>hT);if(k!==dk||o.dm>d0){dk=k;d0=o.dm||0;}const w=(o.dm&&d0>30?Math.max(0,1-o.dm/d0):0).toFixed(2);if(w!==wyT){wyT=w;wy.style.transform='scaleX('+w+')';}}
       if(!o||!o.v){E.classList.remove('on');line='';return;}E.classList.add('on');if(busy)return;

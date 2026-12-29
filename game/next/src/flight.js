@@ -31,7 +31,7 @@ export function createFlight({S,K,H,U,cam,town}){
     let sy=Math.sin(S.yaw),cy=Math.cos(S.yaw);vel.set(-sy*S.v+cy*S.vx,0,-cy*S.v-sy*S.vx);S.yaw+=S.yr*h;sy=Math.sin(S.yaw);cy=Math.cos(S.yaw);
     let f=-vel.x*sy-vel.z*cy,q=vel.x*cy-vel.z*sy;const f0=f;
     // engine: strong first metre, long top end; the dash is a shove followed by thrust
-    const push=dash?(30+kick*8)*bk:thr>0?24.5*thr:thr*(f>2?30:12),vmax=50;
+    const push=dash?(37+kick*16)*bk:thr>0?24.5*thr:thr*(f>2?30:12),vmax=50;
     f+=push*h;f-=f*(dash?46/50:thr>0?.64:thr<0?(f>0?.3:.68):.62)*h;if(!thr&&!dash)f-=Math.sign(f)*Math.min(Math.abs(f),1.1*h);
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
@@ -57,10 +57,10 @@ export function createFlight({S,K,H,U,cam,town}){
   function arm(h){const e=k=>1-Math.exp(-k*h),sp=Math.min(1,Math.abs(S.v)/60);let d=S.yaw-A.yaw;d-=Math.round(d/6.28318531)*6.28318531;if(Math.abs(d)>2.5)A.yaw=S.yaw;else A.yaw+=d*e(4.6);
     // with something in the sights (S.tg, set by the game) the lens moves out to the right and up, so our own tail never covers what we are shooting at
     {const g=S.tg;let on=0,ty=0,tp=0;if(g){const x=g.x-S.p.x,z=g.z-S.p.z,D=Math.max(12,Math.hypot(x,z)),a=Math.atan2(-x,-z)-S.yaw,w=a-Math.round(a/6.28318531)*6.28318531;if(Math.abs(w)<1.1){on=1;ty=w*.3;tp=Math.max(-.12,Math.min(.62,(S.p.y-g.y)/D));}}A.cb+=(on-A.cb)*e(2.2);A.ty+=(ty-A.ty)*e(2.4);A.tp+=(tp-A.tp)*e(2);}
-    A.back+=(15.8+sp*2.6+S.dash*1.4-A.back)*e(2.6);A.up+=(7.2-sp*.6+Math.max(0,-S.pitch)*7-A.up)*e(2);A.lead+=(S.yr-A.lead)*e(3.2);A.side+=(S.vx*.05+A.cb*4.6-A.side)*e(3);
+    A.back+=(15.8+sp*2.6+S.dash*2.6-A.back)*e(2.6);A.up+=(7.2-sp*.6+Math.max(0,-S.pitch)*7-A.up)*e(2);A.lead+=(S.yr-A.lead)*e(3.2);A.side+=(S.vx*.05+A.cb*4.6-A.side)*e(3);
     if(Math.abs(S.p.y-A.y)>30)A.y=S.p.y;A.y+=(S.p.y-A.y)*e(7);
     look.idle+=h;if(!look.on&&look.idle>.35){look.x-=Math.round(look.x/6.28318531)*6.28318531;look.x*=Math.exp(-3.2*h);look.y*=Math.exp(-3.2*h);}A.lx+=(look.x-A.lx)*e(18);A.ly+=(look.y-A.ly)*e(18);
-    A.fov+=(57+sp*10+S.dash*8-A.fov)*e(3.4);}
+    A.fov+=(57+sp*10+S.dash*13-A.fov)*e(3.4);}
   const org=new T.Vector3(),want=new T.Vector3(),tgt=new T.Vector3();
   const nz=(t,s)=>Math.sin(t*23.1+s)*.5+Math.sin(t*37.7+s*2.3)*.32+Math.sin(t*61.3+s*4.1)*.18;
   function camera(dt){

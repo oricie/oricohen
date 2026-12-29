@@ -4,7 +4,7 @@ import{createStory}from'./story.js';import{createResult,GIFTS}from'./result.js';
 import {createLane} from './lane.js';import {GUNS,P,GUARDS,SPOT,MOUTH} from './quiet.js';
 import * as T from 'three';
 import {buildSite} from './site.js';import {EDGE} from './town.js';
-import {createClip,LEN} from './clip.js';import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
+import {createClip,LEN} from './clip.js';import {createHUD,createTouch,facePos} from './hud.js';import {createAudio} from './audio.js';
 import {createFX,createGunship} from './link.js';
 import {assist,NORMAL,CRUISE,GEARS} from './pilot.js';
 import {createFigures,createVans,createBeams,createBolts,createRig,addDeck,addProps} from './actors.js';
@@ -315,7 +315,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
     a1.set(x-Math.sin(yw)*7,y-2,z-Math.cos(yw)*7);a2.set(x-Math.sin(yw)*40+Math.sin(t*1.3)*9,y-34+26*k,z-Math.cos(yw)*40);beams.add(a1,a2,4.5,RDL,false);
     S.free=[[c.x,c.y,c.z],[c.x+q.dx*50+rx*o*.72,c.y+9,c.z+q.dz*50+rz*o*.72],innerWidth<innerHeight?62:44];if(t>.5)KT.className='on';if(t>5.4)passEnd();};
   addEventListener('keydown',e=>{if(PS&&PS.t>.6&&/^(Space|Enter|Escape)$/.test(e.code)){e.stopImmediatePropagation();e.preventDefault();passEnd();}},true);addEventListener('pointerdown',()=>{if(PS&&PS.t>.6)passEnd();},true);
-  const GW={DUSTY:()=>G.foes.some(e=>(e.st==='aim'||e.st==='fire')&&e.hp>0&&!e.gone)||G.msl<120,SPARKS:()=>!!(G.fgun&&G.fgun.hp>0&&!G.fgun.gone),BULL:()=>!!(G.lampE&&G.lampE.hp>0&&!G.lampE.gone&&G.lampE.lit),ROSIE:()=>G.quiet>4&&G.hp<99.5},gifts=()=>{const L=[];for(const k in GIFTS)if(G.rescued.has(k))L.push([GIFTS[k].chip,GW[k]()]);return L;};
+  const GW={DUSTY:()=>G.foes.some(e=>(e.st==='aim'||e.st==='fire')&&e.hp>0&&!e.gone)||G.msl<120,SPARKS:()=>!!(G.fgun&&G.fgun.hp>0&&!G.fgun.gone),BULL:()=>!!(G.lampE&&G.lampE.hp>0&&!G.lampE.gone&&G.lampE.lit),ROSIE:()=>G.quiet>4&&G.hp<99.5},gifts=()=>{const L=[];for(const k in GIFTS)if(G.rescued.has(k))L.push([facePos(k).split(' ')[0],GW[k](),GIFTS[k].now]);return L;};
   const pad2=n=>String(n).padStart(2,'0'),val=x=>typeof x==='function'?x():x;const order=(q,mk,d)=>{const w=where(),i=STAGES.findIndex(s=>s.id===w),s=STAGES[i];if(G.sgI!==i&&i>=0){G.sgI=i;G.sgAt=G.run;}const e=STAGES[i+1],m=s?Math.min((e?e.clk:s.clk+9)-1,s.clk+Math.floor((G.run-G.sgAt)/9)):0,c=q.c&&q.c(),t=q.tm&&q.tm(),h=q.hp&&q.hp();
     return{no:s?pad2(i+1):'',name:s?s.title:local(w)?'SIDE JOB, '+callOf(w):'',clock:s?pad2(m/60|0)+':'+pad2(m%60):'',v:val(q.t)||'',then:val(q.n)||'',n:c?c[0]:0,of:c?c[1]:0,time:t===undefined||t===null?undefined:t,hp:h===undefined||h===null?undefined:h,dm:mk?d:0,d:mk&&d>25?d>=1000?(d/1000).toFixed(1)+' KM':d+' M':'',w:G.msl<120?'MISSILE! '+(G.fl>=1?(touchy?'FLR drops flares':'Press G: flares'):'Turn hard'):q.h()};};
   const stages=()=>{const w=where();const L=STAGES.map(s=>({id:s.id,name:nameOf(s.id),place:s.place,done:done(s),now:s.id===w&&!done(s)}));L.sort((a,b)=>(b.done-a.done)||(b.now-a.now));L.forEach((s,i)=>s.n=i+1);return L;};

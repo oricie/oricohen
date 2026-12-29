@@ -2,7 +2,9 @@
 
 ## LATEST, 29 Dec 2026, seventh session: from one mission to the next
 - **Result page** (`src/result.js`): after each mission: who is home, `GIFTS` (name, what it does), points, the seven places ticked on the city by night, a time line, the next place and how far. SPACE or tap goes on to the story page. Called by `tell()` in game.js (`rep` = missions already told; mission 7 goes through `next()` to the end scene). Never shown to bots (`__bot`, `__shot`). While a page covers the city the city is not drawn (`covered`).
-- **Gifts stay:** chips EYES, ROOF GUN, LIGHT, REPAIR on the pilot's panel, amber while they work (`GW` in game.js); with their words on the TAB chart. The TAB chart now says which mission is next and that the rest are side jobs. On phones only the TAB chart has them.
+- **Gifts stay:** the friends' faces under the map, dark while they wait, lit with one sentence while they work (`GIFTS[..].now`, `GW` in game.js). Bare words in boxes were rejected: "what is this? not clear". Their words are on the TAB chart. On phones only the TAB chart has them.
+- **Panel column** (owner, 29 Dec): one typography (Oxanium, 15 / 17 / 27), corners 5 px, every panel 320 wide, no orange letters. The rule stands at the end of the CSS in `src/mission.js`.
+- **Flight** (owner, 29 Dec): climb and descent 11.5 m/s (was 8.5) with a soft start and stop (`li` in `src/flight.js`); SHIFT sprints at about 39 m/s (was 26).
 - **KUROTATSU** is the gunship, BLACK DRAGON only the gang. She is shown once, 5 s at Tokyo Tower, after mission 1 (`pass()`, `G.out.pass`).
 - **Last fight in three acts** (`boss.act`): pods at the tower; she runs for your roof, cut the tail (SPARKS and BULL help there); she comes back, hull open. Bot: 70 to 97 s, it was 17 to 21. Acts are kept when you are shot down. No person has played it: how hard it is, is a guess.
 - **Look and test:** `node res.js <dir> desk|phone|tall 0,1,4`, `node gifts.js <dir>`, `node pass.js <dir>`, `node boss.js [skill] [seed] [dir]`.

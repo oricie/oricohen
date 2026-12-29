@@ -2,10 +2,10 @@
 // GIFTS is the one list of what the friends give; the pilot's panel and the TAB chart read it too.
 import {paint} from './sheet.js';import {face} from './hud.js';
 export const GIFTS={
- DUSTY:{chip:'EYES',name:'A second pair of eyes',does:'Dusty sits in front of you. He calls out who is lining up on you, and which way to turn.'},
- SPARKS:{chip:'ROOF GUN',name:'A gun on your roof',does:'Sparks fires at every gunship near home. Fly past him and let them follow you.'},
- BULL:{chip:'LIGHT',name:'A searchlight on your roof',does:'Bull holds it on whoever hunts you near home. What stands in his light takes a third more damage.'},
- ROSIE:{chip:'REPAIR',name:'Repairs in the air',does:'Four seconds without a hit, and the hull mends itself. Anywhere in the city.'}};
+ DUSTY:{now:'Dusty: he is aiming at you',name:'A second pair of eyes',does:'Dusty sits in front of you. He calls out who is lining up on you, and which way to turn.'},
+ SPARKS:{now:'Sparks is shooting at him',name:'A gun on your roof',does:'Sparks fires at every gunship near home. Fly past him and let them follow you.'},
+ BULL:{now:'Bull has his light on him',name:'A searchlight on your roof',does:'Bull holds it on whoever hunts you near home. What stands in his light takes a third more damage.'},
+ ROSIE:{now:'Rosie is mending the hull',name:'Repairs in the air',does:'Four seconds without a hit, and the hull mends itself. Anywhere in the city.'}};
 const DONE=[['DUSTY IS ABOARD','They came for DOC, he says. Only DOC can arm KUROTATSU, and she flies at five.'],['SPARKS IS HOME','He is on your roof, and he will not come down from it.'],['BULL IS HOME','He took one of their searchlights with him.'],['ROSIE IS HOME','She sang all the way, and patched a fuel line on the way out.'],
  ['THE ROOF HELD','Everyone is alive. DOC is on the radio: he got away from them, upwards.'],['KUROTATSU IS DOWN','The city slept through it. Nobody will ever know how close she came.'],['ALL FIVE ARE HOME','DOC has lost his glasses. He says you all look wonderful.']];
 const GAIN=['DUSTY','SPARKS','BULL','ROSIE',{name:'Full hull, full racks',does:'That was the last of the fuel and the rockets. Home cannot repair you again tonight.'},{name:'A clear sky',does:'Nobody stands between you and DOC now.'},{name:'The whole team',does:'Five went missing tonight. Five came back.'}];

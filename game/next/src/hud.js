@@ -4,7 +4,7 @@ import * as T from 'three';import {CREW} from './crew.js';import {createKit} fro
 const art=p=>window.__ASSETS&&window.__ASSETS[p]||p;
 // portraits: one strip of square prints, crew in silver, the people of the city in colour
 export const FACES=['DUSTY','SPARKS','BULL','ROSIE','DOC','GENZO','KEN','MINA','SAYO','KURODA','ONIZUKA'];
-const facePos=id=>FACES.indexOf(id)*100/(FACES.length-1)+'% 0';
+export const facePos=id=>FACES.indexOf(id)*100/(FACES.length-1)+'% 0';
 export const face=id=>`<i class="face" style="background-position:${facePos(id)}"></i>`;
 for(const [n,p] of [['--faces','assets/faces.webp']])document.documentElement.style.setProperty(n,`url("${new URL(art(p),location.href).href}")`);
 const $=i=>document.getElementById(i),q=(e,s)=>e.querySelector(s);
