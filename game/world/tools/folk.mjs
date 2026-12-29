@@ -4,12 +4,12 @@ import fs from 'fs';import z from 'zlib';import path from 'path';import {createR
 const rq=createRequire(process.cwd()+'/'),at=p=>import(pathToFileURL(path.join(process.cwd(),'node_modules/three',p)).href),T=await at('build/three.module.js'),{FBXLoader}=await at('examples/jsm/loaders/FBXLoader.js'),{mergeVertices}=await at('examples/jsm/utils/BufferGeometryUtils.js');
 globalThis.window=globalThis;globalThis.document={createElementNS:()=>({addEventListener(){},removeEventListener(){},set src(v){}})};console.warn=()=>{};
 const R=process.argv[2]+'/',L=new FBXLoader(),rd=f=>{const b=fs.readFileSync(f);return L.parse(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),'');},OUT=path.dirname(new URL(import.meta.url).pathname)+'/../walk/assets/';
-const PPL={tanaka:'Professions/Business_Male_02',mori:'Professions/Business_Male_03',goro:'Professions/Business_Male_05',ken:'Adults/Male_Adult_09',clerk:'Professions/Business_Male_01',old:'Adults/Male_Adult_03',yuki:'Adults/Female_Adult_03',bull:'Professions/Military_Male_02'};
+const PPL={tanaka:'Professions/Business_Male_02',mori:'Professions/Business_Male_03',goro:'Professions/Business_Male_05',ken:'Adults/Male_Adult_09',clerk:'Professions/Business_Male_01',old:'Adults/Male_Adult_03',yuki:'Adults/Female_Adult_03',bull:'Professions/Military_Male_02',sol:'Professions/Construction_Male_02'};
 const CL={idle:'m_idle_neutral_01',look:'m_idle_look_around_01',angry:'m_idle_angry_01',nervous:'m_idle_nervous_01',drink:'m_drink_drinking',hold:'m_drink_idle',talk:'m_gestic_talk_neutral_01',cool:'m_gestic_talk_cool',listen:'m_gestic_listen_neutral_01',sit:'m_sit_table_idle_neutral_01',crouch:'m_crouch_idle',down:'m_crouch_in',wave:'m_wave_01',fidle:'f_idle_neutral_02',flook:'f_idle_look_around_01',walk:'m_walk_neutral',swagger:'m_walk_cool_01',run:'m_run_neutral',slow:'m_walk_slow_01',fwalk:'f_walk_neutral'};
 const parts=[];let off=0;const put=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),o=off,p=(4-b.length%4)%4;parts.push(b,Buffer.alloc(p));off+=b.length+p;return[o,a.length];};
 const J={bones:null,people:{},clips:{}};let NM=null;
 // a suit may carry another man's head: the head and all that hangs on it move over as one piece
-const HEAD={mori:'Adults/Male_Adult_10',goro:'Adults/Male_Adult_09'},NOTIE=['mori','goro'];
+const HEAD={mori:'Adults/Male_Adult_10',goro:'Adults/Male_Adult_09',sol:'Adults/Male_Adult_16'},NOTIE=['mori','goro'];
 const ext=(d,n)=>{const a=rd(R+'Avatars/'+d+'/Export/'+d.split('/')[1]+'.fbx');a.updateMatrixWorld(true);let m=null;a.traverse(o=>{if(o.isSkinnedMesh&&(!m||o.geometry.attributes.position.count>m.geometry.attributes.position.count))m=o;});
   const all=[];a.traverse(o=>{if(o.isBone)all.push(o);});if(!NM){NM=all.map(b=>b.name);J.bones=all.map(b=>[b.name.replace('Bip01_','').replace('Bip01','Root'),NM.indexOf(b.parent.name)]);}
   const by=Object.fromEntries(all.map(b=>[b.name,b])),miss=NM.filter(x=>!by[x]);if(miss.length)console.log(n,d,'misses',miss.join());
@@ -21,6 +21,7 @@ const ext=(d,n)=>{const a=rd(R+'Avatars/'+d+'/Export/'+d.split('/')[1]+'.fbx');a
 for(const[n,d]of Object.entries(PPL)){const o=ext(d,n),hb=NM.indexOf('Bip01_Head'),at=(I,b)=>{const k=b*12,t=[I[k+3],I[k+7],I[k+11]];return[0,1,2].map(c=>-(I[k+c]*t[0]+I[k+4+c]*t[1]+I[k+8+c]*t[2]));};
   const tri=(o,f)=>{const x=[];for(let t=0;t<o.x.length;t+=3)if(f(o,o.x[t],o.x[t+1],o.x[t+2]))x.push(o.x[t],o.x[t+1],o.x[t+2]);o.x=x;};
   if(NOTIE.includes(n))tri(o,(o,...a)=>!a.every(i=>o.k[i]===0&&o.u[i][1]<.2&&o.p[i][1]>1.0&&Math.abs(o.p[i][0])<.16));
+  if(n==='sol')tri(o,(o,...a)=>!a.every(i=>o.k[i]===0&&o.j[i].some((b,c)=>b===hb&&o.w[i][c]>150)));   // no hard hat
   if(HEAD[n]){const h=ext(HEAD[n],n),a=at(o.inv,hb),b=at(h.inv,hb),D=[0,1,2].map(c=>a[c]-b[c]);console.log(n,'head moved by',D.map(x=>x.toFixed(3)).join());tri(o,(o,i)=>o.k[i]===0);tri(h,(h,i)=>h.k[i]!==0);const base=o.p.length;for(let i=0;i<h.p.length;i++){o.p.push(h.p[i].map((x,c)=>x+D[c]));for(const k of'rujwk')o[k].push(h[k][i]);}for(const x of h.x)o.x.push(base+x);
     const sub=new Set([hb]);NM.forEach((_,i)=>{if(sub.has(J.bones[i][1]))sub.add(i);});for(const i of sub){for(let r=0;r<3;r++){const k=i*12+r*4;for(let c=0;c<3;c++)o.inv[k+c]=h.inv[k+c];o.inv[k+3]=h.inv[k+3]-(h.inv[k]*D[0]+h.inv[k+1]*D[1]+h.inv[k+2]*D[2]);}if(i!==hb)for(let c=0;c<7;c++)o.loc[i*7+c]=h.loc[i*7+c];}}
   // only the points still in use

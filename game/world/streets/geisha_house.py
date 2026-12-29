@@ -102,7 +102,7 @@ def house(ph,art):
     XL,XR=-1.45,.10   # the recess with the steps
     k.boards('y',0,XR+.12,2.7,.0,2.42,-1,'dark',.16);k.boards('y',0,-2.7,XL-.12,.0,2.42,-1,'dark',.16)
     for x in(XL-.12,XR,1.42,2.58,-2.7):b('post',x,x+.12,-.06,.07,-.05,2.42,'z',.006)
-    b('post',-2.7,2.7,-.07,.08,2.30,2.46,'u',.008);b('plaster',-2.7,2.7,-.10,.02,0,.16,'u',.012)
+    b('post',-2.7,2.7,-.07,.08,2.30,2.46,'u',.008);[b('plaster',p,q,-.10,.02,-.02,.16,'u',.012) for p,q in((-2.7,XL),(XR,2.7))]
     k.boards('x',XL,.02,1.0,PIT,2.30,1,'cedar',.15);k.boards('x',XR,.02,1.0,PIT,2.30,-1,'cedar',.15);k.flat('dark',XL-.1,XR+.1,0,1.0,2.29,-1,1.5)
     b('plaster',-2.8,2.8,-.62,-.05,-.9,-.04,'u') if 0 else None;k.flat('black',-2.8,2.8,-1.2,.1,-.56,1);b('plaster',-2.7,XL-.14,-.9,.0,-.5,-.02);b('plaster',XR+.14,2.7,-.9,.0,-.5,-.02)
     # steps down, worn granite, a gutter of rust on the last

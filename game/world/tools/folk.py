@@ -8,6 +8,7 @@ P=dict(tanaka='Professions/Business_Male_02',mori='Professions/Business_Male_03'
 HEAD=dict(mori='Adults/Male_Adult_10',goro='Adults/Male_Adult_09')
 SUIT=dict(tanaka=(1.0,.93,.74),mori=(.95,.66,.72),goro=None)      # colour of the shirt
 FACE=dict(tanaka=(.92,.55,.0),mori=(.98,.5,.85),goro=(.88,.75,.35),ken=(.95,.25,.0))   # tan, stubble, moustache
+# (sol, the prisoner of the geisha house, is painted by house_textures.py)
 def sm(a,b,x):
     t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def go(a):
