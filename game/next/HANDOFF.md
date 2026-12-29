@@ -8,7 +8,7 @@
 - **Chapters:** row on the start screen (`#bfCh`) and the list in TAB, `chapter(id)` in game.js.
 - **City after `../ref/city/J-glass-canyon-buildings-THE-GOAL.webp`** (he loves it; buildings only): glass towers = style 6 in `src/canyon.js`, material `wk` 6 in the wall shader of `src/facade.js`; `SIGHT` = lines kept clear to Tokyo Tower.
 - **Stills:** `node threat.js <dir>` with PH=raid|tail|free, one phase per process.
-- **Live: version VERSION.** Not checked: real graphics card, phone, Safari, Firefox.
+- **Live: version 1798557504-f5d0**, all tests passed on it, also `chapters.js`. Not checked: real graphics card, phone, Safari, Firefox.
 - **Next:** hear the owner; sign H in the lane; lane walls.
 
 ## 29 Dec 2026, fourth session: DUSTY's yard and the glass panel
