@@ -1,6 +1,6 @@
 // The page before each mission: one still, what has happened, what to do. The night waits until the pilot goes on.
 const P=[
- ['The Black Dragon stole a gunship. Only DOC can arm her, so they took DOC. Dusty saw their faces.','Now he hides at the far end of a back lane in Ginza, and two gun trucks in an empty lot close it off.','Destroy both trucks. Then land on the roof above him, go down on foot and walk him out.'],
+ ['The Black Dragon stole a gunship. Only DOC can arm her, so they took DOC. Dusty saw their faces.','Now he hides at the far end of a back lane in Ginza, and four gun trucks in an empty lot close it off.','Destroy both trucks. Then land on the roof above him, go down on foot and walk him out.'],
  ['Sparks cut their radio, and now every one of them knows his roof.','He is alone up there. Eleven rounds left, and boots on the stairs.','Hold the roof. Then take him off it.'],
  ['They keep Bull in a tea house under the Toranomon towers, so full of smoke that he cannot run.','People pay to look at the American.','Stay out of the lights. Land on the roof, go down on foot and bring him out.'],
  ['Ken saw it from his cab: a black van, guns in front and guns behind. Rosie is in the back.','It is heading for the tunnel. Once it is inside, she is gone.','Break the escort. Stop the van. Do not hit it.'],
