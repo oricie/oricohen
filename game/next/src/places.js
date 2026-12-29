@@ -54,7 +54,7 @@ export function findPlaces(town){const {top,geo,C}=town,free=(x,z,nx,nz,d)=>{for
   for(const k in P)if(k!=='MINA')done(k);
   P.settle=D=>{const e=D.s/2,q=(u,v)=>{const o=D.at(u,v);return[o.x,o.z];},a=q(e-1.7,e-2.6),c=q(e-4.5,e-1.4),l=q(e-1.2,e-3.6),h=q(-2.4,-1.4);Object.assign(P.MINA,{x:a[0],y:D.y,z:a[1],mx:D.x,mz:D.z,cam:[c[0],D.y+1.6,c[1]],look:[l[0],D.y+1.42,l[1]],fov:46,deck:1,park:{x:h[0],y:D.y+1.95,z:h[1]}});done('MINA');};
   // ---------- the friends, the roofs, the streets
-  P.home=pad(393,-366);P.shop=pad(61,-521);P.ROOF=pad(548,-718);P.PAD=pad(665,-584);const cl=pad(1,-204);P.CLUB={x:cl.x,y:cl.y,z:cl.z};
+  P.home=pad(393,-366);P.shop=pad(61,-521);P.ROOF=pad(548,-718);P.PAD=pad(665,-584);P.PADB=pad(-60,-104)||[90,130,180,240].reduce((o,r)=>o||town.roof(-60,-104,r,8,90),null);const cl=pad(1,-204);P.CLUB={x:cl.x,y:cl.y,z:cl.z};
   const lane=(cx,cz,dx,dz,o)=>{let hi=0;for(let k=-12;k<=12;k+=6)hi=Math.max(hi,top(cx+dx*k,cz+dz*k,8));return{x:cx-dz*o,y:0,z:cz+dx*o,cx,cz,dx,dz,hi:Math.max(24,Math.min(44,hi)+13)};};
   P.ALLEY=lane(673,-563,.652,-.758,1.4);P.FOOT=lane(-60,-104,-.344,.939,-.5);
   // in the very middle between the fronts, looking up the avenue

@@ -2,7 +2,7 @@
 const P=[
  ['The Black Dragon stole a gunship. Only DOC can arm her, so they took DOC. Dusty saw their faces.','Now he hides at the far end of a back lane in Ginza, and two gun trucks in an empty lot close it off.','Destroy both trucks. Then land on the roof above him, go down on foot and walk him out.'],
  ['Sparks cut their radio, and now every one of them knows his roof.','He is alone up there. Eleven rounds left, and boots on the stairs.','Hold the roof. Then take him off it.'],
- ['They have Bull under the Toranomon towers. They want to know where you sleep.','He has not said a word.','Break the searchlights. Bring him out.'],
+ ['They keep Bull in a tea house under the Toranomon towers, so full of smoke that he cannot run.','People pay to look at the American.','Stay out of the lights. Land on the roof, go down on foot and bring him out.'],
  ['Ken saw it from his cab: a black van, guns in front and guns behind. Rosie is in the back.','It is heading for the tunnel. Once it is inside, she is gone.','Break the escort. Stop the van. Do not hit it.'],
  ['Somebody followed you home.','Everyone you saved tonight is standing on that roof.','Defend them.'],
  ['She is armed. At five she flies over a city that is asleep.','Between her and them there is one aircraft. Yours.','Break her pods. Then her tail.'],
