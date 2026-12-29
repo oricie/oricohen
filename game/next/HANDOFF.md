@@ -6,6 +6,7 @@
 - **Panel:** `src/mission.js` = two panes of frosted glass (backdrop-filter), `src/radar.js` draws the map inside the right pane; on phones the map stands alone at the right edge.
 - **Look at it:** `node yard.js <dir> air:694:40:-518:676:0:-552:64,h:hud:3`, `python3 sheet.py`.
 - **Sign H, begun:** paths of the glass tubes in `../world/neon/glyphs.js` (made by `../world/tools/neon_glyphs.py`, font M PLUS Rounded 1c, OFL). Nothing uses them yet. Plan: one module builds box, tubes, transformer, insulators; the end wall of the lane (u = 18) is dark and faces the walker, a good place. `node ../world/walk/look.js` takes stills of the lane.
+- **Live: version 1798554732-bf0c** (only index.html changed; lane and house kept). All tests passed on it. Not checked: a real graphics card (the frosted glass costs something there), phone, Safari, Firefox.
 - **Next:** sign H in the lane, then the city; lane walls.
 
 ## 29 Dec 2026, third session: the geisha house is in the game
