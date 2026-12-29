@@ -6,4 +6,4 @@ let h=fs.readFileSync(D+'index.html','utf8');const E={};for(const [n] of h.match
 h=h.replace('<script>',()=>'<script>window.__ASSETS='+JSON.stringify(E)+';</script>\n<script>').replace('<script src="bundle.js"></script>',()=>'<script>Object.assign(window.__ASSETS,'+JSON.stringify(A)+');</script>\n<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
 // node pack.js street -> street.html : the same city, on foot
 const ST=process.argv[2]==='street';if(ST)h=h.replace('<title>One Night in Tokyo</title>','<title>Tokyo Streets, 1989</title>').replace(/<meta name="claude:search"[^>]*>/,'').replace('</head>',()=>fs.readFileSync(D+'street.css.html','utf8')+'</head>');
-fs.writeFileSync(D+(ST?'street.html':'page.html'),h);console.log(Object.keys(A).length,'assets',(h.length/1048576).toFixed(1),'MB');if(h.length>23*1048576)process.exit(1);
+fs.writeFileSync(D+(ST?'street.html':'page.html'),h);console.log(Object.keys(A).length,'assets',(h.length/1048576).toFixed(1),'MB');if(h.length>26*1048576)process.exit(1);

@@ -61,6 +61,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   let was=performance.now(),avg=16.7,debt=0,shown=0,cnt=0,txt=0;
   function frame(now){requestAnimationFrame(frame);if(window.__bot||S.away){was=now;return;}let ms=now-was;was=now;if(ms<=0)return;const raw=Math.min(ms,window.__shot?100:200);avg+=(raw-avg)*(Math.abs(raw-avg)<avg*.5?.08:.25);let d=raw;if(raw<60){d=avg+debt*.12;debt+=raw-d;if(Math.abs(debt)>40)debt=0;}else debt=0;
     if(!walk&&!window.__shot&&(document.getElementById('medal'))){tick(d/1000);window.__frames=++fr;return;} // the start and end screens cover the city: do not draw it
+    if(game&&game.covered){window.__frames=++fr;return;} // so do the pages between the missions
     Q.frame(ms);const dt=S.hold?0:Math.max(.001,d/1000);window.G3.tick(dt);if(S.free)view();if(S.view&&!walk)S.view(cam,dt);ren.info.reset();Q.begin();draw(dt);Q.end();fr++;
     shown+=ms;cnt++;if(now-txt>500){txt=now;$('fps').textContent=Math.round(1000*cnt/Math.max(1,shown))+' fps · '+Q.label()+' '+Math.round(Q.shown*100)+'% · '+ren.info.render.calls+' calls';shown=cnt=0;}window.__frames=fr;}
   window.G3.draw=draw;
