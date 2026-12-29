@@ -9,16 +9,17 @@ export const GLSL_HASH=`uint uh(uint a,uint b){uint h=(a*0x9E3779B1u)^((b+0x7F4A
 // what kinds of shop open on a street: 0 Ginza and main streets, 1 drinking lanes, 2 ordinary back streets, 3 homes. -1 entrance, -2 shutter or garage, -3 plain wall with a window
 export const TRADE=[[3,5,7,8,10,10,11,16,17,2,6,4,5,3,10,-1],[1,0,1,11,1,12,8,1,0,4,12,1,14,11,12,-2],[0,1,3,6,8,9,11,12,-1,-2,17,7,13,-1,-2,-3],[-1,-3,-2,-3,-1,-3,-2,9,-3,-1,6,-3,-2,-3,-1,-3]];
 export const slots=L=>Math.max(1,Math.round(L/5.1));
-export async function tokyoTextures(ren,shops){const [K,C,N,I,Q,G,DC,DA]=await Promise.all(['assets/skins.webp','assets/bays-c.webp','assets/bays-n.webp','assets/bays-i.webp','assets/rooms.webp','assets/grit.webp','assets/dress.webp','assets/dress-a.webp'].map(loadImage)),S=256,n=BAYS.length,A=Math.min(8,ren.capabilities.getMaxAnisotropy());
-  const px=(im,w=im.width,h=im.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return g.getImageData(0,0,w,h).data;};
-  const c=px(C),a=px(N),i=px(I),W=C.width,H=C.height,tc=new Uint8Array(S*S*4*n),tn=new Uint8Array(S*S*4*n),W32=new Uint32Array(c.buffer);const tc32=new Uint32Array(tc.buffer);
-  for(let k=0;k<n;k++){const ox=k%8*S,oy=(k>>3)*S;for(let y=0;y<S;y++){let s=(oy+S-1-y)*W+ox,d=(k*S+y)*S;for(let x=0;x<S;x++,s++,d++){tc32[d]=W32[s];const q=s*4,r=d*4,f=W*H*4;tc[r+3]=a[q+f*3];tn[r]=a[q];tn[r+1]=a[q+f];tn[r+2]=a[q+f*2];tn[r+3]=i[q];}}}
+export async function tokyoTextures(ren,shops){const [K,C,N,I,Q,G,DC,DA]=await Promise.all(['assets/skins.webp','assets/bays-c.webp','assets/bays-n.webp','assets/bays-i.webp','assets/rooms.webp','assets/grit.webp','assets/dress.webp','assets/dress-a.webp'].map(loadImage)),S=matchMedia('(pointer:coarse)').matches?256:512,n=BAYS.length,A=Math.min(8,ren.capabilities.getMaxAnisotropy());
+  const px=(im,w=im.width,h=im.height,sy=0,sh=im.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,sy,im.width,sh,0,0,w,h);return g.getImageData(0,0,w,h).data;};
+  const W=8*S,H=5*S,tc=new Uint8Array(S*S*4*n),tn=new Uint8Array(S*S*4*n);   // the sheet of normals is four grey sheets, one above the other: x, up, shade, depth
+  const each=(d,f)=>{for(let k=0;k<n;k++){const ox=k%8*S,oy=(k>>3)*S;for(let y=0;y<S;y++){let s=((oy+S-1-y)*W+ox)*4,t=(k*S+y)*S*4;for(let x=0;x<S;x++,s+=4,t+=4)f(d,s,t);}}};
+  each(px(C,W,H),(d,s,t)=>{tc[t]=d[s];tc[t+1]=d[s+1];tc[t+2]=d[s+2];});each(px(I,W,H),(d,s,t)=>{tn[t+3]=d[s];});const q4=N.height/4;for(let q=0;q<4;q++)each(px(N,W,H,q*q4,q4),q<3?(d,s,t)=>{tn[t+q]=d[s];}:(d,s,t)=>{tc[t+3]=d[s];});
   const arr=(d,s,n,srgb,w)=>{const t=new T.DataArrayTexture(d,s,s,n);t.format=T.RGBAFormat;t.wrapS=t.wrapT=w?T.RepeatWrapping:T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=A;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;};
-  const Z=1024,ts=new Uint8Array(Z*Z*4*6),t3=new Uint32Array(ts.buffer);{const k=px(K),k32=new Uint32Array(k.buffer);for(let q=0;q<6;q++)for(let y=0;y<Z;y++){const s=((q/3|0)*Z+Z-1-y)*Z*3+q%3*Z;t3.set(k32.subarray(s,s+Z),(q*Z+y)*Z);}}
+  const Z=1024,KN=8,ts=new Uint8Array(Z*Z*4*KN),t3=new Uint32Array(ts.buffer);{const k=px(K),k32=new Uint32Array(k.buffer);for(let q=0;q<KN;q++)for(let y=0;y<Z;y++){const s=((q>>2)*Z+Z-1-y)*Z*4+(q&3)*Z;t3.set(k32.subarray(s,s+Z),(q*Z+y)*Z);}}
   // sixteen rooms, then sixteen dressed windows (tools/tokyo/windows.py): curtains, blinds, plants, people at the glass, with their cover in alpha
   const RZ=512,tr=new Uint8Array(RZ*RZ*4*32),t32=new Uint32Array(tr.buffer);[Q,DC].forEach((im,h)=>{const r32=new Uint32Array(px(im).buffer);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){const s=((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ;t32.set(r32.subarray(s,s+RZ),((k+h*16)*RZ+y)*RZ);}});{const q=px(DA);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){let s=(((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ)*4,d=(((k+16)*RZ+y)*RZ)*4+3;for(let x=0;x<RZ;x++,s+=4,d+=4)tr[d]=q[s];}}
   const g=new T.Texture(G);g.wrapS=g.wrapT=T.RepeatWrapping;g.anisotropy=A;g.needsUpdate=true;
-  return{tK:{value:arr(ts,Z,6,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,RZ,32,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
+  return{tK:{value:arr(ts,Z,KN,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,RZ,32,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
 const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
 // growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
 export const QUADG=()=>QUAD;
@@ -58,14 +59,18 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
       // the skin of the solid wall, in true size whatever the bay does
       float wk=vI.w;vec3 skin=vT.rgb;{float sl=dot(skin,vec3(.3,.5,.2));float hu=uf(sB,901u);vec3 hc=hu<.34?vec3(.80,.94,1.12):hu<.60?vec3(.84,1.02,.96):hu<.86?vec3(.95,1.,1.):vec3(1.12,.98,.82);skin=mix(vec3(sl)*hc,skin*hc,.16)*mix(1.10,.62,smoothstep(.05,.7,sl))*(.62+.55*uf(sB,902u));}vec3 sn=vec3(0.,0.,1.);float sr=.82;
       if(wk<.5){skin*=.90+.2*g1.r;sr=.55;}
-      else if(wk<1.5){vec2 t=vF.xy/vec2(.1,.05),ti=floor(t),tf=abs(fract(t)-.5);float nr=exp(-fp*24.),gr=max(smoothstep(.43,.48,tf.x),smoothstep(.38,.46,tf.y));skin*=(1.+(h2(ti*.137+sd)-.5)*.34*nr)*(1.-.34*gr*nr)*(.92+.16*g1.r);sr=.38;}
-      else if(wk<2.5){skin*=.93+.14*g1.r;}
-      else if(wk<3.5){skin=mix(vec3(.17,.185,.19),skin,.55)*(.88+.24*g1.r);vec2 t=vF.xy/vec2(1.8,.9),d=abs(fract(t)-.5)*vec2(1.8,.9);float jn=max(1.-smoothstep(0.,.012+fp,.9-d.x),1.-smoothstep(0.,.012+fp,.45-d.y));skin*=1.-.35*jn/(1.+fp*30.);vec2 h=abs(fract(vF.xy/.9)-.5)*.9-vec2(.22);skin*=1.-.5*(1.-smoothstep(.015,.03+fp,length(h)))/(1.+fp*20.);}
+      else if(wk<3.5)skin*=.94+.12*g1.r;
       else if(wk<4.5){vec2 t=vF.xy/vec2(.9,.6);t.x+=.5*mod(floor(t.y),2.);vec2 ti=floor(t),d=(.5-abs(fract(t)-.5))*vec2(.9,.6);float jn=1.-smoothstep(.004,.012+fp,min(d.x,d.y));skin*=(1.+(h2(ti*.31+sd)-.5)*.22)*(1.-.5*jn/(1.+fp*22.))*(.85+.3*g1.r);sr=.5;}
-      else{float r=vF.x/.2,nr=exp(-fp*10.);skin*=1.-.3*smoothstep(.3,.46,abs(fract(r)-.5))*nr;sn=normalize(vec3(clamp((fract(r)-.5)*3.,-1.,1.)*.4*nr,0.,1.));sr=.5;}
+      else sr=.5;
       // the skin itself, photographed: raw concrete, precast, broken plaster, tile. Laid in true size, so the hand could feel it from the seat
-      {float kq=uf(sB,907u),kl=wk>.5&&wk<1.5?5.:wk>1.5&&wk<2.5?(kq<.5?3.:0.):wk>2.5&&wk<3.5?1.:wk>3.5&&wk<4.5?2.:kq<.35?0.:kq<.6?1.:kq<.8?3.:4.,ks=kl>4.5?1.5:kl>3.5?2.2:3.2;vec2 kv=vF.xy/ks+vec2(sd*7.,sd*3.);vec4 kk=texture(tK,vec3(kv,kl)),kb=texture(tK,vec3(vF.xy/11.+sd*5.,0.));
-        float lum=dot(skin,vec3(.3,.5,.2));skin=mix(vec3(lum)*vec3(.97,1.,1.03),skin,.55)*(.30+1.40*kk.r)*(.62+.76*kb.r);sn=normalize(vec3((kk.gb*2.-1.)*1.7,1.));sr=clamp(sr+.25*(.5-kk.r),.3,.95);}
+      // side faces of the near geometry go into the depth, so the grain runs round the corner instead of being drawn out into streaks
+      {vec2 wq=vF.xy;
+      #ifdef BAY3D
+        wq+=vDp*vec2(abs(vGn.x),abs(vGn.y));
+      #endif
+        float kq=uf(sB,907u),kl=wk<.5?(kq<.5?2.:3.):wk<1.5?(kq<.36?6.:kq<.70?5.:4.):wk<2.5?(kq<.45?2.:kq<.8?3.:0.):wk<3.5?(kq<.6?1.:0.):wk<4.5?3.:7.,ks=kl>6.5?2.:kl>5.5?2.27:kl>4.5?1.9:kl>3.5?1.7:kl>2.5?2.6:kl>1.5?3.4:kl>.5?3.6:3.;vec2 kv=wq/ks+vec2(floor(sd*7.),sd*3.);vec4 kk=texture(tK,vec3(kv,kl));
+        float lum=dot(skin,vec3(.3,.5,.2)),soft=texture2D(tG,wq/13.+sd*5.,1.5).g;skin=mix(vec3(lum)*vec3(.97,1.,1.03),skin,.42)*(.16+1.68*kk.r)*(.90+.20*soft);sn=normalize(vec3((kk.gb*2.-1.)*1.7,1.));bool tile=kl>3.5&&kl<6.5;sr=clamp((tile?.42:kl>6.5?.5:.82)+.5*(.5-kk.r),.25,.95);
+        if(tile&&fp<.05){vec2 tq=wq/(kl>5.5?vec2(.227,.081):kl>4.5?vec2(.0864,.146):vec2(.0567,.17));float th=h2(floor(tq)*.137+sd);skin*=1.+(th-.5)*.22*exp(-fp*50.);}}   // no two tiles came from one kiln
       bool blind=code<.5,par=top>0.||code>14.5,low=!blind&&vF.y<gf&&vP.z>0.;
       if(blind||par){ // party walls: mortar or block, rain streaks, ghosts of the neighbour that was pulled down
         col=skin;if(blind){float sc2=uf(sE,77u);col=mix(skin,vec3(.19,.21,.22),wk>.5&&wk<1.5?.30:.12);
@@ -85,7 +90,9 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
         // relief: the wall face is at 0, balconies reach 1.2 m in, air conditioners stand out
 
       #ifdef BAY3D
-        if(vF.y>vH-vP.w)discard;id=vGi.xy;vec2 p=id+clamp(g-id,.003,.997);float ly=vGi.z;vec4 c=vec4(vCm.rgb,.25+vDp*.55),e=textureGrad(tN,vec3(p,ly),gx,gy);e.a=vCm.a;e.b=mix(mix(.55,1.,exp(-max(vDp,0.)*2.2)),e.b,step(.5,vGn.z));
+        if(vF.y>vH-vP.w)discard;id=vGi.xy;vec2 p=id+clamp(g-id,.003,.997);float ly=vGi.z;vec4 c=vec4(vCm.rgb,.25+vDp*.55),e=textureGrad(tN,vec3(p,ly),gx,gy),ct=textureGrad(tC,vec3(p,ly),gx,gy);
+        // where the picture of the bay lies on this very face, its small things are drawn on it: joints, hoods, cables, rust
+        float on3=step(.5,vGn.z)*(1.-smoothstep(.10,.14,abs(ct.a*1.8-.45-vDp)));c.rgb=mix(c.rgb,ct.rgb,on3);e.a=mix(vCm.a,e.a,on3);e.rg=mix(vec2(.5),e.rg,on3);e.b=mix(mix(.55,1.,exp(-max(vDp,0.)*2.2)),e.b,step(.5,vGn.z));
       #else
         if(uBay.w>0.&&vF.y<vH-vP.w){vec3 bc=vWp+tX*((clamp(id.x,0.,cols-1.)+.5)*bw-vF.x)+vec3(0.,gf+(id.y+.5)*fh-vF.y,0.)-uBay.xyz;if(dot(bc,bc)<uBay.w*uBay.w)discard;}
         vec2 sl=vec2(dot(V,tX),V.y)/dn;sl*=min(1.,1.5/max(length(sl),1e-3));sl/=sc;vec2 hx=gx*1.54,hy=gy*1.54;{float k=max(1.,.0062/max(length(hx),length(hy)));hx*=k;hy*=k;}vec2 p=g;float pixm=fp;if(pixm<.09*uQ){float d=-.42,st=.04,la=d;for(int i=0;i<21;i++){vec2 q=g+sl*d;vec2 c=floor(q);float e=textureGrad(tC,vec3(q,layer(c)),hx,hy).a*1.8-.45;if(e<=d+.012){float lo=la,hi=d;for(int j=0;j<5;j++){float md=(lo+hi)*.5;vec2 r=g+sl*md;float f=textureGrad(tC,vec3(r,layer(floor(r))),hx,hy).a*1.8-.45;if(f<=md+.012)hi=md;else lo=md;}d=hi;break;}la=d;d+=st;st*=1.07;}d=min(d,1.3);p=mix(g+sl*d,g,smoothstep(.05*uQ,.09*uQ,pixm));}
@@ -93,9 +100,9 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
         p.y=max(p.y,.001);p.x=clamp(p.x,.001,cols-.001);id=floor(p);float ly=layer(id);vec4 c=textureGrad(tC,vec3(p,ly),gx,gy),e=textureGrad(tN,vec3(p,ly),gx,gy);
       #endif
 
-        if(abs(ly-13.)<.5&&max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))>.12)c.rgb=cloth(uh(sE+uint(max(id.y,0.))*7u,uint(max(id.x,0.))))*.30;float gl=smoothstep(.78,.96,e.a),fx=smoothstep(.45,.62,e.a),w2=smoothstep(.14,.28,e.a);vec3 k1=c.rgb*1.62;col=mix(mix(skin*k1,vW.rgb*k1*(.8+.3*g1.r),w2),c.rgb,fx)*mix(grime,1.,gl);gAo=mix(1.,e.b,.9);gNm=vec3((e.rg*2.-1.)*vec2(1.,1.),1.);gNm=normalize(mix(sn*vec3(1.,1.,1.),gNm,clamp(length(e.rg*2.-1.)*3.+fx,0.,1.)));
+        if(abs(ly-13.)<.5&&max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b))>.12)c.rgb=cloth(uh(sE+uint(max(id.y,0.))*7u,uint(max(id.x,0.))))*.30;float gl=smoothstep(.78,.96,e.a),fx=smoothstep(.45,.62,e.a),w2=smoothstep(.14,.28,e.a);vec3 k1=c.rgb*1.62;col=mix(mix(skin*k1,vW.rgb*k1*(.8+.3*g1.r),w2),c.rgb,fx)*mix(grime,1.,gl);gAo=mix(1.,e.b,.55+.45*uf(sE+uint(max(id.y,0.))*13u,uint(max(id.x,0.))+61u));gNm=vec3((e.rg*2.-1.)*vec2(1.,1.),1.);gNm=normalize(mix(sn*vec3(1.,1.,1.),gNm,clamp(length(e.rg*2.-1.)*3.+fx,0.,1.)));
       #ifdef BAY3D
-        gNm=abs(vGn.z)>.5?normalize(vec3(sn.xy*(1.-fx),1.)):vGn;
+        gNm=abs(vGn.z)>.5?normalize(vec3(sn.xy*(1.-fx)+(e.rg*2.-1.)*1.2,1.)):vGn;
       #endif
 gRo=mix(mix(sr,.5,fx),.06,gl);
         gGl=gl;col*=mix(1.,.35,gl);
@@ -112,6 +119,7 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
             em=mix(em,dc*(di<3||di==6||di==12||di==15?1.8+1.0*fr.y:3.)*(.7+.6*w3),dr.a);col=mix(col,dc*.10,dr.a*gl);}}
           vec3 tint=home?mix(vec3(1.,.74,.40),vec3(.74,1.,.90),step(.62,wn)):tn<.45?vec3(.72,1.,.86):tn<.72?vec3(.76,.93,1.12):tn<.90?vec3(1.,.82,.46):vec3(.96,1.,.98);
           gEm=em*tint*gl*on*.95;}
+        if(gl>.5&&!home&&code>1.5&&id.y>.5&&id.y<9.5&&mod(id.x+floor(sd*3.),3.)<.5){vec2 q=(fract(p)-vec2(.36,.66))*sc;float tr=smoothstep(.0,.008+fp,min(q.y+.10,.10-q.y))*smoothstep(.0,.008+fp,(q.y+.10)*.58-abs(q.x));col=mix(col,vec3(.42,.02,.015),tr);gEm=mix(gEm,vec3(.10,.004,.002),tr);gGl*=1.-tr;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
       }
       // soot and night above the shop fronts: the paint loses its colour, glass and rooms are not touched (gEm)
