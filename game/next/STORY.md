@@ -11,7 +11,7 @@ One fixed order, about 25 minutes. Each mission: one verb, one place, one thing 
 | 01:30 | 3 BULL, ON FOOT | hide the aircraft in the Shiodome shed, go in through the lanes, take out the guards, untie him, bring him back | nobody may reach the aircraft first | the alarm goes: fight the way back, Bull covers, take off through the gate |
 | 02:30 | 4 ROSIE, moving van | break the escort, stop the van without hitting it | it is heading for the tunnel | Ken's taxis block the road |
 | 03:20 | 5 HOME IS BURNING | defend the home roof | everyone you saved is on it | the roof is lost: no more repairs tonight |
-| 04:20 | 6 BLACK DRAGON, Tokyo Tower | break the pods, then the tail | 05:00 | each friend you saved does one thing in the fight |
+| 04:20 | 6 KUROTATSU, Tokyo Tower | break the pods, chase her to your roof and cut the tail, finish her at the tower | 05:00 | each friend you saved does one thing in the fight |
 | 04:55 | 7 DOC, top of the Tower | hold the hover under fire, winch him up | the platform is falling | five aboard, home into the first light |
 
 **Panel:** one line says the verb and the target ("DESTROY THE TRUCKS 1/2"), under it one small line with the next step ("THEN: PICK UP DUSTY"), distance, and a clock only when time presses. The mark in the city and the line in the panel always name the same thing. A step that is done is struck with a hit of sound and light, then the next one arrives.

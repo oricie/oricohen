@@ -28,7 +28,7 @@ export const WHO={
     ra:'Slowly! She swings. Like my mother-in-law.',rb:'Business is business. Do not tell the union.',
     after:'KURODA passed inspection at seven. The girder is two centimetres off. He tells everyone who hung it.'},
   ONIZUKA:{jp:'鬼塚 竜次',name:'ONIZUKA RYŪJI',role:'Pachinko. Formerly Black Dragon',stamp:'玉',model:'a02_boss',where:'the pachinko parlour',ask:'Talk to the pachinko boss',lead:'A man who left the Black Dragon runs a pachinko parlour.',
-    meet:['Sit. ...You cannot. Then hover.','Twenty years I was Black Dragon. Then I discovered pachinko. Same noise, better hours.','Their flagship has armour here, here and here. Not everywhere. I paid for that aircraft. I read the manual.','She sleeps by Tokyo Tower. So does a thin man with thick glasses. Information has a price, sensei.'],
+    meet:['Sit. ...You cannot. Then hover.','Twenty years I was Black Dragon. Then I discovered pachinko. Same noise, better hours.','KUROTATSU has armour here, here and here. Not everywhere. I paid for that aircraft. I read the manual.','She sleeps by Tokyo Tower. So does a thin man with thick glasses. Information has a price, sensei.'],
     a:['Name it.','Costs 3,000 points. He stays out of it.'],b:['I would rather do you a favour.','Put out the three searchlights on his door.'],
     ra:'A pleasure. Break her pods, then her tail. Then she is only a helicopter.',rb:'Hm! Three lights watch my door. Bad for business. Good evening, lights.',
     after:'ONIZUKA sent flowers, a crate of whisky, and one steel ball. Nobody asked.'}};
