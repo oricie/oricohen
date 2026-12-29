@@ -6,6 +6,7 @@
 **Lane in the game:** `next/src/lane.js`; the game artifact holds two files, `index.html` = `next/page.html` and `lane.html` = `world/walk/page.html` (each under 32 MiB, together under 64). Test: `node linktest.js`. If lane.html does not load, the old winch plays.
 **DUSTY:** one order at a time with its key (`way()` in game.js); near him with the keys released she settles over him by herself.
 **Texture packing (BC7)**: `next/tools/gpu-tex.patch`, 897 -> 748 MB, never tried on a real card: not merged.
+**The game artifact (lane inside, DUSTY guide)** is being tested and updated by the previous session: do not publish the game until `get_artifact` shows a version newer than 1798536470-7058, and build on that. He asked twice how to take DUSTY (he had only played the old build): if he asks again after the update, the guide failed; try another approach.
 **Next, in this order:** 1. the canyon: towers of 60-100 floors along the flight streets with low old houses at their feet (A, C, D, E), darker streets; 2. sign H as real tubes in a black box, transformer, porcelain insulators, red light on wet tiles, in the lane and the city; 3. realism round DUSTY; 4. the lane's walls towards G: dirty tiles, air conditioners, pole with transformer.
 **Not checked:** a real graphics card, phone, Safari, Firefox.
 
