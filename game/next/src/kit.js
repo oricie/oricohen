@@ -36,7 +36,7 @@ export function solidMaterial(u){const m=new T.MeshStandardMaterial({roughness:.
         else if(k<7.5){float r=fract(q.x/.16);c*=(.6+.6*g.b)*(1.-.5*smoothstep(.4,.48,abs(r-.5))*exp(-fp*12.));}
         else if(k<8.5)c*=mix(vec3(1.),vec3(.75,.42,.25),smoothstep(.5,.35,g.r))*(.6+.7*g.b);
         else c*=.8+.35*sin(q.x*26.+q.y*2.)*exp(-fp*20.);
-        diffuseColor.rgb*=c;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*gE;\n#include <emissivemap_fragment>');
+        diffuseColor.rgb*=c;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=diffuseColor.rgb*(gE+vec3(.17,.145,.125)*smoothstep(45.,130.,vWp.y));\n#include <emissivemap_fragment>');
   };m.customProgramCacheKey=()=>'solid';return lit(m,{k:1.6,fall:11,key:'sol'});}
 // ---------- lamps: a crisp core with a small flare, never a ball ----------
 export function lampPoints(L){const n=L.length/8,g=new T.BufferGeometry(),b=new T.InterleavedBuffer(new Float32Array(L),8);g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('aC',new T.InterleavedBufferAttribute(b,3,3));g.setAttribute('aS',new T.InterleavedBufferAttribute(b,2,6));

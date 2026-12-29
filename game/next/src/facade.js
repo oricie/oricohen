@@ -127,7 +127,8 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
       diffuseColor.rgb*=col;}`)
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=gRo;')
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*'+(solid?'gNm.z':'max(gNm.z,.25)')+');normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
-      .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gEm;
+      .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gEm+diffuseColor.rgb*vec3(.17,.145,.125)*smoothstep(45.,130.,vF.y);   // over the reach of the light volume the towers stand in the glow of the city
+
         if(gGl>.05){ // dark glass shows the street and the lit fronts across it; no two panes hang quite straight
           vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pn=floor(vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x));float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*a*.09+vec3(0.,b*.07,0.)),R=reflect(V,N);float f=min(.05+.95*pow(1.-clamp(-dot(V,N),0.,1.),4.5),.55);
           float D=16./max(dot(R,vLn),.12);vec3 P=vWp+R*min(D,70.);vec3 Lr=lightAt(vec3(P.x,max(P.y,1.),P.z))*(P.y>34.?.25:1.);vec2 g=vec2(dot(P,tx)/2.7,P.y/3.4),fw=fwidth(g);float nr=exp(-max(fw.x,fw.y)*2.),w=step(.62,h2(floor(g)*.193+vS.x*.011))*smoothstep(.0,.08,.34-abs(fract(g.x)-.5))*smoothstep(.0,.08,.26-abs(fract(g.y)-.5))*step(3.,P.y)*step(P.y,30.);

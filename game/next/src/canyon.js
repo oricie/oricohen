@@ -38,12 +38,13 @@ export function sites(G,KEEP,OWN){const RES=4,W=Math.ceil((G.X1-G.X0)/RES),D=Mat
 const TINT={concrete:[118,120,118],brown:[74,58,46],tile:[150,140,124],dark:[44,48,52]};
 export const STYLES=[['punch','concrete',1],['bronze','brown',3],['ribbon','tile',2],['curtain','dark',3],['grid','concrete',1],['ribs','tile',4]];
 export function dress(D,c,{sign,lamp,lights,AT}){const r=RND(D.seed*5+3),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],S=c.S,st=D.style,skin=TINT[STYLES[st][1]].map(v=>v*rr(.85,1.12)),dk=skin.map(v=>v*.62),steel=[96,100,100],h=D.h,n=D.E.length,P=D.P,gf=D.gf,fh=D.fh;
-  const red=(x,y,z,s=.7)=>{S.cyl(x,y,z,.42,.55,.42,0,[255,30,14],250);lamp(x,y+.4,z,s,[1,.07,.03],2.4,1);};
+  const red=(x,y,z,s=.7)=>{S.cyl(x,y,z,.42,.55,.42,0,[255,6,5],250);lamp(x,y+.4,z,s,[1,.02,.01],1.5,1);};
   const bands=[];for(let f=18+(r()*8|0);f<D.nf-9;f+=20+(r()*9|0))bands.push(gf+f*fh);   // floors for machines: a dark belt between two ledges
   for(let i=0;i<n;i++){const k=(i+1)%n,x0=P[i*2],z0=P[i*2+1],dx=P[k*2]-x0,dz=P[k*2+1]-z0,L=Math.hypot(dx,dz);if(L<6)continue;const tx=dx/L,tz=dz/L,nx=-tz,nz=tx,ry=Math.atan2(-tz,tx),at=(o,d)=>[x0+tx*o+nx*d,z0+tz*o+nz*d],front=D.E[i]>=4,back=D.E[i]===1,box=(o,y,d,w,hh,t,col,m=0)=>{const [x,z]=at(o,d);S.box(x,y,z,w,hh,t,ry,col,m);},cyl=(o,y,d,w,hh,col,m=0)=>{const [x,z]=at(o,d);S.cyl(x,y,z,w,hh,w,ry,col,m);};
     // the corners: wide blind shafts, or slim columns
     const cw=st===2?rr(4,5.5):st===0||st===4?rr(2.4,3.6):1.1,cd=st===2?1.0:.55;for(const s of [0,1])box(s?L-cw/2:cw/2,0,cd/2,cw,h+(st===2?2.2:.6),cd,skin);
-    if(st===2||st===0)for(const s of [0,1])for(let y=gf+fh*4;y<h-6;y+=fh*rr(3.8,4.2))box(s?L-cw/2:cw/2,y,cd+.02,cw,.10,.08,dk);   // joints of the cast panels
+    if(cw>1.5)for(const s of [0,1])for(let y=gf+fh*4;y<h-6;y+=fh*rr(3.8,4.2))box(s?L-cw/2:cw/2,y,cd+.02,cw,.10,.08,dk);   // joints of the cast panels
+    if(cw>1.5&&D.E[i]!==1&&r()<.55){const s=r()<.5?cw*.5:L-cw*.5,k=r()<.7?[196,232,214]:[240,206,150];for(let y=gf*2+fh;y<h-fh*2;y+=fh*2){const on=r();box(s,y+.7,cd+.01,.62,1.25,.06,on<.62?k:[26,30,34],on<.62?200+(on*6|0):0);box(s,y+.55,cd+.05,.85,.12,.16,dk);}}   // the lit stairs behind the shaft
     // the piers between the bays run from the pavement to the roof
     if(st===1||st===5||st===3){const m=Math.max(3,Math.round((L-cw*2)/(st===3?6:3)));for(let j=1;j<m;j++)box(cw+(L-cw*2)*j/m,gf*.9,.2,st===5?.75:.34,h-gf*.9-.5,st===5?.8:.46,st===3?steel:skin);}
     else{const m=Math.max(1,Math.round((L-cw*2)/11));for(let j=1;j<m;j++)box(cw+(L-cw*2)*j/m,gf,.17,1.1,h-gf,.34,skin);}
