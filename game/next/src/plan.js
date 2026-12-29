@@ -63,35 +63,38 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
     if(any>2){const S=C[cell(x,z)].S,c=r()<.6?FLU:SOD;S.cyl(x,0,z,.13,5.6,.13,0,G0);S.box(x,5.6,z,.9,.12,.22,0,c.map(v=>v*255),230);lamp(x,5.55,z,.24,c,1);lights.add(x,z,15,c,.26,3);}}
   for(const [q,c] of [[geo.H.yard,MERC],[geo.H.market,MERC]])if(q){const p=q.flat();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1]);}for(let x=x0+20;x<x1;x+=46)for(let z=z0+20;z<z1;z+=46){const X=x+rr(-9,9),Z=z+rr(-9,9);if(!inPoly(p,X,Z)||geo.inside(X,Z)>=0||kerb(X,Z)<2)continue;const S=C[cell(X,Z)].S;S.cyl(X,0,Z,.2,11,.2,0,G0);S.box(X,11,Z,1.4,.3,.5,r()*3,c.map(v=>v*255),236);lamp(X,11,Z,.42,c,1.3);lights.add(X,Z,30,c,.42,5);}}
   // ---------- ground ----------
-  const tx=async(u,srgb)=>{const t=new T.Texture(await loadImage(u));t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;},[ac,an,pc,pn]=await Promise.all([tx('assets/asphalt-c.webp',1),tx('assets/asphalt-n.webp'),tx('assets/pavers-c.webp',1),tx('assets/pavers-n.webp')]);
+  // rendered stones (tools/tokyo/ground.py): 0 asphalt, 1 flags, 2 blocks, 3 granite, 4 setts. Red brightness, green and blue slope along x and z
+  const gt=await(async()=>{const Z=1024,im=await loadImage('assets/ground.webp'),c=document.createElement('canvas');c.width=Z;c.height=Z;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(Z*Z*4*5);for(let k=0;k<5;k++){g.drawImage(im,0,-k*Z);d.set(g.getImageData(0,0,Z,Z).data,k*Z*Z*4);}const t=new T.DataArrayTexture(d,Z,Z,5);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;})();
   // districts [x, z, pavement, other pavement, wear, damp, tone]. Pavements of 1989: 0 concrete flags 30 cm, 1 interlocking blocks, 2 granite slabs, 3 small setts, 4 patched asphalt
-  const DT=[[924,-782,2,1,.50,.40,1.05],[650,-560,1,2,.55,.45,1],[400,-640,0,4,.75,.8,.85],[190,-210,4,0,.95,.9,.8],[480,90,4,0,1,1,.8],[1150,-120,0,4,.8,.95,.9],[-430,-430,0,1,.4,.45,1.05],[-230,-950,2,0,.2,.35,1],[-560,750,3,0,.3,.6,.95],[-1250,600,1,3,.4,.45,1.05],[-1100,-300,0,3,.55,.5,.95],[250,800,0,4,.7,.8,.9]];
+  const DT=[[924,-782,2,1,.50,.40,1.05],[650,-560,1,2,.55,.45,1],[400,-640,0,4,.75,.8,.85],[190,-210,0,4,.95,.9,.8],[480,90,4,0,1,1,.8],[1150,-120,0,4,.8,.95,.9],[-430,-430,0,1,.4,.45,1.05],[-230,-950,2,0,.2,.35,1],[-560,750,3,0,.3,.6,.95],[-1250,600,1,3,.4,.45,1.05],[-1100,-300,0,3,.55,.5,.95],[250,800,0,4,.7,.8,.9]];
   const dA=[],dB=[];for(const d of DT){let c4=0,s4=0;for(const q of R){const P=q.p;for(let i=0;i+3<P.length;i+=2){const dx=P[i+2]-P[i],dz=P[i+3]-P[i+1],l=Math.hypot(dx,dz);if(Math.abs(P[i]-d[0])>260||Math.abs(P[i+1]-d[1])>260)continue;const a=Math.atan2(dz,dx)*4;c4+=Math.cos(a)*l;s4+=Math.sin(a)*l;}}dA.push(new T.Vector4(d[0],d[1],Math.atan2(s4,c4)/4,d[2]));dB.push(new T.Vector4(d[4],d[5],d[6],d[3]));}
-  const hole=LM&&LM.hole,gm=new T.MeshStandardMaterial({roughness:.6,metalness:0,envMapIntensity:.55}),box=[geo.X0,geo.Z0,geo.X1,geo.Z1].map(v=>v.toFixed(1));gm.onBeforeCompile=s=>{Object.assign(s.uniforms,{tA:{value:ac},tB:{value:an},tP:{value:pc},tQ:{value:pn},tRe:U.refl,uRM:U.reflM,uW:U.wet,uMr:U.mirK,uT:U.time,tSD:{value:sdf.texture},tAr:{value:am},uDA:{value:dA},uDB:{value:dB}});if(hole)s.uniforms.uHole=hole.uniform;
+  const hole=LM&&LM.hole,gm=new T.MeshStandardMaterial({roughness:.6,metalness:0,envMapIntensity:.55}),box=[geo.X0,geo.Z0,geo.X1,geo.Z1].map(v=>v.toFixed(1));gm.onBeforeCompile=s=>{Object.assign(s.uniforms,{tP:{value:gt},tRe:U.refl,uRM:U.reflM,uW:U.wet,uMr:U.mirK,uT:U.time,tSD:{value:sdf.texture},tAr:{value:am},uDA:{value:dA},uDB:{value:dB}});if(hole)s.uniforms.uHole=hole.uniform;
     s.vertexShader='varying vec4 vRp;uniform mat4 uRM;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvRp=uRM*modelMatrix*vec4(transformed,1.);');
-    s.fragmentShader=`varying vec4 vRp;uniform sampler2D tA,tB,tP,tQ,tRe,tSD,tAr;uniform vec4 uDA[${DT.length}],uDB[${DT.length}];uniform float uW,uT,uMr;float gR,gP,gX,gWa=0.,gDm=0.;vec3 gN,gF=vec3(0.);${hole?'uniform sampler2D uHole;'+hole.glsl:''}
+    s.fragmentShader=`varying vec4 vRp;uniform mediump sampler2DArray tP;uniform sampler2D tRe,tSD,tAr;uniform vec4 uDA[${DT.length}],uDB[${DT.length}];uniform float uW,uT,uMr;float gR,gP,gX,gWa=0.,gDm=0.;vec3 gN,gF=vec3(0.);${hole?'uniform sampler2D uHole;'+hole.glsl:''}
       float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
       float ln(float d,float w){float a=fwidth(d)*.7+.004;return 1.-smoothstep(w-a,w+a,abs(d));}
+      vec3 asp(vec2 p){return texture(tP,vec3(p,0.)).rgb;}   // p in tiles of 1.6 m
       // one stretch of pavement: g metres along the grid of the district, k its kind. Gives colour, tilt of each stone, roughness
-      void pave(vec2 g,float k,float fp,float wear,vec3 ga,vec3 gp,out vec3 c,out vec2 n,out float ro){n=vec2(0.);ro=.86;
-        if(k>3.5){c=ga*.36+.02;n=(ga.xy-.5)*.2;return;}
-        vec2 z=k<.5?vec2(.30):k<1.5?vec2(.225,.1125):k<2.5?vec2(.60,.40):vec2(.105);vec2 t=g/z;float row=floor(t.y);t.x+=k<.5?0.:.5*mod(row,2.);vec2 id=floor(t),e=(.5-abs(fract(t)-.5))*z;float h=hh(id*.731+3.),h2=hh(id*1.37+11.),j=min(e.x,e.y),w0=k>2.5?.007:.004,vis=exp(-fp*1.1/z.y);
+      const float ZS[4]=float[4](1.2,.9,2.4,1.05);
+      void pave(vec2 g,float k,float fp,float wear,vec3 ga,vec2 dx,vec2 dy,out vec3 c,out vec2 n,out float ro){n=vec2(0.);ro=.86;
+        if(k>3.5){c=ga*.36+.02;return;}
+        vec2 z=k<.5?vec2(.30):k<1.5?vec2(.225,.1125):k<2.5?vec2(.60,.40):vec2(.105);vec2 t=g/z;float row=floor(t.y);t.x+=k<.5?0.:.5*mod(row,2.);vec2 id=floor(t),e=(.5-abs(fract(t)-.5))*z;vec3 gp=textureGrad(tP,vec3(g/ZS[int(k)],k+1.),dx/ZS[int(k)],dy/ZS[int(k)]).rgb;float h=hh(id*.731+3.),h2=hh(id*1.37+11.),vis=exp(-fp*1.1/z.y);
         c=k<.5?vec3(.215,.208,.195):k<1.5?mix(vec3(.205,.115,.088),vec3(.215,.185,.150),step(.62,h2)):k<2.5?mix(vec3(.265,.258,.250),vec3(.215,.205,.205),h2):vec3(.150,.147,.142);
-        c*=1.+(h-.5)*(k<.5?.34:.42)*vis;c*=.62+.80*gp.g;float ms=(1.-smoothstep(w0,w0+.003+fp*.6,j))*w0*2.5/(w0*2.5+fp*.6);c*=1.-.62*ms;
-        n=(vec2(h,h2)-.5)*(.05+.10*wear)*vis+(gp.xy-.5)*.12*vis;ro=k<2.5&&k>1.5?.62:.84;
+        c*=1.+(h-.5)*(k<.5?.34:.42)*vis;c*=.13+1.31*gp.r;
+        n=(vec2(h,h2)-.5)*(.03+.08*wear)*vis+(gp.gb-.5)*.62;ro=k<2.5&&k>1.5?.62:.84;
         c=mix(c,vec3(.045,.043,.042),step(1.-.035*wear,hh(id*.177+29.))*vis);}
-      `+s.fragmentShader.replace('#include <map_fragment>',`${hole?'if(holed(vWp.xz))discard;':''}{vec2 w=vWp.xz,q=w/3.2,m=w/${SPAN.toFixed(1)}+.5;vec2 sd=(texture2D(tSD,m).rg-.5)*16.;vec3 ar=texture2D(tAr,m).rgb;float fp=fwidth(w.x)+fwidth(w.y),aa=fp*.6+.02;
+      `+s.fragmentShader.replace('#include <map_fragment>',`${hole?'if(holed(vWp.xz))discard;':''}{vec2 w=vWp.xz,m=w/${SPAN.toFixed(1)}+.5;vec2 sd=(texture2D(tSD,m).rg-.5)*16.;vec3 ar=texture2D(tAr,m).rgb;float fp=fwidth(w.x)+fwidth(w.y),aa=fp*.6+.02;
         bool beyond=w.x<${box[0]}||w.x>${box[2]}||w.y<${box[1]}||w.y>${box[3]};
         float big=ns(w*.09)*.6+ns(w*.31)*.3+ns(w*1.3)*.1,road=1.-smoothstep(-aa,aa,sd.r),lane=(1.-smoothstep(-aa,aa,sd.g))*(1.-road),walk=(1.-smoothstep(3.6,3.6+aa,sd.r))*(1.-road)*(1.-lane),tar=max(road,lane);
-        vec3 a=texture2D(tA,q).rgb,an=texture2D(tB,q).rgb,p=texture2D(tP,w/2.2).rgb,pn=texture2D(tQ,w/2.2).rgb;float wide=texture2D(tA,q*.11).g;
+        vec3 a4=asp(w/1.6),a=vec3(a4.r*a4.r*.42+a4.r*.19),an=vec3(.5+(a4.gb-.5)*.9,.63-.21*a4.r);vec2 wx=dFdx(w),wy=dFdy(w);float wide=clamp(ns(w*.23)*.5+ns(w*.71+4.)*.3+ns(w*2.3)*.2+(asp(w/7.3).r-.5)*.9,0.,1.)*.42;a*=.72+.56*asp(w*mat2(.8,.6,-.6,.8)/4.1).r;
         vec3 ca=a*mix(.36,.62,wide)*mix(.82,1.12,ns(w*.05));vec2 pq=w/vec2(5.5,8.);ca*=1.-.22*step(.80,hh(floor(pq)));ca=mix(ca,ca*vec3(.92,.93,1.),lane)*.33;
         // what is not street: yards of concrete, gravel, tar and weeds, different from plot to plot
-        float pl=hh(floor(w/vec2(13.,11.)+vec2(ns(w*.07),ns(w*.06+9.))*1.6));vec3 cy=pl<.45?vec3(.20,.195,.185)*(.5+.9*texture2D(tA,q*.6).g):pl<.7?a*.55:pl<.88?vec3(.17,.155,.13)*(.4+1.2*a.g):vec3(.06,.075,.035)*(.4+1.4*a.g);
+        float pl=hh(floor(w/vec2(13.,11.)+vec2(ns(w*.07),ns(w*.06+9.))*1.6));vec3 cy=pl<.45?vec3(.20,.195,.185)*(.5+.9*asp(w/2.7).r*.44):pl<.7?a*.55:pl<.88?vec3(.17,.155,.13)*(.4+1.2*a.g):vec3(.06,.075,.035)*(.4+1.4*a.g);
         float grass=ar.r,sand=max(ar.g-ar.r*.6,0.);cy=mix(cy,mix(vec3(.075,.092,.036),vec3(.19,.155,.10),smoothstep(.35,.75,ns(w*.05)))*(.5+1.1*a.g),grass);cy=mix(cy,vec3(.25,.21,.15)*(.6+.7*a.g),min(sand,1.));
         int di=0;{float dm=1e12;vec2 wj=w+(vec2(ns(w*.021),ns(w*.019+40.))-.5)*90.;for(int i=0;i<${DT.length};i++){vec2 q4=wj-uDA[i].xy;float d2=dot(q4,q4);if(d2<dm){dm=d2;di=i;}}}
         vec4 DA=uDA[di],DB=uDB[di];float c0=cos(DA.z),s0=sin(DA.z);vec2 g=vec2(w.x*c0+w.y*s0,w.y*c0-w.x*s0),pvN=vec2(0.);float pvR=.85,bk=hh(floor(g/vec2(47.,39.))+DA.w*3.),wear=DB.x*(.55+.9*ns(w*.017+7.));vec3 pv=vec3(.2);
-        if(walk>.01){pave(g,bk>.74?DB.w:DA.w,fp,wear,a,p,pv,pvN,pvR);pv*=DB.z*(.86+.28*bk)*(.72+.5*wide)*(.80+.34*ns(w*.33));
+        if(walk>.01){pave(g,bk>.74?DB.w:DA.w,fp,wear,a,vec2(wx.x*c0+wx.y*s0,wx.y*c0-wx.x*s0),vec2(wy.x*c0+wy.y*s0,wy.y*c0-wy.x*s0),pv,pvN,pvR);pvN=vec2(pvN.x*c0-pvN.y*s0,pvN.x*s0+pvN.y*c0);pv*=DB.z*(.86+.28*bk)*(.72+.5*wide)*(.80+.34*ns(w*.33));
           // where the gas and water men dug: a tar patch set into the stones; and years of chewing gum
           vec2 dg=floor(g/vec2(9.,3.4)),df=abs(fract(g/vec2(9.,3.4))-.5)*vec2(9.,3.4);float dig=step(1.-.17*wear,hh(dg+17.))*(1.-smoothstep(-aa,aa,max(df.x-(.8+2.6*hh(dg+5.)),df.y-(.35+.8*hh(dg+8.)))));pv=mix(pv,a*.30+.012,dig);pvN*=1.-dig;
           vec2 gu=floor(w/.31),gf=fract(w/.31)-.5-(vec2(hh(gu+2.),hh(gu+9.))-.5)*.7;pv*=1.-.42*step(.60,hh(gu+31.))*(1.-smoothstep(.05,.075+fp*3.,length(gf)))*exp(-fp*24.);}
@@ -105,7 +108,7 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
         float tac=ln(sd.r-1.75,.15)*walk*step(.4,hh(floor(w/70.)));c=mix(c,vec3(.42,.27,.03)*(.7+.5*step(.5,fract((w.x+w.y)*2.3))),tac*.8*exp(-fp*2.));
         float dip=ns(w*.085+13.)*.50+ns(w*.29+3.)*.32+ns(w*1.15)*.13+(1.-an.b)*.05-.035*fix,lim=.772-.085*DB.y,gut=exp(-pow((sd.r+.42)*2.1,2.))*road*.20*ns(w*.12+4.);dip+=gut;dip-=.05*walk*(1.-tar);
         gP=smoothstep(lim,lim+.012+fp*.1,dip)*uW*max(tar,walk*.9)*(1.-man)*(1.-max(grass,sand)*.85);float wt=smoothstep(lim-.055,lim,dip)*uW*max(tar,walk);gX=mix(.35,1.,max(tar,walk))*(1.-.8*max(grass,sand)*(1.-tar));
-        vec3 n=mix(an,vec3(.5+pvN,pvR),walk*(1.-tar));n.xy+=man*(mR-.5)*.25*exp(-fp*20.);n.b=mix(n.b,.45,man);vec3 n2=texture2D(tB,q*.23+.37).rgb;
+        vec3 n=mix(an,vec3(.5+pvN,pvR),walk*(1.-tar));n.xy+=man*(mR-.5)*.25*exp(-fp*20.);n.b=mix(n.b,.45,man);vec3 n2=vec3(.5+(vec2(ns(w*1.7),ns(w*1.7+31.))-.5)*.10,.5);
         if(ar.b>.5&&tar<.5){gWa=1.;c=vec3(.006,.010,.014);gP=1.;wt=1.;gX=1.;float t=uT*.35,wf=exp(-fp*1.6);n=vec3(ns(w*.7+t)*.5+ns(w*2.1-t*1.7)*.5,ns(w*.7-t+7.)*.5+ns(w*2.3+t*1.3)*.5,.2);gR=.05;gN=normalize(vec3((n.xy-.5)*.10*wf,1.));gR=mix(.22,.05,wf);}
         if(beyond){vec2 q3=fract(w/40.)*40.-20.,a3=20.-abs(q3);float st=1.-smoothstep(3.6,4.6,min(a3.x,a3.y)),fz=clamp(1.-fp/22.,0.,1.);bool sea=w.y>1250.+w.x*-.28&&w.x>120.||w.x>1790.&&w.y>120.;c=sea?vec3(.006,.010,.014):mix(vec3(.05),vec3(.07),st);gP=sea?1.:0.;gX=sea?1.:.1;gWa=sea?1.:0.;if(!sea)gF=mix(vec3(1.,.55,.24),vec3(.8,.95,.86),step(.5,hh(floor(w/160.))))*mix(.03,st*.09,fz);}
         if(ar.b<=.5||tar>=.5){gR=mix(mix(max(n.b,mix(.72,.42,man)),.30,wt*.8),.03,gP);gN=normalize(vec3((n.xy*2.-1.)*mix(1.,.06,gP)+(n2.xy*2.-1.)*.4*(1.-gP)*tar,1.));}

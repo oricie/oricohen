@@ -1,9 +1,8 @@
 # Credits
 | Asset | Source | Licence |
 |---|---|---|
-| asphalt-*.webp | ambientCG Asphalt031 | CC0 |
+| ground.webp, skins.webp, bays-*.webp | modelled and rendered here (tools/tokyo) | own work |
 | detail.webp | ambientCG Concrete034, PaintedPlaster017, PaintedMetal006, Fabric026, Metal038, Leather026, Rust006, CorrugatedSteel005 (relief, roughness and light packed by tools/detail.py) | CC0 |
-| pavers-*.webp | Poly Haven patterned_concrete_pavers | CC0 |
 | sky.webp | Poly Haven belfast_sunset_puresky | CC0 |
 | people.bin, people.webp | MakeHuman characters via ara3d (MIT tool, CC0 characters), helmets, vests and props modelled for this game (tools/cast.py, bake.js, bakerun.js); walk retargeted from mocap.cs.cmu.edu (NSF EIA-0196217) | CC0 / free use |
 | heli.bin | modelled for this game (tools/heli-model.mjs) | own |

@@ -45,19 +45,22 @@ def render(a,b):
     cd=bpy.data.cameras.new('c');cd.type='ORTHO';cam=bpy.data.objects.new('c',cd);S.collection.objects.link(cam);S.camera=cam;S.render.image_settings.media_type='MULTI_LAYER_IMAGE';S.render.image_settings.file_format='OPEN_EXR_MULTILAYER'
     m=bpy.data.materials.new('m');m.use_nodes=True
     for k in range(a,b):
-        z,c=make(k);s=SIZE[k];np.save(f'{D}/{k}.npy',c);M=N//16;zz=np.pad(z,M,mode='wrap')[:N+2*M+1,:N+2*M+1];n=zz.shape[0];q=(np.arange(n)-M+.5)/N*s;x,y=np.meshgrid(q,q);V=np.stack([x,s-y,zz],-1).reshape(-1,3).astype(np.float32)
+        z,c=make(k);s=SIZE[k];np.save(f'{D}/{k}.npy',c);M=N//32;zz=np.pad(z,M,mode='wrap')[:N+2*M+1,:N+2*M+1];n=zz.shape[0];q=(np.arange(n)-M+.5)/N*s;x,y=np.meshgrid(q,q);V=np.stack([x,s-y,zz],-1).reshape(-1,3).astype(np.float32)
         i=np.arange(n*n).reshape(n,n);F=np.stack([i[1:,:-1],i[1:,1:],i[:-1,1:],i[:-1,:-1]],-1).reshape(-1,4)
         me=bpy.data.meshes.new('s');me.vertices.add(len(V));me.vertices.foreach_set('co',V.ravel());me.loops.add(F.size);me.loops.foreach_set('vertex_index',F.ravel().astype(np.int32));me.polygons.add(len(F));me.polygons.foreach_set('loop_start',np.arange(0,F.size,4,dtype=np.int32));me.polygons.foreach_set('use_smooth',np.ones(len(F),bool));me.materials.append(m);me.update()
         o=bpy.data.objects.new('s',me);S.collection.objects.link(o);cd.ortho_scale=s;cam.location=(s/2,s/2,2);w.light_settings.distance=.05;S.render.filepath=f'{D}/{k}.exr';bpy.ops.render.render(write_still=True);bpy.data.objects.remove(o);bpy.data.meshes.remove(me);print('skin',k,flush=True)
-def pack(dst):
+def read(k):                                            # brightness (mean .5), slope to the right, slope up
     import OpenEXR
+    from PIL import Image
+    ch={}
+    for p in OpenEXR.File(f'{D}/{k}.exr',separate_channels=True).parts:ch.update({a:np.asarray(v.pixels,np.float32) for a,v in p.channels.items()})
+    g=lambda f:next(v for a,v in ch.items() if f(a));ao=g(lambda a:'Occlusion' in a and a.endswith('.R'));c=np.asarray(Image.fromarray(np.load(f'{D}/{k}.npy'),'F').resize((Z,Z),Image.LANCZOS))*(.25+.75*ao);return c*.5/c.mean(),g(lambda a:a.endswith('Normal.X')),g(lambda a:a.endswith('Normal.Y'))
+def pack(dst):
     from PIL import Image
     O=np.zeros((Z*2,Z*4,3),np.uint8)
     for k in range(8):
-        ch={}
-        for p in OpenEXR.File(f'{D}/{k}.exr',separate_channels=True).parts:ch.update({a:np.asarray(v.pixels,np.float32) for a,v in p.channels.items()})
-        g=lambda f:next(v for a,v in ch.items() if f(a));ao=g(lambda a:'Occlusion' in a and a.endswith('.R'));nx=g(lambda a:a.endswith('Normal.X'));ny=g(lambda a:a.endswith('Normal.Y'))
-        c=np.asarray(Image.fromarray(np.load(f'{D}/{k}.npy'),'F').resize((Z,Z),Image.LANCZOS))*(.25+.75*ao);c=c*.5/c.mean();y,x=k//4*Z,k%4*Z;O[y:y+Z,x:x+Z]=(np.clip(np.stack([c,nx*.5+.5,ny*.5+.5],-1),0,1)*255).round()
+        c,nx,ny=read(k);y,x=k//4*Z,k%4*Z;O[y:y+Z,x:x+Z]=(np.clip(np.stack([c,nx*.5+.5,ny*.5+.5],-1),0,1)*255).round()
     Image.fromarray(O).save(dst+'/skins.webp',quality=72,method=4);print(os.path.getsize(dst+'/skins.webp'));Image.fromarray(O[...,0]).resize((2048,1024),Image.LANCZOS).save(D+'/look.jpg',quality=90)
-if sys.argv[2:3]==['pack']:pack(sys.argv[3])
+if __name__!='__main__':pass
+elif sys.argv[2:3]==['pack']:pack(sys.argv[3])
 else:render(int(sys.argv[2]) if len(sys.argv)>2 else 0,int(sys.argv[3]) if len(sys.argv)>3 else 8)
