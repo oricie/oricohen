@@ -1,6 +1,7 @@
 // One night, five friends. Missions, combat, story. main.js calls update(dt,t) after the aircraft has moved and S.view(cam,dt) after the camera has.
 // ctx: S = aircraft state, K = held keys by code, H.g = Apache group, TR = our taxis and the cars near by, PP = the people, town = the city (town.js), world = what tokyo.js built.
 import{createStory}from'./story.js';import{createRadar}from'./radar.js';import{createBelly}from'./belly.js';
+import {createLane} from './lane.js';
 import * as T from 'three';
 import {buildSite} from './site.js';import {EDGE} from './town.js';
 import {createClip,LEN} from './clip.js';import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
@@ -120,7 +121,8 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // hoist: hold still over him inside the ring. He comes up on the cable
   const hoist=(id,c,dt,sec=4)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let ok=false,t='';if(d<17){if(alt>(c.hi||26))t='LOWER';else if(alt<5)t='HIGHER';else if(d>9)t='CENTRE OVER HIM';else if(sp>9)t='HOLD STILL';else ok=true;}
     G.hoist=clamp(G.hoist+(ok?dt/sec:-dt*.5),0,1);G.hoistOn=d<17;if(ok&&Math.random()<dt*7)au.winch();const f=G.hoist;side(d,1,c,dt);
-    G.dn={c,d,alt,t,f,ok,n:id,at:G.t};hud.hoist(d<17,t||'HOIST',f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
+    G.dn={c,d,alt,t,f,ok,n:id,at:G.t};hud.hoist(d<17,t||(c.down?'YOU ARE GOING DOWN':'HOIST'),f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
+    if(c.down){fig.on=false;rig.cable(top1,Math.max(.5,reach*f),f>.01,0);if(f>=1){G.hoist=0;hud.hoist(false);G.hoistOn=false;return true;}return false;}
     if(f>=1){aboard(id);return true;}return false;};
   // low hover: put the wheels beside him and he climbs on
   const hop=(id,c,dt,hi=6.5,r=10)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<20){if(alt>hi)t='LOWER, RIGHT DOWN TO '+(id==='ROSIE'?'HER':'HIM');else if(d>r)t='CLOSER';else if(sp>8)t='HOLD STILL';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/1.7:-dt),0,1);G.dn={c,d,alt,t,f:G.hoist,ok,n:id,at:G.t};G.hoistOn=d<20;hud.hoist(d<20,t||'CLIMBING ON',G.hoist,!ok);side(d,.6,c,dt);
@@ -143,7 +145,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const dazzle=()=>{G.seen=true;au.alarm();msg('THEY HAVE SEEN YOU','#ff4a3c');say('ONIZUKA','Ah. They have telephoned a friend. Be quick, please.',true);later(1.5,()=>light({}));};
   const spotted=()=>{if(G.seen)return;G.seen=true;for(const L of LG)L.e.hold=false;au.alarm();msg('THEY HAVE SEEN YOU','#ff4a3c');say('BULL','So much for quiet. Shoot the lights out!',true);later(1.2,()=>ship({mode:'orbit'}));later(9,()=>ship({mode:'chase'}));};
   // ---------- the night, one phase after another. L = leg, n = who, t = the next step, m = where ----------
-  let van=null,boss=null,esc=0,vanS=AT.vanS,ph0=0;const now=k=>G.know[k]=Math.max(G.know[k]||0,2);const at=(o,y=0)=>({x:o.x,y:(o.y||0)+y,z:o.z,r:o.r||6});
+  let LANE={ok:false,warm(){}},van=null,boss=null,esc=0,vanS=AT.vanS,ph0=0;const now=k=>G.know[k]=Math.max(G.know[k]||0,2);const at=(o,y=0)=>({x:o.x,y:(o.y||0)+y,z:o.z,r:o.r||6});
   const BRIEF={SPARKS:['DUSTY','SPARKS is on a roof by Sukiyabashi, alone, and they are coming up the stairs. Move!'],BULL:['SPARKS','They have BULL pinned under the Toranomon towers. Searchlights everywhere. Go in quiet.'],ROSIE:['BULL','ROSIE is in a black van on the avenue, with guns in front and behind. Do not lose it.'],DOC:['DUSTY','One left. Tokyo Tower. All the way up.']};
   // a mission can be lost without losing the aircraft
   const lose=(a,b)=>{if(G.mode!=='play')return;G.why=[a,b];G.fails++;G.mode='down';G.dt=.8;G.downs++;add(-500);S.off=true;hud.hoist(false);rig.cable(a1,1,false);RQ.length=0;Q.length=0;};
@@ -167,8 +169,8 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
     on(first){chase();if(!live('heli').length)later(4,()=>ship({mode:'chase',spd:40}));if(first)say('SPARKS','I had them right where I wanted them. Go, go!',true);},
     tick(dt){if(land(HOME,dt)){homeNow('SPARKS');say('SPARKS','There is a gun on this roof and it is mine now. Drag them past me.',true);return true;}}},
    {L:2,id:'lights',out:1,nx:'padB',t:'REACH BULL IN THE DARK',n:()=>'TAKE HIM HOME',m:()=>({...at(crew.BULL),r:9}),h:()=>G.seen?'They have seen you. Shoot the lights or be quick.':G.lit?'IN THE LIGHT. MOVE!':'',from:()=>away(crew.BULL.x,crew.BULL.z,150,AT.from.BULL),
-    on(first){G.seen=false;G.heat=0;lights();G.onShot=()=>{if(S.p.distanceTo(a3.copy(crew.BULL))<230)spotted();};if(first)later(9,()=>say('BULL','Toranomon. Big lights up on the towers. Keep out of them and we walk away clean.'));},
-    tick:dt=>{lightTick(dt);return hoist('BULL',{...crew.BULL,hi:FOOT.hi},dt,3.4);}},
+    on(first){G.lane=0;LANE.warm();later(17,()=>{if(LANE.ok&&!G.aboard)say('DUSTY','He is in a lane too narrow for her. Hold over it, and I take the stick while you go down.',true);});G.seen=false;G.heat=0;lights();G.onShot=()=>{if(S.p.distanceTo(a3.copy(crew.BULL))<230)spotted();};if(first)later(9,()=>say('BULL','Toranomon. Big lights up on the towers. Keep out of them and we walk away clean.'));},
+    tick:dt=>{lightTick(dt);if(G.lane){G.lane=0;aboard('BULL');return true;}const dn=LANE.ok;if(hoist('BULL',{...crew.BULL,hi:FOOT.hi,down:dn},dt,dn?2.2:3.4)){if(!dn)return true;LANE.open((ok,d)=>{if(ok){G.lane=1;add(150*(d.kills||0));}});}return false;}},
    {L:2,id:'padB',home:'BULL',t:'TAKE BULL HOME',n:()=>'CATCH THE VAN WITH ROSIE',m:()=>({...at(HOME),r:7.5}),h:()=>live('heli').length&&has('SPARKS')?'Lead them past SPARKS. He is on the gun.':'',from:()=>away(HOME.x,HOME.z,170,-1.6),
     on(first){G.onShot=null;if(first&&!G.seen){add(2000);kitP.give('quiet');msg('NOBODY SAW A THING  +2,000','#8fe0a0');say('BULL','Not a shot fired. Good to see you, kid.',true);later(7,()=>ship({mode:'chase'}));}else{chase();if(first)say('BULL','Who taught you to hover? ...Good to see you, kid.',true);if(!live('heli').length)ship({mode:'chase'});}},
     tick(dt){lightTick2();if(land(HOME,dt)){homeNow('BULL');say('BULL','I took one of their lights. I will put it on anything you want dead.',true);return true;}}},
@@ -341,7 +343,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // ---------- the map ----------
   // the page before each mission: the night stands still until the pilot goes on
   const MARK={alley:'DUSTY',roof:'SPARKS',padS:'HOME',lights:'BULL',padB:'HOME',chase:'THE VAN',street:'ROSIE',padR:'HOME',raid:'HOME',dragon:'BLACK DRAGON',doc:'DOC',home:'HOME'},radar=createRadar({S,roads:town.geo.roads,hud:document.getElementById('hud')});
-  const told=new Set(),story=createStory(()=>{S.hold=false;for(const k in K)K[k]=0;if(!window.__bot)au.suspend(false);});let tellT=0;
+  LANE=createLane({S,K,au});const told=new Set(),story=createStory(()=>{S.hold=false;for(const k in K)K[k]=0;if(!window.__bot)au.suspend(false);});let tellT=0;
   const tell=dt=>{if(window.__bot||window.__shot||S.hold||talk.on)return;const intro=G.mode==='intro';if(!intro&&G.mode!=='play')return;const i=intro?0:STAGES.findIndex(s=>s.id===where());if(i<0||told.has(i)||!intro&&done(STAGES[i])){tellT=0;return;}if(!intro&&(tellT+=dt)<1.6)return;tellT=0;told.add(i);for(const k in K)K[k]=0;S.hold=true;story.show(i,STAGES[i]);};
   const map=createMap({town,onPick(id){if(id==='DROP'){const j=PH[G.ph].job;if(j)G.metSkip=j;for(const e of G.foes)if(!e.leave)free(e);cabs[0].X=1e5;LD.on=false;G.slung=false;rig.cable(a1,1,false);SC.k=0;go('free');}else if(id!=='STAY'){if(id==='EVENT'||id==='HOME'||/^AMMO/.test(id))G.wasCourse=G.course==='EVENT'||G.course==='HOME'||/^AMMO/.test(G.course)?G.wasCourse:G.course;G.course=id;G.auto=false;cC=null;G.metSkip=null;}},onClose(){S.hold=false;if(!window.__bot)au.suspend(false);}});
   const openMap=()=>{if(G.mode!=='play'||S.hold||G.ph<2)return;for(const k in K)K[k]=0;S.hold=true;G.mapped=1;au.page();const p=PH[G.ph],fr=p.id==='free';let items=targets();if(!fr){const m=p.m()||{x:S.p.x,z:S.p.z};items=[{id:'STAY',kind:'friend',stamp:'今',tag:'',x:m.x,z:m.z,title:typeof p.t==='function'?p.t():p.t,note:'Go on with this.'}];if(p.job||p.out)items.push({id:'DROP',kind:'home',stamp:'戻',tag:'',x:S.p.x,z:S.p.z,title:'Leave this for now',note:'You can come back to it.'});}
