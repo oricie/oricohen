@@ -1,6 +1,14 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
-## LATEST, 29 Dec 2026, sixth session: review of stills as played, and what came of it
+## LATEST, 29 Dec 2026, seventh session: from one mission to the next
+- **Result page** (`src/result.js`): after each mission: who is home, `GIFTS` (name, what it does), points, the seven places ticked on the city by night, a time line, the next place and how far. SPACE or tap goes on to the story page. Called by `tell()` in game.js (`rep` = missions already told; mission 7 goes through `next()` to the end scene). Never shown to bots (`__bot`, `__shot`). While a page covers the city the city is not drawn (`covered`).
+- **Gifts stay:** chips EYES, ROOF GUN, LIGHT, REPAIR on the pilot's panel, amber while they work (`GW` in game.js); with their words on the TAB chart. The TAB chart now says which mission is next and that the rest are side jobs. On phones only the TAB chart has them.
+- **KUROTATSU** is the gunship, BLACK DRAGON only the gang. She is shown once, 5 s at Tokyo Tower, after mission 1 (`pass()`, `G.out.pass`).
+- **Last fight in three acts** (`boss.act`): pods at the tower; she runs for your roof, cut the tail (SPARKS and BULL help there); she comes back, hull open. Bot: 70 to 97 s, it was 17 to 21. Acts are kept when you are shot down. No person has played it: how hard it is, is a guess.
+- **Look and test:** `node res.js <dir> desk|phone|tall 0,1,4`, `node gifts.js <dir>`, `node pass.js <dir>`, `node boss.js [skill] [seed] [dir]`.
+- **Next:** the audit's order below without what is done here (van chase still short), sign H in the lane, lane walls.
+
+## 29 Dec 2026, sixth session: review of stills as played, and what came of it
 - **Owner:** "reach the level of an AAA game in every render". Worst first, seen in stills beside `../ref/city/J`:
 - **Glass** (`mirrorCity`, `across` in `src/facade.js`): panes walk through last frame's picture and show the signs and traffic really there; where that ends a drawn street answers. The general mirror is off for these panes (`OWNGLASS` in `src/surface.js`). Unlit storeys keep a faint blue.
 - **Light:** lamp points are soft close up (`src/kit.js`), marker beams have soft edges (`src/actors.js`, `src/fx.js`), no flat discs of light in the air, neon tints a wall less (`lit()` in `src/world.js`: .50 to .86).
@@ -12,7 +20,7 @@
 - **X** pressed once: full stop in the air, stays; X again or SHIFT: flies on (`I.halt`). Tested in `keys.js`.
 - **ROSIE's van:** left high over a tower she never caught it; now she sinks by herself (`src/pilot.js`) and the prompt says so.
 - **Audit done** (29 Dec): Hebrew report in `report/`, page slug 404a16ed-45a5-481c-85e9-77214225d48c. Order of work it gives: 1 two kinds of glass, never mixed (owner, 29 Dec): the frosted panel is the PILOT'S instrument and belongs to the aircraft only; windows, shops, the lane and the tea house have glass and air of their own. On foot only make the captions readable and of one family, no pilot's panel; 2 a longer Black Dragon and van chase (bot: 17 to 21 s, 10 s); 3 people within 10 m; 4 memory (991 MB textures + 66 multisample + 98 buffers at 1080p, JS heap 0.8 to 0.9 GB); 5 lane says SHOOT HIM while reloading; 6 house darker and shorter than it should be; 7 near trees, shop goods, mud strip; 8 phone: UP button on the map's corner; 9 very long code lines, documents that contradict each other.
-- **Owner asked (29 Dec): is it clear how one moves from mission to mission and what one gets? NO.** Seen in stills (`node flow.js <dir>`, slow): after a man is set down only one small line "SPARKS IS HOME" and a radio line; his gift (gun on the roof, light, repairs, flares) is never shown; TAB "go where you like" beside a fixed order confuses. **Do this first:** (1) a short, skippable result page after each mission in the look of the story page: who is home, what you gained and what it does, points, the seven steps of the night with this one ticked, next place on the map; (2) the same gift stays visible on the pilot's panel or the TAB map; (3) BLACK DRAGON is the gang only: the gunship gets its own name, KUROTATSU, shown to the player early in the night; (4) a longer last fight.
+- **Owner asked (29 Dec): is it clear how one moves from mission to mission and what one gets? NO.** Answered, see the seventh session above.
 - `STORYLINE_PROMPT.md`: the whole story as one prompt for an image or video tool.
 - **Tools:** `audit.js mem|rate|soak|tick|robust`, `ui.js <dir> desk|phone`, `ph.js <dir> phone|desk`, `panel.js`. `soak` stays in the first mission and does not draw: weak evidence. Do not pass `__shot` when the start page is wanted: it is removed then.
 - **Phones:** anything in `#hud` wider than the screen made the page be laid out twice as wide; `#hud` is `overflow:clip` now, keep it.
