@@ -1,22 +1,25 @@
 // The mission panel, upper left: number and name of the mission, one verb to do now, how far or how long, and what comes after it.
 // The mark in the city always stands on the thing this panel names. A finished step is struck through, then the next one slides in.
 const CSS=`
-#hud { --wh:#e6fff0; --gn:#68ffa4; --am:#ffb242; --arc:#ff9a2e; --ox:var(--f); --go:var(--f); --soft:0 1px 3px rgba(0,8,5,.75); }
+#hud { --wh:#e6fff0; --gn:#68ffa4; --am:#ffb242; --arc:#ff9a2e; --ox:var(--f); --go:var(--f); --soft:0 1px 2px rgba(0,8,5,.8),0 0 12px rgba(0,8,5,.45);
+  /* frosted glass (owner, 29 Dec: 'bring back the milkiness over the game'): the city stays bright behind it, only out of focus; milk on top, a lit rim. Refs I and J */
+  --frost:blur(13px) saturate(1.4) brightness(.92); --gls:linear-gradient(160deg,rgba(222,244,236,.34),rgba(170,206,194,.20) 42%,rgba(150,190,178,.25)); --rim:inset 0 1px 0 rgba(236,255,246,.42),inset 0 0 22px rgba(196,244,222,.10),0 8px 26px rgba(0,6,4,.34); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { #hud { --gls:linear-gradient(160deg,rgba(64,88,80,.90),rgba(34,52,46,.90)); } }
 /* flat cards, one behind the other (owner, 29 Dec: no tilt, minimal, something opens when something changes). In front: what to do now. Behind it the map, behind that the voices and the key to press.
    A card is as large as what it has to say: new order or danger opens it, some seconds later it folds. Night sight green, as the pause page */
 #mn { left:calc(24px*var(--k)); top:calc(22px*var(--k)); width:300px; display:flex; flex-direction:column; align-items:flex-start; transform:scale(var(--k)); transform-origin:0 0; font-family:var(--f); color:var(--wh); text-shadow:var(--soft); visibility:hidden; }
 #mn.on { visibility:visible; }
-#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:1px solid rgba(104,255,164,.34); border-radius:10px; background:rgba(3,18,11,.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
-#mn .pa { z-index:3; width:300px; padding:9px 14px 10px; box-shadow:0 5px 14px rgba(0,0,0,.42); overflow:hidden; transition:border-color .2s; }
-#mn .pb { z-index:2; width:276px; margin:-9px 0 0 12px; padding:16px 7px 7px; border-top:0; border-radius:0 0 10px 10px; background:rgba(2,12,7,.78); transition:width .4s cubic-bezier(.2,.9,.25,1),margin .4s cubic-bezier(.2,.9,.25,1); }
+#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:1px solid rgba(190,246,218,.38); border-radius:16px; background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); }
+#mn .pa { z-index:3; width:300px; padding:11px 16px 12px; overflow:hidden; transition:border-color .2s; }
+#mn .pb { z-index:2; width:276px; margin:-9px 0 0 12px; padding:16px 7px 7px; border-top:0; border-radius:0 0 16px 16px; transition:width .4s cubic-bezier(.2,.9,.25,1),margin .4s cubic-bezier(.2,.9,.25,1); }
 #mn .mp canvas { height:120px!important; transition:height .4s cubic-bezier(.2,.9,.25,1); }
 /* a new place to go: the map slides out from behind and opens */
-#mn.wide .pb { width:360px; margin-left:0; } #mn.wide .mp canvas { height:236px!important; }
+#mn.wide .pb { width:360px; margin-left:0; } #mn.wide .mp canvas { height:172px!important; }
 /* danger: the map draws back, the front card is red */
-#mn.al .pb { width:252px; margin-left:24px; } #mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:#ff5a3a; background:rgba(44,8,3,.74); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .w { color:#ffb09c; font-weight:600; font-size:17px; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
+#mn.al .pb { width:252px; margin-left:24px; } #mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:#ff5a3a; background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:600; font-size:17px; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
 #mn .a { display:flex; align-items:baseline; gap:8px; font:600 14px/17px var(--f); letter-spacing:.09em; color:var(--gn); } #mn .a u { text-decoration:none; opacity:.7; } #mn .a time { margin-left:auto; font-weight:400; color:rgba(200,255,222,.66); font-variant-numeric:tabular-nums; }
 #mn .v { position:relative; width:max-content; max-width:100%; text-wrap:balance; margin-top:5px; font:600 29px/29px var(--f); letter-spacing:.02em; text-transform:uppercase; transition:font-size .3s,line-height .3s; } #mn .v::after { content:""; position:absolute; left:-3px; right:-3px; top:50%; height:2px; background:var(--gn); transform:scaleX(0); transform-origin:0 50%; }
-#mn .w { margin-top:5px; max-height:66px; overflow:hidden; font:400 16px/20px var(--f); color:rgba(224,255,236,.84); transition:max-height .35s,opacity .25s,margin .35s; } #mn .w:empty { display:none; }
+#mn .pa .w { margin-top:5px; max-height:66px; overflow:hidden; font:400 16px/20px var(--f); color:rgba(224,255,236,.84); transition:max-height .35s,opacity .25s,margin .35s; } #mn .pa .w:empty { display:none; }
 #mn .r { display:flex; align-items:center; gap:10px; margin-top:7px; } #mn .r>:empty { display:none; } #mn .r:not(:has(.p>i)):not(:has(.c:not(:empty))):has(.b[style*=none]) { display:none; }
 #mn .p { display:flex; gap:5px; } #mn .p i { width:22px; height:4px; border-radius:1px; background:rgba(104,255,164,.22); } #mn .p i.on { background:var(--gn); box-shadow:0 0 7px rgba(79,224,140,.7); animation:mnp .4s cubic-bezier(.2,1.8,.4,1); } @keyframes mnp { from { transform:scaleY(4); background:#fff; } }
 #mn .c { font:600 30px/28px var(--f); color:var(--am); font-variant-numeric:tabular-nums; } #mn .c.lo { color:#ff6a48; animation:mnb .5s steps(2,jump-none) infinite; } @keyframes mnb { to { opacity:.45; } } #mn .b { width:150px; height:3px; background:rgba(104,255,164,.22); } #mn .b i { display:block; height:100%; width:100%; background:var(--gn); transform-origin:0 50%; } #mn .b.lo i { background:#ff6a48; }
@@ -24,21 +27,23 @@ const CSS=`
 /* how much of the way is behind her: the lower edge of the front card fills */
 #mn .wy { position:absolute; left:0; right:0; bottom:0; height:2px; } #mn .wy i { display:block; height:100%; background:var(--am); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s linear; }
 /* folded: one line of the order, the distance beside it */
-#mn.rd_ .v { font-size:20px; line-height:22px; max-width:calc(100% - 70px); margin-top:3px; } #mn.rd_ .w { max-height:0; opacity:0; margin-top:0; } #mn.rd_ .d { position:absolute; right:14px; top:30px; margin:0; } #mn.rd_ .c { font-size:23px; line-height:23px; }
+#mn.rd_ .v { font-size:20px; line-height:22px; max-width:calc(100% - 70px); margin-top:3px; } #mn.rd_ .pa .w { max-height:0; opacity:0; margin-top:0; } #mn.rd_ .d { position:absolute; right:14px; top:30px; margin:0; } #mn.rd_ .c { font-size:23px; line-height:23px; }
 #mn .n { display:none; padding:6px 4px 0; font:600 14px/17px var(--f); letter-spacing:.06em; text-transform:uppercase; color:rgba(200,255,222,.8); } #mn.wide .n:not(:empty) { display:block; } #mn .n:not(:empty)::before { content:"THEN "; opacity:.6; }
 /* a new order comes from behind the old one */
-#mn.ok .v { opacity:.7; } #mn.ok .v::after { transform:scaleX(1); transition:transform .16s ease-out; } #mn.ok .r,#mn.ok .w,#mn.ok .d { opacity:0; } #mn.in .pa { animation:mnf .34s cubic-bezier(.2,.9,.3,1); } @keyframes mnf { from { transform:translateY(-14px); opacity:.2; } } @keyframes mni { from { transform:translateX(-18px); opacity:0; } }
+#mn.ok .v { opacity:.7; } #mn.ok .v::after { transform:scaleX(1); transition:transform .16s ease-out; } #mn.ok .r,#mn.ok .pa .w,#mn.ok .d { opacity:0; } #mn.in .pa { animation:mnf .34s cubic-bezier(.2,.9,.3,1); } @keyframes mnf { from { transform:translateY(-14px); opacity:.2; } } @keyframes mni { from { transform:translateX(-18px); opacity:0; } }
 .pit #mn .pb { display:none; }
 /* the third row: the key to press now, then who speaks. They slide out from behind the cards */
 #mn #co { width:300px; display:flex; flex-direction:column; gap:6px; margin-top:6px; z-index:1; } .touch #co { display:contents; }
-#mn #co .kx { position:static; transform:none!important; visibility:hidden; } #mn #co #kb:not(.nil),#mn #co #rd.on { visibility:visible; box-sizing:border-box; width:300px; max-width:300px; border-radius:10px; border:1px solid rgba(104,255,164,.30); background:rgba(3,18,11,.66); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); text-shadow:var(--soft)!important; animation:mnc .26s cubic-bezier(.2,.9,.3,1); } @keyframes mnc { from { translate:0 -26px; opacity:0; } }
+#mn #co .kx { position:static; transform:none!important; visibility:hidden; } #mn #co #kb:not(.nil),#mn #co #rd.on { visibility:visible; box-sizing:border-box; width:300px; max-width:300px; border-radius:14px; border:1px solid rgba(190,246,218,.34); background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); text-shadow:var(--soft)!important; animation:mnc .26s cubic-bezier(.2,.9,.3,1); } @keyframes mnc { from { translate:0 -26px; opacity:0; } }
 #mn #co #kb { min-width:0; padding:4px 14px 4px 5px; gap:4px; border-color:rgba(255,178,66,.75)!important; } #mn #co #kb:not(.act) { padding:8px 14px; } #mn #co #kb .m b { font:600 19px/21px var(--f)!important; letter-spacing:.04em; white-space:normal; color:#fff; } #mn #co #kb .tx { text-align:left; } #mn #co #kb .f { font:400 15px/18px var(--f)!important; letter-spacing:.01em; justify-content:flex-start; white-space:normal; } #mn #co #kb .key:not(.ho) { width:auto; min-width:38px; height:32px; box-sizing:border-box; margin:3px 7px 3px 5px; padding:0 8px; transform:none; border:1.5px solid var(--am); border-radius:6px; font:600 16px/29px var(--f); color:var(--am); } #mn #co #kb .key:not(.ho)::before,#mn #co #kb .key:not(.ho) .arc,#mn #co #kb .key:not(.ho) .ck { display:none; } #mn #co #kb .key.dn { background:var(--am)!important; color:#1a0e02; } #mn #co #kb .key.ho { margin:0 -4px; }
 #mn #co #rd { padding:7px 14px 9px; text-align:left; text-wrap:pretty; font:400 16px/20px var(--f)!important; letter-spacing:.01em; } #mn #co #rd:not(.on) { display:none; } #mn #co #rd b { display:block; margin:0; font-size:13px; line-height:16px; letter-spacing:.12em; }
+/* nothing on the glass or the dials under 15 px */
+#kl .sp small,#kl .al small,#kl .hu b { font-size:15px!important; line-height:17px!important; letter-spacing:.1em!important; opacity:.92!important; }
 /* the title of a new mission, as on the cover */
 body.cut #hud,body.cut #tc { visibility:hidden!important; } body.cut #hud * { visibility:hidden!important; }
 #hud #sg { left:50%; top:auto; bottom:calc(120px*var(--k)); translate:-50% 0; text-align:center; transform-origin:50% 100%; font:300 15px/24px var(--f)!important; letter-spacing:.2em; } #hud #sg b { font-size:76px; line-height:68px; letter-spacing:-.012em; font-weight:400; } #sg.on b { animation:mni .3s cubic-bezier(.2,.8,.3,1) both; }
 /* phones: the order in the middle, the map stands at the right edge by itself (radar.js), voices and keys keep their own places */
-.touch #mn { left:50%; top:8px; transform:translateX(-50%) scale(calc(var(--k)*.86)); transform-origin:50% 0; } .touch #mn .pb { display:none; } .touch #mn .w,.touch #mn .wy { display:none; }
+.touch #mn { left:50%; top:8px; transform:translateX(-50%) scale(calc(var(--k)*.86)); transform-origin:50% 0; } .touch #mn .pb { display:none; } .touch #mn .pa .w,.touch #mn .wy { display:none; }
 .touch #hud #sg { translate:none; bottom:auto; top:calc(206px*var(--k)); } .touch #kb { top:calc(150px*var(--k)); } .touch #rd { top:calc(212px*var(--k)); } .touch #msg { top:calc(270px*var(--k)); }
 @media (max-width:600px) { .touch #mn { top:52px; } .touch #kb { top:calc(62px + 150px*var(--k)); } }
 body.dn #hud #msg,body.dn #hud #kb,body.dn #ax { visibility:hidden!important; }

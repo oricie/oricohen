@@ -1,5 +1,5 @@
 // The easy way to fly: arrows only. Left and right turn, up and down change height. The gas is always on: she flies at CRUISE by herself.
-// X held slows her to a hover, SHIFT is a sprint (owner, 29 Dec). She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
+// X takes the speed off until she stands still in the air, and there she stays; X again or SHIFT and she flies on (owner, 29 Dec). SHIFT held is a sprint. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
 export const CRUISE=17,GEARS=[0,5,9,14,18],NORMAL=3;   // metres a second; the last one is full gas, 0 is a hover
 
@@ -25,5 +25,6 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
       if(wayT<=0){wayT=2.5;wayS=0;for(const k of [.35,.7,1.05,1.4,1.8]){for(const s of [1,-1]){const a=S.yaw+k*s;let open=true;for(const r of [16,30,46,64])if(o.top(p.x-Math.sin(a)*r,p.z-Math.cos(a)*r,5,p.y)>p.y+14)open=false;if(open){wayS=s;break;}}if(wayS)break;}}
       if(!c.turn&&wayS)turn=wayS*.75;}
     if(need>0&&(!tall||over)&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
-  if(c.gear===0)want=0;if(c.dash&&!park)want=Math.max(22,want);
+  if(c.gear===0){want=0;if(!park){const q=Math.exp(-(S.v<6?1.7:.5)*dt);S.v*=q;S.vx*=q;}}   // to a full stop, not to a creep
+  if(c.dash&&!park)want=Math.max(22,want);
   const e=want-S.v;u.thr=park&&c.gear!==0?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.3:1)*c.boost;return park;}

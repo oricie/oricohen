@@ -85,7 +85,7 @@ export function createKit(hud){const st=document.createElement('style');st.textC
     // the step on the card is done: tick it now, change the card in a moment
     tick(){if(!cur||hold||moving||cur==='em')return;hold=performance.now()+520;if(cur[0]!=='o'&&base)write({...base});p.classList.add('ok','act');},
     dist(t){set(dst,'text',t);},
-    bar(){const on=ho.on||hold>0;kc.classList.toggle('ho',on);kc.classList.toggle('bad',ho.on&&!!ho.bad&&!hold);job(hold?1:ho.on?ho.k:0);},
+    bar(){const on=ho.on;kc.classList.toggle('ho',on);kc.classList.toggle('bad',ho.on&&!!ho.bad&&!hold);job(hold?1:ho.on?ho.k:0);},
     radio(who,text){if(!text){set(rd,'cls','kx');return;}set(rc,'text',who);set(rt,'text',text);set(rd,'cls','kx on');},
     msg(t){set(msg,'text',t);set(msg,'cls','kx on');},msgOff(){set(msg,'cls','kx');},
     // knots and feet, as on her own instruments
