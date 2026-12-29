@@ -9,15 +9,16 @@ export const GLSL_HASH=`uint uh(uint a,uint b){uint h=(a*0x9E3779B1u)^((b+0x7F4A
 // what kinds of shop open on a street: 0 Ginza and main streets, 1 drinking lanes, 2 ordinary back streets, 3 homes. -1 entrance, -2 shutter or garage, -3 plain wall with a window
 export const TRADE=[[3,5,7,8,10,10,11,16,17,2,6,4,5,3,10,-1],[1,0,1,11,1,12,8,1,0,4,12,1,14,11,12,-2],[0,1,3,6,8,9,11,12,-1,-2,17,7,13,-1,-2,-3],[-1,-3,-2,-3,-1,-3,-2,9,-3,-1,6,-3,-2,-3,-1,-3]];
 export const slots=L=>Math.max(1,Math.round(L/5.1));
-export async function tokyoTextures(ren,shops){const [K,C,N,I,Q,G]=await Promise.all(['assets/skins.webp','assets/bays-c.webp','assets/bays-n.webp','assets/bays-i.webp','assets/rooms.webp','assets/grit.webp'].map(loadImage)),S=256,n=BAYS.length,A=Math.min(8,ren.capabilities.getMaxAnisotropy());
+export async function tokyoTextures(ren,shops){const [K,C,N,I,Q,G,DC,DA]=await Promise.all(['assets/skins.webp','assets/bays-c.webp','assets/bays-n.webp','assets/bays-i.webp','assets/rooms.webp','assets/grit.webp','assets/dress.webp','assets/dress-a.webp'].map(loadImage)),S=256,n=BAYS.length,A=Math.min(8,ren.capabilities.getMaxAnisotropy());
   const px=(im,w=im.width,h=im.height)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);return g.getImageData(0,0,w,h).data;};
   const c=px(C),a=px(N),i=px(I),W=C.width,H=C.height,tc=new Uint8Array(S*S*4*n),tn=new Uint8Array(S*S*4*n),W32=new Uint32Array(c.buffer);const tc32=new Uint32Array(tc.buffer);
   for(let k=0;k<n;k++){const ox=k%8*S,oy=(k>>3)*S;for(let y=0;y<S;y++){let s=(oy+S-1-y)*W+ox,d=(k*S+y)*S;for(let x=0;x<S;x++,s++,d++){tc32[d]=W32[s];const q=s*4,r=d*4,f=W*H*4;tc[r+3]=a[q+f*3];tn[r]=a[q];tn[r+1]=a[q+f];tn[r+2]=a[q+f*2];tn[r+3]=i[q];}}}
   const arr=(d,s,n,srgb,w)=>{const t=new T.DataArrayTexture(d,s,s,n);t.format=T.RGBAFormat;t.wrapS=t.wrapT=w?T.RepeatWrapping:T.ClampToEdgeWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=A;if(srgb)t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;return t;};
   const Z=1024,ts=new Uint8Array(Z*Z*4*6),t3=new Uint32Array(ts.buffer);{const k=px(K),k32=new Uint32Array(k.buffer);for(let q=0;q<6;q++)for(let y=0;y<Z;y++){const s=((q/3|0)*Z+Z-1-y)*Z*3+q%3*Z;t3.set(k32.subarray(s,s+Z),(q*Z+y)*Z);}}
-  const r=px(Q),tr=new Uint8Array(S*S*64),r32=new Uint32Array(r.buffer),t32=new Uint32Array(tr.buffer);for(let k=0;k<16;k++)for(let y=0;y<S;y++)t32.set(r32.subarray(((k>>2)*S+S-1-y)*1024+(k&3)*S,((k>>2)*S+S-1-y)*1024+(k&3)*S+S),(k*S+y)*S);
+  // sixteen rooms, then sixteen dressed windows (tools/tokyo/windows.py): curtains, blinds, plants, people at the glass, with their cover in alpha
+  const RZ=512,tr=new Uint8Array(RZ*RZ*4*32),t32=new Uint32Array(tr.buffer);[Q,DC].forEach((im,h)=>{const r32=new Uint32Array(px(im).buffer);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){const s=((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ;t32.set(r32.subarray(s,s+RZ),((k+h*16)*RZ+y)*RZ);}});{const q=px(DA);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){let s=(((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ)*4,d=(((k+16)*RZ+y)*RZ)*4+3;for(let x=0;x<RZ;x++,s+=4,d+=4)tr[d]=q[s];}}
   const g=new T.Texture(G);g.wrapS=g.wrapT=T.RepeatWrapping;g.anisotropy=A;g.needsUpdate=true;
-  return{tK:{value:arr(ts,Z,6,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,S,16,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
+  return{tK:{value:arr(ts,Z,6,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,RZ,32,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
 const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
 // growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
 export const QUADG=()=>QUAD;
@@ -100,14 +101,15 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
         gGl=gl;col*=mix(1.,.35,gl);
         // who is still at work, who is home: by storey, by tenant, by window
         uint r=uint(max(id.x,0.)),f=uint(max(id.y,0.));float wd=2.+float(uh(sE+f,7u)&3u);float fl=uf(sB,f+11u),tn=uf(sE*3u+f,uint(id.x/wd)+91u),wn=uf(sE+f*131u,r+17u);if(room>.5&&room<1.5)room=uf(sB,f+300u)<.55?9.:0.;bool home=room>3.5&&room<7.5||room>11.5&&room<12.5;
-        float bz=uf(sB,903u),la=vT.a*(home?.62:bz<.16?.40:bz<.50?.80:1.);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
+        float bz=uf(sB,903u),la=vT.a*(home?.60:bz<.16?.36:bz<.50?.72:.95);float on=home?step(1.-la,wn):step(1.-la,tn*.6+fl*.4)*step(.10,wn);on=max(on,step(.985,wn));
         float seen=smoothstep(1.5,.6,max(fwidth(g.x),fwidth(g.y)));on=mix(la*.8,on,seen);
         if(gl>.0){vec2 fr=fract(p);uint rk=uh(sB+f*7u,home?r:uint(id.x/wd));float ro=home?4.+float(rk&3u):room>7.5?(room>8.5&&room<9.5?8.+float(rk%4u):room):float(rk&3u);if(room>12.5)ro=room;
           vec3 rd=vec3(dot(V,tX)/sc.x,V.y/sc.y,dn/4.2);vec3 t3=vec3((rd.x>0.?1.-fr.x:fr.x)/max(abs(rd.x),1e-3),(rd.y>0.?1.-fr.y:fr.y)/max(abs(rd.y),1e-3),1./rd.z);float t=min(t3.x,min(t3.y,t3.z));vec2 hp=fr+rd.xy*t;float hz=t*rd.z;vec2 ru=.5+(hp-.5)/(1.+hz);
-          vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*340.),0.,6.)).rgb;float w3=uf(rk,uint(r)+5u);float rl=dot(rm,vec3(.3,.5,.2));vec3 em=rm*(.42+1.1*rl+3.2*rl*rl*rl)*(home?1.25:1.15)*(.65+.7*w3);
+          vec3 rm=textureLod(tR,vec3(clamp(ru,.004,.996),ro),clamp(log2(fp/bw*680.),0.,7.)).rgb;float w3=uf(rk,uint(r)+5u);float rl=dot(rm,vec3(.3,.5,.2));vec3 em=rm*(1.7+2.2*rl+2.6*rl*rl*rl)*(home?1.5:1.25)*(.65+.7*w3);
           // curtains and blinds, lit from behind
-          float cu=uf(sE+r*77u,f+400u);if(home||ro>11.5&&ro<12.5){vec3 cc=cloth(uh(sB+r,f));float fo=.82+.18*sin(fr.x*70.+cu*9.)*seen;float dr=cu<vE.z*.55?1.:step(cu*1.4-.3,abs(fr.x-.5)*2.);em=mix(em,cc*cc*fo*(.16+.34*smoothstep(.15,.95,fr.y))*(.6+.6*w3),dr);col=mix(col,mix(col,cc*.05*fo,dr),gl);}
-          else if(cu<vE.z*.26){float dw=.25+.75*uf(rk,3u);float sl2=.75+.25*sin(fr.y*fh*170.)*exp(-fp*60.);float b=step(1.-dw,fr.y);em=mix(em,vec3(.62,.60,.50)*sl2*(.22+.40*fr.y),b);col=mix(col,vec3(.42,.41,.37)*sl2*.06,b*gl);}
+          {uint dk=uh(sE+r*77u,f+400u);float cu=float(dk&255u)/255.;int pk=int(dk>>8)&15;const int HM[16]=int[16](0,1,2,1,6,0,12,15,8,1,2,7,0,1,6,12),OF[16]=int[16](3,4,5,10,3,7,9,4,11,13,10,3,8,5,4,3),BR[16]=int[16](14,8,1,14,3,11,13,14,2,8,14,7,1,3,14,8);bool fun=ro>7.5&&ro<12.5;
+          if(cu<(home?.86:fun?.45:.30+vE.z*.5)){int di=home?HM[pk]:fun?BR[pk]:OF[pk];vec2 dq=vec2((dk&4096u)>0u&&di!=11?1.-fr.x:fr.x,fr.y);vec4 dr=textureGrad(tR,vec3(clamp(dq,.003,.997),float(16+di)),gx,gy);vec3 dc=dr.rgb;if(di<3||di==12||di==8){vec3 cc=cloth(dk>>14);dc*=mix(vec3(1.),cc*cc*1.5,di==8?.5:1.);}
+            em=mix(em,dc*(di<3||di==6||di==12||di==15?1.8+1.0*fr.y:3.)*(.7+.6*w3),dr.a);col=mix(col,dc*.10,dr.a*gl);}}
           vec3 tint=home?mix(vec3(1.,.74,.40),vec3(.74,1.,.90),step(.62,wn)):tn<.45?vec3(.72,1.,.86):tn<.72?vec3(.76,.93,1.12):tn<.90?vec3(1.,.82,.46):vec3(.96,1.,.98);
           gEm=em*tint*gl*on*.95;}
         if(ly>25.5&&ly<26.5)gEm+=vec3(.8,1.,.9)*smoothstep(.0,.9,e.b)*(1.-gl)*c.rgb*.55*smoothstep(.0,.3,c.a-.25);   // gallery lights
@@ -119,12 +121,13 @@ gRo=mix(mix(sr,.5,fx),.06,gl);
       .replace('#include <normal_fragment_maps>','{vec3 tx=vec3(vLn.z,0.,-vLn.x);vec3 w=normalize(tx*gNm.x+vec3(0.,1.,0.)*gNm.y+vLn*'+(solid?'gNm.z':'max(gNm.z,.25)')+');normal=normalize((viewMatrix*vec4(w,0.)).xyz);}')
       .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gEm;
         if(gGl>.05){ // dark glass shows the street and the lit fronts across it; no two panes hang quite straight
-          vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pn=floor(vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x));float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*a*.09+vec3(0.,b*.07,0.)),R=reflect(V,N);float f=.07+.93*pow(1.-clamp(-dot(V,N),0.,1.),4.);
+          vec3 V=normalize(vWp-cameraPosition),tx=vec3(vLn.z,0.,-vLn.x);vec2 pn=floor(vF.xy/vec2(1.5,vP.x)+vec2(0.,-vP.z/vP.x));float a=h2(pn*.37+vS.y*.013)-.5,b=h2(pn*.71+vS.y*.017)-.5;vec3 N=normalize(vLn+tx*a*.09+vec3(0.,b*.07,0.)),R=reflect(V,N);float f=min(.05+.95*pow(1.-clamp(-dot(V,N),0.,1.),4.5),.55);
           float D=16./max(dot(R,vLn),.12);vec3 P=vWp+R*min(D,70.);vec3 Lr=lightAt(vec3(P.x,max(P.y,1.),P.z))*(P.y>34.?.25:1.);vec2 g=vec2(dot(P,tx)/2.7,P.y/3.4),fw=fwidth(g);float nr=exp(-max(fw.x,fw.y)*2.),w=step(.62,h2(floor(g)*.193+vS.x*.011))*smoothstep(.0,.08,.34-abs(fract(g.x)-.5))*smoothstep(.0,.08,.26-abs(fract(g.y)-.5))*step(3.,P.y)*step(P.y,30.);
-          totalEmissiveRadiance+=(Lr*.9+mix(vec3(.10),vec3(w)*vec3(.95,1.,.9)*.75,nr)*step(P.y,34.)+vec3(.020,.018,.028))*f*gGl*1.5;}
+          vec2 sg=vec2(dot(P,tx)/1.3,P.y/5.5),si=floor(sg);float sh=h2(si*.317+vS.x*.013),sn=exp(-max(fwidth(sg.x),fwidth(sg.y))*2.5),bar=step(.74,sh)*smoothstep(.0,.12,.30-abs(fract(sg.x)-.5))*smoothstep(.0,.05,.44-abs(fract(sg.y)-.5));vec3 sc3=sh>.95?vec3(.15,.9,1.):sh>.90?vec3(1.,.16,.12):sh>.86?vec3(.2,1.,.45):sh>.81?vec3(1.,.55,.12):vec3(1.,.9,.8);   // the signs across the street, upright in the glass; between them the pane stays dark
+          totalEmissiveRadiance+=(Lr*mix(.22,.07,sn)+sc3*bar*sn*(.35+dot(Lr,vec3(.33)))*1.1*smoothstep(26.,14.,P.y)*smoothstep(2.,4.,P.y)+mix(vec3(.10),vec3(w)*vec3(.95,1.,.9)*.75,nr)*step(P.y,34.)+vec3(.020,.018,.028))*f*gGl*1.5;}
 #include <emissivemap_fragment>`)
       .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gAo;totalEmissiveRadiance=gEm+(totalEmissiveRadiance-gEm)*mix(1.,gAo,.8);');
-  };m.customProgramCacheKey=()=>'twall'+solid;return lit(m,{k:1.55,fall:10,key:'tw',spec:.65});}
+  };m.customProgramCacheKey=()=>'twall'+solid;return lit(m,{k:1.2,fall:10,key:'tw',spec:.16});}
 // ---------- roofs: flat polygons and tiled slopes ----------
 export class Roofs{constructor(){this.p=[];this.a=[];this.i=[];}
   // tri or quad list; a: [kind, seed, r,g,b, u,v]

@@ -1,5 +1,13 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
+## State, 29 Dec 2026 (read this first)
+- **Windows of the whole city:** `tools/tokyo/windows.py` renders 16 furnished rooms with the game's own people and 16 dressed windows (curtains, blinds, plants, bottles, someone at the glass) in Cycles -> `assets/rooms.webp`, `dress.webp`, `dress-a.webp` (512 each, one array `tR` of 32 layers in `src/facade.js`). Glass no longer throws back a flat orange: it stays dark and shows upright signs.
+- **Neon:** `src/signs.js` bends open tubes (`rects.tv` vertical, `th` horizontal, `ti` pictures, `dir` floor boards); strength above 6.5 means "tube", black is not drawn. Placed in `src/tokyo.js`. Atlas is 4096 x 6144.
+- **Flying:** arrows, X held = gas, Z held = brake (`src/pilot.js`, `src/game.js`). Small map upper right `src/radar.js`. Red blades at the screen edge are gone. The cover plays the opening flight live.
+- **`game/world/`:** the street kit in Blender and Lantern Lane, a baked back street to walk in (own page, `walk/build.sh`). Next: a kit for the big avenue, the lane inside the game for the BULL mission, richer wall modules (`bays-*` are still 256 px and plain).
+- Not checked: speed on a real graphics card, phones, Safari, Firefox.
+
+
 **State, 28 Dec 2026 (evening). Read this first.**
 - `src/story.js`: a page before each of the seven missions (still, what happened, what to do); `tell()` in game.js opens it and the night waits. Stills `assets/story-1..7.webp`, made by `tools/story.py` from Pexels (free licence) 30970419, 18439629, 28315328, 18868533, 11688877, 28608382, 3779201.
 - Views: outside and OPEN now carry the same thin type; the boxes of rig.js are not drawn any more. SEAT keeps its own panel. The remembered view starts again from outside (`onit-view2`).
