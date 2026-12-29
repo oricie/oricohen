@@ -4,7 +4,7 @@ const CSS=`
 #ax::before { content:""; position:absolute; z-index:-1; inset:-60px -60px -60px -20px; background:radial-gradient(ellipse 60% 64% at 76% 66%,rgba(2,4,8,.60),rgba(2,4,8,.28) 52%,transparent 76%); }
 #ax .kk { position:absolute; inset:0; } #ax i,#ax u { font-style:normal; text-decoration:none; }
 #ax .no { position:absolute; right:-2px; bottom:22px; font-size:76px; font-weight:200; line-height:58px; letter-spacing:-.03em; transform-origin:100% 100%; }
-#ax .nm { position:absolute; right:-4px; bottom:-4px; font-size:12px; font-weight:500; line-height:14px; letter-spacing:.34em; color:var(--arc); white-space:nowrap; } #ax.hot .nm,#ax.dry .nm,#ax.dry .no { color:#ff5a3c; } #ax.hot .nm { animation:axb .22s steps(2,jump-none) infinite; } @keyframes axb { to { color:#fff; } }
+#ax .nm { position:absolute; right:-4px; bottom:-6px; font-size:15px; font-weight:500; line-height:17px; letter-spacing:.14em; color:var(--arc); white-space:nowrap; } #ax.hot .nm,#ax.dry .nm,#ax.dry .no { color:#ff5a3c; } #ax.hot .nm { animation:axb .22s steps(2,jump-none) infinite; } @keyframes axb { to { color:#fff; } }
 /* the rounds: fine strokes, one for each. A spent one flies off */
 #ax .rk { position:absolute; right:126px; bottom:24px; display:flex; flex-wrap:wrap-reverse; justify-content:flex-end; align-content:flex-start; gap:5px 5px; width:210px; }
 #ax .rk u { background:var(--wh); box-shadow:0 0 8px rgba(233,230,220,.35); } #ax .rk u.x { opacity:.2; box-shadow:none; } #ax .rk u.go { animation:axo .36s cubic-bezier(.3,0,.9,.6) forwards; } @keyframes axo { 0% { background:#fff; } 20% { background:var(--arc); box-shadow:0 0 14px var(--arc); } 99% { transform:translateY(-70px); opacity:0; background:var(--arc); } 100% { transform:none; opacity:.2; } }
@@ -12,7 +12,7 @@ const CSS=`
 #ax.w0 .rk { flex-wrap:nowrap; overflow:hidden; } #ax.w0 .rk u { flex:none; } #ax.w0.fire .rk u { background:#ffd9a0; box-shadow:0 0 10px var(--arc); animation:axr .07s linear infinite; } @keyframes axr { to { transform:translateX(7px); } }
 #ax .ht { position:absolute; right:126px; bottom:14px; width:210px; height:2px; background:rgba(233,230,220,.18); } #ax .ht i { display:block; height:100%; background:var(--arc); box-shadow:0 0 10px var(--arc); transform-origin:100% 50%; transform:scaleX(0); } #ax .ht.of { visibility:hidden; }
 #ax.w2.lk .rk u:not(.x) { background:#ff5a3c; box-shadow:0 0 12px #ff5a3c; }
-#ax .ot { position:absolute; right:-3px; top:0; display:flex; gap:20px; font-size:11px; font-weight:400; line-height:14px; letter-spacing:.22em; white-space:nowrap; } #ax .sw { display:flex; gap:6px; opacity:.66; } #ax .sw i { color:var(--arc); } #ax .sw.on,#ax .sw.no { display:none; } #ax .sw.mt { opacity:.3; }
+#ax .ot { position:absolute; right:-3px; top:0; display:flex; gap:20px; font-size:15px; font-weight:400; line-height:17px; letter-spacing:.08em; white-space:nowrap; } #ax .sw { display:flex; gap:6px; opacity:.85; } #ax .sw i { color:var(--arc); } #ax .sw.on,#ax .sw.no { display:none; } #ax .sw.mt { opacity:.3; }
 #ax .fl { position:absolute; right:-3px; top:-26px; font-size:13px; font-weight:500; line-height:16px; letter-spacing:.26em; white-space:nowrap; opacity:0; transition:opacity .4s; } #ax .fl.on { opacity:1; transition:none; }
 #ax.sw_ .kk { animation:axs .22s cubic-bezier(.2,.9,.3,1); } @keyframes axs { from { transform:translateX(34px); opacity:0; } }
 /* a kill: thin letters that open up, with the heat of the thing behind them */

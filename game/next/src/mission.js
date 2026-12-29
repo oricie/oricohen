@@ -45,7 +45,7 @@ body.cut #hud,body.cut #tc { visibility:hidden!important; } body.cut #hud * { vi
 /* phones: the order in the middle, the map stands at the right edge by itself (radar.js), voices and keys keep their own places */
 .touch #mn { left:50%; top:8px; transform:translateX(-50%) scale(calc(var(--k)*.86)); transform-origin:50% 0; } .touch #mn .pb { display:none; } .touch #mn .pa .w,.touch #mn .wy { display:none; }
 .touch #hud #sg { translate:none; bottom:auto; top:calc(206px*var(--k)); } .touch #kb { top:calc(150px*var(--k)); } .touch #rd { top:calc(212px*var(--k)); } .touch #msg { top:calc(270px*var(--k)); }
-@media (max-width:600px) { .touch #mn { top:52px; } .touch #kb { top:calc(62px + 150px*var(--k)); } }
+@media (max-width:600px) { .touch #mn { top:52px; } .touch #kb { top:calc(62px + 150px*var(--k)); } .touch #rd { top:calc(62px + 290px*var(--k)); } }
 body.dn #hud #msg,body.dn #hud #kb,body.dn #ax { visibility:hidden!important; }
 @media (prefers-reduced-motion:reduce) { #mn *,#sg b { animation:none!important; transition:none!important; } }`;
 export function createMission(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);const E=document.createElement('div');E.id='mn';E.innerHTML='<div class="pa"><div class="a"><u></u><span></span><time></time></div><div class="v"></div><div class="w"></div><div class="r"><div class="p"></div><div class="b"><i></i></div><div class="c"></div></div><div class="d"></div><div class="wy"><i></i></div></div><div class="pb"><div class="mp"></div><div class="n"></div></div>';hud.append(E);
