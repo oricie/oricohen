@@ -1,6 +1,6 @@
 // One night, five friends. Missions, combat, story. main.js calls update(dt,t) after the aircraft has moved and S.view(cam,dt) after the camera has.
 // ctx: S = aircraft state, K = held keys by code, H.g = Apache group, TR = our taxis and the cars near by, PP = the people, town = the city (town.js), world = what tokyo.js built.
-import{createStory}from'./story.js';import{createRadar}from'./radar.js';
+import{createStory}from'./story.js';import{createRadar}from'./radar.js';import{createBelly}from'./belly.js';
 import * as T from 'three';
 import {buildSite} from './site.js';import {EDGE} from './town.js';
 import {createClip,LEN} from './clip.js';import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
@@ -120,10 +120,10 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // hoist: hold still over him inside the ring. He comes up on the cable
   const hoist=(id,c,dt,sec=4)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let ok=false,t='';if(d<17){if(alt>(c.hi||26))t='LOWER';else if(alt<5)t='HIGHER';else if(d>9)t='CENTRE OVER HIM';else if(sp>9)t='HOLD STILL';else ok=true;}
     G.hoist=clamp(G.hoist+(ok?dt/sec:-dt*.5),0,1);G.hoistOn=d<17;if(ok&&Math.random()<dt*7)au.winch();const f=G.hoist;side(d,1,c,dt);
-    hud.hoist(d<17,t||'HOIST',f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
+    G.dn={c,d,alt,t,f,ok,n:id,at:G.t};hud.hoist(d<17,t||'HOIST',f,!ok);const top1=a1.copy(S.p);top1.y-=1.5;const reach=Math.max(2,top1.y-c.y-1.95),u=clamp((f-.4)/.6,0,1),len=u>0?Math.max(1.4,reach*(1-u)):Math.max(.5,reach*Math.min(1,f/.38));rig.cable(top1,len,f>.01,f*14);fig.on=true;fig.pose=u>0?'hang':'wave';if(u>0)fig.p.set(c.x+(top1.x-c.x)*Math.min(1,u*3),top1.y-len-2,c.z+(top1.z-c.z)*Math.min(1,u*3));else fig.p.set(c.x,c.y,c.z);
     if(f>=1){aboard(id);return true;}return false;};
   // low hover: put the wheels beside him and he climbs on
-  const hop=(id,c,dt,hi=6.5,r=10)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<20){if(alt>hi)t='LOWER, RIGHT DOWN TO '+(id==='ROSIE'?'HER':'HIM');else if(d>r)t='CLOSER';else if(sp>8)t='HOLD STILL';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/1.7:-dt),0,1);G.hoistOn=d<20;hud.hoist(d<20,t||'CLIMBING ON',G.hoist,!ok);side(d,.6,c,dt);
+  const hop=(id,c,dt,hi=6.5,r=10)=>{const d=Math.hypot(S.p.x-c.x,S.p.z-c.z),alt=S.p.y-c.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<20){if(alt>hi)t='LOWER, RIGHT DOWN TO '+(id==='ROSIE'?'HER':'HIM');else if(d>r)t='CLOSER';else if(sp>8)t='HOLD STILL';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/1.7:-dt),0,1);G.dn={c,d,alt,t,f:G.hoist,ok,n:id,at:G.t};G.hoistOn=d<20;hud.hoist(d<20,t||'CLIMBING ON',G.hoist,!ok);side(d,.6,c,dt);
     const f=clamp(G.hoist*1.3-.3,0,1);fig.on=true;fig.pose=f>0?'hang':'wave';fig.p.set(c.x+(S.p.x-c.x)*f,c.y+(S.p.y-1.6-c.y)*f*f,c.z+(S.p.z-c.z)*f);if(G.hoist>=1){aboard(id);return true;}return false;};
   const aboard=id=>{G.aboard=id;G.hoist=0;fig.on=false;rig.cable(a1,1,false);hud.hoist(false);G.hoistOn=false;add(1500);au.aboard();msg(id+' IS ABOARD','#8fe0a0');};
   // over a pickup or a pad the camera swings out to the side and up, so you can see what is under you
@@ -416,6 +416,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       if(G.rescued.has('ROSIE')&&G.quiet>4)G.hp=Math.min(100,G.hp+2.2*dt);
       if(G.mode==='play'){const q=PH[G.ph],mk=q.m(),d=mk?Math.round(Math.hypot(mk.x-S.p.x,mk.z-S.p.z)):0;if(mk){mk.d=d;mk.n=live('truck').length&&q.id==='alley'?'GUN TRUCK':MARK[q.id]||(q.id==='free'||q.job?nameOf(G.course||q.job||''):'TARGET');}G.mark=mk;hud.obj(order(q,mk,d));stageTick(dt);if(G.helpT&&G.t>G.helpT){G.helpT=0;hud.help(false);}}}
     else{weapons(dt);G.mark=null;hud.prompt('');}
+    {const w=play&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>PH[G.ph]&&MARK[PH[G.ph].id]===n),c=w&&crew[w]&&!G.rescued.has(w)&&G.aboard!==w?crew[w]:null;rig.friend(c,c?Math.hypot(c.x-S.p.x,c.z-S.p.z):0);}
     rig.mark(play&&G.mark?G.mark:null,G.t,G.mark&&G.mark.r||3,G.mark?G.mark.d||0:0);boltTick(dt);
     if(M==='down'){G.dt+=dt;if(!G.why&&G.dt<.9&&Math.random()<dt*20)fx.explode(a1.copy(S.p).add(a2.set(rnd(-4,4),rnd(-2,3),rnd(-4,4))),6);if(G.dt>.8&&!G.bl){G.bl=1;if(G.why)hud.black(true,G.why[0],G.why[1]);else hud.black(true,'YOU ARE DOWN',has('DUSTY')?'DUSTY got her down in one piece. Go again.':'Zama has a spare aircraft. Go.');}if(G.dt>2.5&&G.bl===1){G.bl=2;G.why=null;revive();}}else if(G.bl===2){G.bl=0;hud.black(false);}
     // friends: whoever is not yet found waves; whoever is home is on the roof, doing something useful
@@ -441,15 +442,17 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const pose=dt=>{H.g.position.copy(S.p);H.g.rotation.set(S.pitch,S.yaw,S.roll,'YXZ');if(H.rot)H.rot.rotation.y+=31*dt;if(H.tr)H.tr.rotation.x+=60*dt;if(G.mode==='down'&&G.dt>.12)hideShip(true);};
   // ---------- camera extras: descent, homecoming, cockpit, shake; then the HUD on the final camera ----------
   const body=H.g.children.filter(o=>{let l=false;o.traverse(c=>{if(c.isLight)l=true;});return !l&&!(o.isObject3D&&o.type==='Object3D');});let inPit=false,hid=false;const hideShip=on=>{if(hid===on)return;hid=on;for(const o of body)o.visible=!on;};   // meshes only: hiding a lamp would rebuild every shader
+  const belly=createBelly({S,hud:document.getElementById('hud')});
   S.view=(cam,dt)=>{const M=G.mode;if(M!=='down')hideShip(inPit);
     if(M==='intro'||M==='menu'&&G.tr&&!S.free&&G.tt!==undefined){clip.look(cam,Math.min(M==='menu'?G.tt:G.it,clip.TOTAL));S.cam.copy(cam.position);}
     else if(M==='end'){const a=EA+.34-fin*.035,r=22-Math.min(7.5,fin*.85);cam.position.set(HOME.x+Math.sin(a)*r,HOME.y+4.6-Math.min(2.1,fin*.24),HOME.z+Math.cos(a)*r);cam.up.set(0,1,0);cam.lookAt(HOME.x,HOME.y+1.9,HOME.z);if(cam.fov!==42){cam.fov=42;cam.updateProjectionMatrix();}}
     else if(M==='talk'){const p=AT[tkW],k=1-Math.exp(-G.tkT*.35);cam.up.set(0,1,0);cam.position.set(p.cam[0]+(p.x-p.cam[0])*k*.13+Math.sin(G.tkT*.4)*.03,p.cam[1]+Math.sin(G.tkT*.57)*.015,p.cam[2]+(p.z-p.cam[2])*k*.13);const n=clamp((1.35-cam.aspect)*2,0,.9);cam.lookAt(p.look[0]+(p.x-p.look[0])*n,p.look[1]-.1-n*.25,p.look[2]+(p.z-p.look[2])*n);cam.rotateX(cam.fov*.0023);if(cam.fov!==p.fov){cam.fov=p.fov;cam.updateProjectionMatrix();}}
     else if(M==='down'){a1.copy(S.p);a1.y+=1;cam.position.y+=dt*4;cam.lookAt(a1);}
     const cp=pit.view(cam,dt,G,M==='play'&&!S.free,SC.k);if(cp!==inPit){inPit=cp;hideShip(cp);}
-    if(SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a1.set(S.p.x+Math.sin(SC.a1)*SC.R1,S.p.y+SC.u1,S.p.z+Math.cos(SC.a1)*SC.R1);const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.4;a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
-    if(M==='play'&&!S.free&&!cp){const q=G.rec;cam.rotateX(q.p*.16);cam.rotateY(q.y*.16);cam.rotateZ(q.r*.2);cam.translateZ(q.z*.55);}if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
-    cam.updateMatrixWorld();PX.picture(cam,dt);if(M==='play'){const k=G.mark;if(k&&G.hoistOn&&k.d<17){G.mark=null;G.dest=null;}hud.frame(cam,G);aimer.draw(cam,dt,G);G.mark=k;tags(cam);const f=PH[G.ph],w=f&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>MARK[f.id]===n);radar.draw(G,w&&crew[w]&&!G.rescued.has(w)?{x:crew[w].x,z:crew[w].z,n:w}:null);}else{aimer.off();radar.off();}};
+    const dn=belly.view(cam,dt,M==='play'&&!cp&&!S.free&&G.dn&&G.t-G.dn.at<.1&&!G.aboard?G.dn:null);rig.pool(dn?G.dn.c:null);figs.lamp(dn?1:0);
+    if(!dn&&SC.k>.01&&M==='play'&&!cp&&!S.free){const k=SC.k,h=clamp(S.p.y-SC.c.y,0,40);a1.set(S.p.x+Math.sin(SC.a1)*SC.R1,S.p.y+SC.u1,S.p.z+Math.cos(SC.a1)*SC.R1);const t=top(a1.x,a1.z,1.5)+2.2;if(a1.y<t)a1.y=t;cam.position.lerp(a1,sm(Math.min(1,k*1.5)));a2.copy(S.p);a2.y-=1+h*.4;a3.copy(S.look).lerp(a2,Math.min(1,k*1.5));cam.up.set(0,1,0);cam.lookAt(a3);}
+    if(M==='play'&&!S.free&&!cp&&!dn){const q=G.rec;cam.rotateX(q.p*.16);cam.rotateY(q.y*.16);cam.rotateZ(q.r*.2);cam.translateZ(q.z*.55);}if(S.shake>.01){const s=S.shake*S.shake*(cp?.12:.5);cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s);cam.rotateZ(rnd(-s,s)*.03);}
+    cam.updateMatrixWorld();PX.picture(cam,dt);if(M==='play'){const k=G.mark;if(k&&G.hoistOn&&k.d<17){G.mark=null;G.dest=null;}hud.frame(cam,G);if(dn)aimer.off();else aimer.draw(cam,dt,G);G.mark=k;tags(cam);const f=PH[G.ph],w=f&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>MARK[f.id]===n);radar.draw(G,w&&crew[w]&&!G.rescued.has(w)?{x:crew[w].x,z:crew[w].z,n:w}:null);}else{aimer.off();radar.off();}};
   if(!SHOT)menu(false);
   // public hooks for play.js and the screenshot tool
   return{update,au,pace:PC,city:PX,ruin:RU,slow:PX.slow,mk:{ship,light,foe,truck:o=>foe('truck',{hp:80,r:2.7,size:6,score:350,...o})},G,I,PH,mini,kitP,medalMore,taught:L1,start,menu,pause,heard,top,los,HOME,SHOP,TOWER,crew,FOOT,get fx(){return fx;},get mode(){return G.mode;},get phase(){return G.ph>=0?PH[G.ph].id:'';},get boss(){return boss;},get van(){return van;},LG,hurt,spotted,asked:()=>tkW,begin2:()=>go('dragon'),AT,CLUB,talk,map,openMap,go,meet,arm,targets,settle,hanabi,cabs,set:id=>{G.course=id;G.auto=false;},stages,count,recommend,list:()=>stageList(stages()),get vanS(){return vanS;},
