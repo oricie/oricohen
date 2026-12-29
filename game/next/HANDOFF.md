@@ -7,11 +7,13 @@
 - **Things:** rubble as broken hunks and real bricks (`heap` in `src/lot.js`), far walkers with a human outline (`farPeople` in `src/crowd.js`), lamps and small puddles on low roofs, cars sent elsewhere when they stand in one another (`apart` in `src/traffic.js`; count with `node overlap.js`: 32 near pairs at the start, 4 after 12 s).
 - **Cost:** `node quickperf.js [folder of another build]`: 2241 ms a frame against 2254 ms before, software renderer, one street. Says nothing about a real graphics card.
 - **Still weak:** people within 10 m (torn clothes), the plain mud between the yard's fence and the pavement, shop goods, flat near trees.
-- **Live: version 1798564374-e7f9** (29 Dec), all nine tests passed on it. Not checked: real graphics card, phone, Safari, Firefox.
+- **Live: version 1798566656-bf60** (29 Dec), all nine tests passed on it. Not checked: real graphics card, phone, Safari, Firefox.
 - **Panel is frosted glass again** (owner: the dark one was "too bulky, not sexy; bring back the milkiness"): `--frost`, `--gls`, `--rim` in `src/mission.js`; map on clear glass (`GLASS` in `src/radar.js`). Flat, no tilt. Stills: `node panel.js <dir> [1]`.
 - **X** pressed once: full stop in the air, stays; X again or SHIFT: flies on (`I.halt`). Tested in `keys.js`.
 - **ROSIE's van:** left high over a tower she never caught it; now she sinks by herself (`src/pilot.js`) and the prompt says so.
-- **Audit asked for by the owner** (improve / keep, honest): `node audit.js mem|rate|soak|tick|robust`, `node ui.js <dir> desk|phone`; report not written yet. Found: no map credit (OpenStreetMap/Overture, ODbL) shown in the game; no handling of a lost WebGL context.
+- **Audit done** (29 Dec): Hebrew report in `report/`, page slug 404a16ed-45a5-481c-85e9-77214225d48c. Order of work it gives: 1 frosted glass also in the lane, the house and the pause page; 2 a longer Black Dragon and van chase (bot: 17 to 21 s, 10 s); 3 people within 10 m; 4 memory (991 MB textures + 66 multisample + 98 buffers at 1080p, JS heap 0.8 to 0.9 GB); 5 lane says SHOOT HIM while reloading; 6 house darker and shorter than it should be; 7 near trees, shop goods, mud strip; 8 phone: UP button on the map's corner; 9 very long code lines, documents that contradict each other.
+- **Tools:** `audit.js mem|rate|soak|tick|robust`, `ui.js <dir> desk|phone`, `ph.js <dir> phone|desk`, `panel.js`. `soak` stays in the first mission and does not draw: weak evidence. Do not pass `__shot` when the start page is wanted: it is removed then.
+- **Phones:** anything in `#hud` wider than the screen made the page be laid out twice as wide; `#hud` is `overflow:clip` now, keep it.
 - **Next:** those; sign H in the lane; lane walls.
 
 ## 29 Dec 2026, fifth session: the owner's list after playing
