@@ -63,13 +63,13 @@ export function buildSky(scene,ren){
     void main(){float az=(q.x-.5)*6.2831853,e=pow(q.y,1.6)*(1.5708+${E0})-${E0};vec3 d=vec3(cos(e)*cos(az),sin(e),cos(e)*sin(az));
       float w=dot(normalize(d.xz),normalize(${WEST}.xz)),w1=pow(w*.5+.5,1.6),w2=pow(max(w,0.),3.),y=max(d.y,0.);
       // zenith to horizon: ink, cobalt, a teal breath, then rose and ember where the sun went
-      vec3 c=mix(vec3(.052,.094,.112),vec3(.017,.034,.045),smoothstep(.0,.75,pow(y,.8)));
+      vec3 c=mix(vec3(.044,.078,.108),vec3(.013,.026,.047),smoothstep(.0,.75,pow(y,.8)));
       c+=vec3(.003,.007,.013)*w1*exp(-pow(max(y-.16,0.)*4.6,2.))*smoothstep(.0,.12,y);
       c+=vec3(.012,.018,.018)*w1*w1*exp(-y*6.);c+=vec3(.018,.017,.012)*w2*exp(-y*16.);
                                            // earth shadow, opposite
       c+=vec3(.010,.013,.014)*exp(-y*8.)+vec3(.003,.005,.007)*exp(-y*2.);                // the city's own glow
       vec2 p=d.xz/(y+.10);float m=cover(p),m2=cover(p+normalize(${WEST}.xz)*.16);
-      float body=smoothstep(.0,.9,m);vec3 under=vec3(.040,.066,.076)*exp(-y*1.5)+vec3(.014,.026,.034);
+      float body=smoothstep(.0,.9,m);vec3 under=vec3(.035,.057,.078)*exp(-y*1.5)+vec3(.011,.021,.036);
       vec3 cl=mix(under*1.25,under*.40+vec3(.003,.007,.010),body);cl+=vec3(.05,.045,.03)*max(m-m2,0.)*w2*exp(-y*3.);
       float a=smoothstep(.10,.75,m)*.72*smoothstep(-.02,.06,d.y);c=mix(c,cl,a);
       if(d.y<0.){float w=max(dot(normalize(d),${WEST}),0.);c=mix(c,vec3(.010,.020,.023)+vec3(.030,.009,.002)*w*w,smoothstep(.0,-.085,d.y));}gl_FragColor=vec4(c,a);}`});

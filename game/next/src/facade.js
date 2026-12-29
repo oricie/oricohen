@@ -85,6 +85,23 @@ export function wallMaterial(u,solid=false){const m=new T.MeshStandardMaterial({
         col=skin*.8*grime;gNm=sn;gRo=sr;if(ty<-1.5&&ty>-2.5||ty<-2.5||ty<0.){vec2 q=vec2(a,vF.y/3.2);float ly=ty<-2.5?(zone>2.5?28.:0.):ty<-1.5?36.:35.;if(q.x>0.&&q.x<1.&&q.y<1.){vec2 dx=dFdx(q),dy=dFdy(q);float rp=floor(w/3.+.5);q.x*=rp;dx.x*=rp;dy.x*=rp;dx*=.65;dy*=.65;vec4 c=textureGrad(tC,vec3(q,ly),dx,dy),e=textureGrad(tN,vec3(q,ly),dx,dy);float gl=smoothstep(.8,.97,e.a);col=mix(skin*c.rgb*1.6*grime,c.rgb,smoothstep(.45,.62,e.a));gAo=e.b;gNm=vec3(e.rg*2.-1.,1.);if(gl>0.){float on=step(.45,uf(k,5u));gEm=(ty>-1.5?vec3(1.,.93,.78):vec3(1.,.78,.5))*gl*on*(ty>-1.5?.8:.35);gRo=mix(gRo,.08,gl);}}}
         else if(a>0.&&a<1.&&y>0.&&y<1.){float sh=ty>12.5&&ty<13.5?.4:1.5;vec3 c=shop(vec2(a,y),ty,1.,w,V,tX,wN);gEm=c*(.7+.5*c)*sh;col=vec3(.02);gRo=.07;}
         else if(y>=1.){col=vec3(.10)+skin*.2;gRo=.4;}}
+      else if(wk>5.5){ // a tower of dark blue glass: panes a metre and a half wide, storeys lit in rows by whoever works late, and the city in the skin
+        float np=max(1.,floor(vF.z/1.5+.5)),pw=vF.z/np,px=vF.x/pw,py=(vF.y-gf)/fh,f=floor(py),y=fract(py),ax=fwidth(px),ay=fwidth(py),mx=ax*pw,my=ay*fh;uint fi=uint(max(f,0.)),ci=uint(max(floor(px),0.));
+        float lx=clamp((.035-min(fract(px),1.-fract(px))*pw)/max(mx,.004)+.5,0.,1.)*min(1.,.07/max(mx,.004)),ly=clamp((.04-min(abs(y-.30),min(y,1.-y))*fh)/max(my,.004)+.5,0.,1.)*min(1.,.08/max(my,.004)),line=max(lx,ly);
+        float vis=mix(smoothstep(.30-ay,.30+ay,y)*(1.-smoothstep(.985-ay,.985+ay,y)),.62,smoothstep(.45,1.2,ay));
+        float wd=3.+float(uh(sE+fi,7u)&7u),tn=uf(sE*3u+fi,uint(floor(px/wd))+91u),fl=uf(sB,fi+11u),pn=uf(sE+fi*131u,ci+17u),la=.10+.34*vT.a;
+        float on=mix(la,step(1.-la,tn*.5+fl*.5)*(.35+.65*step(.14,pn)),smoothstep(1.6,.5,max(ax,ay)));on=max(on,step(.988,pn)*.8*smoothstep(1.2,.4,ax));
+        vec3 rd=vec3(dot(V,tX),V.y,max(dn,.05));float tb=9./rd.z,tc=rd.y>0.?(.985-y)*fh/max(rd.y,1e-3):y*fh/max(-rd.y,1e-3),t=min(tb,tc),z=rd.z*t,hx=vF.x+rd.x*t,ab=exp(-mx*7.);float b;
+        if(tb<tc){float q=h2(vec2(floor(hx/1.3),f)+sd);b=.30+.45*q*step(.25,q);}
+        else if(rd.y>0.){float tu=smoothstep(.10,.04,abs(fract(z/2.2+.1)-.5))*smoothstep(.02,.06,fract(hx/1.8))*smoothstep(1.,.92,fract(hx/1.8));b=.42+mix(.55,5.*tu,ab);}   // the tubes in the ceiling, seen from the street
+        else{float q=h2(floor(vec2(hx/1.6,z/2.))+f*3.1+sd);b=.16+.40*q;}
+        b*=mix(1.,.6,z/9.);{float bl=uf(sE+ci*77u,fi+400u),dr=bl<.22?1.:bl<.42?.35+.4*fract(bl*37.):0.;b=mix(b,.34,step(1.-y,dr*.69)*.85);}   // blinds, down or half down
+        vec3 ti=tn<.60?vec3(.78,.95,1.08):tn<.90?vec3(1.05,.84,.55):tn<.925?vec3(.10,.30,1.4):vec3(.70,1.,.84);float br=uf(sE+fi*7u,uint(floor(px/wd))+5u);
+        gEm=b*ti*vis*(1.-line)*on*(.55+.8*br);
+        vec2 kq=vec2(ci,f);vec3 N=normalize(wN+tX*(h2(kq*.37+sd)-.5)*.035+vec3(0.,(h2(kq*.71+sd)-.5)*.03,0.)),R=reflect(V,N);float fr=min(.06+.94*pow(1.-clamp(-dot(V,N),0.,1.),4.),.6);
+        vec3 P=vWp+R*min(26./max(dot(R,wN),.1),160.);vec2 g=vec2(dot(P,tX)/1.6,P.y/3.7),gw=fwidth(g);float rr=step(.74,h2(vec2(floor(g.x/2.),floor(g.y))*.193+sd))*smoothstep(.0,.1,.34-abs(fract(g.y)-.5))*step(P.y,190.)*step(18.,P.y)*exp(-max(gw.x,gw.y)*.8);
+        gEm+=(mix(vec3(.012,.020,.034),vec3(.030,.056,.105),smoothstep(-.2,.7,R.y))+rr*vec3(.17,.21,.25))*fr*(1.-line)*1.5+vec3(.0016,.0030,.0060);
+        col=mix(mix(vec3(.017,.024,.036),vec3(.007,.011,.018),vis),vec3(.060,.072,.088),line);gNm=sn;gRo=mix(.09,.45,line);gGl=(1.-line)*.9;}
       else{
         cols=max(1.,floor(vF.z/vP.y+.5));float bw=vF.z/cols;vec2 sc=vec2(bw,fh),g=vec2(vF.x,vF.y-gf)/sc,gx=dFdx(g)*.65,gy=dFdy(g)*.65;vec2 id=floor(g);
         // relief: the wall face is at 0, balconies reach 1.2 m in, air conditioners stand out
