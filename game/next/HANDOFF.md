@@ -1,6 +1,14 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
-## LATEST, 29 Dec 2026, third session: the geisha house is in the game
+## LATEST, 29 Dec 2026, fourth session: DUSTY's yard and the glass panel
+- **Reference:** `../ref/city/I-dusty-lot-and-panel-THE-GOAL.webp` (owner), for the panel upper left AND for the yard.
+- **Yard:** `src/lot.js` (hoarding, chain link, lamps, hut, drums, tyres, rubble, weeds), its ground is a branch in the ground shader of `src/plan.js` (`lot`), measures `YARD`, `POSTS`, `GUNS`, `GUARDS` in `src/quiet.js`. Four army trucks (`armyTruck()` in `src/actors.js`, `e.army` in game.js), 48 hull each. DUSTY's roof has its own deck, kind `pad`: red lamps, worn paint.
+- **Panel:** `src/mission.js` = two panes of frosted glass (backdrop-filter), `src/radar.js` draws the map inside the right pane; on phones the map stands alone at the right edge.
+- **Look at it:** `node yard.js <dir> air:694:40:-518:676:0:-552:64,h:hud:3`, `python3 sheet.py`.
+- **Sign H, begun:** paths of the glass tubes in `../world/neon/glyphs.js` (made by `../world/tools/neon_glyphs.py`, font M PLUS Rounded 1c, OFL). Nothing uses them yet. Plan: one module builds box, tubes, transformer, insulators; the end wall of the lane (u = 18) is dark and faces the walker, a good place. `node ../world/walk/look.js` takes stills of the lane.
+- **Next:** sign H in the lane, then the city; lane walls.
+
+## 29 Dec 2026, third session: the geisha house is in the game
 - **DUSTY:** empty lot with the trucks lit (`src/quiet.js`), land on the roof (`PAD`), walk down steel stairs. No winch any more, for DUSTY or BULL.
 - **Mission panel** (`src/mission.js`): slab of glass, neon reflection that slides with yaw, small flickering lamp dot. The owner has not reacted yet.
 - **BULL:** phase `lights`: searchlights stand round a low roof (`PADB`, about 100 m from the old `FOOT`), land there, `lane.js` opens `lane.html#house`. Without its files BULL is simply aboard.
