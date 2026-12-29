@@ -392,7 +392,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // ---------- every frame ----------
   // each control is taught once, at the moment it is needed, and goes away when it has been used
   // on the way to somebody who waits: one plain order at a time, with its key
-  const WHO={alley:'DUSTY',lights:'BULL'},way=()=>{const id=WHO[PHID()],m=G.mark;if(!id||!m||G.hoistOn||G.aboard||live('truck').length||m.d>170)return false;const b=G.bearing({p:m});if(Math.abs(b)>.45){hud.prompt(touchy?'STICK':b<0?'\u25C0':'\u25B6','TURN TO '+id);return true;}hud.prompt(touchy?'GAS':'X','FLY TO '+id+'|'+Math.round(m.d)+' m. Let go of the key above him');return true;};
+  const AFOOT={alley:'DUSTY',lights:'BULL'},way=()=>{const id=AFOOT[PHID()],m=G.mark;if(!id||!m||G.hoistOn||G.aboard||live('truck').length||m.d>170)return false;const b=G.bearing({p:m});if(Math.abs(b)>.45){hud.prompt(touchy?'STICK':b<0?'\u25C0':'\u25B6','TURN TO '+id);return true;}hud.prompt(touchy?'GAS':'X','FLY TO '+id+'|'+Math.round(m.d)+' m. Let go of the key above him');return true;};
   const L1={};const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?5:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
     const hv=G.hoistOn&&S.p.y-SC.c.y,up=G.mark&&G.hoistOn&&hv<5;
     const w=I.wep||1,nm=k=>touchy?'MAP':k;if(G.gain){if(w===G.gain||G.t>G.gainT)G.gain=0;else{hud.prompt(touchy?'\u25B8':String(G.gain),G.gainS);return;}}

@@ -5,7 +5,7 @@
 **Lantern Lane (`game/world/walk`)**: people are Microsoft Rocketbox bodies with recorded movement (`folk.js`; made by `tools/folk.mjs` + `tools/folk.py` from a public clone of microsoft/microsoft-rocketbox; three yakuza have another man's head on a suit). Light in `main.js`: baked light made less red, 4 cold tubes, one shadow lamp (`shadow()`), half-size mirror for the wet ground (`mirror()`). One gloved hand on the pistol (`tools/hands.js`, `hands.pose.js`). Black cat `cat.js`, cigarettes and steam in `story.js`. Play it by bot: `node walk/play.js <dir>`.
 **Lane in the game:** `next/src/lane.js`; the game artifact holds two files, `index.html` = `next/page.html` and `lane.html` = `world/walk/page.html` (each under 32 MiB, together under 64). Test: `node linktest.js`. If lane.html does not load, the old winch plays.
 **DUSTY:** one order at a time with its key (`way()` in game.js); near him with the keys released she settles over him by herself.
-**Texture packing (BC7)**: branch `gpu-textures`, local only, 897 -> 748 MB, never tried on a real card: not merged.
+**Texture packing (BC7)**: `next/tools/gpu-tex.patch`, 897 -> 748 MB, never tried on a real card: not merged.
 **Next, in this order:** 1. the canyon: towers of 60-100 floors along the flight streets with low old houses at their feet (A, C, D, E), darker streets; 2. sign H as real tubes in a black box, transformer, porcelain insulators, red light on wet tiles, in the lane and the city; 3. realism round DUSTY; 4. the lane's walls towards G: dirty tiles, air conditioners, pole with transformer.
 **Not checked:** a real graphics card, phone, Safari, Firefox.
 
