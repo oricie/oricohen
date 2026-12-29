@@ -1,10 +1,10 @@
-// The easy way to fly: arrows only. Left and right turn, up and down change height. X is the gas: she goes forward while it is held
-// and glides to a hover when it is let go. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
+// The easy way to fly: arrows only. Left and right turn, up and down change height. The gas is always on: she flies at CRUISE by herself.
+// X held slows her to a hover, SHIFT is a sprint (owner, 29 Dec). She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
-export const CRUISE=14,GEARS=[0,5,9,CRUISE,18],NORMAL=3;   // metres a second; the last one is full gas, 0 is a hover
+export const CRUISE=17,GEARS=[0,5,9,14,18],NORMAL=3;   // metres a second; the last one is full gas, 0 is a hover
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),cl=(v,a,b)=>v<a?a:v>b?b:v;let park=0,hands=9,wayS=0,wayT=0,stopT=0,over=false;
-export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let G0=c.spd??GEARS[c.gear??NORMAL];if(c.spd!==undefined&&G0<1.2)c.gear=0;
+export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);let G0=c.spd??GEARS[c.gear??NORMAL];if(c.spd!==undefined&&G0<1.2)c.gear=0;if(c.dash)G0=30;
   let want=G0,lift=c.lift,auto=false;
   if(m&&m.moving){park=0;const d=(m.x-p.x)*fx+(m.z-p.z)*fz;want=cl(16+(d-44)*.35,0,46);}
   else if(m&&m.r){const dx=m.x-p.x,dz=m.z-p.z,d=Math.hypot(dx,dz),a=Math.abs(wrap(S.yaw-Math.atan2(-dx,-dz)));auto=d<34;
@@ -25,5 +25,5 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
       if(wayT<=0){wayT=2.5;wayS=0;for(const k of [.35,.7,1.05,1.4,1.8]){for(const s of [1,-1]){const a=S.yaw+k*s;let open=true;for(const r of [16,30,46,64])if(o.top(p.x-Math.sin(a)*r,p.z-Math.cos(a)*r,5,p.y)>p.y+14)open=false;if(open){wayS=s;break;}}if(wayS)break;}}
       if(!c.turn&&wayS)turn=wayS*.75;}
     if(need>0&&(!tall||over)&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
-  if(c.gear===0)want=0;if(c.dash&&!park)want=22;
+  if(c.gear===0)want=0;if(c.dash&&!park)want=Math.max(22,want);
   const e=want-S.v;u.thr=park&&c.gear!==0?0:cl(e*.16+(want>1&&Math.abs(e)<3?want*.02:0),-1,1);u.turn=turn;u.lift=lift;u.boost=(c.dash&&!park&&want>12?1.3:1)*c.boost;return park;}

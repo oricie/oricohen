@@ -9,7 +9,7 @@ const limb=(r,l,x,y,z,c,tilt=0,s=[1,1,1])=>paint(new T.CapsuleGeometry(r,l,5,12)
 export const lampMat=o=>{const m=lit(new T.MeshStandardMaterial({vertexColors:true,...o}),{k:3,fall:70,key:'act'}),p=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{p(s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nif(vColor.r>1.5)totalEmissiveRadiance+=vColor.rgb*3.;');};m.customProgramCacheKey=()=>'act';return m;};
 
 // the five of RAVEN 2-1, the gunmen in the vans and the shopkeeper: baked people, drawn in the crowd's one batch
-const WHO={DUSTY:'c1_dusty',SPARKS:'c2_sparks',BULL:'c3_bull',ROSIE:'c4_rosie',DOC:'c5_doc',GUARD:'a04_dcsuit'},POSE={stand:'idle',wave:'wave2',wave1:'wave',hang:'hang',gun:'gun'},DARK=new T.Color('#1b1c21'),SHIRT=new T.Color('#d8d4c8');
+const WHO={DUSTY:'c1_dusty',SPARKS:'c2_sparks',BULL:'c3_bull',ROSIE:'c4_rosie',DOC:'c5_doc',GUARD:'a04_dcsuit',PILOT:'c2_sparks'},POSE={stand:'idle',wave:'wave2',wave1:'wave',hang:'hang',gun:'gun',run:'run'},DARK=new T.Color('#1b1c21'),SHIRT=new T.Color('#d8d4c8');
 export function createFigures(){const P=PEOPLE,ix={};for(const k in WHO)ix[k]=P.by[WHO[k]];const bad=P.by.a04_dcsuit,shop=P.by.a12_shopman;
   let lamp=0;const LAMP=new T.Color(3.2,3.1,2.8);return{begin(){},lamp(k){lamp=k;},add(x,y,z,ry,pose,t,c,s=1,who){const k=who?ix[who]:pose==='gun'?bad:shop,cl=POSE[pose]||'idle',d=P.H[k].clips[cl]||P.H[k].clips.idle;P.put(k,x,y,z,ry+Math.PI,cl,t/d[2],who?lamp?LAMP:null:k===bad?DARK:SHIRT,1,who?2:1);},end(){P.end();}};}
 

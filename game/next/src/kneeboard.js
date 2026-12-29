@@ -61,7 +61,7 @@ const mq=matchMedia('(prefers-reduced-motion:reduce)');
 export const arc=(r,track)=>{const x=(r*.766).toFixed(1),y=(r*.643).toFixed(1),d=`<path class="CL" pathLength="100" d="M-${x} ${y}A${r} ${r} 0 1 1 ${x} ${y}"/>`;return '<svg class="arc">'+(track?d.replace('CL','t'):'')+d.replace('CL','v')+'</svg>';};
 export const arcOf=e=>{const p=e.querySelector('.v');let was=-1;return k=>{const v=Math.round(Math.max(0,Math.min(1,k))*200)/2;if(v!==was){was=v;p.style.strokeDasharray=v+' 200';}};};
 export function createKit(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);cutSheet('assets/kit-hud.webp',692,CUT).catch(()=>{});
-  const mk=(id,h)=>{const d=document.createElement('div');d.id=id;d.className='kx';d.innerHTML=h;hud.append(d);return d;},q=(e,s)=>e.querySelector(s);
+  const co=document.createElement('div');co.id='co';hud.append(co);const mk=(id,h)=>{const d=document.createElement('div');d.id=id;d.className='kx';d.innerHTML=h;(id==='kb'||id==='rd'?co:hud).append(d);return d;},q=(e,s)=>e.querySelector(s);
   const last=new Map(),set=(e,k,v)=>{let m=last.get(e);if(!m)last.set(e,m={});if(m[k]===v)return;m[k]=v;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.style[k]=v;};
   const root=document.documentElement;let K=0;const size=()=>{const W=innerWidth,H=innerHeight,t=document.body.classList.contains('touch'),k=W<600?Math.min(1,W/392):t&&H<560?Math.max(.62,Math.min(.8,H/530)):Math.max(.72,Math.min(2,Math.min(W/1280,H/720)))*(t?.94:1);if(k!==K){K=k;root.style.setProperty('--k',k.toFixed(3));}};size();addEventListener('resize',size);new MutationObserver(size).observe(document.body,{attributes:true,attributeFilter:['class']});
   // ---------- the order. A step that is done fills the arc and is ticked before the next one is written ----------
@@ -81,7 +81,7 @@ export function createKit(hud){const st=document.createElement('style');st.textC
   const kl=mk('kl','<div class="hu"><b>HULL</b><i></i></div><div class="sp"><span></span><small>KNOTS</small></div><div class="al"><span></span><small>FEET</small></div>'),D=['.sp span','.al span'].map(c=>{const b=q(kl,c);let t=-1;return v=>{if(v!==t){t=v;b.textContent=v;}};}),hb=q(kl,'.hu i');kl.append(document.getElementById('gr'));
   const kt=mk('kt','<span></span><small></small>'),sc=q(kt,'span'),ks=q(kt,'small');let s0=-1,k0=-1,upT=0;
   const msg=document.getElementById('msg');msg.classList.add('kx');
-  return{sync,set,kl,ob,pr,ho,way,get k(){return K;},
+    return{sync,set,kl,ob,pr,ho,way,get k(){return K;},
     // the step on the card is done: tick it now, change the card in a moment
     tick(){if(!cur||hold||moving||cur==='em')return;hold=performance.now()+520;if(cur[0]!=='o'&&base)write({...base});p.classList.add('ok','act');},
     dist(t){set(dst,'text',t);},

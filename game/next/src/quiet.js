@@ -6,6 +6,8 @@ export const P=(s,o)=>({x:QUIET.x+QUIET.dx*s-QUIET.dz*o,z:QUIET.z+QUIET.dz*s+QUI
 export const quiet=(x,z)=>{const [s,o]=at(x,z);return Math.abs(s)<QUIET.l&&Math.abs(o)<QUIET.w||Math.abs(s)<QUIET.lot[0]&&o>0&&o<QUIET.lot[1];};
 // the fenced yard inside the lot (ref/city/I): along the street s0..s1, away from it o0..o1; four trucks; lamp posts [s, o, which way the arm looks]
 export const YARD=[-41,41,8.6,31.4],GUNS=[[-16,14.5,.35],[-6,24,-.25],[11,15,.15],[21,24.5,-.4]].map(([s,o,a])=>({...P(s,o),a})),POSTS=[[-27,31,-1],[4,31,-1],[34,31,-1],[-22,9,1],[14,9,1],[37,9.4,1]];
+// where she sets down in the yard, and the mouth of the lane in the hoarding on the quiet side: DUSTY is in there (owner, 29 Dec: not up to a roof and down again)
+export const SPOT={...P(-26,20.6),y:0,s:-26,o:20.6},MOUTH={...P(-41.8,20.6),y:0,s:-41,o:20.6};
 // houses of the lot: gone before the city is laid out; and nothing is built there again (infill.js)
 export const clearLot=b=>{let n=0;for(const B of b){const [s,o]=at(B.cx,B.cz);if(!B.name&&Math.abs(s)<QUIET.lot[0]&&o>2&&o<QUIET.lot[1]){B.dead=1;n++;}}return n;};
 export const LOT=[P(-QUIET.lot[0]+17,17),P(QUIET.lot[0]-17,17)];
