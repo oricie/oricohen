@@ -1,7 +1,7 @@
 # Files of the geisha house, beside the page: python house_textures.py <bake dir> <poly haven textures> <models> <art> <microsoft-rocketbox/Assets>   -> walk/house/
-import sys,os,json,gzip,glob;from PIL import Image
+import sys,os,json,gzip,glob,base64;from PIL import Image
 B,T,Mo,A,RB=sys.argv[1:6];H=os.path.dirname(os.path.abspath(__file__));O=H+'/walk/house';AS=H+'/walk/assets';os.makedirs(O,exist_ok=True)
-J=json.load(open(B+'/street.json'));json.dump(J,open(O+'/house.json','w'),separators=(',',':'));open(O+'/house.bin','wb').write(gzip.compress(open(B+'/street.bin','rb').read(),9))
+J=json.load(open(B+'/street.json'));json.dump(J,open(O+'/house.json','w'),separators=(',',':'));json.dump(base64.b64encode(gzip.compress(open(B+'/street.bin','rb').read(),9)).decode(),open(O+'/geo.json','w'))   # as text: the artifact site hands binary files only to the owner
 sv=lambda im,n,q,s=1024:(im.thumbnail((s,s),3),im.save(f'{O}/{n}.webp',quality=q,method=6))
 for m in {p['m'] for p in J['parts']}:
     if m.startswith('art:'):
@@ -17,4 +17,4 @@ for i,(d,k) in enumerate(((b,'body'),(h,'head'))):q=g(d,k+'_normal').convert('RG
 m.save(O+'/f-sol-n.webp',quality=80,method=6)
 o=glob.glob(f'{RB}/Avatars/{h}/Textures/*opacity_color*');print('opacity',o[:1]);
 if o:Image.open(o[0]).convert('RGBA').resize((512,512),3).save(O+'/f-sol-h.webp',quality=80,method=6)
-print(len(os.listdir(O)),sum(os.path.getsize(O+'/'+f) for f in os.listdir(O))//1024,'KB',os.path.getsize(O+'/house.bin')//1024)
+print(len(os.listdir(O)),sum(os.path.getsize(O+'/'+f) for f in os.listdir(O))//1024,'KB',os.path.getsize(O+'/geo.json')//1024)

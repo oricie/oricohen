@@ -6,7 +6,8 @@
 - **BULL:** phase `lights`: searchlights stand round a low roof (`PADB`, about 100 m from the old `FOOT`), land there, `lane.js` opens `lane.html#house`. Without its files BULL is simply aboard.
 - **The house, authored:** `world/streets/geisha_house.py` (rooms), `world/figures.py` (posed people on Rocketbox heads), `world/art_house.py <out> <fonts> <rocketbox/Assets>` (silks, scrolls). Bake: `python streets/geisha_house.py <textures> <art> bake <out> 64` (about 2 min), then `python house_textures.py <out> <textures> <models> <art> <rocketbox/Assets>` writes `walk/house/`, then `walk/build.sh`.
 - **The house, played:** `walk/house.js` (acts), `walk/main.js` (`HOUSE`: segments by `cuts`, floor heights by `floor.steps`, smoke `haze()`), `sol` = BULL in `tools/folk.mjs`.
-- **The artifact now holds** `index.html`, `lane.html` and the folder `house/` (33 files, 6 MB). When the house changes, send its files too.
+- **The artifact now holds** `index.html`, `lane.html` and the folder `house/` (33 files, 7 MB; `geo.json` = the geometry as text, because binary files are not served to visitors). When the house changes, send its files too.
+- **Live: version 1798549723-dd1b**, all tests passed on it. Not checked: a real graphics card, phone, Safari, Firefox.
 - **Tests:** add `node linktest.js house` and `node play_house.js <out>` (in world/walk) to the set.
 - **Next:** sign H as real tubes, realism round DUSTY, lane walls. The rest of this file is older; where it says the house is still to be built or he comes up on a cable, this part wins.
 
