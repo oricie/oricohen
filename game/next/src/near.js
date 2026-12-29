@@ -1,5 +1,6 @@
 // What only shows from close by, built cell by cell ahead of the camera within a time budget per frame: goods and stands at the shops,
 // poles and cables, railings, ladders, legs of tanks, washing, stairs on the back walls, street furniture.
+import {quiet} from './quiet.js';
 import {inSlice} from './slice.js';import * as T from 'three';import {SHOPS} from './signs.js';import {loadProps,Pool} from './props.js';import {Solids,K} from './kit.js';import {packSolids} from './store.js';import {wireMesh} from './air.js';import {inPoly,rng} from './tokyo.js';
 const CH=165,PI=Math.PI,BIKES=['#8a1c22','#2a4a7a','#d8d8d0','#3a5a40','#c8a020'],CARS=['#e8e8e4','#b8bcc0','#1c1e22','#5b1418','#28324a','#d8d4c8'];
 export class Near{
@@ -8,7 +9,7 @@ export class Near{
     n.grid=new Map();const put=(x,z,k,v)=>{const i=Math.floor(x/CH)+'_'+Math.floor(z/CH);let c=n.grid.get(i);if(!c)n.grid.set(i,c={b:[],r:[],z:[],t:[]});c[k].push(v);};for(const D of o.Ds)if(D&&!o.own.has(D.B.i))put(D.B.cx,D.B.cz,'b',D);
     for(const q of geo.roads){if(q.br||q.k===9)continue;for(let s=0;s<q.L;s+=30){const [x,z]=o.plan.at(q,Math.min(q.L,s+15));put(x,z,'r',[q,s,Math.min(q.L,s+30)]);}}o.plan.zebras.forEach(q=>put(q[0],q[1],'z',q));o.plan.TR.forEach(q=>put(q[0],q[1],'t',q));return n;}
   clear=[];   // {x,z,r}: ground kept free of loose things, for people one talks to
-  *build(key,c){const {pool,geo,plan,u}=this,S=new Solids(),W=[],H=[],r=rng(key.length*991+[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],P=(...a)=>{for(const c of this.clear)if((a[1]-c.x)**2+(a[3]-c.z)**2<c.r*c.r)return;const k=pool.add(...a);if(k>=0)H.push(k);};let cnt=0;const cars=[];
+  *build(key,c){const {pool,geo,plan,u}=this,S=new Solids(),W=[],H=[],r=rng(key.length*991+[...key].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],P=(...a)=>{if(a[2]<4&&quiet(a[1],a[3])&&!a[0].startsWith('pole'))return;for(const c of this.clear)if((a[1]-c.x)**2+(a[3]-c.z)**2<c.r*c.r)return;const k=pool.add(...a);if(k>=0)H.push(k);};let cnt=0;const cars=[];
     for(const D of c.b){this.building(D,S,P,r,rr,pick);if(++cnt%2===0)yield;}
     for(const [x,z,s,w,k] of c.t){const e=s*rr(.95,1.15)*w/3.1;P(k?r()<.5?'ginkgo':'ginkgo2':'green',x,0,z,r()*6,[e,s,e]);if(++cnt%30===0)yield;}
     for(const [q,a,b] of c.r){this.pc=cars;this.street(q,a,b,S,P,W,r,rr,pick);if(++cnt%3===0)yield;}
@@ -50,7 +51,7 @@ export class Near{
         if(r()<(hot?.07:.16))put(pick(['vend1','vend2','vend1','vend2','vend3']),w*.5-.6,.46);if(r()<.08)put('litter',rr(-1.5,1.5),rr(.6,1.6),r()*6);}
     if(D.house&&D.front>=2&&r()<.7){const i=D.me,k=(i+1)%n,t=rr(.2,.8),x=pp[i*2]+(pp[k*2]-pp[i*2])*t+(-D.uz)*.5,z=pp[i*2+1]+(pp[k*2+1]-pp[i*2+1])*t+D.ux*.5;P(pick(['pot','planter','bike','lpg','pot','bin','bag']),x,0,z,r()*6);}}
   // what hangs over the street from house to house: loose bundles, never two alike, with a splice box here and there
-  spans(q,a,b,S,W,r){const rr=(a,b)=>a+r()*(b-a),{geo,plan}=this,lane=q.w<4.2;if(q.br||q.L<14)return;for(let s=a+rr(0,lane?7:12);s<b;s+=lane?rr(6,13):q.w<8?rr(9,17):rr(15,28)){const [x,z,dx,dz]=plan.at(q,s);if(inSlice(x,z))continue;
+  spans(q,a,b,S,W,r){const rr=(a,b)=>a+r()*(b-a),{geo,plan}=this,lane=q.w<4.2;if(q.br||q.L<14)return;for(let s=a+rr(0,lane?7:12);s<b;s+=lane?rr(6,13):q.w<8?rr(9,17):rr(15,28)){const [x,z,dx,dz]=plan.at(q,s);if(inSlice(x,z)||quiet(x,z))continue;
       const side=(d,k)=>{for(let o=q.w+.3;o<q.w+10;o+=.35){const X=x-dz*o*d+dx*k*o,Z=z+dx*o*d+dz*k*o,i=geo.inside(X,Z);if(i>=0)return[X,Z,geo.b[i].h];}return null;},A=side(1,rr(-.5,.5)),B=side(-1,rr(-.5,.5));if(!A||!B)continue;const top=Math.min(A[2],B[2])-.6;if(top<5.6)continue;
       const y0=rr(5.6,Math.min(top,lane?11:14)),y1=Math.min(top,Math.max(5.6,y0+rr(-1.8,1.8))),l=Math.hypot(A[0]-B[0],A[1]-B[1]),n=2+(r()*4|0);let mid=null;
       for(let k=0;k<n;k++){const sg=l*rr(.025,.075),e=rr(-.5,.5),f=rr(-.5,.5),u=rr(-.35,.35),v=rr(-.35,.35),R=r()<.3?rr(.04,.06):rr(.018,.03);let p=null;for(let i=0;i<=10;i++){const t=i/10,c=[A[0]+(B[0]-A[0])*t+dx*(e+(f-e)*t),y0+u+(y1+v-y0-u)*t-Math.sin(t*PI)*sg,A[1]+(B[1]-A[1])*t+dz*(e+(f-e)*t)];if(p)W.push([...p,...c,R]);p=c;if(!k&&i===3)mid=c;}}

@@ -10,6 +10,7 @@
 //   PP.hole = {x, z, r}|null  nobody is drawn inside (cut scenes)
 //   PP.spawnCrew(kind)        'DUSTY' ...: a crewman whom the game moves: x y z ry pose, remove()
 //   PP.P                      people.js, to put() figures of one's own after update;   PP.room()
+import {quiet} from './quiet.js';
 import {inSlice} from './slice.js';import * as T from 'three';import {U,lit} from './world.js';import {PEOPLE} from './people.js';import {SHOPS} from './signs.js';import {footAt,wheelAt,shade} from './traffic.js';
 
 const TAU=6.2831853,wrap=a=>a-TAU*Math.round(a/TAU),clamp=(x,a,b)=>x<a?a:x>b?b:x,REACH=290,CELL=60;
@@ -31,7 +32,7 @@ export function createCrowd(scene,C,ctx={}){const P=PEOPLE,H=P.H,by=P.by,{plan,g
   const pos=(e,s,u,o)=>{const S=e.S,f=clamp(s/e.L,0,1)*(e.n-1),i=Math.min(e.n-2,Math.floor(f)),t=f-i,k=i*4,x0=S[k]+(S[k+2]-S[k])*u,z0=S[k+1]+(S[k+3]-S[k+1])*u,x1=S[k+4]+(S[k+6]-S[k+4])*u,z1=S[k+5]+(S[k+7]-S[k+5])*u;o.x=x0+(x1-x0)*t;o.z=z0+(z1-z0)*t;const l=Math.hypot(x1-x0,z1-z0)||1;o.dx=(x1-x0)/l;o.dz=(z1-z0)/l;return o;};
   // ---------- where one can go on from an end: other strips and zebras near it, with nothing but pavement (or a small street) between. Found when first asked for ----------
   const G=new Map(),gput=(x,z,v)=>{const k=gk(x,z);(G.get(k)||G.set(k,[]).get(k)).push(v);},oo={},cells=new Map(),ck=(x,z)=>Math.floor(x/CELL)*4096+Math.floor(z/CELL),cell=k=>{let c=cells.get(k);if(!c){const z=((k%4096)+6144)%4096-2048;cells.set(k,c={s:[],shop:[],z:[],on:false,n:0,x:(Math.round((k-z)/4096)+.5)*CELL,y:(z+.5)*CELL});}return c;};
-  for(const e of strips){for(const w of [0,1]){pos(e,w?e.L:0,.4,oo);gput(oo.x,oo.z,{t:'s',e,w,x:oo.x,z:oo.z});}pos(e,e.L/2,.5,oo);const d=Math.min(1,dens(oo.x,oo.z,0)*1.2);e.hot=d;let gz=0;geo.near(oo.x,oo.z,22,B=>{gz|=B.gz;});e.want=e.L*(e.big?.10+.42*d:.035+.34*d)*(gz?2.3:1)*(inSlice(oo.x,oo.z,30)?2:1);const n=Math.max(1,Math.round(e.L/CELL));for(let i=0;i<n;i++){const a=e.L*i/n,b=e.L*(i+1)/n;pos(e,(a+b)/2,.5,oo);cell(ck(oo.x,oo.z)).s.push([e,a,b]);}}
+  for(const e of strips){for(const w of [0,1]){pos(e,w?e.L:0,.4,oo);gput(oo.x,oo.z,{t:'s',e,w,x:oo.x,z:oo.z});}pos(e,e.L/2,.5,oo);const d=Math.min(1,dens(oo.x,oo.z,0)*1.2);e.hot=d;let gz=0;geo.near(oo.x,oo.z,22,B=>{gz|=B.gz;});e.want=e.L*(e.big?.10+.42*d:.035+.34*d)*(gz?2.3:1)*(inSlice(oo.x,oo.z,30)?2:1);if(quiet(oo.x,oo.z))e.want=0;const n=Math.max(1,Math.round(e.L/CELL));for(let i=0;i<n;i++){const a=e.L*i/n,b=e.L*(i+1)/n;pos(e,(a+b)/2,.5,oo);cell(ck(oo.x,oo.z)).s.push([e,a,b]);}}
   const Z=net.zebras.map(z=>{const o={z,p:[null,null],wait:[[],[]]};for(const s of [0,1]){const a=(s?1:-1)*(z.w+.9);o.p[s]={t:'z',o,w:s,x:z.x-z.dz*a,z:z.z+z.dx*a};if(!inside(o.p[s].x,o.p[s].z)){gput(o.p[s].x,o.p[s].z,o.p[s]);}else o.p[s].bad=true;}return o;});
   const clear=(x0,z0,x1,z1,small)=>{const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/1.2);for(let i=1;i<n;i++){const x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*i/n;if(inside(x,z)||plan.kerb(x,z,1)<.05&&!small||!small&&plan.kerb(x,z)<.1)return false;}return true;};
   // does the straight line from a to b step onto a big street?

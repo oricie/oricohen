@@ -5,7 +5,7 @@
 //     edge 0 party wall (blind), 1 gap or back, 2 lane, 3 street, 4 avenue
 //   geo.roads  {p, c:class, w:half width, name, br:on a deck, ow:one way}; geo.rails {p, c, n: 1 Shinkansen 2 Tokaido 3 Yamanote 4 Keihin-Tohoku 5 monorail 0 link}; geo.areas {p, k} k 0 park 1 cemetery 2 sports or school 3 temple ground 10 water
 //   geo.top(x,z,r) highest roof within r; geo.at(x,z) roof height there; geo.los(a,b,m) clear line; geo.inside(x,z) building index or -1; geo.near(x,z,r,fn) buildings nearby; geo.road(x,z,max,classes) nearest street point
-import {buf} from './util.js';import {sites} from './canyon.js';
+import {buf} from './util.js';import {sites} from './canyon.js';import {clearLot} from './quiet.js';
 const RES=2;
 // roofs one lands on and the lanes of the missions keep their own height: x, z, radius
 const KEEP=[[393,-366,62],[61,-521,62],[548,-718,62],[1,-204,62],[673,-563,40],[-60,-104,40],[476,96,50]];
@@ -21,7 +21,7 @@ export async function loadGeo(){const ab=await buf('assets/tokyo.bin'),dv=new Da
     b.push(B);}
   for(let i=0;i<H.nr+H.nt+H.na;i++){const c=dv.getUint16(r,true),k=dv.getUint8(r+4),w=dv.getUint8(r+5)/10,s=dv.getUint16(r+6,true);r+=8;const P=pts(c);if(i<H.nr)G.roads.push({p:P,c:H.classes[k&15],w,name:H.streets[s],br:!!(k&16),ow:!!(k&32)});else if(i<H.nr+H.nt)G.rails.push({p:P,c:['standard_gauge','narrow_gauge','monorail'][k&15],n:s});else G.areas.push({p:P,k});}
   // towers along the streets one flies in, low old houses round them (canyon.js); then the height map
-  G.canyon=sites(G,KEEP,new Set([9096,9097,9100,9065,9066,9064,9063,9041,9125]));for(const B of b){if(B.dead){B.h=0;continue;}const hh=Math.round(B.h*10),i=B.i;scan(B.p,t=>{if(hh>hm[t]){hm[t]=hh;id[t]=i;}});}
+  clearLot(b);G.canyon=sites(G,KEEP,new Set([9096,9097,9100,9065,9066,9064,9063,9041,9125]));for(const B of b){if(B.dead){B.h=0;continue;}const hh=Math.round(B.h*10),i=B.i;scan(B.p,t=>{if(hh>hm[t]){hm[t]=hh;id[t]=i;}});}
   const ix=x=>Math.floor((x-X0)/RES),iz=z=>Math.floor((z-Z0)/RES);
   G.at=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?0:hm[j*W+i]/10;};G.inside=(x,z)=>{const i=ix(x),j=iz(z);return i<0||j<0||i>=W||j>=D?-1:id[j*W+i];};
   G.top=(x,z,r=0)=>{let h=0;const a=Math.max(0,ix(x-r)),c=Math.min(W-1,ix(x+r)),u=Math.max(0,iz(z-r)),v=Math.min(D-1,iz(z+r));for(let j=u;j<=v;j++)for(let i=a;i<=c;i++){const t=hm[j*W+i];if(t>h)h=t;}return h/10;};

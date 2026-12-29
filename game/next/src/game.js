@@ -1,7 +1,7 @@
 // One night, five friends. Missions, combat, story. main.js calls update(dt,t) after the aircraft has moved and S.view(cam,dt) after the camera has.
 // ctx: S = aircraft state, K = held keys by code, H.g = Apache group, TR = our taxis and the cars near by, PP = the people, town = the city (town.js), world = what tokyo.js built.
 import{createStory}from'./story.js';import{createRadar}from'./radar.js';import{createBelly}from'./belly.js';
-import {createLane} from './lane.js';
+import {createLane} from './lane.js';import {GUNS} from './quiet.js';
 import * as T from 'three';
 import {buildSite} from './site.js';import {EDGE} from './town.js';
 import {createClip,LEN} from './clip.js';import {createHUD,createTouch} from './hud.js';import {createAudio} from './audio.js';
@@ -15,7 +15,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam,town);const boom=fx.explode;fx.explode=(p,z=6)=>{boom(p,z);if(PP&&p.y<30)PP.scare({x:p.x,z:p.z,r:12+z*4});if(PX){PX.blast(p,z,p.distanceTo(S.p));if(z>=4.5)PX.hit(p,z);}};let PX=null,RU=null,PC=null;createTouch(I);
   // ---------- the city: town.js knows walls and roofs, places.js what is where ----------
   const {top,los}=town,deck=(at,s,kind)=>town.deck(addDeck(scene,at.x,at.y+1.6,at.z,s,kind,at.yaw)),decks=town.decks;
-  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);for(const k of ['GENZO','ONIZUKA','KEN'])world.near.clear.push({x:AT[k].x*.6+AT[k].cam[0]*.4,z:AT[k].z*.6+AT[k].cam[2]*.4,r:2.3});buildSite(scene,town,AT.KURODA);
+  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),PAD=deck(AT.PAD,15,'home'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);for(const k of ['GENZO','ONIZUKA','KEN'])world.near.clear.push({x:AT[k].x*.6+AT[k].cam[0]*.4,z:AT[k].z*.6+AT[k].cam[2]*.4,r:2.3});buildSite(scene,town,AT.KURODA);
   // the van's loop on the true streets: down Chuo-dori, round Shimbashi station, up Sotobori-dori and back by Harumi-dori
   const {RL}=AT,RC=[0];for(let i=0;i<RL.length;i++){const b=RL[(i+1)%RL.length];RC.push(RC[i]+Math.hypot(b[0]-RL[i][0],b[1]-RL[i][1]));}const RT=RC[RL.length];
   const raw=(s,o)=>{s=((s%RT)+RT)%RT;let i=0;while(RC[i+1]<s)i++;const a=RL[i],b=RL[(i+1)%RL.length],k=(s-RC[i])/(RC[i+1]-RC[i]);o.x=a[0]+(b[0]-a[0])*k;o.z=a[1]+(b[1]-a[1])*k;return o;},_r1=V(),_r2=V();
@@ -115,7 +115,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       if(b.on&&(b.t<=0||b.p.y<.2||town.solid(b.p.x,b.p.y,b.p.z))){b.on=false;if(b.big){fx.explode(b.p,4.5);au.from(b.p).boom(false,b.p.distanceTo(S.p));}else if(b.t>0)fx.at(b.p.x,Math.max(.03,b.p.y),b.p.z,.8);}
       if(b.on){bolts.add(b.p,b.v,b.big);if(b.big&&Math.random()<.5)fx.smoke(b.p,.6,[.3,.28,.3]);}}bolts.end();};
   // ---------- the friends ----------
-  const crew={DUSTY:{x:ALLEY.x,y:0,z:ALLEY.z,hi:ALLEY.hi},SPARKS:{x:ROOF.x,y:ROOF.y+.03,z:ROOF.z},BULL:{x:FOOT.x,y:0,z:FOOT.z},ROSIE:{x:0,y:0,z:0},DOC:{...AT.DOC}};
+  const crew={DUSTY:{x:PAD.x,y:PAD.y,z:PAD.z},SPARKS:{x:ROOF.x,y:ROOF.y+.03,z:ROOF.z},BULL:{x:FOOT.x,y:0,z:FOOT.z},ROSIE:{x:0,y:0,z:0},DOC:{...AT.DOC}};
   const homeAt=i=>{const k=HOME.s/2-1.2,q=[[k-2,k-.4],[k,k],[k,-k],[-k,k],[-k,-k]][i],o=HOME.at(q[0],q[1]);return[o.x-HOME.x,o.z-HOME.z];};
   let cargo=null;const fig={on:false,p:V(),pose:'wave'};   // the one being picked up
   // hoist: hold still over him inside the ring. He comes up on the cable
@@ -134,7 +134,9 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       const ax=Math.round(S.yaw/(Math.PI/2))*Math.PI/2;if(SC.k<.02||!ok(SC.a,SC.R,SC.u))out:for(const [R,u] of [[17,8],[13,14],[8,17]])for(const o of [.75,-.75,wrap(ax-S.yaw),.3,-.3,1.3,-1.3,1.9,-1.9,2.6,-2.6,wrap(ax+Math.PI-S.yaw)])if(ok(S.yaw+o,R,u)){SC.a=S.yaw+o;SC.R=R;SC.u=u;break out;}if(SC.k<.02){SC.a1=SC.a;SC.R1=SC.R;SC.u1=SC.u;}}
     {const e=Math.min(1,dt*2.5);SC.a1+=wrap(SC.a-SC.a1)*e;SC.R1+=(SC.R-SC.R1)*e;SC.u1+=(SC.u-SC.u1)*e;}SC.k+=(t-SC.k)*Math.min(1,dt*2.2);SC.c.copy(c);};
   const calm=dt=>{SC.k-=SC.k*Math.min(1,dt*2.6);};
-  const land=(D,dt,sec=.8)=>{const d=Math.hypot(S.p.x-D.x,S.p.z-D.z),alt=S.p.y-D.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<24){if(alt>4.2)t='SET DOWN';else if(d>6.5)t='CENTRE ON THE H';else if(sp>6)t='SLOW';else ok=true;}G.hoist=clamp(G.hoist+(ok?dt/sec:-dt),0,1);hud.hoist(d<24,t||'DOWN',G.hoist,!ok);side(d,.45,D,dt);if(G.hoist>=1){G.hoist=0;hud.hoist(false);return true;}return false;};
+  const land=(D,dt,sec=.8)=>{const d=Math.hypot(S.p.x-D.x,S.p.z-D.z),alt=S.p.y-D.y,sp=Math.hypot(pv.x,pv.z);let t='',ok=false;if(d<24){if(alt>4.2)t='SET DOWN';else if(d>6.5)t='CENTRE ON THE H';else if(sp>6)t='SLOW';else ok=true;}
+    if(d<17&&!K.KeyX&&!I.gas&&!K.ArrowUp&&sp<9&&!window.__bot){if(d>.6){const e=Math.min(3.2,d)*dt/d,x=S.p.x+(D.x-S.p.x)*e,z=S.p.z+(D.z-S.p.z)*e;if(top(x,z,3)<S.p.y-1){S.p.x=x;S.p.z=z;}}if(d<4&&alt>3.2)S.p.y-=Math.min(3.4,alt-3)*dt;}
+    G.hoist=clamp(G.hoist+(ok?dt/sec:-dt),0,1);hud.hoist(d<24,t||'DOWN',G.hoist,!ok);side(d,.45,D,dt);if(G.hoist>=1){G.hoist=0;hud.hoist(false);return true;}return false;};
   const homeNow=id=>{G.rescued.add(id);kitP.tag(id);G.aboard=null;add(2500);au.home();msg(id+' IS HOME','#8fe0a0');refill();for(const e of live('heli'))e.leave=true;};
   const refill=()=>{G.hp=100;G.rk=FULL.rk;G.hf=FULL.hf;if(G.have[4])G.nl=FULL.nl;if(G.have[5])G.fw=FULL.fw;};
   const chase=()=>{for(const e of live('heli')){e.mode='chase';e.c=null;e.spd=41;}};
@@ -151,12 +153,12 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // a mission can be lost without losing the aircraft
   const lose=(a,b)=>{if(G.mode!=='play')return;G.why=[a,b];G.fails++;G.mode='down';G.dt=.8;G.downs++;add(-500);S.off=true;hud.hoist(false);rig.cable(a1,1,false);RQ.length=0;Q.length=0;};
   const PH=[
-   {L:0,id:'alley',nx:'tail',t:()=>live('truck').length?'DESTROY THE GUN TRUCKS':'GET DUSTY OUT OF THE LANE',n:()=>live('truck').length?'GET DUSTY OUT OF THE LANE':'GET OUT OF THERE',c:()=>live('truck').length?[2-live('truck').length,2]:null,m:()=>{let b=null;for(const e of live('truck'))if(!b||e.d<b.d)b=e;return b?{x:b.p.x,y:1,z:b.p.z,r:0}:{...at(crew.DUSTY),r:9};},h:()=>live('truck').length?'He comes out when both are gone':G.hoistOn?'':LANE.go()?'Stop above the lane. You go down on the cable':'Stop above him. The winch does the rest',from:()=>START,
-    on(first){G.lane=0;LANE.warm();for(const k of [-1,1]){const e=foe('truck',{hp:70,r:2.7,size:6,score:350,cd:k>0?2.4:4.5});e.p.set(ALLEY.cx+ALLEY.dx*k*31,1.3,ALLEY.cz+ALLEY.dz*k*31);e.yaw=Math.atan2(k*ALLEY.dx,k*ALLEY.dz);}if(first){say('ZAMA','$P, you are not cleared for this flight. Turn back.');say('YOU','They have five of mine.');later(6,()=>say('DUSTY','Two gun trucks, one at each end of my street! I am at the far end of a lane too narrow for her, with an empty pistol. Hurry!',true));}else say('DUSTY','Still here. Still ducking. Try again.');},
-    tick:dt=>{if(live('truck').length){fig.on=true;fig.pose='wave';fig.p.copy(crew.DUSTY);return false;}
-     // the lane on foot is the first chapter: down on the cable, through the lane, back up with him (lane.js). Without the file the winch lifts him
-     if(G.lane){G.lane=0;aboard('DUSTY');return true;}const dn=LANE.go();if(hoist('DUSTY',{...ALLEY,down:dn},dt,dn?2.2:4)){if(!dn)return true;LANE.open((ok,d)=>{if(ok){G.lane=1;add(150*(d.kills||0));}});}return false;}},
-   {L:0,id:'tail',t:'SHOOT DOWN THE GUNSHIP',n:()=>'GET TO SPARKS',m:()=>null,h:()=>'He glints before he fires. Turn hard, then come round on him',from:()=>away(ALLEY.x,ALLEY.z,90),
+   {L:0,id:'alley',nx:'tail',t:()=>live('truck').length?'DESTROY THE GUN TRUCKS':'LAND ON THE ROOF',n:()=>live('truck').length?'LAND ON THE ROOF':'WALK DOWN TO DUSTY',c:()=>live('truck').length?[2-live('truck').length,2]:null,m:()=>{let b=null;for(const e of live('truck'))if(!b||e.d<b.d)b=e;return b?{x:b.p.x,y:1,z:b.p.z,r:0}:{...at(PAD),r:7.5};},h:()=>live('truck').length?'They stand in the empty lot, under the lamps':'Set down on the green lights. You go down the stairs on foot',from:()=>START,
+    on(first){G.lane=0;LANE.warm();for(const k of [-1,1]){const e=foe('truck',{hp:70,r:2.7,size:6,score:350,cd:k>0?2.4:4.5});const g=GUNS[k>0?1:0];e.p.set(g.x,1.3,g.z);e.yaw=Math.atan2(-ALLEY.dx*k*.8+ALLEY.dz*.6,-ALLEY.dz*k*.8-ALLEY.dx*.6);}if(first){say('ZAMA','$P, you are not cleared for this flight. Turn back.');say('YOU','They have five of mine.');later(6,()=>say('DUSTY','Two gun trucks in the empty lot, right on my street! I am in a lane with a roof of wires over it. No cable gets through. Land above me and come down on foot!',true));}else say('DUSTY','Still here. Still ducking. Try again.');},
+    tick:dt=>{if(live('truck').length)return false;
+     // the lane on foot is the first chapter: land on the roof over it, down the stairs, through the lane, back up with him (lane.js). No winch: he cannot be reached from the air. Without the file he comes up the stairs by himself
+     if(G.lane){G.lane=0;aboard('DUSTY');return true;}if(land(PAD,dt,1.2)){if(!LANE.go()){aboard('DUSTY');return true;}LANE.open((ok,d)=>{if(ok){G.lane=1;add(150*(d.kills||0));}});}return false;}},
+   {L:0,id:'tail',t:'SHOOT DOWN THE GUNSHIP',n:()=>'GET TO SPARKS',m:()=>null,h:()=>'He glints before he fires. Turn hard, then come round on him',from:()=>away(PAD.x,PAD.z,90),
     on(first){ship({mode:'chase',spd:38,hp:170,cd:3.4});if(first){say('DUSTY','I am in! Front seat is mine. Gunship behind us! Go, go!',true);}},
     tick(){if(!live('heli').length){G.rescued.add('DUSTY');kitP.tag('DUSTY');G.aboard=null;add(2500);G.hp=Math.min(100,G.hp+50);say('DUSTY','They came for DOC. He can arm that stolen gunship of theirs, and she flies at five. The rest of us got in the way.',true);{let b=0;for(let i=0;i<RT;i+=20){route(i,a1);const d=Math.hypot(a1.x-S.p.x,a1.z-S.p.z);if(d>b){b=d;vanS=i;}}}return true;}}},
    {L:1,id:'roof',out:1,nx:'padS',t:()=>G.hold>0?'HOLD THE ROOF':'GET SPARKS OFF THE ROOF',n:()=>G.hold>0?'PICK UP SPARKS':'TAKE HIM HOME',tm:()=>G.hold>0?G.hold:G.burn,m:()=>G.hold>0?{...at(crew.SPARKS),r:0,moving:true}:{...at(crew.SPARKS),r:7},h:()=>G.hold>0?(G.far?'You are too far. Get back to him':''):'The roof is on fire. Set down beside him',from:()=>away(crew.SPARKS.x,crew.SPARKS.z,150,AT.from.SPARKS),
@@ -394,7 +396,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   // ---------- every frame ----------
   // each control is taught once, at the moment it is needed, and goes away when it has been used
   // on the way to somebody who waits: one plain order at a time, with its key
-  const AFOOT={alley:'DUSTY',lights:'BULL'},way=()=>{const id=AFOOT[PHID()],m=G.mark;if(!id||!m||G.hoistOn||G.aboard||live('truck').length||m.d>170)return false;const b=G.bearing({p:m});if(Math.abs(b)>.45){hud.prompt(touchy?'STICK':b<0?'\u25C0':'\u25B6','TURN TO '+id);return true;}hud.prompt(touchy?'GAS':'X','FLY TO '+id+'|'+Math.round(m.d)+' m. Let go of the key above him');return true;};
+  const AFOOT={alley:'DUSTY',lights:'BULL'},way=()=>{const id=AFOOT[PHID()],m=G.mark,rf=id==='DUSTY';if(rf&&m&&m.d<24)return false;if(!id||!m||G.hoistOn||G.aboard||live('truck').length||m.d>170)return false;const b=G.bearing({p:m});if(Math.abs(b)>.45){hud.prompt(touchy?'STICK':b<0?'\u25C0':'\u25B6','TURN TO '+(rf?'THE ROOF':id));return true;}hud.prompt(touchy?'GAS':'X','FLY TO '+(rf?'THE ROOF':id)+'|'+Math.round(m.d)+' m. Let go of the key above '+(rf?'the green lights':'him'));return true;};
   const L1={};const teach=dt=>{touchy=document.body.classList.contains('touch');const s=G.sel,u=S.in;const step=(k,when,did,key,txt,tk)=>{if((L1[k]||0)>=1)return false;if(did)L1[k]=(L1[k]||0)+dt*(k==='gun'?1.6:k==='fly'?5:9);if(!when)return false;hud.prompt(touchy?tk||key:key,txt);return true;};
     const hv=G.hoistOn&&S.p.y-SC.c.y,up=G.mark&&G.hoistOn&&hv<5;
     const w=I.wep||1,nm=k=>touchy?'MAP':k;if(G.gain){if(w===G.gain||G.t>G.gainT)G.gain=0;else{hud.prompt(touchy?'\u25B8':String(G.gain),G.gainS);return;}}
@@ -421,7 +423,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       const p=PH[G.ph],m=p.m();if(p.out&&m&&Math.hypot(m.x-S.p.x,m.z-S.p.z)>430){say('DUSTY','All right. We come back for that one.');go('free');}if(M==='play'&&p.tick(dt))next();else if(!G.hoistOn&&G.hoist<=0&&!m)calm(dt);if(G.mode==='play')teach(dt);else hud.prompt('');if(m&&Math.hypot(m.x-S.p.x,m.z-S.p.z)>45)calm(dt);
       if(S.bump>13&&G.t>bumpT){bumpT=G.t+.8;hurt(S.bump*.16,true);G.bumps++;kitP.bump(S.bump);quip('bump',25,[['DUSTY','That was a building!'],['BULL','You are paying for that one.']]);}S.bump=0;
       if(G.rescued.has('ROSIE')&&G.quiet>4)G.hp=Math.min(100,G.hp+2.2*dt);
-      if(G.mode==='play'){const q=PH[G.ph],mk=q.m(),d=mk?Math.round(Math.hypot(mk.x-S.p.x,mk.z-S.p.z)):0;if(mk){mk.d=d;mk.n=live('truck').length&&q.id==='alley'?'GUN TRUCK':MARK[q.id]||(q.id==='free'||q.job?nameOf(G.course||q.job||''):'TARGET');}G.mark=mk;hud.obj(order(q,mk,d));stageTick(dt);if(G.helpT&&G.t>G.helpT){G.helpT=0;hud.help(false);}}}
+      if(G.mode==='play'){const q=PH[G.ph],mk=q.m(),d=mk?Math.round(Math.hypot(mk.x-S.p.x,mk.z-S.p.z)):0;if(mk){mk.d=d;mk.n=live('truck').length&&q.id==='alley'?'GUN TRUCK':q.id==='alley'?'THE ROOF':MARK[q.id]||(q.id==='free'||q.job?nameOf(G.course||q.job||''):'TARGET');}G.mark=mk;hud.obj(order(q,mk,d));stageTick(dt);if(G.helpT&&G.t>G.helpT){G.helpT=0;hud.help(false);}}}
     else{weapons(dt);G.mark=null;hud.prompt('');}
     {const w=play&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>PH[G.ph]&&MARK[PH[G.ph].id]===n),c=w&&crew[w]&&!G.rescued.has(w)&&G.aboard!==w?crew[w]:null;rig.friend(c,c?Math.hypot(c.x-S.p.x,c.z-S.p.z):0);}
     rig.mark(play&&G.mark?G.mark:null,G.t,G.mark&&G.mark.r||3,G.mark?G.mark.d||0:0);boltTick(dt);

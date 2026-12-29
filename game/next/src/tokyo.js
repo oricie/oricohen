@@ -1,5 +1,6 @@
 // The fabric of central Tokyo, November 1989, on its true plan (geo.js). This file decides what every building is and puts the parts together:
 // facade.js walls and roofs, kit.js solids, plan.js streets and ground, near.js what is only made around the camera.
+import {quiet,GUNS} from './quiet.js';
 import * as T from 'three';import {fillPlots} from './infill.js';import {U,buildings} from './world.js';import {signAtlas,signMaterial,SHOPS} from './signs.js';import {shopMaterial} from './shops.js';
 import {QUADG,BI,uh,slots,TRADE,Walls,Roofs,ROOF,wallMaterial,wallDepth,roofMaterial,tokyoTextures} from './facade.js';import {Solids,K,SHAPE,solidMaterial,solidDepth,lampPoints} from './kit.js';import {Lights,showa} from './lightmap.js';import {steam,mist,searchlights,signMirror} from './tokyo-air.js';import {loadPeople} from './people.js';import {Store,Batch,Horizon,pulled,packSolids,packWalls,packSigns,plainGeo,above} from './store.js';import {findPlaces,levelPad} from './places-tokyo.js';
 import {buildPlan} from './plan.js';import {OWN,buildSlice} from './slice.js';import {STYLES,dress} from './canyon.js';import {Near} from './near.js';import {Bays} from './bays3d.js';
@@ -68,8 +69,9 @@ export async function buildTokyo(scene,ren,geo,o={}){const t0=performance.now(),
   const air={people:[],steam:[],mist:[],mir:[]};
   const lamp=(x,y,z,s,c,k=1,blink=0)=>{c=showa(c);lamps.push(x,y,z,c[0]*k,c[1]*k,c[2]*k,s,blink);};
   // a house that has gone dark for the night (low = its height): only the shops at the foot still burn; tubes above are off, printed boards unlit
-  let low=0;const sign=(c,x,y,z,w,h,dp,ry,q,k,fl=0)=>{if(y>4.6&&y<low){if(k>6.5)return;k*=.10;}c.G.push([x,y,z,w,h,dp,ry,q,k,fl]);};
-  const la0=lights.add;lights.add=function(x,z,R,c,k,y,...o){if(y>4.6&&y<low)return;
+  let low=0;const sign=(c,x,y,z,w,h,dp,ry,q,k,fl=0)=>{if(quiet(x,z)){if(y>4.6)return;k*=.3;}if(y>4.6&&y<low){if(k>6.5)return;k*=.10;}c.G.push([x,y,z,w,h,dp,ry,q,k,fl]);};
+  const la0=lights.add;for(const g of GUNS)la0.call(lights,g.x,g.z,16,[1,.86,.66],3.2,7);
+  lights.add=function(x,z,R,c,k,y,...o){if(y>4.6&&y<low)return;if(y<11&&quiet(x,z))k*=.4;
     // the streets are dark with a few pools of light in them: two places of three keep a third of their lamps' strength (owner's pictures 01b, A)
     if(y<11){const q=Math.sin(Math.floor(x/34)*12.9898+Math.floor(z/34)*78.233)*43758.5453;k*=q-Math.floor(q)<.30?.85:.15;}else if(!o[0])k*=.55;return la0.call(this,x,z,R,c,k,y,...o);};
   // ---------- roofs with a pitch: houses gabled or hipped, temples with a kick at the eaves ----------

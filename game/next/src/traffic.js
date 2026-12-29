@@ -12,6 +12,7 @@
 //   TR.block(x, z, r)         nobody drives through this circle any more; returns {open()}
 //   TR.park(kind, X, Z, yaw)  puts a vehicle down
 //   TR.light(node, group)     2 green 1 amber 0 red;   TR.net  lanes, junctions, zebras;   TR.K  the models
+import {quiet} from './quiet.js';
 import * as T from 'three';import {U,lit} from './world.js';import {buildBodies} from './bodies.js';import {buildNet,way} from './net.js';import {PEOPLE} from './people.js';
 export {buildBodies} from './bodies.js';
 const PI=Math.PI,wrap=a=>a-6.283185307*Math.round(a/6.283185307),C=(r,g,b)=>new T.Color(r,g,b);
@@ -27,7 +28,7 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
   const net=buildNet(geo,plan.at,xw&&xw.E?xw:null,LM&&LM.water&&LM.water.decks||[]),{lanes,curves,nodes,zebras,state}=net,B=buildBodies(scene,460,5),K=B.K;B0=B;B.pn=0;Ct.noMirror&&Ct.noMirror.push(B.GL,B.PM);
   const eye=()=>U.view||U.eye.value,dens=plan.dens||(()=>.5),edge=(x,z)=>x<geo.X0+45||x>geo.X1-45||z<geo.Z0+45||z>geo.Z1-45;let time=0;
   // ---------- places where a lane ends for nothing are never entered ----------
-  for(const l of lanes){const x=l.x[l.n-1],z=l.z[l.n-1];l.dead=l.shut||!l.conns.length&&!edge(x,z);l.brim=!l.conns.length&&!l.dead||l.link.high&&!l.conns.length;if(l.brim)l.dead=false;l.blk=1e9;l.inm=[];l.seen=0;}
+  for(const l of lanes){const x=l.x[l.n-1],z=l.z[l.n-1];const h=l.n>>1;l.dead=l.shut||!l.link.big&&quiet(l.x[h],l.z[h])||!l.conns.length&&!edge(x,z);l.brim=!l.conns.length&&!l.dead||l.link.high&&!l.conns.length;if(l.brim)l.dead=false;l.blk=1e9;l.inm=[];l.seen=0;}
   for(let k=0;k<5;k++)for(const l of lanes)if(!l.dead&&!l.brim&&l.conns.every(c=>c.out.dead))l.dead=l.link.lanes.every(m=>m===l||m.dead||m.conns.every(c=>c.out.dead));
   for(const c of curves){c.res=0;c.blk=1e9;c.sibs=[...c.sib].map(([k,s])=>[k,s]);if(c.merge)c.out.inm.push(c);}
   // ---------- vehicles ----------
@@ -94,7 +95,7 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
   for(const c of cars)place(c,9);
   // ---------- those who stand: the kerb lane of some avenues, taxi ranks, car parks, small streets ----------
   const SG=new Map(),sk=(x,z)=>Math.floor(x/60)*4096+Math.floor(z/60),stand=c=>{still.push(c);const k=c.gk=sk(c.X,c.Z);(SG.get(k)||SG.set(k,[]).get(k)).push(c);return c;},unstand=c=>{const i=still.indexOf(c);if(i>=0)still.splice(i,1);const a=SG.get(c.gk),j=a?a.indexOf(c):-1;if(j>=0)a.splice(j,1);};
-  const park=(n,X,Z,yaw,hw=7,sa=Math.atan2(Math.sin(yaw),Math.cos(yaw)))=>{const c=dress({X,Y:0,Z,yaw,v:0,a:0,br:0,ind:0,ang:rr(0,6),steer:R()<.3?rr(-.3,.3):0,pit:0,wreck:0,parked:1,on:false,st:0,mx:X,mz:Z,hw,sa},n);c.vac=false;return stand(c);};
+  const park=(n,X,Z,yaw,hw=7,sa=Math.atan2(Math.sin(yaw),Math.cos(yaw)))=>{const c=dress({X,Y:0,Z,yaw,v:0,a:0,br:0,ind:0,ang:rr(0,6),steer:R()<.3?rr(-.3,.3):0,pit:0,wreck:0,parked:1,on:false,st:0,mx:X,mz:Z,hw,sa},n);c.vac=false;return quiet(X,Z)?c:stand(c);};
   let ranks=0;for(const k of net.links){if(!k.park)continue;const l=k.lanes[0],hot=l.d===undefined?.4:l.d,o={},W=2*k.w/k.nl,off=-k.w+W*.5-l.o-.35;let s=10+rr(0,8);while(s<l.L-10){const rank=hot>.45&&R()<.09,n=rank?3+R()*6|0:R()<.25+.5*hot?1+(R()*2.4|0):0;if(rank)ranks++;for(let i=0;i<n&&s<l.L-9;i++){const m=rank?'taxi':['van','truck','saloon','ktruck','kei','exec','coupe','saloon','taxi','van'][R()*10|0];s+=K[m].L/2;l.at(s,o);const c=park(m,o.x-o.dz*off,o.z+o.dx*off,Math.atan2(-o.dx,-o.dz)+rr(-.02,.02),k.w+3.4,Math.atan2(o.dx,o.dz));c.mx=o.x+o.dz*l.o;c.mz=o.z-o.dx*l.o;c.Y=o.y;if(rank){c.on=true;c.vac=true;}s+=K[m].L/2+(rank?rr(.9,1.7):rr(1.1,3));}s+=rr(5,40);}}
   {const P=['saloon','kei','saloon','exec','coupe','van','saloon','ktruck','kei','taxi'];for(const a of plan.flow.PK.values())for(let i=0;i<a.length;i+=6)park(P[a[i+4]*10|0]||'saloon',a[i+1],a[i+2],Math.atan2(-Math.sin(a[i+3]),-Math.cos(a[i+3])),7);}
   if(Ct.near){const N=Ct.near,live=N.live,set=live.set.bind(live),del=live.delete.bind(live),P=['saloon','kei','ktruck','van','kei','saloon'],add=o=>{o.pk=(o.cars||[]).map(q=>park(P[q[3]*6|0]||'kei',q[0],q[1],Math.atan2(-Math.sin(q[2]),-Math.cos(q[2])),4.5));};for(const o of live.values())add(o);live.set=(k,o)=>{add(o);return set(k,o);};live.delete=k=>{const o=live.get(k);if(o&&o.pk)for(const c of o.pk)unstand(c);return del(k);};}
