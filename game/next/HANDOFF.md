@@ -1,5 +1,15 @@
 # ONE NIGHT IN TOKYO: state on 28 Dec 2026
 
+## LATEST, 29 Dec 2026, third session: the geisha house is in the game
+- **DUSTY:** empty lot with the trucks lit (`src/quiet.js`), land on the roof (`PAD`), walk down steel stairs. No winch any more, for DUSTY or BULL.
+- **Mission panel** (`src/mission.js`): slab of glass, neon reflection that slides with yaw, small flickering lamp dot. The owner has not reacted yet.
+- **BULL:** phase `lights`: searchlights stand round a low roof (`PADB`, about 100 m from the old `FOOT`), land there, `lane.js` opens `lane.html#house`. Without its files BULL is simply aboard.
+- **The house, authored:** `world/streets/geisha_house.py` (rooms), `world/figures.py` (posed people on Rocketbox heads), `world/art_house.py <out> <fonts> <rocketbox/Assets>` (silks, scrolls). Bake: `python streets/geisha_house.py <textures> <art> bake <out> 64` (about 2 min), then `python house_textures.py <out> <textures> <models> <art> <rocketbox/Assets>` writes `walk/house/`, then `walk/build.sh`.
+- **The house, played:** `walk/house.js` (acts), `walk/main.js` (`HOUSE`: segments by `cuts`, floor heights by `floor.steps`, smoke `haze()`), `sol` = BULL in `tools/folk.mjs`.
+- **The artifact now holds** `index.html`, `lane.html` and the folder `house/` (33 files, 6 MB). When the house changes, send its files too.
+- **Tests:** add `node linktest.js house` and `node play_house.js <out>` (in world/walk) to the set.
+- **Next:** sign H as real tubes, realism round DUSTY, lane walls. The rest of this file is older; where it says the house is still to be built or he comes up on a cable, this part wins.
+
 ## START HERE: state after 29 Dec 2026
 **Owner's pictures** are in `game/ref/city/` (look only, never paste as textures). THE GOAL = `A` (canyon of huge towers with the helicopter between them, not true to Tokyo on purpose), `C` looking down, `D` one tower, `E` the foot of a tower, `01b`/`G` = the light he wants (dark, a few pools of light), `F`/`G` the men, `H` a neon sign he loves.
 **Lantern Lane (`game/world/walk`)**: people are Microsoft Rocketbox bodies with recorded movement (`folk.js`; made by `tools/folk.mjs` + `tools/folk.py` from a public clone of microsoft/microsoft-rocketbox; three yakuza have another man's head on a suit). Light in `main.js`: baked light made less red, 4 cold tubes, one shadow lamp (`shadow()`), half-size mirror for the wet ground (`mirror()`). One gloved hand on the pistol (`tools/hands.js`, `hands.pose.js`). Black cat `cat.js`, cigarettes and steam in `story.js`. Play it by bot: `node walk/play.js <dir>`.

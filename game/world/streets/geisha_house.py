@@ -91,12 +91,15 @@ def house(ph,art):
     b('grey',-2.72,-2.63,-3.3,-2.35,0,2.1,'z');b('steel',-2.64,-2.60,-3.2,-2.45,.05,2.0,'z');b('kerb',-2.7,-2.62,-4.5,.0,0,.22,'d',.008)
     for y,z,w,h in((-3.4,3.0,1.0,1.3),(-1.7,3.0,1.0,1.3),(-2.9,4.6,1.4,.8)):
         for s in(-1,1):k.wallx('win_lit' if (y==-1.7)==(s>0) else 'win_dark',s*2.69,y-w/2,y+w/2,z,z+h,-s,1);[b('grey',*sorted((s*2.70,s*2.65)),y+e*w/2-.03,y+e*w/2+.03,z,z+h) for e in(-1,0,1)];b('grey',*sorted((s*2.72,s*2.62)),y-w/2-.03,y+w/2+.03,z-.06,z,'d')
-    for x0,x1,y,h in((-13,-3.5,15.4,24),(-1.5,9,15.2,19)):
+    for x0,x1,y,h in((-13,-3.5,15.4,24),(-1.5,9,15.2,19)):   # houses across the way: dark, a few small windows with their bars, most behind curtains
         k.wally('black#0',y,x0,x1,2.6,h,-1,2)
-        for i in range(int((x1-x0)/1.3)):
-            lit=[R.random()<.42 for _ in range(12)]
-            for j in range(int((h-4)/2.2)):
-                k.wally('win_lit#0' if lit[(j+i//2)%12] and R.random()<.55 else 'win_dark#0',y-.03,x0+.1+i*1.3,x0+1.2+i*1.3,3.4+j*2.2,5.0+j*2.2,-1,1)
+        for i in range(int((x1-x0)/1.9)):
+            for j in range(int((h-4)/2.6)):
+                if R.random()>.26:continue
+                a,z=x0+.5+i*1.9,3.6+j*2.6;q=R.random()*.5
+                k.wally('win_lit#0',y-.03,a,a+.9,z,z+1.05-q*.6,-1,1)
+                for u in(.0,.44,.86):k.wally('black#0',y-.06,a+u-.02,a+u+.03,z,z+1.1,-1,1)
+                k.wally('black#0',y-.06,a,a+.9,z+.5,z+.55,-1,1)
     # the street lamp on the left wall
     k.tube('iron',[(-2.68,-1.9+Y0,2.75),(-2.35,-1.9+Y0,2.86),(-2.1,-1.9+Y0,2.84)],.022,8);b('grey',-2.28,-1.98,-1.96,-1.84,2.79,2.86,'u',.01);k.flat('tube',-2.25,-2.0,-1.94,-1.86,2.785,-1,1);k.L(-2.1,-1.9,2.70,(.80,.92,1.),62,.10)
     # ================= the front of the house =================
