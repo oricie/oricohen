@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ginza in WebGPU</title>
+<meta name="claude:search" content="A trial of a WebGPU renderer: one street in Ginza, Tokyo, on a night in 1989, with light, shadows, reflections and air traced in real time. Fly along it, switch the signs off, set off an explosion, and compare with the game as it is today.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#050608;color:#e9efe9;overflow:hidden;font:400 14px/1.4 Oxanium,"Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none}
+#c,#old{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}#old{object-fit:cover;pointer-events:none}#old[hidden],[hidden]{display:none!important}
+#st{position:fixed;left:24px;bottom:24px;font-size:18px;letter-spacing:.04em}.on #st{display:none}
+#ui{position:fixed;left:16px;right:16px;bottom:16px;display:none;flex-wrap:wrap;gap:8px;align-items:center}.on #ui{display:flex}
+button{font:600 14px/1 Oxanium,sans-serif;letter-spacing:.03em;color:#e9efe9;background:rgba(6,9,10,.62);border:1px solid rgba(233,239,233,.35);border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}button:hover{border-color:#e9efe9}button[aria-pressed=true]{background:#e9efe9;color:#07090a}button:focus-visible{outline:2px solid #68ffa4;outline-offset:2px}#cmp{border-color:#68ffa4;color:#68ffa4}#cmp[aria-pressed=true]{background:#68ffa4;color:#07090a}i{width:14px}
+#who{position:fixed;left:20px;top:16px;font-size:20px;font-weight:600;letter-spacing:.03em;text-shadow:0 1px 4px #000;display:none}.on #who{display:block}#fps{position:fixed;right:20px;top:20px;opacity:.75;text-shadow:0 1px 3px #000}
+</style></head><body><canvas id="c"></canvas><img id="old" alt="The same place in the game as it is today" hidden><div id="who">WEBGPU TRIAL</div><div id="fps"></div><div id="st" role="status">STARTING</div>
+<div id="ui"><button data-v="" aria-pressed="true">FLY</button><button data-v="street">STREET</button><button data-v="low">LOW FLIGHT</button><button data-v="walk">PAVEMENT</button><button id="cmp" hidden aria-pressed="false">SHOW THE GAME TODAY</button><i></i><button id="boom">EXPLOSION</button><button id="sig" aria-pressed="false">SIGNS OFF</button><button id="spot" aria-pressed="false">SEARCHLIGHT OFF</button></div>
+<script type="module" src="main.js"></script></body></html>
