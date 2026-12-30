@@ -211,3 +211,13 @@ The reference picture itself is not in the repo, only its description: use it if
 1. Gloves: fingers and thumbs look plain and a little like bone up close; wrists sink into the dark corners.
 2. A very large roof seen from close by is almost black; low walls by bright streets are still slightly warm.
 4. Frame rate on a real graphics card was never measured; phones, Safari and Firefox never checked.
+
+
+## WebGPU trial (30 Dec 2026)
+The owner asked for an estimate of moving to WebGPU and a small segment to compare. `gpu/` is that segment: the Ginza slice of the game in a raw WebGPU engine, own page, the game untouched.
+- Link: https://claude.ai/artifact/SiaxsizMTGVCF8oacrM8N1 (slug d042e448-734c-4d06-a137-5ca86259210e). `street.bin` does not load for visitors on a public link: rename or change its form before the owner shares it.
+- `node gpu/export.js` writes the street out of the game; `gpu/shaders.js` all light (box tree rays, lamps by lot + shadow ray, 4320 light probes, reflections, air, film); `gpu/main.js` the frame, tree, cameras; `node gpu/shot.js <out> street,low,walk|t=.. w=640 frames=8 [on=0] [boom=.8]` pictures on the software card (about 3.5 s a frame at 640 alone). `now-*.webp` = the game at the same places.
+- Not checked: speed and noise in motion on a real card. No people in it; the first building on the left has a bare side wall.
+- Waiting for the owner: how it runs on their computer (numbers top right) and whether to move the game over. If yes: keep game logic, replace the drawing, keep the WebGL picture for browsers without WebGPU.
+## Written, not tested, not in the live game
+Gas on X/Z in steps, trembling fix, FLY ON removed (`pilot.js`, `flight.js`, `game.js`). Still to do for them: `keys.js` expects the old X, the `#gr` gauge needs a 5th mark, help texts still say "X stop, fly on". Then PLAN.md: start screen video, one-move film, night-vision option.
