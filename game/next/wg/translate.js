@@ -46,7 +46,7 @@ function layout(uni,structs){let o=0;const R=[],lines=[];
   for(const u of uni){if(u.n===0)continue;const arr=u.n>0,z=put(u.type),st=arr?up(z[0],16):z[0],al=arr||structs[u.type]?16:z[1];o=up(o,al);
     const pad=arr&&z[0]<12;   // WGSL has no small array steps: each element takes four numbers
     lines.push(`highp ${pad?{f:'vec4',v:'vec4',i:'ivec4',u:'uvec4',b:'ivec4'}[u.type[0]]:u.type} ${pad?u.name+'_A':u.name}${arr?`[${u.n}]`:''};`);
-    if(structs[u.type]){for(let i=0;i<(arr?u.n:1);i++){let q=0;for(const f of structs[u.type]){const fz=SZ[f.type];if(f.n||!fz)throw new Error('struct in struct');q=up(q,fz[1]);R.push([`${u.name}${arr?`[${i}]`:''}.${f.name}`,f.type,1,o+i*st+q,0]);q+=fz[0];}}}
+    if(structs[u.type]){for(let i=0;i<(arr?u.n:1);i++){let q=0;for(const f of structs[u.type]){const fz=SZ[f.type];if(f.n||!fz)throw new Error('struct in struct');q=up(q,fz[1]);if(!f.name.startsWith('pad_'))R.push([`${u.name}${arr?`[${i}]`:''}.${f.name}`,f.type,1,o+i*st+q,0]);q+=fz[0];}}}
     else R.push([u.name+(arr?'[0]':''),u.type,arr?u.n:1,o,st]);
     if(pad)R[R.length-1].pad=true;o+=arr?st*u.n:st;}
   return{R,lines,size:up(o,16)};}
@@ -69,7 +69,11 @@ async function one(vs,fs_,n){
       else{adecl+=`layout(location=${al}) in highp ${a.type} ${a.name}_i;\nhighp ${a.type} ${a.name};\n`;ainit+=`${a.name}=_as[${al>>2}][${al&3}]>1.?floor(${a.name}_i*_as[${al>>2}][${al&3}]+.5):${a.name}_i;`;}
       al+=c;}
   uni.push({name:'_as',type:'vec4',n:4},{name:'_vp',type:'vec4',n:-1});
-  const used=new RegExp('');const L=layout(uni,structs);
+  // naga writes the block without its offsets, so WGSL's own packing must give the same ones: whole sixteens first, structs filled up to sixteens
+  for(const t of new Set(uni.map(u=>u.type).filter(t=>structs[t]))){let q=0;for(const f of structs[t]){q=up(q,SZ[f.type][1])+SZ[f.type][0];}if(!structs[t].some(f=>f.name==='pad_0'))for(let i=0;q%16;q+=4,i++)structs[t].push({type:'float',name:'pad_'+i,n:0});}
+  const rank=u=>structs[u.type]||u.n>0||SZ[u.type][0]%16===0?0:u.type.endsWith('3')?1:SZ[u.type][0]===8?2:3;uni.sort((a,b)=>rank(a)-rank(b));
+  const L=layout(uni,structs);{let q=0;for(const u of uni){if(u.n===0)continue;const at=up(q,structs[u.type]?Math.max(...structs[u.type].map(f=>SZ[f.type][1])):u.n>0?16:SZ[u.type][1]),m=L.R.find(r=>r[0].split(/[\[.]/)[0]===u.name)[3];if(at!==m)throw new Error(`packing of ${u.name}: ${at} is not ${m}`);
+    const z=structs[u.type]?up(structs[u.type].reduce((q,f)=>up(q,SZ[f.type][1])+SZ[f.type][0],0),16):SZ[u.type][0];q=at+(u.n>0?up(z,16)*u.n:z);}}
   // varyings
   const vary=new Map();let vl=0;const W={float:1,vec2:1,vec3:1,vec4:1,mat3:3,mat4:4,mat2:2,int:1,uint:1};
   for(const v of [...V.io.filter(v=>v.dir==='out'),...F.io.filter(v=>v.dir==='in')])if(!vary.has(v.name)){vary.set(v.name,{...v,l:vl});vl+=(W[v.type]||1)*Math.max(1,v.n);}
@@ -92,7 +96,7 @@ async function one(vs,fs_,n){
   const pc=vl;
   const v=build(V,'highp float _ps;\n'+adecl+vo.s+(points?`layout(location=${pc}) out highp vec2 _pcO;\n`:''),'vert')+`\nvoid main(){_ps=1.;${vzero}${ainit}main_();${vo.post}${points?`highp vec2 q=vec2(float(gl_VertexIndex&1),float(gl_VertexIndex>>1));_pcO=q;gl_Position.xy+=(vec2(q.x,1.-q.y)-.5)*_ps*2./_vp.xy*gl_Position.w;`:''}gl_Position.y=-gl_Position.y;gl_Position.z=(gl_Position.z+gl_Position.w)*.5;}`;
   const f=build(F,fi.s+(points?`layout(location=${pc}) in highp vec2 _pc;\n`:'')+FO.map((o,i)=>`layout(location=${o.loc>=0?o.loc:i}) out highp ${o.type} ${o.name};\n`).join(''),'frag')+`\nvoid main(){${fi.pre}main_();}`;
-  const comp=async(src,stage)=>{const b=`${TMP}/${n}.${stage}`;src=src.replace(/\bhighp\s+(bool|void|[A-Z]\w*)\b(?=\s)/g,'$1');fs.writeFileSync(b,src);await sh('glslangValidator',['-V','--target-env','vulkan1.0','-S',stage,'-o',b+'.spv',b]);await sh('spirv-opt',['--eliminate-dead-functions','--eliminate-dead-variables','--eliminate-dead-const','--strip-debug',b+'.spv','-o',b+'.o.spv']);await sh(NAGA,['--validate','0',b+'.o.spv',b+'.wgsl']);return deep(fs.readFileSync(b+'.wgsl','utf8'),stage);};
+  const comp=async(src,stage)=>{const b=`${TMP}/${n}.${stage}`;src=src.replace(/\bhighp\s+(bool|void|[A-Z]\w*)\b(?=\s)/g,'$1');fs.writeFileSync(b,src);await sh('glslangValidator',['-V','--target-env','vulkan1.0','-S',stage,'-o',b+'.spv',b]);await sh('spirv-opt',['--eliminate-dead-functions','--eliminate-dead-variables','--eliminate-dead-const','--strip-debug',b+'.spv','-o',b+'.o.spv']);await sh(NAGA,['--validate','0','--keep-coordinate-space',b+'.o.spv',b+'.wgsl']);return deep(fs.readFileSync(b+'.wgsl','utf8'),stage);};
   const wv=await comp(v,'vert'),wf=await comp(f,'frag');
   const has=(w,i)=>new RegExp(`@binding\\(${i}\\)`).test(w);
   const T=tex.map(t=>{const i=bind.get(t.name),k=TEX(t.type);return{name:t.name+(t.n===1?'[0]':''),type:t.type,b:i,dim:k.dim,kind:k.kind,t:(has(wv,i)?1:0)|(has(wf,i)?2:0),s:(has(wv,i+1)?1:0)|(has(wf,i+1)?2:0)};}).filter(t=>t.t);

@@ -27,9 +27,10 @@ export async function createGL(canvas,load){
 class GL{
   constructor(canvas,ad,dev,book){
     Object.assign(this,{canvas,dev,book,q:dev.queue,isGPU:true,drawingBufferColorSpace:'srgb',unpackColorSpace:'srgb',ids:1,serial:1,miss:[],logs:new Map(),count:{draw:0,pipe:0,pass:0,submit:0,group:0}});this.name='WebGPU '+[ad.info&&ad.info.vendor,ad.info&&ad.info.architecture,ad.info&&ad.info.description].filter(Boolean).join(' ');
-    this.f32=dev.features.has('float32-filterable');this.r11=dev.features.has('rg11b10ufloat-renderable');
+    this.f32=dev.features.has('float32-filterable');this.r11=false;   // trees use alpha to coverage, which needs a target with alpha: 16 bit floats in place of 11 bit ones
+    
     dev.addEventListener('uncapturederror',e=>this.log(e.error.message));dev.lost.then(i=>{this.lost=true;console.error('WebGPU device lost: '+i.message);});
-    this.ctx=canvas.getContext('webgpu');this.pf=navigator.gpu.getPreferredCanvasFormat();this.ctx.configure({device:dev,format:this.pf,alphaMode:'opaque'});
+    this.ctx=canvas.getContext('webgpu');this.pf=navigator.gpu.getPreferredCanvasFormat();this.blind=!!window.__bot;if(!this.blind)this.ctx.configure({device:dev,format:this.pf,alphaMode:'opaque'});   // the test browser loses the device when a picture is shown: there the picture is read back instead
     this.st={cap:new Set(),cull:G.BACK,front:G.CCW,dfunc:G.LESS,dmask:true,cmask:15,be:[G.FUNC_ADD,G.FUNC_ADD],bf:[1,0,1,0],po:[0,0],vp:[0,0,1,1],sc:[0,0,1,1],cc:[0,0,0,0],cd:1};this.px={};
     this.units=[...Array(64)].map(()=>({}));this.unit=0;this.vao0=this.createVertexArray();this.vao=this.vao0;this.fbD=this.fbR=null;this.prog=null;
     this.ringN=1<<22;this.ring=dev.createBuffer({size:this.ringN,usage:BU.UNIFORM|BU.COPY_DST});this.ringC=new Uint8Array(this.ringN);this.ringO=0;
@@ -174,7 +175,7 @@ class GL{
       primitive:{topology:top,frontFace:S.front===G.CW?'ccw':'cw',cullMode:!cull||p.B.points?'none':cull===G.FRONT?'front':'back'},multisample:{count:this.pm,alphaToCoverageEnabled:a2c},
       ...(this.pd?{depthStencil:{format:this.pd.x.gf,depthWriteEnabled:dt&&S.dmask,depthCompare:dt?CMP[S.dfunc]:'always',...(po&&tri?{depthBias:Math.round(S.po[1]),depthBiasSlopeScale:S.po[0]}:{})}}:{})});}
   // ---------- handing over ----------
-  flush(show){if(show&&this.scr&&this.shown===false&&!this.lost){this.endPass();const P=this.tool('show',()=>{const m=this.dev.createShaderModule({code:QUAD+'@group(0) @binding(0) var t:texture_2d<f32>;@fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));let c=vec2i(p.xy);return vec4f(textureLoad(t,vec2i(c.x,s.y-1-c.y),0).rgb,1.);}'});return this.dev.createRenderPipeline({layout:'auto',vertex:{module:m},fragment:{module:m,targets:[{format:this.pf}]},primitive:{topology:'triangle-strip'}});});
+  flush(show){if(show&&!this.blind&&this.scr&&this.shown===false&&!this.lost){this.endPass();const P=this.tool('show',()=>{const m=this.dev.createShaderModule({code:QUAD+'@group(0) @binding(0) var t:texture_2d<f32>;@fragment fn f(@builtin(position) p:vec4f)->@location(0) vec4f{let s=vec2i(textureDimensions(t));let c=vec2i(p.xy);return vec4f(textureLoad(t,vec2i(c.x,s.y-1-c.y),0).rgb,1.);}'});return this.dev.createRenderPipeline({layout:'auto',vertex:{module:m},fragment:{module:m,targets:[{format:this.pf}]},primitive:{topology:'triangle-strip'}});});
       const c=this.ctx.getCurrentTexture();if(c.width===this.scr.x.w&&c.height===this.scr.x.h){const p=this.enc().beginRenderPass({colorAttachments:[{view:c.createView(),loadOp:'clear',storeOp:'store'}]});p.setPipeline(P);p.setBindGroup(0,this.dev.createBindGroup({layout:P.getBindGroupLayout(0),entries:[{binding:0,resource:this.readable(this.scr.x)}]}));p.draw(4);p.end();}this.shown=true;}
     this.endPass();if(this.en){if(this.ringO)this.q.writeBuffer(this.ring,0,this.ringC,0,this.ringO);const c=this.en.finish();this.en=null;this.q.submit([c]);this.serial++;this.ringO=0;this.count.submit++;}
     if(this.bin){const b=this.bin;this.bin=null;for(const x of b)x.destroy();}}
