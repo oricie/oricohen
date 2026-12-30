@@ -431,7 +431,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   let FDT=1/60;const input=dt=>{FDT=dt||1/60;const u=S.in,b=I.bot;if(G.mode!=='play'||G.out){I.halt=false;u.thr=u.turn=u.lift=0;u.boost=1;I.fire=I.rkt=I.hf=I.nl=I.fw=0;return;}const k=(a,c)=>(K[a]?1:0)-(K[c]?1:0),fast=has('DUSTY')?1.14:1;
     if(b){u.thr=b.thr||0;u.turn=b.turn||0;u.lift=b.lift||0;u.boost=(b.fast?1.6:1)*fast;I.fire=b.gun;I.rkt=b.rkt;I.hf=b.hf;I.nl=b.nl;I.fw=b.fw;if(b.fl)I.fl=1;return;}
     const turn=clamp(k('KeyA','KeyD')+k('ArrowLeft','ArrowRight')-I.tx,-1,1),lift=clamp(k('ArrowUp','ArrowDown')+k('KeyW','KeyS')+k('KeyE','KeyQ')-I.ty+(I.up?1:0)-(I.dn?1:0),-1,1),mk=G.mark;if(mk)mk.moving=mk.moving||PHID()==='chase';
-    // the gas is always on. X (or Z) takes it off, down to a standstill, and she stays there; X again or SHIFT: she flies on. On a touch screen two buttons set a speed that stays
+    // X more gas, Z less, down to a hover; what is set stays. The two touch buttons do the same
     const touchs=document.body.classList.contains('touch'),gu=!!K.KeyX||!!I.gu,gd=!!K.KeyZ||!!I.gd,dash=K.ShiftLeft||K.ShiftRight||I.fast;if(I.spd===undefined)speed(CRUISE);
     // a press: the next step. Held longer than a third of a second: on and on, to full gas or to a standstill
     if(gu&&!I.xw)shift(1);if(gd&&!I.zw)shift(-1);I.xw=gu;I.zw=gd;I.xt=gu||gd?(I.xt||0)+FDT:0;if(I.xt>.34)speed(I.spd+(gu?14:-20)*FDT);if(dash&&I.spd<CRUISE)speed(CRUISE);I.halt=I.gear===0;
