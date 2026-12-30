@@ -15,7 +15,7 @@ export function createFlight({S,K,H,U,cam,town}){
   addEventListener('blur',()=>{look.on=false;});
   addEventListener('mousemove',e=>{if(!look.on)return;look.x-=e.movementX*.0032;look.y=Math.max(-.55,Math.min(.9,look.y+e.movementY*.0026));look.idle=0;});
   // ---- state ----
-  Object.assign(S,{vx:0,yr:0,dash:0,shake:0,bump:0,onHit:null,gnd:0});let pr=0,rr=0,time=0,wasDash=false,kick=0;
+  Object.assign(S,{vx:0,yr:0,dash:0,shake:0,bump:0,onHit:null,gnd:0});let pr=0,rr=0,time=0,wasDash=false,kick=0,off=9,rest=9;
   const vel=new T.Vector3(),pt=new T.Vector3(),nn=new T.Vector3();
   let lastKnock=-9;
   function knock(x,y,z,nx,ny,nz,sp){if(time-lastKnock<.12)return;lastKnock=time;S.shake=Math.min(1,S.shake+.12+sp*.014);
@@ -23,7 +23,7 @@ export function createFlight({S,K,H,U,cam,town}){
   function sub(h){
     time+=h;const{thr,turn,lift,boost}=S.in,dash=boost>1.2&&thr>.5,bk=boost/1.6;
     const e=k=>1-Math.exp(-k*h);
-    S.dash+=((dash?1:0)-S.dash)*e(dash?5:2.2);if(dash&&!wasDash){kick=1;S.shake=Math.min(1,S.shake+.16);}wasDash=dash;kick*=Math.exp(-3.2*h);
+    S.dash+=((dash?1:0)-S.dash)*e(dash?5:2.2);off=dash?0:off+h;if(dash&&!wasDash&&rest>1.2){kick=1;}rest=dash?0:off;wasDash=dash;kick*=Math.exp(-3.2*h);
     // yaw has inertia; it tightens at low speed and opens up when fast
     const as=Math.abs(S.v);let yt=turn*(1.38-.58*Math.min(1,as/62));
     // the edge of the map: the nose comes round towards the city by itself, softly at first, and the pilot has it back as soon as it points home
@@ -73,7 +73,7 @@ export function createFlight({S,K,H,U,cam,town}){
     // look ahead of the nose and into the turn
     const lead=11+Math.min(1,Math.abs(S.v)/60)*9,ls=Math.sin(S.yaw+A.lx+A.lead*.34+A.ty),lc=Math.cos(S.yaw+A.lx+A.lead*.34+A.ty);
     tgt.set(S.p.x-ls*lead+c*A.cb*4.2,S.p.y+4.1+S.vy*.10-A.ly*4-A.tp*4,S.p.z-lc*lead-s*A.cb*4.2);S.look.copy(tgt);
-    const k=S.shake*S.shake,hum=.0016+.0022*Math.min(1,Math.abs(S.v)/80)+S.dash*.0028,am=hum+k*(S.view?.018:.05);
+    const k=S.shake*S.shake,am=k*(S.view?.018:.05);
     cam.position.copy(want);cam.up.set(Math.sin(S.roll*.2)*-Math.cos(yw),1,Math.sin(S.roll*.2)*Math.sin(yw)).normalize();cam.lookAt(tgt);
     cam.rotateX(nz(time,1)*am);cam.rotateY(nz(time,7)*am);cam.rotateZ(nz(time,13)*am*.8);
     if(Math.abs(cam.fov-A.fov)>.02){cam.fov=A.fov;cam.updateProjectionMatrix();}
