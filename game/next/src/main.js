@@ -1,5 +1,6 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
 import * as T from 'three';
+import {createGL,openBook} from './wgl.js';import {buf} from './util.js';
 import {buildSky} from './sky.js';
 import {U} from './world.js';
 import {loadGeo} from './geo.js';
@@ -18,7 +19,8 @@ const $=i=>document.getElementById(i);const LT=window.__load=[];
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
-  const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
+  const cv=document.createElement('canvas');let gpu=null;if(window.__gpu||/[?&]gpu\b/.test(location.search))gpu=await createGL(cv,async()=>openBook(await buf('assets/wgsl.bin'))).catch(e=>{console.error(e);return null;});   // WebGPU under three.js (wgl.js); null: this browser has none, WebGL as before
+  const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false,...(gpu?{canvas:cv,context:gpu}:{})});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
   await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x0a121b,.0017);
   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars

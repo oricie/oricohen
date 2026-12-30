@@ -54,9 +54,9 @@ function layout(uni,structs){let o=0;const R=[],lines=[];
 function deep(w,stage){const P=new Map();const parts=w.split(/^(?=(?:@\w+(?:\([^)]*\))?\s*)*fn )/m);
   const heads=parts.map(p=>{const m=p.match(/fn (\w+)\(([\s\S]*?)\)(?: ->| \{)/);return m?{n:m[1],a:args(m[2]).map(x=>x.split(':')[0].trim())}:null;});const need=new Map(),glob=new Set();let more=true;
   while(more){more=false;parts.forEach((p,i)=>{const h=heads[i];if(!h)return;const hit=x=>{x=x.trim();const k=h.a.indexOf(x);if(k>=0){const s=need.get(h.n)||new Set();if(!s.has(k)){s.add(k);need.set(h.n,s);more=true;}}else if(!glob.has(x)){glob.add(x);more=true;}};
-      for(const m of p.matchAll(/textureSampleCompare(?:Level)?\((\w+),/g))hit(m[1]);for(const [f,s] of need)for(const m of p.matchAll(new RegExp('\\b'+f+'\\(','g'))){if(/fn $/.test(p.slice(0,m.index)))continue;const b=m.index+f.length,a=args(p.slice(b+1,close(p,b)));for(const k of s)hit(a[k]);}});}
-  const D=t=>t.replace(/texture_(2d|cube|2d_array)<f32>/,'texture_depth_$1');
-  return parts.map((p,i)=>{const h=heads[i];if(!i||!h){for(const g of glob)p=p.replace(new RegExp('var '+g+': texture_\\w+<f32>'),D);return p;}for(const k of need.get(h.n)||[])p=p.replace(new RegExp('\\b'+h.a[k]+': texture_\\w+<f32>'),D);return p;}).join('');}
+      for(const m of p.matchAll(/textureSampleCompare(?:Level)?\((\w+),\s*(\w+),/g)){hit(m[1]);hit(m[2]);}for(const [f,s] of need)for(const m of p.matchAll(new RegExp('\\b'+f+'\\(','g'))){if(/fn $/.test(p.slice(0,m.index)))continue;const b=m.index+f.length,a=args(p.slice(b+1,close(p,b)));for(const k of s)hit(a[k]);}});}
+  const D=t=>t.replace(/texture_(2d|cube|2d_array)<f32>/,'texture_depth_$1').replace(/: sampler$/,': sampler_comparison');
+  return parts.map((p,i)=>{const h=heads[i];if(!i||!h){for(const g of glob)p=p.replace(new RegExp('var '+g+': (?:texture_\\w+<f32>|sampler\\b)'),D);return p;}for(const k of need.get(h.n)||[])p=p.replace(new RegExp('\\b'+h.a[k]+': (?:texture_\\w+<f32>|sampler\\b)'),D);return p;}).join('');}
 const index=(code,name,sw)=>{const rx=new RegExp('\\b'+name+'\\s*\\[','g');let m,out='',p=0;while((m=rx.exec(code))){const b=code.indexOf('[',m.index),e=close(code,b,'[',']');out+=code.slice(p,m.index)+name+'_A['+index(code.slice(b+1,e),name,sw)+']'+sw;p=e+1;rx.lastIndex=p;}return out+code.slice(p);};
 async function one(vs,fs_,n){
   const V=parse(await pre(vs,'vert',n)),F=parse(await pre(fs_,'frag',n)),structs={...V.structs,...F.structs};
@@ -73,6 +73,8 @@ async function one(vs,fs_,n){
   // varyings
   const vary=new Map();let vl=0;const W={float:1,vec2:1,vec3:1,vec4:1,mat3:3,mat4:4,mat2:2,int:1,uint:1};
   for(const v of [...V.io.filter(v=>v.dir==='out'),...F.io.filter(v=>v.dir==='in')])if(!vary.has(v.name)){vary.set(v.name,{...v,l:vl});vl+=(W[v.type]||1)*Math.max(1,v.n);}
+  // what the fragment shader reads and the vertex shader never wrote: zero, as in OpenGL
+  for(const v of F.io.filter(v=>v.dir==='in'))if(!V.io.some(o=>o.dir==='out'&&o.name===v.name))V.io.push({...v,dir:'out'});const vzero=V.io.filter(o=>o.dir==='out'&&o.n<0).map(o=>`${o.name}=${o.type}(0);`).join('');
   const vdecl=(io,dir)=>{let s='',pre='',post='';for(const x of io){const v=vary.get(x.name),w=W[v.type]||1,k=v.n>0?v.n:1,fl=v.flat||/^(u|i)/.test(v.type)?'flat ':'';
       if(w>1||v.n>0){const ct=w>1?'vec'+w:v.type;s+=`highp ${v.type} ${v.name}${v.n>0?`[${v.n}]`:''};\n`;for(let a=0;a<k;a++)for(let c=0;c<w;c++){const q=`${v.name}_v${a}_${c}`,e=v.name+(v.n>0?`[${a}]`:'')+(w>1?`[${c}]`:'');s+=`layout(location=${v.l+a*w+c}) ${fl}${dir} highp ${ct} ${q};\n`;if(dir==='in')pre+=`${e}=${q};`;else post+=`${q}=${e};`;}}
       else s+=`layout(location=${v.l}) ${fl}${dir} highp ${v.type} ${v.name};\n`;}return{s,pre,post};};
@@ -88,7 +90,7 @@ async function one(vs,fs_,n){
     const nan='bool isnan_(highp float x){return (floatBitsToUint(x)&0x7fffffffu)>0x7f800000u;}bool isinf_(highp float x){return (floatBitsToUint(x)&0x7fffffffu)==0x7f800000u;}\n'+[2,3,4].map(n=>['isnan','isinf'].map(f=>`bvec${n} ${f}_(highp vec${n} x){return bvec${n}(${[...'xyzw'].slice(0,n).map(c=>`${f}_(x.${c})`).join()});}`).join('')).join('')+'\n';b=b.replace(/\b(isnan|isinf|modf)\s*\(/g,'$1_(');const mo=['float','vec2','vec3','vec4'].map(t=>`highp ${t} modf_(highp ${t} x,out highp ${t} i){i=trunc(x);return x-i;}`).join('')+'\n';
     return head+(/\bis(nan|inf)_/.test(b)?nan:'')+(/\bmodf_/.test(b)?mo:'')+st+`layout(std140,set=0,binding=0) uniform _U{${L.lines.join('')}};\n`+T+extra+b;};
   const pc=vl;
-  const v=build(V,'highp float _ps;\n'+adecl+vo.s+(points?`layout(location=${pc}) out highp vec2 _pcO;\n`:''),'vert')+`\nvoid main(){_ps=1.;${ainit}main_();${vo.post}${points?`highp vec2 q=vec2(float(gl_VertexIndex&1),float(gl_VertexIndex>>1));_pcO=q;gl_Position.xy+=(vec2(q.x,1.-q.y)-.5)*_ps*2./_vp.xy*gl_Position.w;`:''}gl_Position.y=-gl_Position.y;gl_Position.z=(gl_Position.z+gl_Position.w)*.5;}`;
+  const v=build(V,'highp float _ps;\n'+adecl+vo.s+(points?`layout(location=${pc}) out highp vec2 _pcO;\n`:''),'vert')+`\nvoid main(){_ps=1.;${vzero}${ainit}main_();${vo.post}${points?`highp vec2 q=vec2(float(gl_VertexIndex&1),float(gl_VertexIndex>>1));_pcO=q;gl_Position.xy+=(vec2(q.x,1.-q.y)-.5)*_ps*2./_vp.xy*gl_Position.w;`:''}gl_Position.y=-gl_Position.y;gl_Position.z=(gl_Position.z+gl_Position.w)*.5;}`;
   const f=build(F,fi.s+(points?`layout(location=${pc}) in highp vec2 _pc;\n`:'')+FO.map((o,i)=>`layout(location=${o.loc>=0?o.loc:i}) out highp ${o.type} ${o.name};\n`).join(''),'frag')+`\nvoid main(){${fi.pre}main_();}`;
   const comp=async(src,stage)=>{const b=`${TMP}/${n}.${stage}`;src=src.replace(/\bhighp\s+(bool|void|[A-Z]\w*)\b(?=\s)/g,'$1');fs.writeFileSync(b,src);await sh('glslangValidator',['-V','--target-env','vulkan1.0','-S',stage,'-o',b+'.spv',b]);await sh('spirv-opt',['--eliminate-dead-functions','--eliminate-dead-variables','--eliminate-dead-const','--strip-debug',b+'.spv','-o',b+'.o.spv']);await sh(NAGA,['--validate','0',b+'.o.spv',b+'.wgsl']);return deep(fs.readFileSync(b+'.wgsl','utf8'),stage);};
   const wv=await comp(v,'vert'),wf=await comp(f,'frag');
