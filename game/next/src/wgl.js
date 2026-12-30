@@ -151,7 +151,7 @@ class GL{
       const step=pts||a.div?'instance':'vertex',base=Math.floor(o/st)*st;let s=slots.find(s=>s.buf===buf&&s.st===st&&s.step===step&&s.o===base);if(!s)slots.push(s={buf,b,was:b.buf,w,o:base,st,step,at:[]});s.at.push({shaderLocation:loc,offset:o-base,format:fm});}
     if(slots.length>this.dev.limits.maxVertexBuffers)this.log('too many vertex buffers: '+slots.length);
     r={slots,as,key:slots.map(s=>s.st+s.step[0]+s.at.map(a=>a.shaderLocation+':'+a.offset+a.format).join()).join('|')};r.lay=slots.map(s=>({arrayStride:s.st,stepMode:s.step,attributes:s.at}));V.memo.set(p.id,r);return r;}
-  go(mode,n,inst,first,type){const p=this.prog,S=this.st;if(!p||!p.B||n<=0||inst<=0)return;const dead=S.cap.has(G.CULL_FACE)&&S.cull===G.FRONT_AND_BACK;if(dead)return;
+  go(mode,n,inst,first,type){const p=this.prog,S=this.st;if(!p||!p.B||n<=0||inst<=0)return;if(this.dry)return;const dead=S.cap.has(G.CULL_FACE)&&S.cull===G.FRONT_AND_BACK;if(dead)return;
     const V=this.verts(p);
     if(p.dirty||p.at!==this.serial||p.as!==V.as||p._vp&&(p.vw!==S.vp[2]||p.vh!==S.vp[3])){if(p._as)for(let i=0;i<16;i++)p.f[p._as.o+i]=V.as[i];if(p._vp){p.f[p._vp.o]=p.vw=S.vp[2];p.f[p._vp.o+1]=p.vh=S.vp[3];}const o=this.room(p.data.length);this.ringC.set(p.data,o);p.off=o;p.dirty=false;p.at=this.serial;p.as=V.as;}
     const ps=this.begin();if(!ps)return;
