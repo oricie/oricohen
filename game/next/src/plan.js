@@ -1,7 +1,7 @@
 // Streets, ground, lamps, trees, moving lights and the city beyond the plan.
 // The ground is one plane: a signed distance to the kerb (for avenues) and to the edge of the lanes is drawn once on the graphics card,
 // so carriageway, kerb, gutter and pavement are sharp at any height. Paint is real geometry, cut at every junction.
-import * as T from 'three';import {readPx} from './util.js';import {quiet,QUIET,YARD} from './quiet.js';import {buildLot} from './lot.js';import {inSlice} from './slice.js';import {Batch} from './store.js';import {U,lit,loadImage} from './world.js';import {SPAN,showa} from './lightmap.js';import {K} from './kit.js';import {BI,Walls} from './facade.js';import {inPoly} from './tokyo.js';
+import * as T from 'three';import {quiet,QUIET,YARD} from './quiet.js';import {buildLot} from './lot.js';import {inSlice} from './slice.js';import {Batch} from './store.js';import {U,lit,loadImage} from './world.js';import {SPAN,showa} from './lightmap.js';import {K} from './kit.js';import {BI,Walls} from './facade.js';import {inPoly} from './tokyo.js';
 const RANK={motorway:9,trunk:4,primary:4,secondary:4,tertiary:3,unclassified:2,residential:2,pedestrian:2,living_street:2,service:1};
 export const lanesOf=q=>q.ow?Math.max(1,Math.round(q.w*2/3.4)):Math.max(1,Math.round(q.w/3.6));   // in each direction
 export function streets(geo){ // where streets cross: for each street a list of [position along it, half gap, rank of the other]
@@ -15,6 +15,10 @@ export function streets(geo){ // where streets cross: for each street a list of 
     const F=q.free=[];let s=0;for(const m of M){if(m[0]>s)F.push([s,m[0]]);s=Math.max(s,m[1]);}if(s<q.L)F.push([s,q.L]);}
   // point and direction at a distance along a street
   const at=(r,s)=>{let j=1;while(j<r.S.length-1&&r.S[j]<s)j++;const a=j*2-2,l=r.S[j]-r.S[j-1]||1,t=(s-r.S[j-1])/l,dx=(r.p[a+2]-r.p[a])/l,dz=(r.p[a+3]-r.p[a+1])/l;return[r.p[a]+(r.p[a+2]-r.p[a])*t,r.p[a+1]+(r.p[a+3]-r.p[a+1])*t,dx,dz];};return at;}
+// the same distances for the game itself, 2048 x 2048, two bytes a point. Worked out here and not read back from the graphics card: cards round differently, and one step of 255 in one point is enough to deal out another city
+export function kerbMap(seg){const N=2048,px=new Uint8Array(N*N*4).fill(255),k=N/SPAN,h=N/2-.5;for(let q=0;q<seg.length;q+=6){const ax=seg[q],az=seg[q+1],dx=seg[q+2]-ax,dz=seg[q+3]-az,w=seg[q+4],c=seg[q+5]<.5?0:1,dd=Math.max(dx*dx+dz*dz,.01),e=w+8;
+    const x0=Math.max(0,Math.ceil((Math.min(ax,ax+dx)-e)*k+h)),x1=Math.min(N-1,Math.floor((Math.max(ax,ax+dx)+e)*k+h)),z0=Math.max(0,Math.ceil((Math.min(az,az+dz)-e)*k+h)),z1=Math.min(N-1,Math.floor((Math.max(az,az+dz)+e)*k+h));
+    for(let j=z0;j<=z1;j++){const pz=(j-h)/k-az;for(let i=x0;i<=x1;i++){const px_=(i-h)/k-ax,t=Math.min(1,Math.max(0,(px_*dx+pz*dz)/dd)),u=px_-dx*t,v=pz-dz*t,l=u*u+v*v;if(l>=e*e)continue;const b=Math.round(Math.min(1,Math.max(0,(Math.sqrt(l)-w)/16+.5))*255),o=(j*N+i)*4+c;if(b<px[o])px[o]=b;}}}return px;}
 export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM,rng,air}){const SP=air.people,ST=air.steam,MI=air.mist;const at=streets(geo),R=geo.roads,list=[],r=rng(1964),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],name=s=>{let h=0;for(const c of s||'')h=h*31+c.charCodeAt(0)|0;return h>>>0;};
   // ---------- distance to the kerb ----------
   const seg=[];for(const q of R){if(q.br||q.k===9)continue;for(let j=0;j+3<q.p.length;j+=2)seg.push(q.p[j],q.p[j+1],q.p[j+2],q.p[j+3],q.w,q.k>=3?0:1);}
@@ -22,7 +26,7 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
   const smt=new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,blending:T.CustomBlending,blendEquation:T.MinEquation,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:`attribute vec4 aA;attribute vec2 aW;varying vec2 p;flat varying vec4 a;flat varying vec2 w;void main(){vec2 d=aA.zw-aA.xy;float l=max(length(d),.01);d/=l;float e=aW.x+8.;p=mix(aA.xy,aA.zw,position.x*.5+.5)+d*position.x*e+vec2(-d.y,d.x)*position.y*e;a=aA;w=aW;gl_Position=vec4(p/${(SPAN/2).toFixed(1)},0.,1.);}`,
     fragmentShader:`varying vec2 p;flat varying vec4 a;flat varying vec2 w;void main(){vec2 d=a.zw-a.xy;float t=clamp(dot(p-a.xy,d)/max(dot(d,d),.01),0.,1.),s=length(p-a.xy-d*t)-w.x;float v=clamp(s/16.+.5,0.,1.);gl_FragColor=w.y<.5?vec4(v,1.,1.,1.):vec4(1.,v,1.,1.);}`});
   const sm=new T.Mesh(sg,smt),ss=new T.Scene();sm.frustumCulled=false;ss.add(sm);const cm=new T.Camera(),old=ren.getRenderTarget(),mk=(S,f)=>{const t=new T.WebGLRenderTarget(S,S,{format:f,type:T.UnsignedByteType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter});ren.setRenderTarget(t);ren.setClearColor(0xffffff,1);ren.clear();ren.render(ss,cm);return t;};
-  const S1=Math.min(4096,ren.capabilities.maxTextureSize),sdf=mk(S1,T.RGFormat),sr=mk(2048,T.RGBAFormat),px=new Uint8Array(2048*2048*4);await readPx(ren,sr,2048,2048,px);sr.dispose();ren.setClearColor(0,1);ren.setRenderTarget(old);sg.dispose();
+  const S1=Math.min(4096,ren.capabilities.maxTextureSize),sdf=mk(S1,T.RGFormat),px=kerbMap(seg);ren.setClearColor(0,1);ren.setRenderTarget(old);sg.dispose();
   // metres to the kerb (c=0) or lane edge (c=1), negative on the carriageway
   const kerb=(x,z,c=0)=>{const u=(x/SPAN+.5)*2048-.5,v=(z/SPAN+.5)*2048-.5,i=Math.floor(u),j=Math.floor(v);if(i<0||j<0||i>2046||j>2046)return 8;const f=u-i,g=v-j,q=(a,b)=>px[((j+b)*2048+i+a)*4+c];return((q(0,0)*(1-f)+q(1,0)*f)*(1-g)+(q(0,1)*(1-f)+q(1,1)*f)*g)/255*16-8;};
   const holeAt=(x,z)=>!!(LM&&LM.hole)&&(LM.hole.water(x,z)>-1.5||LM.hole.cut(x,z)>-1.5),free=(x,z,m=.4)=>!inSlice(x,z)&&!holeAt(x,z)&&kerb(x,z)>m&&kerb(x,z,1)>-.3&&geo.inside(x,z)<0;
