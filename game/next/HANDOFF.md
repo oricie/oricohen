@@ -9,7 +9,7 @@
 - **Quality on computers:** ladder `DESK` in quality.js, pixels go before light, down to 1.3 Mpx; where it settles is remembered (`ont.L`).
 - **Keys:** presses of X and Z are counted, and the controls run in steps of 34 ms at most.
 - **Switch:** `onit-gfx` in storage; two failed starts in a row give WebGL; phones stay on WebGL.
-- **Not checked:** any real graphics card.
+- **Live: version 1798711708-fdf9.** Passed: keys, play --order=c, packed, doctest; seven places compared with WebGL, same picture. Not run on this build: linktest, walked, play --arrows, chapters. **Not checked:** any real graphics card.
 - **Next:** read the owner's line of times top right; make the scene pass lighter; then real-time light, starting with one scene.
 
 ## 31 Dec 2026: gas on X/Z live, the game on WebGPU as a test switch
