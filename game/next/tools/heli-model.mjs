@@ -1,5 +1,6 @@
 // node tools/heli-model.mjs -> assets/heli.bin : AH-64A and the enemy gunship, modelled to measure.
 // x right, y height above ground, z = station from the nose (m). Shifted at the end so the rotor mast keeps its old place in the scene.
+// The outer airframe is not ours: tools/heli-import.mjs (AH-64 by Arion Digital, CC BY 4.0) writes tools/heli-real.bin.gz, laid on this model.
 import fs from 'fs';import * as T from 'three';import {Kit,V,rp,stations,foil,finish,pack} from './kit.mjs';
 const mat=['olive','olive2','black','tyre','iron','chrome','burnt','duct','lens','missile','yellow','brown','helmet','suit','skin','visor','vest','navR','navG','navW','strip','crt','amber','lamp','inside','seat','tube','ir','brass','steelw','foeA','foeB','foeRed','foeGlow','foeGlass','eye','blade','bladeTip','rocket','grey','germ','dial','glove'],m=Object.fromEntries(mat.map((k,i)=>[k,i]));
 const GY=1.86,S0=5.25;
@@ -289,6 +290,25 @@ const E=new Kit(),Er=new Kit(),Et=new Kit();{const k=E;const foe=(tab,step,fn,o)
   // rotor: two very broad blades, stabiliser bar gone; tail rotor two-bladed
   const r=Er;r.M(m.iron);r.cyl([0,-.4,0],[0,.02,0],.07,.07,10);r.box([0,0,0],[1.7,.10,.22],.03);r.box([0,.07,0],[.36,.08,.34],.03);r.sym(()=>{r.box([.75,0,0],[.5,.09,.3],.03);r.cyl([.35,-.05,-.22],[.26,-.4,-.2],.018,.018,6,.002);});r.bone=7;r.M(m.blade);for(const s of[0,Math.PI])r.at([0,0,0],[0,s,0],()=>{const f=foil(5,1,.04);r.loft([[.95,.55,0],[1.3,.84,0],[3,.84,0],[5,.84,0],[6.4,.84,0]].map(([x,c])=>f.map(([u,v])=>[x,v*.08,(u-.28)*c])),{cr:50});r.M(m.foeRed);r.loft([[6.4,.84,0],[6.95,.84,0],[7.0,.7,0]].map(([x,c])=>f.map(([u,v])=>[x,v*.078,(u-.28)*c])),{cr:50});r.M(m.blade);});
   const q=Et;q.M(m.iron);q.cyl([-.12,0,0],[.12,0,0],.07,.07,10);q.box([0,0,0],[.05,.5,.12],.015);q.bone=8;q.M(m.blade);for(const s of[0,Math.PI])q.at([0,0,0],[s,0,0],()=>{const f=foil(4,1,.04);q.loft([[.22,.2],[.32,.29],[1.25,.29],[1.3,.2]].map(([y,c])=>f.map(([u,v])=>[v*.03,y,(u-.3)*c])),{cr:50});});}
+// ======================================================== the outer airframe: a real model laid on ours (tools/heli-import.mjs). Ours keeps crew, cockpit, mast, lights and rotors
+{const z=(await import('node:zlib')).gunzipSync(fs.readFileSync(new URL('./heli-real.bin.gz',import.meta.url))),hl=z.readUInt32LE(0),L=JSON.parse(z.subarray(4,4+hl));let q=4+hl;
+  const bx=P=>{const l=[9e9,9e9,9e9],u=[-9e9,-9e9,-9e9];for(let i=0;i<P.length;i++){const v=P[i],a=i%3;if(v<l[a])l[a]=v;if(v>u[a])u[a]=v;}return[l,u];};
+  const own=['navR','navG','navW'].map(n=>m[n]);
+  A.O=A.O.filter(o=>{if(o.glass)return false;if(o.bone===4||o.bone===5||own.includes(o.mat))return true;if(o.bone)return false;const[l,u]=bx(o.P);
+    if(o.mat!==m.olive&&o.mat!==m.olive2&&u[0]<.50&&l[0]>-.50&&l[1]>1.52&&u[1]<2.86&&l[2]>1.42&&u[2]<4.13)return true;      // cockpit
+    return o.mat!==m.olive&&l[1]>3.02&&l[2]>4.55&&u[2]<5.7&&u[0]<.4&&l[0]>-.4;});                                               // static mast
+  const MT={diffuse:m.olive,front_panel:m.olive,back_panel:m.olive2,Burner:m.duct,just:m.iron,GreenishBlack:m.missile,Front_point_of_bomb:m.lens,LightBlackgreen:m.black,Green_Black:m.rocket,'Material.001':m.lens,Red_siran:m.lens,Glass:m.lens};
+  for(const[mesh,mn,np,nx]of L){const p=new Float32Array(z.buffer.slice(z.byteOffset+q,z.byteOffset+q+np*4));q+=np*4;const x=new Uint32Array(z.buffer.slice(z.byteOffset+q,z.byteOffset+q+nx*4));q+=nx*4;
+    const[l,u]=bx(p),n=nx/3,sz=u.map((v,i)=>v-l[i]);let mt=MT[mn]??m.olive2,bone=0,glass=0,cr=38;
+    if(mn==='Glass'&&(mesh===19||mesh===1)&&u[1]>1.9)glass=1;
+    if((mesh===16||mesh===13)&&n===480||mesh===7&&n===300){mt=m.tyre;}else if((mesh===16||mesh===13)&&n===340)mt=m.iron;
+    if(mesh===7&&n===580){bone=6;mt=m.olive;}
+    if(mesh===8&&u[1]<1.0&&u[2]<3){bone=3;mt=m.black;}
+    if(u[2]<.85&&l[2]>-.1&&mesh!==6){bone=l[1]>1.62?2:1;if(mt===m.olive2)mt=m.olive;}
+    if(mesh===8&&l[1]>2.5&&l[2]>4.5&&u[2]<5.3)mt=m.iron;
+    if(mesh>=60&&mesh<70||mesh>=30&&mesh<62||mesh<34&&mn==='LightBlackgreen')cr=30;
+    const P=new Array(nx*3);for(let i=0;i<nx;i++)for(let k=0;k<3;k++)P[i*3+k]=p[x[i]*3+k];
+    A.O.push({P,E:new Array(n).fill(0),mat:mt,bone,cr,glass,lean:0});}}
 // ======================================================== out
 const shift=(K,y,z)=>{for(const o of K.O)for(let i=0;i<o.P.length;i+=3){o.P[i+1]-=y;o.P[i+2]-=z;}};
 const moved=(K,x,y,z)=>K.O.map(o=>({...o,P:o.P.map((v,i)=>v+[x,y,z][i%3])}));

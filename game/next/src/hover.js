@@ -6,7 +6,7 @@ export function createHover({S,START,scene}){const f=[-Math.sin(START.yaw),-Math
     if(on){key.color.setHex(o.keyC);key.intensity=o.key;key.distance=46;key.position.set(...o.keyP);rim.color.setHex(o.rimC);rim.intensity=o.rim;rim.angle=.5;rim.position.set(...o.rimP);rim.target.position.set(0,0,0);}
     else{[key,rim].forEach((q,i)=>{const w=was[i];q.intensity=w[0];q.distance=w[1];q.decay=w[2];q.color.setHex(w[3]);q.position.copy(w[4]);});rim.target.position.copy(was[2]);rim.angle=was[3];}};
   
-  const o={ahead:20,side:-11,y:44,dist:22,az:.34,low:-1.7,fov:32,turn:2.5,shift:.17,rise:.1,key:820,keyC:0xdde6d6,keyP:[-4,10,-10],rim:750,rimC:0xff6a3c,rimP:[9,-6,11]};
+  const o={ahead:20,side:-11,y:44,dist:22,az:.34,low:-1.7,fov:32,turn:2.5,shift:.17,rise:.1,key:560,keyC:0xd6e2e6,keyP:[-6,11,-6],rim:170,rimC:0xff9a6a,rimP:[-9,0,17]};
   const plan=()=>{const x=START.x+f[0]*o.ahead+r[0]*o.side,z=START.z+f[1]*o.ahead+r[1]*o.side;base=new T.Vector3(x,o.y,z);};
   return{o,plan,off(){if(key)lamps(false);},
     fly(t){if(!base)plan();lamps(true);const w=(a,b,c)=>Math.sin(t*a+b)*c;S.p.set(base.x+w(.31,0,.45)+w(.83,2,.12),base.y+w(.47,1,.38)+w(1.13,0,.10),base.z+w(.27,3,.45));S.yaw=START.yaw+o.turn+w(.19,0,.07);S.pitch=.035+w(.61,1,.018)+w(1.7,0,.005);S.roll=w(.43,2,.028)+w(1.3,1,.007);S.v=S.vx=S.vy=0;},
