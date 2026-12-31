@@ -212,17 +212,17 @@ ${SURF}
     // the open view is clean: the words of the page (kneeboard, arms, mission) serve it, the same as from outside
     if(room01<.5){v.free(true);for(const q of PX){if(q.t<=0)continue;q.t-=dt;q.vy+=900*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;v.rgb(7*q.t*2,2.4*q.t*2,.5,Math.min(1,q.t*4));v.line(q.x,q.y,q.x-q.vx*.018,q.y-q.vy*.018,2);}v.free(false);v.end();return;}
     const wd=Math.min(146,v.W-64),X=v.W<250?0:lu.gc.value.x*360,Y=-lu.gc.value.y*360;
-    // heading along the top of the glass
-    const hy=Y-158,hw=96,hd=st.hdg;for(let a=Math.ceil((hd-28)/5)*5;a<=hd+28;a+=5){const x=X+(a-hd)/28*hw,q=((a%360)+360)%360;v.ink(0,.75);v.line(x,hy,x,hy-(q%10?5:9),1.6);if(q%30===0&&Math.abs(x-X)>20)v.text(CARD[q/30],x,hy-19,16,.5);}v.ink(0);v.tri(X,hy+8,5,0,1.6);v.num(hd%360,X,hy-20,19,.5,3);
-    const m=st.mark;let mb=0;if(m){mb=Math.atan2(-(m.x-S.p.x),-(m.z-S.p.z));mb=Math.atan2(Math.sin(S.yaw-mb),Math.cos(S.yaw-mb));v.ink(1);v.tri(X+cl(mb/RAD/28,-1,1)*hw,hy+9,7,Math.PI,2.6);}
+    // no heading tape here: the one along the top of the screen (type.js) is there in every view
+
+    const m=st.mark;
     // the horizon, true to the world outside
     eul.setFromQuaternion(cam.quaternion,'YXZ');const f=360/tv,h0=Math.tan(eul.x)*f,cr=Math.cos(eul.z),sr=Math.sin(eul.z),hz=(x0,x1)=>v.line(x0*cr+h0*sr,h0*cr-x0*sr,x1*cr+h0*sr,h0*cr-x1*sr,1.6);v.ink(0,.5);hz(-118,-70);hz(70,118);
     // speed in knots on the left, height in feet on the right: running tapes with a window
     for(let s_=-1;s_<2;s_+=2){const L=s_<0,val=L?run(tS_,st.kmh*KT,dt):run(tH_,S.p.y*FT,dt),st_=L?5:20,px=L?2.3:.72,md=L?4:5,x=X+s_*wd,n=Math.round(val/st_);for(let i=n-6;i<=n+6;i++){if(i<0)continue;const y=Y+(val-i*st_)*px;if(Math.abs(y-Y)>66||Math.abs(y-Y)<13)continue;v.ink(0,.8*(1-Math.abs(y-Y)/90));v.line(x,y,x+s_*(i%md?6:11),y,1.6);if(i%md===0&&wd>140)v.num(i*st_,x+s_*15,y+1,13,L?1:0);}
       v.ink(0,.7);v.line(x,Y-66,x,Y-13,1.4);v.line(x,Y+13,x,Y+66,1.4);v.ink(!L&&st.gnd<5&&S.vy<-3&&tt*8%2<1?0:3);v.num(val,x+s_*(L?-6:-6)+(L?-2:2),Y+1,24,L?1:0);}
     for(let i=0;i<4;i++){v.ink(0,i<st.gear?1:.3);v.line(X-wd-40+i*13,Y+82,X-wd-31+i*13,Y+82,i<st.gear?5:1.6);}{const q=cl(S.vy/12,-1,1)*52;v.ink(3,.9);if(Math.abs(q)>3)v.line(X+wd-5,Y,X+wd-5,Y-q,3);v.tri(X+wd-9,Y-q,4,Math.PI/2,1.8);}
-    // what is in hand, at the foot of the glass
-    {const w=st.w,c=w.count===Infinity;v.ink(0);if(st.rearm>0){if(tt*3%2<1.3)v.text('REARM AT HOME',X,Y+152,17,.5);}else if(!st.armed)v.text('SAFE',X,Y+152,18,.5);else if(st.over){if(tt*7%2<1.2)v.text('TOO HOT',X,Y+152,18,.5);}else{v.text(w.short,X-(c?0:7),Y+152,17,c?.5:1);if(!c)v.num(w.count,X+3,Y+152,19,0);}const b=w.kind==='gun'?st.heat:w.kind==='hell'?st.lock:c?1:w.count/(w.full||1);v.ink(0,.35);v.line(X-30,Y+167,X+30,Y+167,1.4);v.ink(0,1);v.line(X-30,Y+167,X-30+60*cl(b,0,1),Y+167,4);}
+    // what is in hand, under the speed: the foot of the glass belongs to the key and the voices
+    {const w=st.w,Z=X-wd-20,c=w.count===Infinity;v.ink(0);if(st.rearm>0){if(tt*3%2<1.3)v.text('REARM AT HOME',Z,Y+106,17,.5);}else if(!st.armed)v.text('SAFE',Z,Y+106,18,.5);else if(st.over){if(tt*7%2<1.2)v.text('TOO HOT',Z,Y+106,18,.5);}else{v.text(w.short,Z-(c?0:7),Y+106,17,c?.5:1);if(!c)v.num(w.count,Z+3,Y+106,19,0);}const b=w.kind==='gun'?st.heat:w.kind==='hell'?st.lock:c?1:w.count/(w.full||1);v.ink(0,.35);v.line(Z-30,Y+121,Z+30,Y+121,1.4);v.ink(0,1);v.line(Z-30,Y+121,Z-30+60*cl(b,0,1),Y+121,4);}
     // the next place: a diamond on it, or a double chevron on the rim of the glass that says which way to turn
     if(m){proj(cam,m.x,(m.y||0)+2.6,m.z);const q=Math.hypot(sx-X,sy-Y);if(!back&&q<R*.84){const s=10+1.5*Math.sin(tt*5);v.ink(1);v.line(sx,sy-s,sx+s,sy,2.4);v.line(sx+s,sy,sx,sy+s,2.4);v.line(sx,sy+s,sx-s,sy,2.4);v.line(sx-s,sy,sx,sy-s,2.4);v.num(m.d||0,sx,sy+23,15,.5);}
       else{const a=back?(pr.x>0?0:Math.PI):Math.atan2(sy-Y,sx-X),c=Math.cos(a),s=Math.sin(a);v.free(true);for(let i=0;i<2;i++){const r=R*1.05-i*12+3*Math.sin(tt*6),x=X+c*r,y=Y+s*r;v.ink(1,1-i*.35);v.line(x-c*9+s*13,y-s*9-c*13,x,y,3);v.line(x,y,x-c*9-s*13,y-s*9+c*13,3);}v.num(m.d||0,X+c*(R*1.05+34),Y+s*(R*1.05+24),17,.5);v.free(false);}}
