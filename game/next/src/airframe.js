@@ -22,7 +22,7 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
   const kit=v=>{const{X,Y}=v;const path=(g,p,w,c,close)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));close&&g.closePath();g.stroke();};
     const riv=(p,close)=>{const q=close?[...p,p[0]]:p;for(let i=0;i<q.length-1;i++){const a=[X(q[i][0]),Y(q[i][1])],b=[X(q[i+1][0]),Y(q[i+1][1])],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/6.6);for(let j=0;j<=n;j++){const x=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;h.fillStyle='#b4b4b4';h.beginPath();h.arc(x,y,1.15,0,7);h.fill();t.fillStyle='rgba(18,18,18,.30)';t.beginPath();t.arc(x+.2,y+.4,1.35,0,7);t.fill();t.fillStyle='rgba(165,165,165,.22)';t.beginPath();t.arc(x-.2,y-.3,.8,0,7);t.fill();if(R()<.02){m_.fillStyle='rgba(255,0,0,.8)';m_.beginPath();m_.arc(x,y,1.2+R(),0,7);m_.fill();}if(R()<.05){const l=(.04+R()*.22)*PX,g=s.createLinearGradient(0,y,0,y+l);g.addColorStop(0,`rgba(255,255,255,${.10+R()*.22})`);g.addColorStop(1,'rgba(255,255,255,0)');s.fillStyle=g;s.fillRect(x-1.2,y,2+R()*2,l);}}}};
     // paint gone along an edge: pale primer and bare metal, in short runs, never all the way round
-    const chips=(p,close)=>{const q=close?[...p,p[0]]:p;for(let i=0;i<q.length-1;i++){const x0=X(q[i][0]),y0=Y(q[i][1]),x1=X(q[i+1][0]),y1=Y(q[i+1][1]),L=Math.hypot(x1-x0,y1-y0),n=L/26;for(let j=0;j<n;j++){if(R()<.55)continue;const u=R(),m=1+R()*4|0;for(let e=0;e<m;e++){const x=x0+(x1-x0)*u+(R()-.5)*9,y=y0+(y1-y0)*u+(R()-.5)*7,r=.5+R()*R()*3.2;m_.fillStyle=`rgba(${R()<.6?255:150},0,0,${.5+.5*R()})`;m_.beginPath();m_.ellipse(x,y,r*(1+R()),r*(.5+.5*R()),R()*3,0,7);m_.fill();}}}};
+    const chips=(p,close)=>{const q=close?[...p,p[0]]:p;for(let i=0;i<q.length-1;i++){const x0=X(q[i][0]),y0=Y(q[i][1]),x1=X(q[i+1][0]),y1=Y(q[i+1][1]),L=Math.hypot(x1-x0,y1-y0),n=L/26;for(let j=0;j<n;j++){if(R()<.84)continue;const u=R(),m=1+R()*3|0;for(let e=0;e<m;e++){const x=x0+(x1-x0)*u+(R()-.5)*9,y=y0+(y1-y0)*u+(R()-.5)*7,r=.4+R()*R()*2.0;m_.fillStyle=`rgba(${R()<.6?255:150},0,0,${.5+.5*R()})`;m_.beginPath();m_.ellipse(x,y,r*(1+R()),r*(.5+.5*R()),R()*3,0,7);m_.fill();}}}};
     const seam=(p,close,rv=1)=>{path(t,p,15,'rgba(40,40,40,.06)',close);path(t,p,7,'rgba(40,40,40,.13)',close);path(t,p,1.7,'rgba(14,14,14,.80)',close);path(h,p,3.2,'#282828',close);chips(p,close);if(rv){const o=.035,c=p.reduce((a,q)=>[a[0]+q[0]/p.length,a[1]+q[1]/p.length],[0,0]);if(close)riv(p.map(q=>[q[0]+Math.sign(c[0]-q[0])*o,q[1]+Math.sign(c[1]-q[1])*o]),1);else{const d=[p.at(-1)[0]-p[0][0],p.at(-1)[1]-p[0][1]],l=Math.hypot(...d),n=[-d[1]/l*o,d[0]/l*o];riv(p.map(q=>[q[0]+n[0],q[1]+n[1]]));riv(p.map(q=>[q[0]-n[0],q[1]-n[1]]));}}};
     const door=(z0,y0,z1,y1,tone=0,rv=1)=>{if(tone){t.fillStyle=tone>0?`rgba(170,170,170,${tone})`:`rgba(50,50,50,${-tone})`;t.fillRect(Math.min(X(z0),X(z1)),Math.min(Y(y0),Y(y1)),Math.abs(X(z1)-X(z0)),Math.abs(Y(y1)-Y(y0)));}seam([[z0,y0],[z1,y0],[z1,y1],[z0,y1]],1,rv);};
     const vent=(z0,y0,z1,y1,n)=>{for(let i=0;i<n;i++){const y=y0+(y1-y0)*(i+.5)/n,w=Math.abs(X(z1)-X(z0)),x=Math.min(X(z0),X(z1));t.fillStyle='#101010';t.fillRect(x,Y(y),w,3);h.fillStyle='#303030';h.fillRect(x,Y(y),w,3);h.fillStyle='#c8c8c8';h.fillRect(x,Y(y)-3,w,3);}};
@@ -32,32 +32,35 @@ export function paintSkin(){const mk=()=>{const c=document.createElement('canvas
     const arrow=(z,y,sz)=>{t.fillStyle='rgba(215,215,215,.7)';t.beginPath();const x=X(z),q=Y(y),k=sz*PX;t.moveTo(x-k,q-k*.8);t.lineTo(x+k,q-k*.8);t.lineTo(x,q+k*.8);t.fill();};
     const soot=(z0,y0,z1,y1,a)=>{for(let i=0;i<110;i++){const u=R(),z=z0+(z1-z0)*u,y=y0+(y1-y0)*R(),r=(.15+.45*R())*PX,g=s.createRadialGradient(X(z),Y(y),0,X(z),Y(y),r);g.addColorStop(0,`rgba(255,255,255,${a*(1-u*.8)})`);g.addColorStop(1,'rgba(255,255,255,0)');s.save();s.translate(X(z),Y(y));s.scale(2.6,1);s.translate(-X(z),-Y(y));s.fillStyle=g;s.fillRect(X(z)-r,Y(y)-r,2*r,2*r);s.restore();}};
     const patch=(z,y,w,hh,a)=>{t.fillStyle=`rgba(${a>0?'165,165,165':'70,70,70'},${Math.abs(a)})`;t.fillRect(X(z)-w*PX/2,Y(y)-hh*PX/2,w*PX,hh*PX);};
-    return{...v,seam,door,vent,text,stencil,arrow,soot,patch,riv};};
+    const dot=(z,y)=>{t.fillStyle='rgba(12,12,12,.8)';t.beginPath();t.arc(X(z),Y(y),3.1,0,7);t.fill();t.fillStyle='rgba(180,180,180,.55)';t.beginPath();t.arc(X(z),Y(y),2,0,7);t.fill();t.fillStyle='#202020';t.fillRect(X(z)-1.6,Y(y)-.4,3.2,.9);h.fillStyle='#c0c0c0';h.beginPath();h.arc(X(z),Y(y),2.4,0,7);h.fill();};
+    return{...v,dot,seam,door,vent,text,stencil,arrow,soot,patch,riv};};
   const cloud=(g,x,y,r,rgb,a,sx=1)=>{const q=g.createRadialGradient(0,0,0,0,0,r);q.addColorStop(0,`rgba(${rgb},${a})`);q.addColorStop(.55,`rgba(${rgb},${a*.55})`);q.addColorStop(1,`rgba(${rgb},0)`);g.save();g.translate(x,y);g.scale(sx,1);g.fillStyle=q;g.fillRect(-r,-r,2*r,2*r);g.restore();};
   const age=H=>{for(let i=0;i<520;i++){const r=(.04+R()*R()*.5)*PX;cloud(t,R()*TW,R()*H,r,R()<.5?'60,60,60':'186,186,186',.10+R()*.16,.7+R()*1.5);}
     for(let i=0;i<64;i++){const w=(.06+R()*.26)*PX,hh=(.04+R()*.16)*PX,x=R()*TW,y=R()*H,c=R()<.62?'52,52,52':'196,196,196',a=.10+R()*.20;for(let j=0;j<9;j++)cloud(t,x+(R()-.5)*w,y+(R()-.5)*hh,hh*(.5+.5*R()),c,a*.55,1.7);}
     for(let i=0;i<900;i++){const x=R()*TW,y=R()*H,l=(.01+R()*R()*.22)*PX,a=(R()-.5)*(R()<.7?.5:3);t.strokeStyle=R()<.6?`rgba(205,205,205,${.08+R()*.22})`:`rgba(30,30,30,${.08+R()*.2})`;t.lineWidth=.5+R()*.9;t.beginPath();t.moveTo(x,y);t.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);t.stroke();}
-    for(let i=0;i<700;i++){m_.fillStyle=`rgba(${R()<.5?255:140},0,0,${.4+.6*R()})`;m_.beginPath();m_.ellipse(R()*TW,R()*H,.4+R()*R()*2.4,.4+R()*1.2,R()*3,0,7);m_.fill();}};
+    for(let i=0;i<260;i++){m_.fillStyle=`rgba(${R()<.5?255:140},0,0,${.4+.6*R()})`;m_.beginPath();m_.ellipse(R()*TW,R()*H,.4+R()*R()*2.4,.4+R()*1.2,R()*3,0,7);m_.fill();}};
   view(0,()=>age(SH));view(1,()=>age(SH));view(2,()=>age(TH-2*SH));
   for(const k of[0,1])view(k,v=>{const q=kit(v);for(let i=0;i<46;i++)q.patch(R()*14,.9+R()*2.2,.2+R()*.7,.12+R()*.4,(R()-.5)*.20);
-    // cheek bay doors: their top edge follows the climbing edge of the bay (stations of the bay in tools/heli-model.mjs)
-    const ck=[[.88,1.415],[1.5,1.50],[2.1,1.58],[2.75,1.695],[3.5,1.80],[4.38,1.915],[4.95,1.91],[5.4,1.84]],top=z=>{let i=0;while(i<6&&z>ck[i+1][0])i++;const a=ck[i],b=ck[i+1];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])-.075;};
-    const bay=(a,b)=>q.seam([[a,1.09],[b,1.09],[b,top(b)],[a,top(a)]],1);
-    [[1.0,1.55],[1.6,2.17],[2.21,2.78],[2.82,3.42],[4.16,4.66],[4.72,5.28]].forEach(([a,b],i)=>{bay(a,b);q.text((a+b)/2,top(a)-.05,['','FWD AVIONICS','ECS ACCESS','NO STEP','GND PWR 28V','HYD SERVICE'][i],.03,'center',.55,'700');});
-    q.text(1.28,1.17,'JACK HERE',.03);q.arrow(4.95,1.06,.04);
+    // cheek bay doors: their top edge follows the shelf of the bay (table CK in tools/heli-model.mjs)
+    const ck=[[1.62,1.51],[2.25,1.58],[2.75,1.61],[3.3,1.64],[4.6,1.69],[5.5,1.67]],top=z=>{let i=0;while(i<4&&z>ck[i+1][0])i++;const a=ck[i],b=ck[i+1];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])-.135;};
+    const bay=(a,b)=>q.seam([[a,1.095],[b,1.095],[b,top(b)],[a,top(a)]],1);
+    [[1.68,2.2],[2.25,2.80],[2.85,3.42],[4.14,4.44],[4.68,5.22]].forEach(([a,b],i)=>{bay(a,b);q.text((a+b)/2,top(a)-.05,['FWD AVIONICS','ECS ACCESS','NO STEP','','HYD SERVICE'][i],.026,'center',.5,'700');});q.seam([[3.80,1.04],[3.80,1.56]]);q.door(3.34,1.14,3.58,1.34,0);
+    q.text(1.9,1.17,'JACK HERE',.026);q.arrow(4.95,1.06,.035);q.text(4.55,1.24,'GND',.022);
+    // nose cowl, sight and night turret
+    q.seam([[.98,1.55],[.98,1.95]]);q.seam([[1.36,1.60],[1.36,2.0]]);q.seam([[.66,1.60],[1.36,1.66]],0,1);q.door(1.05,1.70,1.28,1.86,.06);q.text(.34,1.50,'DANGER',.036,'center',.75,'700');q.text(.34,1.455,'HIGH VOLTAGE',.020,'center',.65,'700');q.text(.52,1.735,'DANGER',.026,'center',.75,'700');q.door(.24,1.24,.44,1.36,0);
     // canopy wall: one sill seam between the bay and the windows; nothing is painted across the glass or its frames
     q.seam([[2.2,1.70],[2.84,1.96],[3.55,1.97],[4.1,2.02]]);q.text(3.25,1.905,'RESCUE',.05);q.arrow(3.02,1.90,.03);q.text(3.93,2.055,'CANOPY JETTISON',.03);
     // shoulder and rotor deck
     q.seam([[4.14,2.0],[4.14,2.88]]);q.seam([[4.62,2.0],[4.62,2.88]]);q.seam([[5.12,2.0],[5.12,2.84]]);q.seam([[4.14,2.72],[5.3,2.68]]);q.seam([[4.62,2.36],[5.12,2.36]]);q.seam([[7.1,1.0],[7.1,2.0]]);q.door(6.35,1.1,6.95,1.7,.12);q.vent(7.25,1.55,7.7,1.9,8);q.door(7.2,1.5,7.75,1.95,0,0);
-    // nacelle
-    q.door(5.86,2.11,6.36,2.77,-.12);q.door(6.40,2.11,6.90,2.77,.1);q.seam([[7.32,2.06],[7.32,2.82]]);q.text(6.11,2.70,'ENGINE NO '+(k+1),.045);q.text(6.65,2.17,'WARNING HOT EXHAUST AFT',.026);q.text(6.11,2.17,'T700-GE-701',.03);q.arrow(7.45,2.68,.04);
+    // nacelle: two big cowl doors, exhaust cooling panel, fasteners along the lower edge
+    q.door(6.01,2.16,6.28,2.74,-.08);q.door(6.36,2.13,6.86,2.77,.06);q.seam([[6.36,2.45],[6.86,2.45]],0,1);q.door(6.94,2.13,7.20,2.77,-.10);q.text(6.61,2.68,'ENGINE NO '+(k+1),.036,'center',.7);q.text(6.61,2.21,'T700-GE-701',.026);q.text(6.145,2.62,'OIL',.024);q.arrow(6.145,2.56,.022);q.text(7.07,2.70,'HOT',.03);for(let i=0;i<5;i++){q.dot(6.41+i*.1,2.16);q.dot(6.41+i*.1,2.74);}
     // boom frames, stringers, lettering
     for(let i=0;i<9;i++){const z=8.05+i*.62;q.seam([[z,.90+i*.015],[z,2.03-i*.036]]);}q.seam([[7.8,1.36],[13.3,1.30]]);q.seam([[7.9,1.86],[13.2,1.62]],0,1);q.door(8.75,1.08,9.2,1.30,.15);q.door(10.4,1.10,10.8,1.26,0);
     q.stencil(9.75,1.58,'U.S. ARMY',.22,1);q.stencil(12.1,1.49,'25'+'417',.10,.95);
     // fin
     q.seam([[12.9,1.95],[13.85,1.95]]);q.seam([[13.15,2.45],[14.08,2.45]]);q.seam([[13.42,2.95],[14.3,2.95]]);q.seam([[13.28,1.9],[13.98,3.2]]);q.stencil(13.72,2.68,'88',.15,1);q.stencil(13.62,2.25,'25417',.085,.95);q.text(14.12,3.10,'DANGER',.05);q.text(12.5,1.18,'DANGER  KEEP CLEAR OF TAIL ROTOR',.042);q.arrow(13.2,1.18,.04);
     // red-warning band of the tail rotor, muted
-    q.soot(7.2,1.9,11.5,2.35,.10);q.soot(6.9,1.95,8.4,2.75,.09);q.soot(1.8,.8,4.2,1.15,.05);
+    q.soot(7.4,1.75,12,2.2,.13);q.soot(7.3,1.95,8.8,2.75,.15);q.soot(6.2,1.7,7.6,2.1,.08);q.soot(3.0,.85,5.6,1.05,.07);q.soot(1.8,.8,4.2,1.15,.05);
     s.strokeStyle='rgba(255,255,255,.12)';for(let i=0;i<260;i++){const z=1+R()*13,y=1.0+R()*1.9;s.lineWidth=.6+R()*1.8;s.beginPath();s.moveTo(v.X(z),v.Y(y));s.lineTo(v.X(z+R()*.03),v.Y(y-.08-R()*.35));s.stroke();}});
   view(2,v=>{const q=kit(v);for(let i=0;i<40;i++)q.patch(R()*14,R()*2.5,.2+R()*.7,.12+R()*.4,(R()-.5)*.18);
     for(const x of[.95,1.45,1.95,2.42])q.seam([[4.95,x],[6.12,x]]);q.seam([[5.26,.5],[5.35,2.5]]);q.seam([[5.82,.5],[5.82,2.5]]);q.text(5.55,1.7,'NO STEP',.07);q.text(6.02,1.6,'NO STEP',.05);

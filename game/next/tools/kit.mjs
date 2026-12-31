@@ -49,7 +49,7 @@ export const stations=(tab,step)=>{const n=tab.length,m=tab[0].length,at=s=>{let
 // symmetric airfoil, chord 0..1, returned as closed ring [u(chord),v(thickness)]
 export const foil=(n=7,th=1,te=.04)=>{const up=[];for(let i=0;i<=n;i++){const x=(1-Math.cos(i/n*Math.PI))/2;up.push([x,(2.969*Math.sqrt(x)-1.26*x-3.516*x*x+2.843*x**3-1.036*x**4)*th*.5+te*th*.5*x]);}return[...up,...up.slice(1).reverse().map(p=>[p[0],-p[1]])];};
 // ---------- finishing: normals, occlusion, indexing ----------
-export function finish(parts,occluders,name,{rays=+process.env.RAYS||72,dist=2.2}={}){
+export function finish(parts,occluders,name,{rays=+process.env.RAYS||72,dist=2.2,bend=0}={}){
   const all=[];for(const o of occluders)for(const v of o.P)all.push(v);const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(new Float32Array(all),3));const bvh=new MeshBVH(bg),ray=new T.Ray();
   const dirs=[];for(let i=0;i<rays;i++){const u=(i+.5)/rays,ph=i*2.399963;const r=Math.sqrt(u);dirs.push([r*Math.cos(ph),r*Math.sin(ph),Math.sqrt(1-u)]);}
   const map=new Map(),pos=[],nor=[],ao=[],mt=[],bn=[],ed=[],idx=[];let tris=0;const aoC=new Map();
@@ -58,9 +58,11 @@ export function finish(parts,occluders,name,{rays=+process.env.RAYS||72,dist=2.2
     const cc=Math.cos(o.cr*D);for(let f=0;f<n;f++)for(let k=0;k<3;k++){const i=f*9+k*3,q=key(i),s=V();for(const g of H.get(q))if(N[g].dot(N[f])>cc)s.addScaledVector(N[g],A[g]);s.normalize();
       const nq=[s.x,s.y,s.z].map(v=>Math.round(v*127)),K=q+'|'+nq+'|'+o.mat+'|'+o.bone+'|'+o.E[f];let id=map.get(K);
       if(id===undefined){id=pos.length/3;map.set(K,id);pos.push(o.P[i],o.P[i+1],o.P[i+2]);nor.push(...nq);mt.push(o.mat);bn.push(o.bone);ed.push(o.E[f]*255);
-        const t=V(Math.abs(s.x)<.9?1:0,Math.abs(s.x)<.9?0:1,0).cross(s).normalize(),b=s.clone().cross(t);let h=0;ray.origin.set(o.P[i],o.P[i+1],o.P[i+2]).addScaledVector(s,.006);// nudge toward the face so seams are not self-occluded
+        const t=V(Math.abs(s.x)<.9?1:0,Math.abs(s.x)<.9?0:1,0).cross(s).normalize(),b=s.clone().cross(t),bt=V();let h=0;ray.origin.set(o.P[i],o.P[i+1],o.P[i+2]).addScaledVector(s,.006);// nudge toward the face so seams are not self-occluded
         const g=V((o.P[f*9]+o.P[f*9+3]+o.P[f*9+6])/3,(o.P[f*9+1]+o.P[f*9+4]+o.P[f*9+7])/3,(o.P[f*9+2]+o.P[f*9+5]+o.P[f*9+8])/3);ray.origin.lerp(g.addScaledVector(s,.006),.06);
-        for(const d of dirs){ray.direction.set(0,0,0).addScaledVector(t,d[0]).addScaledVector(b,d[1]).addScaledVector(s,d[2]);const r=bvh.raycastFirst(ray,T.DoubleSide);if(r&&r.distance<dist)h+=1-(r.distance/dist)**1.0;}ao.push(Math.round(255*(1-h/rays)));}
+        for(const d of dirs){ray.direction.set(0,0,0).addScaledVector(t,d[0]).addScaledVector(b,d[1]).addScaledVector(s,d[2]);const r=bvh.raycastFirst(ray,T.DoubleSide),c=r&&r.distance<dist?1-(r.distance/dist)**1.0:0;h+=c;bt.addScaledVector(ray.direction,1-c);}ao.push(Math.round(255*(1-h/rays)));
+        // shading normal leans to the open side by as much as the place is shut in: a lamp behind the hull no longer draws a line of light along an inner ledge
+        if(bend&&bt.length()>1e-6){bt.normalize();const kk=bend*Math.max(0,Math.min(1,(h/rays-.30)*2.6));s.multiplyScalar(1-kk).addScaledVector(bt,kk).normalize();const j=nor.length-3;nor[j]=Math.round(s.x*127);nor[j+1]=Math.round(s.y*127);nor[j+2]=Math.round(s.z*127);}}
       idx.push(id);}}
   console.log(name,tris,'triangles',pos.length/3,'vertices');return{name,pos,nor,ao,mt,bn,ed,idx};}
 export function pack(ms){const M=[],B=[];let o=0;const add=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);const p=(4-b.length%4)%4;B.push(b,Buffer.alloc(p));const r=o;o+=b.length+p;return r;};
