@@ -63,7 +63,7 @@ ${SURF}
         else if(m<1.5){vec4 d=textureGrad(uDet,vec3(g*16.,4.),gx*16.,gy*16.);me=1.;c=c*1.55*(.72+.5*d.a);ro=.33+(d.b-.5)*.30+G.b*.16-G.g*.08;bp=(d.xy-.5)*.35+vec2(G.g-.1,0.)*.25;float du=(1.-M.g)*.8;c*=1.-.55*du;ro=mix(ro,.85,du*.6);me=1.-du*.5;}
         else if(m<2.5){vec4 d=textureGrad(uDet,vec3(g*30.,1.),gx*30.,gy*30.);bp=(d.xy-.5)*.45;ro=.50+(d.b-.5)*.2-hand*.16-M.r*.10;c*=.85+.4*(d.a-.5)+M.r*.9+G.b*.35;c+=aa(G.g-.62,.12)*.018*M.g;}
         else if(m<3.5){vec4 d=textureGrad(uDet,vec3(g*22.,3.),gx*22.,gy*22.),d2=textureGrad(uDet,vec3(g*3.4,3.),gx*3.4,gy*3.4);bp=(d.xy-.5)*2.2*(1.-k.a);ro=.84;c*=.66+1.5*(d.a-.5)+.36*d2.a+M.r*.6;c*=mix(.28,1.,M.g*M.g)*(1.-.22*aa(G.b-.42,.12));}
-        else if(m<4.5){vec4 d=textureGrad(uDet,vec3(g*17.,5.),gx*17.,gy*17.),e=textureGrad(uDet,vec3(g*3.1+.37,5.),gx*3.1,gy*3.1);vec3 G2=textureGrad(tG,g*S*1.7+.31,gx*S*1.7,gy*S*1.7).rgb;bp=(d.xy-.5)*2.6+(e.xy-.5)*.7;float cr=aa(G2.g-.42,.14)*(.35+.45*G.r);c*=.86+.75*(d.a-.5)+.35*(e.a-.5)+M.r*.7;c=mix(c,vec3(.052,.044,.034),aa(M.r*.8+(G.r-.5)*1.1-.62,.10)*.6);c*=(1.-.45*cr)*mix(.35,1.,M.g*M.g);ro=.43+(d.b-.5)*.34+(1.-M.g)*.2-hand*.12+G.b*.10;}
+        else if(m<4.5){vec4 d=textureGrad(uDet,vec3(g*17.,5.),gx*17.,gy*17.),e=textureGrad(uDet,vec3(g*3.1+.37,5.),gx*3.1,gy*3.1);vec3 G2=textureGrad(tG,g*S*1.7+.31,gx*S*1.7,gy*S*1.7).rgb;bp=(d.xy-.5)*2.6+(e.xy-.5)*.7;float cr=aa(G2.g-.42,.14)*(.35+.45*G.r);c*=.62+.62*(d.a-.5)+.30*(e.a-.5)+M.r*.6;c=mix(c,vec3(.052,.044,.034),aa(M.r*.8+(G.r-.5)*1.1-.62,.10)*.6);c*=(1.-.45*cr)*mix(.35,1.,M.g*M.g);ro=.43+(d.b-.5)*.34+(1.-M.g)*.2-hand*.12+G.b*.10;}
         else ro=.4;
         // engraved and filled with paint: the upper lip is dark, the lower one catches the light
         float q1=0.;if(m<5.5){vec2 tx=vec2(0.,1./float(${pan.PA}));float up=texture2D(tP,w-tx).a,dn=texture2D(tP,w+tx).a;ink=k.a;vec3 kc=k.rgb*.80*(.62+.55*G.r);if(m<.5)ink*=1.-.75*aa(G.r-.70,.05);c=mix(c,kc,ink);ro=mix(ro,.7,ink);me*=1.-ink;em=ink*step(m,3.5)*.55;if(m<.5)N=normalize(N+Ty*(up-dn)*.55);}
@@ -124,7 +124,7 @@ ${SURF}
         else{ // caps: a printed film behind frosted plastic, two grains of wheat behind the film
           bool pn=s<4.5,num=s>6.5;vec2 k=pn?fract(u*vec2(5.,2.)):u,z=min(k,1.-k)*(pn?vec2(40.4,25.):num?vec2(25.2,8.4):vec2(56.,15.5));c=texture2D(tX,w).rgb;vec3 h=texture2D(tX,w,3.4).rgb;
           float e=min(z.x,z.y),lamp=exp(-dot((k-vec2(.27,.5))*vec2(3.2,1.7),(k-vec2(.27,.5))*vec2(3.2,1.7)))+exp(-dot((k-vec2(.73,.5))*vec2(3.2,1.7),(k-vec2(.73,.5))*vec2(3.2,1.7)));
-          if(num){c=(c*1.5+h*.35)*(.55+.75*uP);}else{c=c*(.50+.75*lamp)*(.55+1.05*uP)+h*.30*uP;
+          if(num){c=(c*1.5+h*.35)*(.55+.75*uP);}else{c=c*(.50+.75*lamp)*(.55+1.05*uP)+h*(pn?.30:.05)*uP;
           // the cap is a cushion with a broad chamfer
           vec2 bv=(k-.5)*2.;vec2 ed=smoothstep(vec2(2.6),vec2(.2),z)*sign(bv);N=normalize(N+vec3(bv*.05+ed*.55,0.));float up=clamp(ed.y,0.,1.),lo=clamp(-ed.y,0.,1.);c*=1.-.45*max(abs(ed.x),lo)+.25*up;c+=((uL+uR)*.020+vec3(.004,.006,.005)*uP)*(1.+2.2*up);c*=smoothstep(.0,.35,e);}}
         // the glass itself: city, posts and roof in it, stronger at a flat angle; finger marks and hair scratches answer only near a light
