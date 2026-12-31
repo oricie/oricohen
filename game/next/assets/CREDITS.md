@@ -38,3 +38,11 @@ The Ginza slice (tools/slice): slice-c/n/d.webp from Poly Haven surface scans, s
 - Start screen (start.webp, start-btn.webp, start-mist.webp): our own, rendered by tools/start/scene.py and tools/start/control.py. Its concrete (hangar_concrete_floor, concrete_wall_006) and night reflections (modern_buildings_night) are from Poly Haven, CC0.
 - skins.webp: dirty_concrete, concrete_wall_006, precast_concrete_wall, damaged_plaster, rectangular_facade_tiles, square_tiled_wall, all Poly Haven, CC0 (lightness in red, normal in green and blue)
 - Oxanium (src/kit-fonts.js): The Oxanium Project Authors, SIL Open Font License 1.1
+
+## Real things (real.bin, real-*.webp; tools/real)
+All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), taken from the Objaverse copy on Hugging Face; changed: cut from their ground, set to true size, fewer triangles, colours burnt into one picture.
+- Excavator, scan: "komatsu Excavator" by kaz003, https://sketchfab.com/3d-models/6ba452371a384b928900dfc1f70009ba
+- Honda Super Cub, scan: "Honda Super Cub C70 Moped (Photogrammetry)" by Bandit.545, https://sketchfab.com/3d-models/33afed83974d4534bb2f4d43a593e530
+- Suzuki Carry: "Suzuki Carry Minivan" by ProPolyModels, https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2
+- Oil drums: "Rusty oil barrels" by Helindu, https://sketchfab.com/3d-models/bf52d45575e7427988e482c0afaa36b4
+- Road signs (real-signs.webp): own drawing after the Japanese ordinance on road signs (1960, no. 3), from laws.e-gov.go.jp

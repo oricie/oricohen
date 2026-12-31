@@ -7,7 +7,7 @@ import {loadGeo} from './geo.js';
 import {buildTokyo} from './tokyo.js';
 import {buildLandmarks} from './landmarks.js';
 import {createTown} from './town.js';
-import {createTraffic} from './traffic.js';import {createCrowd} from './crowd.js';
+import {createTraffic} from './traffic.js';import {buildReal} from './real.js';import {createCrowd} from './crowd.js';
 import {buildHeli} from './heli.js';
 import {createGame} from './game.js';
 import {createFlight} from './flight.js';
@@ -30,7 +30,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
   const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
-  const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR});
+  const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR}),RE=await buildReal(scene);
   const mir=new Mirror(ren,scene,city,[...C.ground,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);
   // ---------- quality and size ----------
   mir.lampH=C.lampM.uniforms.h;
@@ -51,7 +51,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null,walk=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);pb.update(cam,dt);mark&&mark('probe');post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.cockpit?2.6:0;const hi=cam.position.y;const sea=hi<60||C.waterNear(cam.position);U.mirK.value=sea?1:0;if(sea&&(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam))){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);RE.update(cam.position);pb.update(cam,dt);mark&&mark('probe');post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.cockpit?2.6:0;const hi=cam.position.y;const sea=hi<60||C.waterNear(cam.position);U.mirK.value=sea?1:0;if(sea&&(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam))){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);mark&&mark('kept');city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game

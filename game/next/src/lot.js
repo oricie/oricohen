@@ -1,6 +1,6 @@
 // The yard where DUSTY's gun trucks stand, after ref/city/I: a cleared block, mud and broken concrete with standing water, a steel hoarding round it,
 // chain link along his street, sodium lamps on tall posts, oil drums, tyres, rubble, weeds along the fence, a site hut with someone still up.
-import * as T from 'three';import {lit} from './world.js';import {QUIET,P,YARD,POSTS,SPOT,MOUTH} from './quiet.js';import {K} from './kit.js';import {rng} from './tokyo.js';
+import * as T from 'three';import {lit} from './world.js';import {QUIET,P,YARD,POSTS,SPOT,MOUTH} from './quiet.js';import {K} from './kit.js';import {real} from './real.js';import {rng} from './tokyo.js';
 export function buildLot({scene,C,cell,lamp,MI,SP,PK}){const r=rng(1989),rr=(a,b)=>a+r()*(b-a),pick=a=>a[r()*a.length|0],[S0,S1,O0,O1]=YARD,yaw=Math.atan2(-QUIET.dz,QUIET.dx),GAL=[92,95,92],CON=[104,100,92],SOD=[1,.84,.62];
   const at=(s,o)=>{const p=P(s,o);return[p.x,p.z,C[cell(p.x,p.z)].S];},box=(s,y,o,w,h,d,c,k=0,q=0)=>{const [x,z,S]=at(s,o);S.box(x,y,z,w,h,d,yaw+q,c,k);},cyl=(s,y,o,w,h,c,k=0)=>{const [x,z,S]=at(s,o);S.cyl(x,y,z,w,h,w,r()*6,c,k);};
   // hoarding: sheets of profiled steel, no two the same age, some leaning, on a concrete foot
@@ -23,7 +23,7 @@ export function buildLot({scene,C,cell,lamp,MI,SP,PK}){const r=rng(1989),rr=(a,b
     for(let i=0;i<30;i++){const a=i/30*6.2832;if(i%5===4)continue;box(SPOT.s+Math.sin(a)*5.2,.02,SPOT.o+Math.cos(a)*5.2,1.0,.012,.34,[196,196,182],0,a);}for(const e of [-1,1])box(SPOT.s+e*1.15,.02,SPOT.o,.42,.012,3.4,[196,196,182]);box(SPOT.s,.02,SPOT.o,2.0,.012,.42,[196,196,182]);
     for(const [i,j] of [[-1,-1],[1,-1],[1,1],[-1,1]]){box(SPOT.s+i*5.6,0,SPOT.o+j*5.6,.34,.22,.34,[40,42,40]);gl(SPOT.s+i*5.6,.24,SPOT.o+j*5.6,.22);}}
   // drums, tyres, barriers, pallets, pipes, sandbags at the trucks
-  const drums=(s,o,n)=>{for(let i=0;i<n;i++){const a=s+(i%3)*.66+rr(-.07,.07),b=o+(i/3|0)*.66+rr(-.07,.07),c=pick([[126,58,32],[108,66,42],[60,74,88],[128,96,40],[92,50,34]]);cyl(a,.0,b,.58,.88,c,K.rust);cyl(a,.29,b,.605,.03,c.map(v=>v*.7));cyl(a,.58,b,.605,.03,c.map(v=>v*.7));cyl(a,.88,b,.50,.012,c.map(v=>v*.45));}};
+  const drums=(s,o,n)=>{for(let i=0;i<n;i++){const p=P(s+(i%3)*.66+rr(-.07,.07),o+(i/3|0)*.66+rr(-.07,.07));real(r()<.5?'drum':'drum2',p.x,0,p.z,r()*6.28);}};
   drums(22,O0+1.6,5);drums(28,O0+1.7,7);drums(S1-3,17,4);drums(-23,O0+1.4,3);
   for(const [s,o,n] of [[S1-2,24,5],[S1-3.1,24.6,3],[-13,O0+1.4,4],[1,O1-1.5,5]])for(let i=0;i<n;i++)cyl(s+rr(-.06,.06),i*.27,o+rr(-.06,.06),1.02,.25,[26,26,28]);
   for(const [s,o,q] of [[10,O0+1.6,.05],[13.2,O0+1.9,-.12],[-9,O0+1.5,.1]]){box(s,0,o,3,.28,.62,CON,0,q);box(s,.28,o,3,.52,.28,CON.map(v=>v*.95),0,q);}
@@ -41,35 +41,27 @@ export function buildLot({scene,C,cell,lamp,MI,SP,PK}){const r=rng(1989),rr=(a,b
     for(let i=0;i<n*8;i++){const a=r()*6.283,d=Math.pow(r(),.6)*R*1.6,x=Math.cos(a)*d*1.3,z=Math.sin(a)*d*.8,w=rr(.03,.10),g=rr(.08,.20);hunk(s+x,H(x,z)+w*.2,o+z,w,w*.6,w*.8,[g*1.05,g,g*.9],1);}};
   // what is left of the houses: heaps of broken concrete and tile
   for(const [s,o,R,n] of [[S1-5,O1-4,3,74],[-13,O1-2.2,2.2,46],[S0+4,O0+4,2.4,46]]){heap(s,o,R,n);{}for(let i=0;i<5;i++)box(s+rr(-1.6,1.6),.4,o+rr(-1,1),.03,rr(.6,1.5),.03,[112,66,42],K.rust,r()*3);}
-  // the machine that pulled the block down stands by its last heap; cones; grit and splinters over the whole yard. All of it in the one mesh of the rubble
+  // the machine that pulled the block down (a scan, real.js) stands by its last heap; cones 70 cm high; grit and splinters over the whole yard. All of it in the one mesh of the rubble
   {const M=new T.Matrix4(),Q0=new T.Matrix4(),v=new T.Vector3(),m=new T.Vector3(),NM=new T.Matrix3();
     const put=(g,s,o,q,c,mud=0)=>{const W=P(s,o);M.makeRotationY(yaw+q).setPosition(W.x,0,W.z);NM.getNormalMatrix(M);const G=g.index?g.toNonIndexed():g,p=G.attributes.position,n=G.attributes.normal;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const h=v.y,d=mud*Math.max(0,1-h/1.5)*(.55+.45*hs(Math.round(v.x*9),Math.round(h*9),Math.round(v.z*9),3)),w=1-.22*hs(Math.round(v.x*4),Math.round(h*4),Math.round(v.z*4),7);v.applyMatrix4(M);m.fromBufferAttribute(n,i).applyMatrix3(NM).normalize();HP.p.push(v.x,v.y,v.z);HP.n.push(m.x,m.y,m.z);for(let j=0;j<3;j++)HP.c.push((c[j]*(1-d)+[.10,.075,.05][j]*d)*w);}};
-    const D=[31.5,24.2,.42],YE=[.33,.155,.022],DK=[.028,.028,.030],GL=[.018,.026,.034],ST=[.16,.15,.14],b=(w,h,d,x,y,z,c,t=0,mud=1)=>{const g=new T.BoxGeometry(w,h,d);if(t)g.rotateZ(t);put(g.translate(x,y,z),...D,c,mud);},cy=(r0,r1,l,x,y,z,c,ax=0)=>{const g=new T.CylinderGeometry(r0,r1,l,14);if(ax===1)g.rotateX(Math.PI/2);put(g.translate(x,y,z),...D,c,1);};
-    const pro=(L,w,z,c,bev=.025)=>{const g=new T.ExtrudeGeometry(new T.Shape(L.map(e=>new T.Vector2(...e))),{depth:w-2*bev,bevelSize:bev,bevelThickness:bev,bevelSegments:1,steps:1});put(g.translate(0,0,z-w/2+bev),...D,c,1);};
-    // tracks: belt with shoes, idler, sprocket, rollers
-    for(const e of [-1,1]){const z=e*1.05;pro([[-1.45,.04],[1.45,.04],[1.78,.30],[1.70,.62],[1.45,.74],[-1.45,.74],[-1.70,.62],[-1.78,.30]],.44,z,DK);for(let i=0;i<20;i++)for(const y of [.012,.768])b(.10,.035,.52,-1.42+i*.15,y,z,[.05,.045,.04]);for(const x of [-1.42,1.42]){cy(.27,.27,.50,x,.39,z,ST,1);cy(.10,.10,.54,x,.39,z,DK,1);}for(let i=0;i<6;i++)cy(.09,.09,.48,-1.0+i*.4,.13,z,ST,1);b(2.3,.20,.46,0,.42,z,YE);}
-    b(1.5,.26,1.7,0,.55,0,DK);cy(.62,.62,.16,0,.82,0,DK);
-    // body: deck, engine house with grille and rounded counterweight, cab on the left, boom foot
-    pro([[-1.95,.92],[1.30,.92],[1.30,1.10],[-1.95,1.10]],2.36,0,YE);pro([[-2.10,1.0],[-1.45,1.0],[-1.45,1.98],[-1.98,1.98],[-2.14,1.78]],2.34,0,YE,.06);pro([[-1.45,1.1],[-.10,1.1],[-.10,1.72],[-.35,1.86],[-1.45,1.86]],2.26,0,YE,.04);for(let i=0;i<9;i++)b(.05,.44,.02,-1.28+i*.09,1.45,1.145,DK,.2,0);for(let i=0;i<9;i++)b(.05,.44,.02,-1.28+i*.09,1.45,-1.145,DK,.2,0);cy(.045,.045,.42,-.75,2.05,-.55,DK);b(.02,.10,.9,-2.16,1.5,0,DK,0,0);
-    pro([[-.08,1.10],[1.12,1.10],[1.20,1.62],[.98,2.70],[.02,2.70],[-.08,2.52]],.94,.70,YE);pro([[.10,1.66],[1.02,1.66],[.86,2.56],[.10,2.56]],.97,.70,GL,.01);b(.05,.95,1.0,.52,2.1,.70,YE,0,0);for(const z of [.30,1.10])b(.03,1.05,.05,1.07,2.16,z,YE,.19,0);b(.03,.82,.72,1.085,2.14,.70,GL,.20,0);b(1.12,.06,1.02,.50,2.745,.70,DK);for(const z of [.40,1.0])b(.10,.10,.14,.96,2.83,z,[.5,.48,.42],0,0);
-    // boom bent like a banana, stick, rams, bucket with teeth resting on the ground
-    pro([[.55,1.18],[.95,1.10],[2.55,3.10],[4.35,3.42],[4.42,3.62],[4.10,3.70],[2.35,3.58]],.34,-.18,YE);pro([[4.02,3.88],[4.36,3.96],[4.72,3.10],[4.86,1.32],[4.66,1.28],[4.36,2.85],[3.98,3.55]],.26,-.18,YE);
-    const ram=(x0,y0,x1,y1,z)=>{const l=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0)-Math.PI/2;for(const [r,f0,f1,c] of [[.075,0,.58,YE],[.042,.55,1,[.42,.42,.42]]]){const g=new T.CylinderGeometry(r,r,l*(f1-f0),12).translate(0,l*(f0+f1)/2,0).rotateZ(a).translate(x0,y0,z);put(g,...D,c,0);}};
-    for(const z of [-.44,.08])ram(1.15,1.0,2.35,2.75,z);ram(2.45,3.70,4.05,3.92,-.18);ram(4.40,3.35,4.95,1.75,-.18);
-    pro([[4.62,1.38],[4.98,1.30],[5.10,.90],[4.98,.42],[4.62,.10],[4.18,.05],[4.10,.12],[4.52,.55]],.92,-.18,[.13,.115,.10]);for(let i=0;i<5;i++)b(.24,.05,.08,4.06,.09,-.52+i*.17,ST,.25);
+    const DK=[.028,.028,.030];real('digger',P(31.2,24.0).x,0,P(31.2,24.0).z,yaw+2.0);
     // cones, orange with a white band
     for(const [s,o] of [[27,20.4],[28.6,18.6],[31,17.6],[33.6,18.2],[-5.6,11.6],[5.8,11.4],[5.2,14.6]]){const q=r()*6;put(new T.BoxGeometry(.38,.035,.38).translate(0,.018,0),s,o,q,DK);put(new T.CylinderGeometry(.03,.145,.66,14).translate(0,.36,0),s,o,q,[.62,.085,.018]);put(new T.CylinderGeometry(.068,.096,.15,14,1,true).translate(0,.45,0),s,o,q,[.62,.62,.58]);}
+    // A-shaped site barrier (A型バリケード): 1.2 x 0.8 m, two boards in yellow and black at 45 degrees, tube frame that opens like a ladder, water bags hang on the foot
+    for(const [s,o,q] of [[28.2,17.4,.2],[29.9,17.1,-.06],[32.6,17.2,-.12]])for(const f of [1,-1]){const T0=g=>g.rotateX(-f*.33).translate(0,0,f*.265),YL=[.60,.36,.02],BL=[.02,.02,.02],J=(g,c)=>put(T0(g),s,o,q,c);
+      for(const e of [-.585,.585])J(new T.CylinderGeometry(.0135,.0135,.86,10).translate(e,.42,0),YL);for(const y of [.10,.85])J(new T.CylinderGeometry(.0135,.0135,1.17,10).rotateZ(Math.PI/2).translate(0,y,0),YL);
+      for(const y of [.36,.66]){J(new T.BoxGeometry(1.14,.15,.016).translate(0,y,f*.018),YL);for(let i=0;i<5;i++){const x=-.46+i*.23,h=.075,P4=[[x-.0575-h,-h],[x+.0575-h,-h],[x+.0575+h,h],[x-.0575+h,h]].map(p=>[Math.max(-.57,Math.min(.57,p[0])),p[1]]);J(new T.ExtrudeGeometry(new T.Shape(P4.map(p=>new T.Vector2(...p))),{depth:.002,bevelEnabled:false}).translate(0,y,f*.018+(f>0?.008:-.010)),BL);}}}
     // grit, thick near the heaps, thin in the open; nothing where she sets down
     for(let i=0;i<1300;i++){const far=r()<.55,s=far?rr(S0+1,S1-1):S1-5+(r()+r()-1)*13,o=far?rr(O0+.8,O1-.8):O1-4+(r()+r()-1)*9;if(o>O1-.5||o<O0+.6||s>S1-.5||Math.hypot(s-SPOT.s,o-SPOT.o)<8)continue;const w=.04+.21*Math.pow(r(),3.4),g=rr(.06,.15);hunk(s,w*.12,o,w,w*.55,w*.8,r()<.16?[.16,.07,.045]:[g*1.04,g,g*.93],1);}
   }
   // steel plates laid for the lorries, from the gate into the yard; the green cross of site safety on the hoarding; striped trestles
   for(let i=0;i<5;i++)for(const e of [-1,1])box(e*1.62+rr(-.05,.05),0,O0+1.9+i*2.0+rr(-.04,.04),3.05,.022,1.52*1.28,[62+i*3,60+i*3,58+i*2],0,rr(-.02,.02));
   for(const s of [-20,8,27]){box(s,.95,O1-.10,1.5,1.0,.03,[214,216,208]);box(s,1.16,O1-.13,.58,.19,.03,[22,120,66]);box(s,.965+.0,O1-.13,.19,.58,.03,[22,120,66]);}
-  for(const [s,o,q] of [[29.4,17.6,.2],[32.4,17.4,-.12]]){for(let i=0;i<8;i++)box(s-.7+i*.2,.72,o+Math.sin(-q)*(i*.2-.7),.2,.16,.05,i%2?[226,170,20]:[24,24,24],0,q);for(const e of [-.6,.6])for(const f of [-.2,.2])box(s+e,0,o+f,.05,.74,.05,[226,170,20]);}
   {const g=new T.BufferGeometry();for(const [k,a] of [['position',HP.p],['normal',HP.n],['color',HP.c]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));const m=new T.Mesh(g,lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.92}),{k:2.6,fall:70,key:'rubble',det:[0,.9,.6,.3,.45,0]}));m.name='rubble';m.castShadow=m.receiveShadow=true;scene.add(m);}
   // weeds: thick along the fences, a few brave ones further in. Bunches of bent blades, one mesh
   {const p=[],n=[],c=[],b=[],N=780;for(let i=0;i<N;i++){const e=r(),q=Math.pow(r(),2.6)*4.5;const [s,o]=e<.44?[rr(S0+.4,S1-.4),O1-.35-q]:e<.74?[rr(S0+.4,S1-.4),O0+.3+q*.6]:e<.87?[S0+.35+q,rr(O0+1,O1-1)]:[S1-.35-q,rr(O0+1,O1-1)];if(Math.abs(s)<6&&o<O0+5)continue;const w=P(s,o),H=rr(.22,.95)*(1.15-q*.17),k=pick([[.115,.135,.050],[.165,.150,.070],[.195,.165,.090],[.080,.110,.042]]),m=9+(r()*7|0);
       for(let j=0;j<m;j++){const a=r()*6.283,h=H*rr(.55,1.1),l=h*rr(.15,.75),x=w.x+rr(-.16,.16),z=w.z+rr(-.16,.16),ca=Math.cos(a),sa=Math.sin(a),t=rr(.012,.030),v=rr(.7,1.15);const A=[x-sa*t,0,z+ca*t],B=[x+sa*t,0,z-ca*t],M1=[x+ca*l*.35-sa*t*.8,h*.62,z+sa*l*.35+ca*t*.8],M2=[x+ca*l*.35+sa*t*.8,h*.62,z+sa*l*.35-ca*t*.8],E=[x+ca*l,h,z+sa*l];for(const [q1,y] of [[A,.45],[B,.45],[M2,.9],[A,.45],[M2,.9],[M1,.9],[M1,.9],[M2,.9],[E,1.2]]){p.push(...q1);n.push(-ca*.35,.9,-sa*.35);c.push(k[0]*v*y,k[1]*v*y,k[2]*v*y);}}}
     const g=new T.BufferGeometry();for(const [k,a] of [['position',p],['normal',n],['color',c]])g.setAttribute(k,new T.Float32BufferAttribute(a,3));const m=new T.Mesh(g,lit(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}),{k:3,fall:70,key:'weed'}));m.name='weeds';scene.add(m);}
   // cars left just inside the fence, as on the picture
-  for(const [s,k] of [[-37,.3],[-34.2,.62],[-31.4,.12],[-26,.8]])PK.push(-1,P(s,O0+3.2).x,P(s,O0+3.2).z,yaw+Math.PI/2+rr(-.06,.06),k,.35+r()*.4);}
+  {const v=P(-22.5,O1-2.6),c=P(-30.6,O1-2.6),e=P(-29.3,O1-2.3);real('van',v.x,0,v.z,yaw+.12);real('cub',c.x,0,c.z,yaw+.5);real('cub',e.x,0,e.z,yaw+.42);}
+  for(const [s,k] of [[-37,.3],[-26,.8]])PK.push(-1,P(s,O0+3.2).x,P(s,O0+3.2).z,yaw+Math.PI/2+rr(-.06,.06),k,.35+r()*.4);}

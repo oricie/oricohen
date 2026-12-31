@@ -12,7 +12,7 @@
 //   TR.block(x, z, r)         nobody drives through this circle any more; returns {open()}
 //   TR.park(kind, X, Z, yaw)  puts a vehicle down
 //   TR.light(node, group)     2 green 1 amber 0 red;   TR.net  lanes, junctions, zebras;   TR.K  the models
-import {quiet} from './quiet.js';
+import {quiet} from './quiet.js';import {real} from './real.js';
 import * as T from 'three';import {U,lit} from './world.js';import {buildBodies} from './bodies.js';import {buildNet,way} from './net.js';import {PEOPLE} from './people.js';
 export {buildBodies} from './bodies.js';
 const PI=Math.PI,wrap=a=>a-6.283185307*Math.round(a/6.283185307),C=(r,g,b)=>new T.Color(r,g,b);
@@ -105,6 +105,12 @@ export function createTraffic(scene,Ct,ctx={}){const {plan,geo}=Ct,LM=Ct.landmar
   // ---------- signal heads: on the left kerb behind each zebra a street arrives at ----------
   const heads=[];{const o={};for(const n of nodes){if(!n.signal)continue;for(const k of n.in){if(!k.big)continue;const l=k.lanes[0];l.at(l.L,o);let z=k.z1,X,Z;const wo=o.dx,wz=o.dz,spot=(x,z)=>{for(const e of [.75,1.1,.5,1.6])for(const f of [0,2.6,-2.4,4.6]){const X=x+wz*(k.w+e)+wo*f,Z=z-wo*(k.w+e)+wz*f;if(plan.kerb(X,Z)>.12&&plan.kerb(X,Z,1)>.05&&geo.inside(X,Z)<0&&plan.free(X,Z,.2))return[X,Z];}return null;};
           let p=null;const st=(n.curves||[]).find(c=>c.from.link===k&&c.turn===0&&c.out.link.z0);if(st&&k.w>5){const q=st.out.link.z0;p=spot(q.x,q.z);}if(!p){const e=z?[z.x,z.z]:[o.x+wz*l.o+wo*4,o.z-wo*l.o+wz*4];p=spot(e[0],e[1]);}if(p)heads.push({x:p[0],z:p[1],yaw:Math.atan2(-wo,-wz),n,g:k.group,mx:p[0]-wz*(k.w+.7),mz:p[1]+wo*(k.w+.7),hw:k.w+3.4,sa:Math.atan2(wo,wz),dx:wo,dz:wz});}}}
+  // ---------- road signs (real.js), as the law has them: on the left, facing those who come. Speed and no parking where a street begins and again on the way, the blue one at a crossing,
+  // a small street gives way with 止まれ, is one way, and shows no entry to those who would come in from its far end ----------
+  {const o={},SP=[],put=(k,l,s,side,back,step=2.4)=>{for(const f of [0,step,-step,2*step]){const q=Math.max(.5,Math.min(l.L-.5,s+f));l.at(q,o);const c=[o.x+o.dz*l.o,o.z-o.dx*l.o],w=l.link.w;for(const e of [.42,.7,1.0]){const X=c[0]+o.dz*(w+e)*side,Z=c[1]-o.dx*(w+e)*side;if(!(plan.kerb(X,Z)>.08)||geo.inside(X,Z)>=0||!plan.free(X,Z,.12)||SP.some(p=>(p[0]-X)**2+(p[1]-Z)**2<9)||heads.some(h=>(h.x-X)**2+(h.z-Z)**2<4))continue;SP.push([X,Z,k,Math.atan2(-o.dx,-o.dz)+(back?PI:0)]);real(k,X,.12,Z,Math.atan2(-o.dx,-o.dz)+(back?PI:0));return true;}}return false;};
+    for(const k of net.links){if(!k.q||k.q.br||k.high)continue;const l=k.lanes[0];if(edge(k.at0.x,k.at0.z))continue;if(k.big){if(l.L>34)put(k.k===4||k.w>7?'l5':'l4',l,13,1);for(let s=75;s<l.L-32;s+=82)put(k.w>7&&s%164<82?'ns':'np',l,s,1);if(k.z1&&l.L>24)put('cr',l,l.L-9,1);}
+      else if(l.L>14){if(k.B.in.some(i=>i.big)||k.B.out.some(i=>i.big)){put('st',l,l.L-1.6,1,false,1.2);put('ne',l,l.L-2.2,-1,true,1.2);}if(k.A.in.some(i=>i.big))put('wr',l,2.2,1,false,1.2);if(l.L>50)put('np',l,l.L*.5,1);}}
+    Ct.signs=SP;}
   // ---------- drawing: near bodies ----------
   const m4=new T.Matrix4(),q4=new T.Quaternion(),e3=new T.Euler(),v3=new T.Vector3(),one=new T.Vector3(1,1,1),NO=C(1,1,1),was=new Int32Array(B.MAX).fill(-1),wg=new Int32Array(B.GM).fill(-1),liv=new Uint8Array(B.MAX),lig=new Uint8Array(B.GM);let nb=0,gb=0,mb=0,mg=0;
   const body=(k,x,y,z,yaw,d2,a,b,state,ang,steer,pit,rol,mx,mz,hw,sa,lamp,L)=>{if(nb>=B.MAX)return;const i=nb++,near=d2<(k.L<2.5?900:2900),ge=near?k.gn:k.gf;if(was[i]!==ge){B.M.setGeometryIdAt(i,ge);was[i]=ge;}m4.compose(v3.set(x,y+.02,z),q4.setFromEuler(e3.set(0,yaw,0)),one);B.M.setMatrixAt(i,m4);const D=B.D,o=i*16;D[o]=a.r;D[o+1]=a.g;D[o+2]=a.b;D[o+3]=state;D[o+4]=b.r;D[o+5]=b.g;D[o+6]=b.b;D[o+7]=ang;D[o+8]=steer;D[o+9]=pit;D[o+10]=rol;D[o+12]=mx;D[o+13]=mz;D[o+14]=-hw;D[o+15]=sa;
