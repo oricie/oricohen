@@ -15,7 +15,7 @@
 - **Keys turned round (owner, 31 Dec):** X slows (a press is one step, held 0.2 s she stops, also over SHIFT), Z gives gas. The SHIFT SPRINT prompt is gone on their word. `keys.js` speeds: not run again after its limit was changed.
 - **Late pictures:** presses of X and Z are counted, and the controls run in steps of 34 ms at most.
 - **Switch:** `onit-gfx` in storage; two failed starts in a row give WebGL; phones stay on WebGL.
-- **Live: version 1798712787-e180.** Passed: keys, play --order=c, packed, doctest; seven places compared with WebGL, same picture. Not run on this build: linktest, walked, play --arrows, chapters. **Not checked:** any real graphics card.
+- **Live: version 1798713917-2f1f.** Passed: keys, play --order=c, packed, doctest; seven places compared with WebGL, same picture. Not run on this build: linktest, walked, play --arrows, chapters. **Not checked:** any real graphics card.
 - **Next:** read the owner's line of times top right; make the scene pass lighter; then real-time light, starting with one scene.
 
 ## 31 Dec 2026: gas on X/Z live, the game on WebGPU as a test switch
