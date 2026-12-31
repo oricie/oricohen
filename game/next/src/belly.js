@@ -1,6 +1,6 @@
 // The eye under the belly: when the helicopter comes over someone who is to be picked up, the picture looks straight down past the hook, nose up.
 // The cross is the place right under the hook, the ring is the person. Cross in ring = above him. Same night-sight language as scope.js; one small canvas, no filter.
-import * as T from 'three';
+import {F} from './type.js';import * as T from 'three';
 const GR='104,255,164',AM='255,178,66',v=new T.Vector3(),f=new T.Vector3(),r=new T.Vector3();
 export function createBelly({S,hud}){
   const c=document.createElement('canvas'),g=c.getContext('2d');c.id='dn';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:none';hud.prepend(c);let on=false,fov=50,old=55;
@@ -13,7 +13,7 @@ export function createBelly({S,hud}){
       this.draw(cam,q);return true;},
     draw(cam,q){const D=Math.min(2,devicePixelRatio),W=innerWidth,H=innerHeight;if(c.width!==Math.round(W*D)||c.height!==Math.round(H*D)){c.width=Math.round(W*D);c.height=Math.round(H*D);}g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
       const z=Math.min(W/1440,H/810)*1.15,X=W/2,Y=H/2,col=q.ok?GR:AM;v.set(q.c.x,q.c.y+.9,q.c.z).project(cam);let x=(v.x*.5+.5)*W,y=(.5-v.y*.5)*H;
-      const ink=(w,k,a=1)=>{g.lineWidth=w*3.4;g.strokeStyle=`rgba(0,14,7,${a*.5})`;g.stroke();g.lineWidth=w;g.strokeStyle=`rgba(${k},${a})`;g.stroke();},tx=(s,a,b,h,k,al='center')=>{g.font='700 '+h*z+'px "Barlow Semi Condensed","Arial Narrow",sans-serif';g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4*z;g.strokeStyle='rgba(0,12,6,.9)';g.strokeText(s,a,b);g.fillStyle=`rgb(${k})`;g.fillText(s,a,b);};
+      const ink=(w,k,a=1)=>{g.lineWidth=w*3.4;g.strokeStyle=`rgba(0,14,7,${a*.5})`;g.stroke();g.lineWidth=w;g.strokeStyle=`rgba(${k},${a})`;g.stroke();},tx=(s,a,b,h,k,al='center')=>{g.font='700 '+h*z+'px '+F;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=4*z;g.strokeStyle='rgba(0,12,6,.9)';g.strokeText(s,a,b);g.fillStyle=`rgb(${k})`;g.fillText(s,a,b);};
       // the frame of the sight
       const R=Math.min(W*.4,H*.36),l=30*z;{const q=g.createRadialGradient(X,Y,R*1.05,X,Y,R*2.1);q.addColorStop(0,'rgba(0,8,4,0)');q.addColorStop(.35,'rgba(0,8,4,.62)');q.addColorStop(1,'rgba(0,8,4,.9)');g.fillStyle=q;g.fillRect(0,0,W,H);}   // walls and signs beside the shaft step back
       for(const i of[-1,1])for(const j of[-1,1]){g.beginPath();g.moveTo(X+i*R,Y+j*(R-l));g.lineTo(X+i*R,Y+j*R);g.lineTo(X+i*(R-l),Y+j*R);ink(2.5*z,GR,.9);}

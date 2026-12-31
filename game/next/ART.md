@@ -28,7 +28,7 @@ The game he had in mind for the mood is **Ghostwire: Tokyo** ("I meant number 1"
 - Mega-urban and grey: raw concrete, mortar, tile, steel, soot, water stains, patched repairs. You must be able to feel the surface with your hand.
 - **Loud on top of the grey (owner, 28 Dec 2026, later the same day; replaces "neon only a touch"):** grey is the base, and on it all the neon, all that glows, all the life. Packed, bursting Tokyo, never deserted. Walls stay grey; signs, lit windows, people and traffic are loud. Still no building and no aircraft that turns red or green all over.
 - Streets are canyons: blocks of flats and offices are raised over their real height in `src/geo.js` (KEEP lists the places of the missions that are not).
-- Instruments: thin, fine type (Oxanium) straight on the picture, as in Neon Zenith. No dials, no plates, no pictures of switches: rejected again and again.
+- Instruments: the marks and rows of section TYPE. No dials, no plates, no pictures of switches: rejected again and again.
 - Cinema frame he loves (28 Dec, a still of an elevated train at blue hour): the SKY IS LIGHTER than the buildings, a flat luminous steel teal; buildings are blue-grey masses against it; the bottom of the picture falls to deep blue black; almost one hue; warm light is only small amber windows; fine film grain. So: no black sky, no coloured walls.
 - Three more film stills, "a serious reference" (28 Dec; described here, the pictures stay out of the repo): (1) a tiny soba counter seen from a dark wet lane: the shop is a lit box, warm tungsten, steam, white tile, steel pots, one cook, one guest, one red lantern; (2) young people by a yellow 80s sedan against a stained concrete wall with graffiti, lit by its own tail lamps; (3) two people talking in front of yellow tiles through a dirty window, one red neon character. Their one language: most of the frame dark and quiet; ONE warm source inside it; ONE red accent; red halation round lights and a thin horizontal lens streak; skin and cloth true, never shiny; every surface used and dirty; real people doing small things. This is the target for mission pages, characters and shops as well as for the street.
 - Near the camera every window, balcony, cooler and pipe is real geometry (src/bays3d.js), never a picture on a flat wall.
@@ -55,13 +55,26 @@ The owner, on a picture of the flight view: "I understand the direction of the n
 One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for the reference sheet); everything of ours is made from it.
 - **Material:** matt grey aircraft paint, linear (.052,.056,.057), never brown, never rust. Edges worn to bare bright metal, dust in the corners, slotted screws. Backs and recesses near black. Red only for danger and for the guard of the thing that starts the machine.
 - **Light:** ONE hard lamp through a slot: a slanted band with sharp edges falls over the piece from the upper left (`strip()`), the rest is nearly black but readable. No even fill, no glow, no coloured haze.
-- **OUR MARK, "the strip and the arc":** the slanted band of light, and ONE orange arc (`arc()`, #ff7a1a on the screen) that opens clockwise from the lower left (-130 to +130 degrees). The arc is the only gauge there is: speed, height, reload, lock, loading at the start, a held key, progress of a job. Never a bar, never a second orange thing beside it.
-- **In flight:** two round dials (SPEED, HEIGHT) and ONE line of instruction in plain white letters without a frame. Everything else shows only while it matters.
-- **Letters:** Kit Gothic, white #e9e6dc, plain, upper case for names; no glow, no typewriter, no stencil, no lit characters.
+- Progress on the screen is a thin amber line or a cut bar (TYPE); the orange arc is no longer used there.
+- **In flight:** see TYPE.
+- **Letters:** see TYPE.
 - **Start, pause and end screens:** the same material and light, as a real place or thing of US Army aviation, rendered in Cycles from the game's own aircraft. No drawn art, no portraits, no paper props, no clip art.
 - **The aircraft:** near-black matt green (never mustard or olive drab yellow), worn and oily, seen by rim light and reflections, big sensor turret with coated glass, full racks.
 
+## TYPE. The language of the screen (owner, 31 Dec 2026; wins over every older line about letters, instruments and hints)
+Reference: the PAUSE page (`src/scope.js`). One source for flight and foot: `src/type.js` (colours, letters, roles, marks); letters embedded by `tools/type-fonts.py` (a new Japanese character needs one more run). The start screen alone keeps its Mincho title.
+- **Letters:** Barlow Semi Condensed. Capitals 700 with .06 to .14 em spacing for names, titles, orders, keys; 500 in sentence case for second lines and speech. Japanese: Noto Sans JP.
+- **Colours:** green 104,255,164 normal; white 216,255,232 values and spoken words; amber 255,178,66 the present task and what to press; red 255,78,44 danger only. A tight dark edge under the letters, the edges of the picture a little darker. No plate, no blur. The only two glass panels are the first card (order) and the map under it: they stay.
+- **Marks, always there** (flight, seat, foot): four corner brackets, the tape of the heading at the top with caret and figure, a scale at each side. In flight left is speed (knots), right is height (feet), with a pointer and figure; on foot quiet. The strip is painted once and only moved.
+- **ORDER** upper left under the tape, one at a time, 26 px at 1280 x 720, 2 px amber line over it: old fades .15 s, new .3 s; done: the line completes, .6 s, gone. In flight the first glass card is the order; never a second one beside it.
+- **KEY** lower middle over the speech: outlined box and two to four words. After 1 s of need (danger and jobs in hand at once), gone .3 s after it is done, never again after it was done twice. A job in hand fills the thin line under the words.
+- **SPEECH** lower middle: name in green capitals, words white, at most two lines; longer text comes in parts. Conversations: the same place, larger, amber corners round the answer in hand.
+- **MARKER** in the world: name (amber), distance (white), small pointer down; over the edge an arrow beside the left column or at the edge. Red for enemies. Hidden under pause and map.
+- **MOMENT** upper middle under the tape: .3 s in, 1.8 s, .5 s out, never two at once; places may carry a small true Japanese line. A kill is said only when nothing else is.
+- **NUMBERS** lower left: rows with a cut bar and a figure: hull, gas, weapons with their key (in hand: amber), flares; on foot health and pistol. Red when low.
+- One thing is said in one place. Controls in words: X gas, Z slow, hold Z to stop. Nothing measures the page; everything is written on change. All of it is still under `prefers-reduced-motion`.
+
 ## 3. Always
-- One glance: next step is seen without searching, in the upper middle, never at the foot of the screen, with a tight dark edge that holds against neon. Smallest text 15 px at 1280 x 720. Middle 60% clear.
+- One glance: what to do now is always at the upper left (TYPE, ORDER). Smallest text 15 px at 1280 x 720. The middle of the picture stays clear.
 - Things have weight: they snap, click, wear, catch light.
 - Fun first. Dark, wet and a little cheeky; not grim.
