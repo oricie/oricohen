@@ -11,7 +11,9 @@ export class Post{
     const v2=()=>new T.Vector2(),v4=()=>new T.Vector4();
     // ---- occlusion: spiral samples of the depth buffer around each point, normals rebuilt from depth. out: ao, linear depth in two bytes, contact shadow ----
     // the contact shadow walks a short way towards the light. In this city that is the nearest lamp or shop: the slope of the light map tells where it stands; where there is none, the sky light
-    this.mAO=mk(`uniform highp sampler2D tD;uniform sampler2D tL;uniform vec2 px,nf,jt;uniform vec4 pr;uniform vec3 uS,uM;uniform mat4 cw;uniform float ph0;uniform int TP,ST;out vec4 o;
+    // Far samples of the occlusion read a small copy of the depth, in metres: reading the big one all over the place costs a card far more than the arithmetic does
+    this.mLZ=mk(`uniform highp sampler2D tD;uniform vec2 nf;out vec4 o;void main(){float z=textureLod(tD,uv0,0.).r*2.-1.;o=vec4(2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x)),0.,0.,1.);}`,U({tD:null,nf:v2()}));
+    this.mAO=mk(`uniform highp sampler2D tD,tZ;uniform sampler2D tL;uniform vec2 px,nf,jt;uniform vec4 pr;uniform vec3 uS,uM;uniform mat4 cw;uniform float ph0;uniform int TP,ST;out vec4 o;
       float lz(vec2 u){float z=textureLod(tD,u,0.).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-z*(nf.y-nf.x));}
       vec3 P(vec2 u,float z){return vec3((u*2.-1.)*pr.xy*z,-z);}
       float lum(vec2 q){return dot(textureLod(tL,q,3.).rgb,vec3(.4,.5,.1));}
@@ -19,7 +21,7 @@ export class Post{
         vec3 p=P(u,z);float r=lz(u+vec2(px.x,0.)),l=lz(u-vec2(px.x,0.)),t=lz(u+vec2(0.,px.y)),b=lz(u-vec2(0.,px.y));
         vec3 dx=abs(r-z)<abs(l-z)?P(u+vec2(px.x,0.),r)-p:p-P(u-vec2(px.x,0.),l),dy=abs(t-z)<abs(b-z)?P(u+vec2(0.,px.y),t)-p:p-P(u-vec2(0.,px.y),b);vec3 n=normalize(cross(dx,dy));
         const float R=2.6;vec2 s=min(vec2(R/z)/pr.xy*.5,vec2(.16,.22));float a=0.;ivec2 q=ivec2(gl_FragCoord.xy)&3;float j=fract(float((q.x*5+q.y*3+(q.x*q.y)*7)&15)/16.+ph0),ph=j*6.2831853;
-        for(int i=0;i<TP;i++){float k=(float(i)+.35+.65*j)/float(TP),an=ph+float(i)*2.399963;vec2 v=u+vec2(cos(an),sin(an))*k*s;vec3 d=P(v,lz(v))-p;float dd=dot(d,d);
+        for(int i=0;i<TP;i++){float k=(float(i)+.35+.65*j)/float(TP),an=ph+float(i)*2.399963;vec2 v=u+vec2(cos(an),sin(an))*k*s;vec3 d=P(v,textureLod(tZ,v,0.).r)-p;float dd=dot(d,d);
           a+=max(dot(d,n)-.015*z*.35-.03,0.)/(dd+.08)*max(0.,1.-dd/(R*R));}
         a=clamp(1.-a*2.7/float(TP),0.,1.);float c=1.;
         if(ST>0&&z<130.){vec3 w=(cw*vec4(p,1.)).xyz;vec2 m=w.xz*uS.x+.5;float h=5.*uS.x,x0=lum(m-vec2(h,0.)),x1=lum(m+vec2(h,0.)),y0=lum(m-vec2(0.,h)),y1=lum(m+vec2(0.,h)),su=x0+x1+y0+y1;vec2 g=vec2(x1-x0,y1-y0)/max(su*.25,.01);
@@ -27,7 +29,7 @@ export class Post{
           if(nl>.02){float len=min(.55+z*.035,2.6),st=1./float(ST);vec3 q0=p+n*(.012+z*.0016);float hit=0.;
             for(int i=0;i<ST;i++){float f=(float(i)+.25+.75*j)*st;f*=f;vec3 s3=q0+L*len*f;if(s3.z>-nf.x)break;vec2 v=s3.xy/(-s3.z*pr.xy)*.5+.5;if(v.x<0.||v.x>1.||v.y<0.||v.y>1.)break;float dz=-s3.z-lz(v);if(dz>.010+z*.0022&&dz<.35+len*.45){hit=1.-f*.8;break;}}
             c=1.-hit*smoothstep(.02,.25,nl)*smoothstep(130.,70.,z);}}
-        o=vec4(a,e,c);}`,U({tD:null,tL:null,px:v2(),nf:v2(),jt:v2(),pr:v4(),uS:G.lfs.value,uM:new T.Vector3(-.50,.80,-.33).normalize(),cw:new T.Matrix4(),ph0:0,TP:10,ST:8}));
+        o=vec4(a,e,c);}`,U({tD:null,tZ:null,tL:null,px:v2(),nf:v2(),jt:v2(),pr:v4(),uS:G.lfs.value,uM:new T.Vector3(-.50,.80,-.33).normalize(),cw:new T.Matrix4(),ph0:0,TP:10,ST:8}));
     this.mAB=mk(`uniform sampler2D tA;uniform vec2 px;out vec4 o;void main(){vec4 c=textureLod(tA,uv0,0.);float z=c.g+c.b/255.,w=0.;vec2 s=vec2(0.);
         for(int y=-2;y<2;y++)for(int x=-2;x<2;x++){vec4 t=textureLod(tA,uv0+(vec2(x,y)+.5)*px,0.);float k=max(0.,1.-abs(t.g+t.b/255.-z)*(28./(z+.02)))+1e-4;s+=t.ra*k;w+=k;}o=vec4(s.x/w,c.gb,s.y/w);}`,U({tA:null,px:v2()}));
     // ---- mix: shade the scene with occlusion and contact shadows. Lamps and signs are light themselves and stay as they are ----
@@ -107,7 +109,8 @@ export class Post{
     }else if(!same)this.sc.setSize(w,h);
     this.skip=true;const full=(n,o,w=W,h=H)=>{if(!this[n])this[n]=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,depthBuffer:false,generateMipmaps:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});else this[n].setSize(w,h);};
     full('mx');const f=(o)=>({depthBuffer:false,minFilter:T.LinearFilter,magFilter:T.LinearFilter,...o});if(!this.ldr)this.ldr=new T.WebGLRenderTarget(W,H,f({}));else this.ldr.setSize(W,H);
-    const aw=Math.ceil(w*this.aoScale),ah=Math.ceil(h*this.aoScale);if(!this.a0){this.a0=new T.WebGLRenderTarget(aw,ah,f({minFilter:T.NearestFilter,magFilter:T.NearestFilter}));this.a1=this.a0.clone();}else{this.a0.setSize(aw,ah);this.a1.setSize(aw,ah);}
+    // soft shade needs no more than about 0.9 million points, however large the picture
+    const as=Math.min(this.aoScale,Math.sqrt(9e5/(w*h))),aw=Math.ceil(w*as),ah=Math.ceil(h*as);{const x=Math.ceil(aw/2),y=Math.ceil(ah/2);if(!this.lz)this.lz=new T.WebGLRenderTarget(x,y,f({type:T.HalfFloatType,format:T.RedFormat,minFilter:T.NearestFilter,magFilter:T.NearestFilter}));else this.lz.setSize(x,y);}if(!this.a0){this.a0=new T.WebGLRenderTarget(aw,ah,f({minFilter:T.NearestFilter,magFilter:T.NearestFilter}));this.a1=this.a0.clone();}else{this.a0.setSize(aw,ah);this.a1.setSize(aw,ah);}
     {const x=Math.ceil(w/4),y=Math.ceil(h/4);if(!this.w0){this.w0=new T.WebGLRenderTarget(x,y,f({type:T.HalfFloatType}));this.w1=this.w0.clone();}else{this.w0.setSize(x,y);this.w1.setSize(x,y);}}
     let bw=Math.ceil(w/this.bloomDiv),bh=Math.ceil(h/this.bloomDiv);const n=this.bloomDiv>2?5:6;while(this.mips.length<n)this.mips.push([new T.WebGLRenderTarget(4,4,f({type:T.HalfFloatType})),new T.WebGLRenderTarget(4,4,f({type:T.HalfFloatType}))]);this.levels=n;
     for(let i=0;i<n;i++){this.mips[i][0].setSize(Math.max(4,bw),Math.max(4,bh));if(i<n-1)this.mips[i][1].setSize(Math.max(4,bw),Math.max(4,bh));bw=Math.ceil(bw/2);bh=Math.ceil(bh/2);}
@@ -129,7 +132,7 @@ export class Post{
     this.signs();const face=this.shown();
     ren.setRenderTarget(sc);ren.clear();ren.render(scene,cam);sw.w=0;mark&&mark('scene');const D=sc.depthTexture,nf=this._nf||(this._nf=new T.Vector2()),v=this._v||(this._v=new T.Vector2());nf.set(cam.near,cam.far);
     this.aoK+=((this.aoOn?1:0)-this.aoK)*Math.min(1,dt*3);const ao=this.aoK>.02;let pic=sc.texture;
-    if(ao){const m=this.mAO;u(m,{tD:D,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');}
+    if(ao){const m=this.mAO;u(this.mLZ,{tD:D,nf});this.pass(this.mLZ,this.lz);u(m,{tD:D,tZ:this.lz.texture,tL:G.lf.value,nf,px:v.set(1/this.a0.width,1/this.a0.height),cw:cam.matrixWorld,ph0:0});const th=Math.tan(cam.fov*Math.PI/360);m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,this.a0);u(this.mAB,{tA:this.a0.texture,px:v});this.pass(this.mAB,this.a1);mark&&mark('ao');}
     const to=this.haze>0?this.air:0;this.airK=(this.airK||0)+((to>0?1:0)-(this.airK||0))*Math.min(1,dt*2);if(to>0)this.airN=to;const air=this.airK>.02&&!!this.w0;let wt=null;if(air){const m=this.mV,a=this.n&1?this.w0:this.w1,b=this.n&1?this.w1:this.w0,th=Math.tan(cam.fov*Math.PI/360);u(m,{tD:D,tL:G.lf.value,tR:G.lfh.value,tH:b.texture,nf,lfs:G.lfs.value,cw:cam.matrixWorld,pv:this.vq,tm:G.time.value%1e4,fr:this.n&15,keep:this.first||this.skip?0:1,amt:this.haze*.0015,AIR:this.airN||8,fn:G.fln.value,fl:G.fl.value,fc:G.flc.value});m.uniforms.pr.value.set(th*cam.aspect,th,0,0);this.pass(m,a);wt=a.texture;mark&&mark('air');}
     this.seen=ao||air||this.ssr>0||face;if(this.seen){u(this.mM,{tW:wt,wp:this.wpx.set(1/Math.ceil(this.w/4),1/Math.ceil(this.h/4)),air:air?this.airK:0,tS:pic,tA:this.a1.texture,tD:D,nf,ap:this.apx.set(1/this.a0.width,1/this.a0.height),aoK:ao?this.aoK:0});this.pass(this.mM,this.mx);pic=this.mx.texture;mark&&mark('mix');}
     // in first person the room, the boxes and the sight get the scene's own multisampled target once more, over the finished city; from outside the marks are laid straight on it
