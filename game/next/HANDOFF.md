@@ -12,7 +12,7 @@
 - **Passes** are written down (`Rec`) and played when they end, so the 4x picture is smoothed in its own pass and its samples are never written to memory.
 - **Clock:** `frameIn / mark / frameOut`, times per part under the numbers top right. On the software card the `scene` part is 99% of a picture; probe, shadow, occlusion, mist and glow are almost nothing. So the way to more speed is the city's own drawing (1.7 to 2.7M triangles, 670 to 1050 draws), not the effects.
 - **Quality on computers:** ladder `DESK` in quality.js, pixels go before light, down to 1.3 Mpx; where it settles is remembered (`ont.L`).
-- **Keys turned round (owner, 31 Dec):** X slows (a press is one step, held 0.2 s she stops, also over SHIFT), Z gives gas. The SHIFT SPRINT prompt is gone on their word. `keys.js` speeds: not run again after its limit was changed.
+- **Keys turned round (owner, 31 Dec):** FINAL rule from the owner: X gives gas, Z slows (a press is one step, held 0.2 s she stops, also over SHIFT). The SHIFT SPRINT prompt is gone on their word. `keys.js` speeds: not run again after its limit was changed.
 - **Late pictures:** presses of X and Z are counted, and the controls run in steps of 34 ms at most.
 - **Switch:** `onit-gfx` in storage; two failed starts in a row give WebGL; phones stay on WebGL.
 - **Live: version 1798713917-2f1f.** Passed: keys, play --order=c, packed, doctest; seven places compared with WebGL, same picture. Not run on this build: linktest, walked, play --arrows, chapters. **Not checked:** any real graphics card.
@@ -50,7 +50,7 @@
 - **Still weak:** people within 10 m (torn clothes), the plain mud between the yard's fence and the pavement, shop goods, flat near trees.
 - **Live: version 1798566656-bf60** (29 Dec), all nine tests passed on it. Not checked: real graphics card, phone, Safari, Firefox.
 - **Panel is frosted glass again** (owner: the dark one was "too bulky, not sexy; bring back the milkiness"): `--frost`, `--gls`, `--rim` in `src/mission.js`; map on clear glass (`GLASS` in `src/radar.js`). Flat, no tilt. Stills: `node panel.js <dir> [1]`.
-- **X** pressed once: full stop in the air, stays; X again or SHIFT: flies on (`I.halt`). Tested in `keys.js`.
+- (old) **X** pressed once: full stop in the air, stays; X again or SHIFT: flies on (`I.halt`). Tested in `keys.js`.
 - **ROSIE's van:** left high over a tower she never caught it; now she sinks by herself (`src/pilot.js`) and the prompt says so.
 - **Audit done** (29 Dec): Hebrew report in `report/`, page slug 404a16ed-45a5-481c-85e9-77214225d48c. Order of work it gives: 1 two kinds of glass, never mixed (owner, 29 Dec): the frosted panel is the PILOT'S instrument and belongs to the aircraft only; windows, shops, the lane and the tea house have glass and air of their own. On foot only make the captions readable and of one family, no pilot's panel; 2 a longer Black Dragon and van chase (bot: 17 to 21 s, 10 s); 3 people within 10 m; 4 memory (991 MB textures + 66 multisample + 98 buffers at 1080p, JS heap 0.8 to 0.9 GB); 5 lane says SHOOT HIM while reloading; 6 house darker and shorter than it should be; 7 near trees, shop goods, mud strip; 8 phone: UP button on the map's corner; 9 very long code lines, documents that contradict each other.
 - **Owner asked (29 Dec): is it clear how one moves from mission to mission and what one gets? NO.** Answered, see the seventh session above.
