@@ -231,5 +231,3 @@ The owner asked for an estimate of moving to WebGPU and a small segment to compa
 - `node gpu/export.js` writes the street out of the game; `gpu/shaders.js` all light (box tree rays, lamps by lot + shadow ray, 4320 light probes, reflections, air, film); `gpu/main.js` the frame, tree, cameras; `node gpu/shot.js <out> street,low,walk|t=.. w=640 frames=8 [on=0] [boom=.8]` pictures on the software card (about 3.5 s a frame at 640 alone). `now-*.webp` = the game at the same places.
 - Not checked: speed and noise in motion on a real card. No people in it; the first building on the left has a bare side wall.
 - Waiting for the owner: how it runs on their computer (numbers top right) and whether to move the game over. If yes: keep game logic, replace the drawing, keep the WebGL picture for browsers without WebGPU.
-## Written, not tested, not in the live game
-Gas on X/Z in steps, trembling fix, FLY ON removed (`pilot.js`, `flight.js`, `game.js`). Still to do for them: `keys.js` expects the old X, the `#gr` gauge needs a 5th mark, help texts still say "X stop, fly on". Then PLAN.md: start screen video, one-move film, night-vision option.
