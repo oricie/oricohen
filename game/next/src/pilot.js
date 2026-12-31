@@ -1,5 +1,5 @@
 // The easy way to fly: arrows only. Left and right turn, up and down change height. The gas is always on: she flies at CRUISE by herself.
-// X gives gas, Z is the brake: one press, a hover (owner, 31 Dec). Each press of X is one step. Presses alone stop at GEARS[TAP]; only X held goes on to full gas. The lowest step is a hover. SHIFT held is a sprint. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
+// Z gives gas, X takes it off (owner, 31 Dec): each press one step, X held is a full stop. Presses alone stop at GEARS[TAP]; only Z held goes on to full gas. The lowest step is a hover. SHIFT held is a sprint. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
 export const CRUISE=17,GEARS=[0,6,11,17,23,32],NORMAL=3,TAP=4;   // metres a second; the last one is full gas, 0 is a hover
 
@@ -12,7 +12,7 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
     if(d<16)park=1;else if(d>26)park=0;if(c.dash)park=0;
     if(d<85){want=cl((d-1)*.5,0,G0);if(a>.5)want*=cl(1.7-a*1.35,0,1);if(a>1&&d>20&&hands>1.5)want=Math.max(want,Math.min(G0,16));}   // nobody turned to it: she flies on
     if(park){want=0;const f=dx*fx+dz*fz,s=dx*-fz+dz*fx;                       // over it: hold there, pull gently to the middle
-      const e=1-Math.exp(-2.6*dt);S.v+=(cl(f*.75,-6,6)-S.v)*e;S.vx+=(cl(s*.75,-6,6)-S.vx)*e;}}
+      const e=1-Math.exp(-2.6*dt),mx=c.gear===0?.8:6;/* told to stop: hardly any pull */S.v+=(cl(f*.75,-mx,mx)-S.v)*e;S.vx+=(cl(s*.75,-mx,mx)-S.vx)*e;}}
   else park=0;if(!m&&o.sel&&o.sel.d<55)want=Math.min(want,13);                                          // do not overrun what you are shooting at
   if(m&&!m.r&&!m.moving&&Math.hypot(m.x-p.x,m.z-p.z)<70)want=Math.min(want,14);
   // hands off between two rows of houses: she keeps to the middle of the street and follows its bends
