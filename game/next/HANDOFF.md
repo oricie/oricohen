@@ -1,6 +1,6 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
-## LATEST, 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798722710-902d)
+## LATEST, 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798723748-c21b)
 - **Keys, final rule (owner):** X gives gas, Z lowers gas, Z held stops.
 - **Aircraft:** the outer airframe is a real model, "AH-64 Helicopter" by Arion Digital (CC BY 4.0, credit on the start screen; Sketchfab 56f54d38..., fetched from the Objaverse copy on Hugging Face). `tools/heli-import.mjs <glb>` writes `tools/heli-real.bin.gz`; `tools/heli-model.mjs` lays it on our measured model and adds our crew, cockpit, mast, rotors and paint. Do not go back to modelling the hull in code: the owner rejected that twice as "a model". The textured AH-64D in the same collection was left alone, its origin is doubtful. Needs a `node_modules` link to $NM.
 - **Start screen:** `assets/start.webp` (picture of the same view) is on the glass at once and melts into the live view; retake it if light or framing change (hide the page, 1600x1000, t 0). Lamps are in `hover.js` `o`.
