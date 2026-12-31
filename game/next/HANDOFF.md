@@ -1,10 +1,12 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
-## LATEST, 31 Dec 2026, night: the page opens at once (live version 1798731347-d440)
+## LATEST, 31 Dec 2026, night: both pages split, they open at once (live version 1798734454-85b3)
 - **Why:** the owner's browser hung on a white "Still loading": `index.html` was one page of 28 MB. Now 2 MB, with 53 files (21 MB) beside it.
-- **How:** `node pack.js` writes `page/index.html` and `page/assets/`; binaries are base64 in `.b.json` / `.z.json` (gzip). `util.js`: `fetchAll`, `buf`, `pic`. **Send all of `page/` with publish_files**, and list in `remove` any file that is no longer made. `lane.html` and `house/` stay as they were.
+- **How:** `node pack.js` writes `page/index.html` and `page/assets/`; binaries are base64 in `.b.json` / `.z.json` (gzip). `util.js`: `fetchAll`, `buf`, `pic`. **Send all of `page/` with publish_files**, and list in `remove` any file that is no longer made. 
+- **The alley too:** `world/walk/build.sh` writes `page.html` (1 MB, was 30; goes out as `lane.html`) and `lane/` (125 files, 26 MB). The house takes from it only what it needs. `lane.js warm()` fetches the files beforehand when DUSTY's mission starts. Send `lane.html` and all of `lane/` too. `house/` is as it was.
 - The live hover on the start screen stays: the owner wants it dropped only if that is necessary.
-- **Passed:** packed (start, take off, flight, fire, lane.html). 20 Mbit line: 1.2 s instead of 11.7 s until the page is in. **Not run:** the other tests, WebGPU on this build, the live link itself, a real graphics card. `lane.html` is still one file of 30 MB.
+- **Passed on this build:** packed, keys, chapters, doctest, linktest (both), walked (first `node pack.js street`), world/walk check, play, play_house. 20 Mbit line: start page in after 1.2 s, was 11.7. **Not checked:** the live link itself, WebGPU on this build, a real graphics card, phone. `cover.js` still opens the old single `page.html` and no longer works.
+- The separate "Tokyo Streets" artifact (`street.html`) is still one big page and was not touched.
 
 ## 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798723748-c21b)
 - **Keys, final rule (owner):** X gives gas, Z lowers gas, Z held stops.
