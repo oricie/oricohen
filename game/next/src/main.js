@@ -1,6 +1,6 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
 import * as T from 'three';
-import {createGL,openBook} from './wgl.js';import {buf} from './util.js';
+import {createGL,openBook} from './wgl.js';import {gpuSwitch} from './gpuswitch.js';import {buf} from './util.js';
 import {buildSky} from './sky.js';
 import {U} from './world.js';
 import {loadGeo} from './geo.js';
@@ -19,7 +19,7 @@ const $=i=>document.getElementById(i);const LT=window.__load=[];
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
 (async()=>{
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
-  const cv=document.createElement('canvas');let gpu=null;if(window.__gpu||/[?&]gpu\b/.test(location.search))gpu=await createGL(cv,async()=>openBook(await buf('assets/wgsl.bin'))).catch(e=>{console.error(e);return null;});   // WebGPU under three.js (wgl.js); null: this browser has none, WebGL as before
+  const cv=document.createElement('canvas');let gpu=null;const GP=gpuSwitch();if(GP.on)gpu=await createGL(cv,async()=>openBook(await buf('assets/wgsl.bin'))).catch(e=>{console.error(e);return null;});if(gpu)gpu.onlost=GP.fail;   // WebGPU under three.js (wgl.js); null: this browser has none, WebGL as before
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false,...(gpu?{canvas:cv,context:gpu}:{})});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
   await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x0a121b,.0017);
@@ -73,5 +73,5 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
-  await Promise.race([Promise.all([sheetsReady(),document.fonts.ready]),new Promise(r=>setTimeout(r,20000))]);const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;
+  await Promise.race([Promise.all([sheetsReady(),document.fonts.ready]),new Promise(r=>setTimeout(r,20000))]);const held=$('startBtn')&&$('startBtn').classList.contains('held');await bar('READY',100);was=performance.now();requestAnimationFrame(t=>{was=t-16.7;frame(t);});document.body.classList.remove('load');game.ready&&game.ready(held);window.__ready=true;GP.up(!!gpu);
 })().catch(e=>{const m=document.getElementById('ovStats');if(m)m.textContent='GROUNDED: '+e.message;document.body.classList.remove('load');console.error(e);window.__err=String(e.stack||e);});

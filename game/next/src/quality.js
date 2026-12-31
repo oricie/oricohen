@@ -29,8 +29,8 @@ export class Quality{
   up(){ // never back to something that has already failed tonight
     if(this.L>0){if(this.rank()+1>=this.cap)return false;this.L--;}else{const i=ORDER.indexOf(this.tier);if(i>=2||(i+1)*10+7>=this.cap)return false;this.tier=ORDER[i+1];this.L=2;}this.set();return true;}
   // cost of one finished frame, read back so the card cannot defer it
-  async benchmark(draw){if(!this.auto)return;const px=new Uint8Array(4),g=this.g,t0=performance.now();const one=()=>{draw();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);};
-    for(let guard=0;guard<8&&performance.now()-t0<1100;guard++){one();const a=[];const t1=performance.now();while(a.length<7&&performance.now()-t1<200){const t=performance.now();one();a.push(performance.now()-t);}a.sort((x,y)=>x-y);const m=a[a.length>>1];this.bench=m;await new Promise(r=>setTimeout(r,0));
+  async benchmark(draw){if(!this.auto)return;const px=new Uint8Array(4),g=this.g,t0=performance.now();const one=async()=>{draw();if(g.isGPU){g.flush(true);await g.q.onSubmittedWorkDone();}else g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);};
+    for(let guard=0;guard<8&&performance.now()-t0<1100;guard++){await one();const a=[];const t1=performance.now();while(a.length<7&&performance.now()-t1<200){const t=performance.now();await one();a.push(performance.now()-t);}a.sort((x,y)=>x-y);const m=a[a.length>>1];this.bench=m;await new Promise(r=>setTimeout(r,0));
       if(m>45&&this.tier!=='low'&&!this.desk){this.tier='low';this.L=0;this.set();}else if(m>13.5)this.down(m>26?3:m>18?2:1);else if(m<6&&this.tier!=='high'){this.tier=ORDER[ORDER.indexOf(this.tier)+1];this.L=0;this.set();}else break;}
     this.best=this.tier;this.hold=4;}
   begin(){if(!this.ext||!this.auto)return;if(this.qi++%6)return;const g=this.g,q=g.createQuery();g.beginQuery(this.ext.TIME_ELAPSED_EXT,q);this.active=q;}

@@ -1,6 +1,18 @@
-# ONE NIGHT IN TOKYO: state on 28 Dec 2026
+# ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
-## LATEST, 29 Dec 2026, seventh session: from one mission to the next
+## LATEST, 31 Dec 2026: gas on X/Z live, the game on WebGPU as a test switch
+- **Live: version 1798676646-8dc2.** Gas in steps on X (more) and Z (less, hover), trembling gone (`node shake.js`: sprint had 238 engine reversals in 6 s, now 0 to 6). Tests passed on the last builds: doctest, keys, play --order=c, play --arrows, packed, linktest, walked, chapters, world/walk check. After the last small change (texture limit, one shader; WebGPU only) only packed, keys and the switch were run again.
+- **Owner approved the move to WebGPU without stopping for approvals** ("start the move"). WebGL stays the default until it is seen on a real card.
+- **How:** three.js and all game code stay. `src/wgl.js` (class `GL`) is a WebGL2 context made of WebGPU; every GLSL program is translated beforehand to WGSL and found by a hash of its source (`assets/wgsl.bin`, 133 programs). **Whoever changes a shader, or three.js, must bake again**, or that thing is not drawn on WebGPU.
+- **Bake:** `node wg/tour.js <f1> places`, `<f2> night`, `<f3> warm` (drawing off, about 4 min side by side), then `node wg/bake.js <f1> <f2> <f3>`; repeat until all say `missing 0`. `FRESH=1 node wg/bake.js` translates all again. Needs `NAGA=<naga>` (`cargo install naga-cli`), apt glslang-tools, spirv-tools; npm as below plus postprocessing 6.39.6, n8ao 2.1.2.
+- **Compare:** `EXP=$PWD/wg/views.js N=40 WAIT=280 node wg/run.js <dir> free 480 high`, the same with `GL=1`: eight places looked at, same picture apart from random smoke and sparks.
+- **Switch:** `src/gpuswitch.js`, lower right of the start screen, desktop only; shows the frames per second when on; `?gpu` forces it. A lost device or an unfinished start goes back to WebGL by itself.
+- **Traps:** names of our own uniforms are `_vp` and `_as` only (`_gl_DrawID` is three's: hiding it drew every prop at the place of the first). Uniform order and struct padding are checked in translate.js. The headless browser loses the device whenever a picture is shown, even for a bare red square: `__bot` or `__blind` reads it back instead.
+- **The city was not the same on every card:** kerb distances were read back from the card, one step of 255 dealt out another city. Now `kerbMap()` in `src/plan.js` works them out. The canvas of parks in the same file may still differ between browsers.
+- **Not checked:** a real graphics card, frames per second, showing the picture on a real screen, Safari, Firefox, phones.
+- **Next:** 1. the owner's report from the switch (frames per second in both). 2. If good: WebGPU on by default. Likely work: hitches from pipelines made during play (`createRenderPipelineAsync`), many small draws of the props. 3. Light traced on the card (`gpu/shaders.js`, the trial: rays, probes, reflections, air) through compute on the same device, `G3.ren.getContext().dev`; see PLAN.md, "The look first".
+
+## 29 Dec 2026, seventh session: from one mission to the next
 - **Result page** (`src/result.js`): after each mission: who is home, `GIFTS` (name, what it does), points, the seven places ticked on the city by night, a time line, the next place and how far. SPACE or tap goes on to the story page. Called by `tell()` in game.js (`rep` = missions already told; mission 7 goes through `next()` to the end scene). Never shown to bots (`__bot`, `__shot`). While a page covers the city the city is not drawn (`covered`).
 - **Gifts stay:** the friends' faces under the map, dark while they wait, lit with one sentence while they work (`GIFTS[..].now`, `GW` in game.js). Bare words in boxes were rejected: "what is this? not clear". Their words are on the TAB chart. On phones only the TAB chart has them.
 - **Panel column** (owner, 29 Dec): one typography (Oxanium, 15 / 17 / 27), corners 5 px, every panel 320 wide, no orange letters. The rule stands at the end of the CSS in `src/mission.js`.
