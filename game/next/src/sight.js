@@ -25,10 +25,10 @@ export function createSight(scene,{S,I,au,H,hud}){
     if(wp!==wp0){wp0=wp;swT=0;}swT=Math.min(1,swT+dt/.16);
     kick*=Math.exp(-8*dt);kvx+=(-kx*420-kvx*24)*q;kvy+=(-ky*420-kvy*24)*q;kx+=kvx*q;ky+=kvy*q;hit=Math.max(0,hit-dt*4.6);kill=Math.max(0,kill-dt*1.45);
     let dy=S.yaw-yaw0;yaw0=S.yaw;if(dy>3)dy-=TAU;if(dy<-3)dy+=TAU;yr+=(dy/Math.max(.004,dt)-yr)*Math.min(1,dt*9);const mv=Math.min(1,Math.hypot(S.v||0,S.vx||0)/42*.55+Math.abs(yr)*.6+Math.abs(S.vy||0)/16*.4);open+=(mv-open)*Math.min(1,dt*6);
-    // ---------- the others: one small red dot over each. Off the picture only the one that is about to shoot shows: a red bow on the side he is on ----------
+    // ---------- the others: one small red dot over each. Off the picture only the one that is about to shoot shows: a red bow on the side he is on (in the seat it stays above the panel) ----------
     const cy=fp?0:-8,bow=(a,r,l,t)=>v.arc(0,cy,r,a-l,a+l,t,9);let nb=0;for(let i=0;i<G.foes.length;i++){const o=G.foes[i];if(o.hp<=0||o.gone||o.leave||o.k==='van'&&o.hold)continue;const am=o.st==='aim'||o.st==='fire';proj(cam,o.p);const x=P.x,y=P.y,on=!P.b&&Math.abs(x)<v.W-14&&Math.abs(y)<346;
       if(on){if(o===e||o.d>340)continue;if(S.seat===2&&y>96&&Math.abs(x)>230)continue;const r=cl((o.size||9)*f/Math.max(6,o.d)*.36,11,64);foe(cl(1.25-o.d/340,.4,1));v.disc(x,y-r-9,am?5:3.4);if(am){foe(.8);v.circle(x,y-r-9,9,1.5,16);}}
-      else if(am&&o.d<340&&nb<2){nb++;const b=-G.bearing(o);foe(.9);bow(b,172,.16,3);}}
+      else if(am&&o.d<340&&nb<2){nb++;let b=-G.bearing(o);if(S.seat===2){const q=Math.atan2(Math.sin(b),Math.cos(b));b=Math.sign(q||1)*Math.min(Math.abs(q),1.86);}foe(.9);bow(b,172,.16,3);}}
     // ---------- a missile on its way: said in words, with the one key that helps, and a line that runs out as it comes ----------
     if(G.msl!==undefined&&G.msl<150){const k=cl(G.msl/150,0,1),Y=cy+(wp===3?168:128);foe(1);v.text('MISSILE',0,Y,20,.5);foe(.25);v.line(-60,Y+15,60,Y+15,1.4);foe(1);v.line(-60*k,Y+15,60*k,Y+15,2.6);if(G.fl>=1){ink(1);v.text(fp?'FLARES':'G  FLARES',0,Y+31,15,.5);}}
     // ---------- the one in the sight ----------
