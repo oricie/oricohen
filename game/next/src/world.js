@@ -1,9 +1,10 @@
+import {pic} from './util.js';
 // What every part of the city shares: loading pictures, one seeded chance, the uniforms, and lit(), which lets any material pick up the light of the streets.
 import * as T from 'three';import {ENV,head,relief} from './surface.js';import {floorLight as FL} from './slice.js';
 import {LVGLSL} from './lightvol.js';
 
 let seed=1989;export const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
-const load=u=>new Promise((a,e)=>{const i=new Image();i.onload=()=>a(i);i.onerror=()=>e(new Error('asset '+u));i.src=(window.__asset||(p=>p))(u);});
+const load=async u=>{const s=await pic(u);return new Promise((a,e)=>{const i=new Image();i.onload=()=>a(i);i.onerror=()=>e(new Error('asset '+u));i.src=s;});};
 export const loadImage=load;
 
 // ---------- light field: a top-down map of coloured light (lightmap.js), made of every sign, lamp and shop, that lights all surfaces ----------

@@ -1,3 +1,4 @@
+import {pic} from './util.js';
 // What every lit surface of the game shares: it mirrors the city that really stands around it, and it keeps small bright glints calm.
 //  - a probe: a small cube picture of the street around the camera, taken anew all the time (one side per frame), read at the depth of blur the roughness asks for
 //  - reflections walked through last frame's finished picture (screen space), for wet roofs, glass, paint and metal; the probe answers where that picture has nothing
@@ -36,7 +37,7 @@ const DET={c:[1,1.7,.30,.20,.14,0],tw:[0,2.3,.16,.12,.10,0],tr:[7,3.1,.5,.5,.45,
   a:[4,.55,.16,.22,.07,1],car:[4,.9,.10,.10,.05,1],ppl:[3,.24,.8,.15,.25,1],act:[2,1.1,.5,.3,.2,1],db:[6,1.2,.9,.4,.4,1]};
 const det=o=>o.det||DET[o.key]||DET[(o.key||'').replace(/^(st|tw).*/,'$1')];
 const DT={value:null};{const d=new Uint8Array(32).fill(128),t=new T.DataArrayTexture(d,1,1,8);t.needsUpdate=true;DT.value=t;}
-export async function loadDetail(ren){const im=new Image();im.src=(window.__asset||(p=>p))('assets/detail.webp');await im.decode();const S=256,c=document.createElement('canvas');c.width=S*4;c.height=S*8;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const p=g.getImageData(0,0,S*4,S*8).data,o=new Uint8Array(S*S*32);
+export async function loadDetail(ren){const im=new Image();im.src=await pic('assets/detail.webp');await im.decode();const S=256,c=document.createElement('canvas');c.width=S*4;c.height=S*8;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const p=g.getImageData(0,0,S*4,S*8).data,o=new Uint8Array(S*S*32);
   for(let l=0;l<8;l++)for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=((l*S+S-1-y)*S+x)*4,sx=l%4*S+x,sy=(l>>2)*S+y;for(let q=0;q<4;q++)o[i+q]=p[((q*S*2+sy)*S*4+sx)*4];}
   const t=new T.DataArrayTexture(o,S,S,8);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());t.needsUpdate=true;DT.value.dispose();DT.value=t;}
 // the pattern lies on the flat of each triangle (walls: along the wall and up; the rest: along the two axes it faces), and is read a second time, larger and turned, so that no tile is seen to repeat

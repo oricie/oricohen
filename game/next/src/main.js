@@ -1,6 +1,6 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
 import * as T from 'three';
-import {createGL,openBook,openPipes} from './wgl.js';import {gpuSwitch} from './gpuswitch.js';import {buf} from './util.js';
+import {createGL,openBook,openPipes} from './wgl.js';import {gpuSwitch} from './gpuswitch.js';import {buf,fetchAll} from './util.js';
 import {buildSky} from './sky.js';
 import {U} from './world.js';
 import {loadGeo} from './geo.js';
@@ -17,7 +17,7 @@ import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';
 const $=i=>document.getElementById(i);const LT=window.__load=[];
 // progress is typed on the memo, which has been on the screen since the page opened
 const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
-(async()=>{
+(async()=>{fetchAll();
   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
   const cv=document.createElement('canvas');let gpu=null;const GP=gpuSwitch();if(GP.on)gpu=await createGL(cv,async()=>openBook(await buf('assets/wgsl.bin'))).catch(e=>{console.error(e);return null;});if(gpu){gpu.onlost=GP.fail;if(!gpu.dry&&!window.__noheat)buf('assets/pipes.bin').then(openPipes).then(l=>gpu.heat(l)).catch(e=>console.error('[gpu] '+e));}   // WebGPU under three.js (wgl.js); null: this browser has none, WebGL as before
   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false,...(gpu?{canvas:cv,context:gpu}:{})});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
