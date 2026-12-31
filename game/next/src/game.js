@@ -434,7 +434,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
     // X more gas, Z less, down to a hover; what is set stays. The two touch buttons do the same
     const touchs=document.body.classList.contains('touch'),gu=!!K.KeyX||!!I.gu,gd=!!K.KeyZ||!!I.gd,dash=K.ShiftLeft||K.ShiftRight||I.fast;if(I.spd===undefined)speed(CRUISE);
     // a press: the next step. Held longer than a third of a second: on and on, to full gas or to a standstill
-    if(gu&&!I.xw)shift(1);if(gd&&!I.zw)shift(-1);I.xw=gu;I.zw=gd;I.xt=gu||gd?(I.xt||0)+FDT:0;if(I.xt>.34)speed(I.spd+(gu?14:-20)*FDT);if(dash&&I.spd<CRUISE)speed(CRUISE);I.halt=I.gear===0;
+    for(let n=K.nKeyX||(gu&&!I.xw?1:0);n>0;n--)shift(1);for(let n=K.nKeyZ||(gd&&!I.zw?1:0);n>0;n--)shift(-1);K.nKeyX=K.nKeyZ=0;I.xw=gu;I.zw=gd;I.xt=gu||gd?(I.xt||0)+FDT:0;if(I.xt>.34)speed(I.spd+(gu?14:-20)*FDT);if(dash&&I.spd<CRUISE)speed(CRUISE);I.halt=I.gear===0;
     assist(S,{turn,lift,gear:I.gear??NORMAL,spd:I.spd??CRUISE,dash,boost:fast},{mark:mk,sel:G.sel,top,at:town.at,busy:G.hot>0||G.hoistOn},FDT);const sp=K.Space||mouse&1||I.gun,w=I.wep||1;I.fire=sp&&w===1;I.rkt=sp&&w===2||K.KeyR||mouse&2||I.rktT;I.hf=sp&&w===3||K.KeyF||I.hfT;I.nl=sp&&w===4;I.fw=sp&&w===5;if(I.pause){I.pause=0;pause(true);}};
   I.press=(k,v)=>{if(k==='slow'||k==='quick'){I[k==='slow'?'gd':'gu']=v;return;}I[k==='rkt'||k==='hf'?k+'T':k]=v;};   // touch presses, kept apart from the names the weapons read
   // ---------- every frame ----------
