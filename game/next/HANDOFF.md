@@ -1,6 +1,18 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
-## LATEST, 31 Dec 2026: gas on X/Z live, the game on WebGPU as a test switch
+## LATEST, 31 Dec 2026, later: WebGPU is the default on a computer
+- **Owner:** "if we go to the new one make sure it is very fast, and the default", loading took very long, X/Z did not stop her on the slow picture, "it is all light".
+- **Their numbers on the old WebGL build:** HIGH-8 at 2395x1544, 23 fps, 61 ms on the card (Mac, retina).
+- **Loading:** `assets/pipes.bin` = 199 kinds of draws, all built side by side with `createRenderPipelineAsync` as soon as the device is there (`heat` in wgl.js). While playing, a missing kind leaves the thing out until built; only maps that are kept wait. **After a change to shaders or materials:** tours, `wg/bake.js`, then `node wg/pipes.js <out>.pipes ...` (names must hold `warm` for the start set).
+- **Passes** are written down (`Rec`) and played when they end, so the 4x picture is smoothed in its own pass and its samples are never written to memory.
+- **Clock:** `frameIn / mark / frameOut`, times per part under the numbers top right. On the software card the `scene` part is 99% of a picture; probe, shadow, occlusion, mist and glow are almost nothing. So the way to more speed is the city's own drawing (1.7 to 2.7M triangles, 670 to 1050 draws), not the effects.
+- **Quality on computers:** ladder `DESK` in quality.js, pixels go before light, down to 1.3 Mpx; where it settles is remembered (`ont.L`).
+- **Keys:** presses of X and Z are counted, and the controls run in steps of 34 ms at most.
+- **Switch:** `onit-gfx` in storage; two failed starts in a row give WebGL; phones stay on WebGL.
+- **Not checked:** any real graphics card.
+- **Next:** read the owner's line of times top right; make the scene pass lighter; then real-time light, starting with one scene.
+
+## 31 Dec 2026: gas on X/Z live, the game on WebGPU as a test switch
 - **Live: version 1798676646-8dc2.** Gas in steps on X (more) and Z (less, hover), trembling gone (`node shake.js`: sprint had 238 engine reversals in 6 s, now 0 to 6). Tests passed on the last builds: doctest, keys, play --order=c, play --arrows, packed, linktest, walked, chapters, world/walk check. After the last small change (texture limit, one shader; WebGPU only) only packed, keys and the switch were run again.
 - **Owner approved the move to WebGPU without stopping for approvals** ("start the move"). WebGL stays the default until it is seen on a real card.
 - **How:** three.js and all game code stay. `src/wgl.js` (class `GL`) is a WebGL2 context made of WebGPU; every GLSL program is translated beforehand to WGSL and found by a hash of its source (`assets/wgsl.bin`, 133 programs). **Whoever changes a shader, or three.js, must bake again**, or that thing is not drawn on WebGPU.
