@@ -1,94 +1,29 @@
-// The things on the glass in flight: two dials, the weapon plate, a push button, a caution lamp. Stills from tools/kit/dash.py, cut once at load; needles, arcs and figures are
-// laid over them. The words stand free, white, without a frame. Nothing here measures the page; everything is written on change.
-import {FONTS,OXA} from './kit-fonts.js';import {loadImage} from './world.js';
-for(const [n,b] of FONTS)document.fonts.add(new FontFace(n,'url(data:font/woff2;base64,'+b+')',{display:'block'}));
-document.fonts.add(new FontFace('Oxanium','url(data:font/woff2;base64,'+OXA+')',{weight:'200 800',display:'block'}));
-for(const f of document.fonts)if(/^"?(Kit|Oxanium)/.test(f.family))f.load().catch(()=>{});
-// places on the sheet assets/kit-hud.webp: PL in tools/kit/dash.py
-const CUT={gauges:[0,0,312,164],plug:[0,168,228,164],up:[232,168,228,164],down:[464,168,228,164],off:[316,0,72,72],lit:[392,0,72,72],press:[468,0,72,72],ldark:[316,76,48,48],lamber:[368,76,48,48],lred:[420,76,48,48],hub:[472,76,24,24]};
-// Every part is cut, encoded and decoded during the start; main.js waits for sheetsReady before TAKE OFF works. The cutting is done at once and by hand:
-// toBlob waits for an idle moment, and with a game running behind it there is none for a long while.
-const keep={},jobs=[];export const sheetsReady=()=>Promise.all(jobs);
-const seen=async u=>{const q=new Image();q.src=u;await q.decode();return q;};
-const cutAll=async(path,w,cut,pre)=>{const im=await loadImage(path),s=im.width/w,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),st=document.documentElement.style,all=[];
-  for(const n in cut){const [x,y,a,b]=cut[n];c.width=Math.round(a*s);c.height=Math.round(b*s);g.drawImage(im,x*s,y*s,a*s,b*s,0,0,c.width,c.height);const d=c.toDataURL('image/png'),t=atob(d.slice(22)),u8=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u8[i]=t.charCodeAt(i);
-    const u=URL.createObjectURL(new Blob([u8],{type:'image/png'}));   // short addresses: long data addresses in a style make every change of style slow
-    all.push(seen(u).catch(()=>seen(d)).then(q=>{keep[pre+n]=q;st.setProperty(pre+n,'url("'+q.src+'")');}));}
-  await Promise.all(all);
-  // painted once, out of sight, so that the first card, lamp or panel needs no more decoding
-  const p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1;background:'+Object.keys(cut).map(n=>'var('+pre+n+') 0 0/2px 2px no-repeat').join(',');document.body.append(p);};
-export const cutSheet=(path,w,cut,pre='--k-')=>{const j=cutAll(path,w,cut,pre);jobs.push(j.catch(e=>console.error('sheet '+path,e)));return j;};
+// The roles of type.js in flight: the key that is needed now, the voices, what has just happened, hull and gas, and the marks round the picture.
+import {createMarks,key,speech,moment,numbers,fontsReady,K} from './type.js';
+// main.js waits for this before TAKE OFF works
+export const sheetsReady=()=>fontsReady;
+// the rows at the lower left; arms.js puts the weapons under hull and gas
+export const board={rows:null};
 const CSS=`
-:root { --go:"Kit Gothic","Archivo Narrow","Arial Narrow",sans-serif; --gr:"Kit Grease","Comic Sans MS",cursive; --ox:Oxanium,"Kit Gothic",sans-serif; --soft:0 1px 2px rgba(0,0,0,.85),0 0 14px rgba(0,0,0,.55); --wh:#e9e6dc; --arc:#ff7a1a; --edge:0 0 2px #000,0 0 3px #000,0 1px 4px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.6); }
-#hud .kx { position:absolute; transform:scale(var(--k)); font-family:var(--go); font-weight:700; color:var(--wh); text-shadow:var(--edge); }
-/* the arc: the only gauge there is, from -130 to +130 degrees */
-.arc { position:absolute; overflow:visible; fill:none; stroke-width:5; } .arc .t { stroke:rgba(0,0,0,.6); stroke-width:9; } .arc .v { stroke:var(--arc); stroke-dasharray:0 200; }
-/* ---- the order: one line, and one small line under it ---- */
-#kb { left:50%; top:14px; display:flex; align-items:center; gap:18px; width:max-content; max-width:960px; transform:translateX(-50%) scale(var(--k))!important; transform-origin:50% 0; }
-#kb .m b { display:block; font-size:32px; line-height:36px; letter-spacing:.015em; white-space:nowrap; } #kb .m b.l { font-size:28px; } #kb .m b.xl { font-size:24px; }
-#kb .f { display:flex; justify-content:center; gap:14px; font-size:19px; line-height:24px; white-space:nowrap; } #kb.act .f { justify-content:flex-start; } #kb .tab,#kb.new .s { display:none; } #kb.new .tab { display:block; } #kb .f>:empty { display:none; }
-#kb.nil { display:none; } #kb .tx { text-align:center; transition:opacity .08s; } #kb.act .tx { text-align:left; } #kb.out .tx { opacity:0; }
-/* the push button in front of it: dark, lit when it is to be pressed, down under the finger; the arc round it is the job in hand */
-.key { position:relative; flex:none; display:none; width:64px; height:64px; margin:8px; background:var(--k-off) 0 0/100% 100%; font:700 23px/62px var(--go); text-align:center; color:var(--wh); text-shadow:none; white-space:nowrap; filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)); } .act .key { display:block; } .key.w { font-size:16px; } .key span { position:relative; } .key .arc { left:32px; top:32px; width:1px; height:1px; } .key .t { opacity:0; } .key.ho .t { opacity:1; } .key.bad .v { opacity:.45; }
-.key.on { color:#14130f; background-image:var(--k-lit); } .key.dn { background-image:var(--k-press); } .key.dn span { top:1px; } .key .ck { position:absolute; left:20px; top:22px; width:24px; height:20px; fill:none; stroke:var(--wh); stroke-width:4; opacity:0; } #kb.ok .key span,#kb.em:not(.key_) .key span { opacity:0; } #kb.ok .ck { opacity:1; }
-#kb.em:not(.key_) .key { background-image:var(--k-lred); animation:kbl .36s steps(2,jump-none) infinite; } @keyframes kbl { to { background-image:var(--k-ldark); } }
-/* one voice: the hints are thin like the rest, the key is a fine ring */
-#kb { gap:12px; } #kb .m b,#kb .m b.l,#kb .m b.xl { font:300 20px/26px var(--ox)!important; letter-spacing:.2em; text-transform:uppercase; } #kb .f { font:300 14px/20px var(--ox)!important; letter-spacing:.08em; }
-#hud::before { content:""; position:absolute; z-index:-1; left:0; right:0; top:0; height:calc(150px*var(--k,1)); background:linear-gradient(rgba(2,3,8,.60),rgba(2,3,8,0)); pointer-events:none; }
-/* ---- the radio: words, as under a film ---- */
-#rd { left:50%; bottom:20px; margin:0; width:max-content; max-width:640px; text-align:center; font:400 16px/23px var(--ox)!important; letter-spacing:.03em; text-shadow:var(--soft)!important; text-wrap:balance; transform:translateX(-50%) scale(var(--k))!important; transform-origin:50% 100%; visibility:hidden; } #rd.on { visibility:visible; } #rd b { margin-right:12px; font-weight:500; font-size:12px; letter-spacing:.32em; color:var(--arc); }
-.pit #rd,.touch #rd { bottom:auto; top:calc(100px*var(--k)); transform-origin:50% 0; }
-#msg { left:50%; top:calc(120px*var(--k)); transform:translateX(-50%) scale(var(--k))!important; transform-origin:50% 0; opacity:0; visibility:hidden; transition:none; letter-spacing:.28em; font-family:var(--ox)!important; font-weight:300!important; font-size:22px; line-height:30px; text-transform:uppercase; } #msg.on { opacity:1; visibility:visible; } .pit #msg,.touch #msg { top:calc(164px*var(--k)); }
-/* the picture darkens a little at its foot, so thin type reads on neon */
-#hud::after { content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:calc(190px*var(--k,1)); background:linear-gradient(rgba(2,3,8,0),rgba(2,3,8,.62)); pointer-events:none; }
-/* ---- lower left: how fast, how high, how much of her is left. Thin type, no plates ---- */
-#kl { left:34px; bottom:30px; width:300px; height:92px; transform-origin:0 100%; font-family:var(--ox)!important; font-weight:300!important; font-variant-numeric:tabular-nums; text-shadow:var(--soft)!important; } #kl::before { content:""; position:absolute; z-index:-1; inset:-50px -30px -60px -60px; background:radial-gradient(ellipse 60% 64% at 32% 62%,rgba(2,4,8,.58),rgba(2,4,8,.26) 52%,transparent 76%); }
-#kl .sp { position:absolute; left:-3px; bottom:22px; font-size:76px; font-weight:200; line-height:58px; letter-spacing:-.03em; } #kl .al { position:absolute; left:142px; bottom:22px; font-size:38px; font-weight:200; line-height:29px; letter-spacing:-.01em; } #kl .sp small,#kl .al small { position:absolute; left:3px; bottom:-26px; font-size:11px; font-weight:400; line-height:14px; letter-spacing:.32em; opacity:.72; }
-#kl .hu { position:absolute; left:0; top:-6px; width:252px; height:2px; background:rgba(233,230,220,.18); } #kl .hu i { display:block; height:100%; background:var(--wh); box-shadow:0 0 8px rgba(233,230,220,.5); transform-origin:0 50%; } #kl.a .hu i { background:var(--arc); box-shadow:0 0 10px var(--arc); } #kl.r .hu i { background:#ff5a3c; box-shadow:0 0 12px #ff5a3c; animation:hub .3s steps(2,jump-none) infinite; } @keyframes hub { to { background:#fff; } } #kl .hu b { position:absolute; left:0; top:-20px; font-size:11px; font-weight:400; line-height:14px; letter-spacing:.32em; opacity:.72; }
-#gr { position:absolute; left:142px; bottom:60px; display:flex; gap:4px; } #gr u { width:15px; height:2px; background:var(--wh); opacity:.22; } #gr u.on { background:var(--arc); box-shadow:0 0 8px var(--arc); opacity:1; }
-/* ---- upper right, for a moment when it changes: score and kills ---- */
-#kt { right:34px; top:26px; text-align:right; transform-origin:100% 0; font-family:var(--ox)!important; font-weight:200!important; font-size:34px; line-height:32px; font-variant-numeric:tabular-nums; opacity:0; transition:opacity .4s; } #kt.on { opacity:1; transition:none; } #kt small { display:block; font-size:11px; font-weight:400; letter-spacing:.32em; line-height:18px; }
-/* From the seat the aircraft has its own instruments: only words are left, and the place of the key */
-.pit #kl,.pit #kt,.pit #ax,.pit #kf { display:none!important; } #kb .key { transform:scale(.72); background:none!important; color:var(--wh); text-shadow:var(--edge); filter:none; animation:none!important; } #kb .key::before { content:""; position:absolute; inset:6px; border-radius:50%; border:2px solid var(--wh); } .pit #kb.em:not(.key_) .key { display:none; }
-/* ---- touch: the same push button under the thumb; dials without their bracket ---- */
-.tb,.tm { border:0; color:var(--wh); font:700 17px/1 var(--go); letter-spacing:.03em; text-shadow:0 1px 2px #000; background:var(--k-off) 50%/100% 100% no-repeat; box-shadow:none; } .tb.g { font-size:21px; } .tb.dn { background:var(--k-press) 50%/100% 100% no-repeat; color:#14130f; text-shadow:none; }
-.touch #kl { bottom:auto; top:34px; left:14px; transform:scale(calc(var(--k)*.62)); transform-origin:0 0; }
-.touch.fp #hud #ax { display:block!important; } .touch #kt { top:108px; } .touch #kb { max-width:none; } .touch .tm,.touch .tb.p { top:14px!important; }
-@media (max-width:600px) { #kb,.touch #kb { top:62px; width:calc(100vw/var(--k) - 24px); justify-content:center; } #kb .m b,#kb .m b.l,#kb .m b.xl { font-size:25px; line-height:27px; white-space:normal; text-wrap:balance; } #kb .f { white-space:normal; flex-wrap:wrap; gap:0 12px; } .touch #rd { top:calc(62px + 104px*var(--k)); max-width:360px; font-size:18px; line-height:21px; } .touch #msg { top:calc(62px + 200px*var(--k)); } .touch #kl { top:calc(62px + 190px*var(--k)); } .touch #hud #ax { top:calc(62px + 380px*var(--k)); } .touch #kt { right:14px; top:calc(62px + 200px*var(--k)); } }
-@media (prefers-reduced-motion:reduce) { #kb.em .key,#kl .hl.r i { animation:none!important; } #kt,#ax .fl { transition:none; } }`;
-const mq=matchMedia('(prefers-reduced-motion:reduce)');
-// the orange arc, radius r: markup, and a writer that takes 0 to 1
-export const arc=(r,track)=>{const x=(r*.766).toFixed(1),y=(r*.643).toFixed(1),d=`<path class="CL" pathLength="100" d="M-${x} ${y}A${r} ${r} 0 1 1 ${x} ${y}"/>`;return '<svg class="arc">'+(track?d.replace('CL','t'):'')+d.replace('CL','v')+'</svg>';};
-export const arcOf=e=>{const p=e.querySelector('.v');let was=-1;return k=>{const v=Math.round(Math.max(0,Math.min(1,k))*200)/2;if(v!==was){was=v;p.style.strokeDasharray=v+' 200';}};};
-export function createKit(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);cutSheet('assets/kit-hud.webp',692,CUT).catch(()=>{});
-  const co=document.createElement('div');co.id='co';hud.append(co);const mk=(id,h)=>{const d=document.createElement('div');d.id=id;d.className='kx';d.innerHTML=h;(id==='kb'||id==='rd'?co:hud).append(d);return d;},q=(e,s)=>e.querySelector(s);
-  const last=new Map(),set=(e,k,v)=>{let m=last.get(e);if(!m)last.set(e,m={});if(m[k]===v)return;m[k]=v;if(k==='text')e.textContent=v;else if(k==='cls')e.className=v;else e.style[k]=v;};
-  const root=document.documentElement;let K=0;const size=()=>{const W=innerWidth,H=innerHeight,t=document.body.classList.contains('touch'),k=W<600?Math.min(1,W/392):t&&H<560?Math.max(.62,Math.min(.8,H/530)):Math.max(.72,Math.min(2,Math.min(W/1280,H/720)))*(t?.94:1);if(k!==K){K=k;root.style.setProperty('--k',k.toFixed(3));}};size();addEventListener('resize',size);new MutationObserver(size).observe(document.body,{attributes:true,attributeFilter:['class']});
-  // ---------- the order. A step that is done fills the arc and is ticked before the next one is written ----------
-  const kb=mk('kb','<kbd class="key">'+arc(38,1)+'<span></span><svg class="ck" viewBox="0 0 24 20"><path d="M2 10l7 7L22 3"/></svg></kbd><div class="tx"><div class="m"><b></b></div><div class="f"><div class="tab"></div><div class="s"></div><div class="d"></div></div></div>'),p=kb,tab=q(kb,'.tab'),kc=q(kb,'.key'),kt_=q(kc,'span'),stp=q(kb,'.m b'),sub=q(kb,'.s'),dst=q(kb,'.d'),job=arcOf(kc);
-  // the button goes in with the real key
-  const CAP={Space:'SPACE',Tab:'TAB',ArrowLeft:'\u25C0',KeyA:'\u25C0',ArrowRight:'\u25B6',KeyD:'\u25B6',ArrowUp:'\u25B2',ArrowDown:'\u25BC',KeyE:'\u25B2',KeyQ:'\u25BC'};let held='';const push=e=>{const c=CAP[e.code]||e.code.replace(/^(Key|Digit)/,'');if(e.type==='keyup'){if(c===held){held='';setTimeout(()=>{if(!held)kc.classList.remove('dn');},110);}return;}if(kc.classList.contains('on')&&c===kt_.textContent){held=c;kc.classList.add('dn');}};addEventListener('keydown',push,true);addEventListener('keyup',push,true);
-  const ob={n:'',t:'',d:'',h:''},pr={k:'',t:''},ho={on:false,t:'',k:0,bad:false},way={s:0},TURN=/^TURN\|/;let cur='',base=null,leg='',legT=0,hold=0,moving=0,want=null;
-  const comp=()=>{const em=/^MISSILE/.test(ob.h);let t=ob.t,s=ob.h,k='';if(ho.on){t=ho.t;s=ob.t;}else if(pr.k&&!(TURN.test(pr.t)&&!way.s)){k=pr.k;t=pr.t;s=ob.t;if(TURN.test(t)){const l=way.s<0;if(k!=='STICK')k=l?'\u25C0':'\u25B6';t=t.replace('TURN',l?'TURN LEFT':'TURN RIGHT');}}else if(em){t=ob.h;s='';}const i=t.indexOf('|');if(i>0){s=t.slice(i+1);t=t.slice(0,i);}return{id:em&&!ho.on?'em':ho.on?'ho'+ob.t:k?'k'+t:'o'+ob.t,leg:ob.n,t,s,k,em};};
-  // the count of the stages stands in the small line for a moment when it changes
-  const write=c=>{if(c.id[0]==='o')base=c;const now=performance.now();if(c.leg!==leg){leg=c.leg;legT=now+5000;set(tab,'text',leg);}p.classList.toggle('new',now<legT&&!c.k&&!c.em&&!ho.on);set(kt_,'text',c.k);if(!held)kc.classList.toggle('on',!!c.k);kc.classList.toggle('w',c.k.length>2);set(stp,'text',c.t);const n=c.t.length;set(stp,'cls',n>48?'xl':n>36?'l':'');set(sub,'text',c.s);p.classList.toggle('em',c.em);p.classList.toggle('key_',!!c.k);p.classList.toggle('act',!!c.k||c.em||ho.on||hold>0);};
-  const flip=c=>{moving=1;p.classList.add('out');setTimeout(()=>{p.classList.remove('ok','out');write(want=comp());cur=want.id;moving=0;},170);};
-  const sync=()=>{p.classList.toggle('nil',!(ho.on||pr.k||/^MISSILE/.test(ob.h)));if(moving)return;const c=comp(),now=performance.now();if(c.id===cur){if(hold&&now>=hold+400){hold=0;p.classList.remove('ok');}if(!hold)write(c);return;}if(hold){if(now<hold&&!c.em)return;hold=0;p.classList.remove('ok');if(!mq.matches){flip(c);return;}}
-    // a new objective is a new card; a key to press, a hover order or an alarm is written on the card you have
-    if(cur&&!mq.matches&&c.id[0]==='o'&&cur[0]==='o'){flip(c);return;}cur=c.id;write(c);};
-  // ---------- the radio, the dials, the hull, the score ----------
-  const rd=mk('rd','<b></b><span></span>'),rc=q(rd,'b'),rt=q(rd,'span');
-  const kl=mk('kl','<div class="hu"><b>HULL</b><i></i></div><div class="sp"><span></span><small>KNOTS</small></div><div class="al"><span></span><small>FEET</small></div>'),D=['.sp span','.al span'].map(c=>{const b=q(kl,c);let t=-1;return v=>{if(v!==t){t=v;b.textContent=v;}};}),hb=q(kl,'.hu i');kl.append(document.getElementById('gr'));
-  const kt=mk('kt','<span></span><small></small>'),sc=q(kt,'span'),ks=q(kt,'small');let s0=-1,k0=-1,upT=0;
-  const msg=document.getElementById('msg');msg.classList.add('kx');
-    return{sync,set,kl,ob,pr,ho,way,get k(){return K;},
-    // the step on the card is done: tick it now, change the card in a moment
-    tick(){if(!cur||hold||moving||cur==='em')return;hold=performance.now()+520;if(cur[0]!=='o'&&base)write({...base});p.classList.add('ok','act');},
-    dist(t){set(dst,'text',t);},
-    bar(){const on=ho.on;kc.classList.toggle('ho',on);kc.classList.toggle('bad',ho.on&&!!ho.bad&&!hold);job(hold?1:ho.on?ho.k:0);},
-    radio(who,text){if(!text){set(rd,'cls','kx');return;}set(rc,'text',who);set(rt,'text',text);set(rd,'cls','kx on');},
-    msg(t){set(msg,'text',t);set(msg,'cls','kx on');},msgOff(){set(msg,'cls','kx');},
-    // knots and feet, as on her own instruments
-    air(kmh,m){const s=Math.max(0,kmh)/1.852,h=Math.max(0,m)*3.281;D[0](Math.round(s));D[1](Math.round(h/5)*5);},
-    vitals(hp,score,kills){const h=Math.max(0,Math.ceil(hp));set(kl,'cls','kx'+(h<32?' r':h<=65?' a':''));set(hb,'transform','scaleX('+Math.min(1,h/100).toFixed(2)+')');
-      const now=performance.now();if(score!==s0||kills!==k0){if(s0>=0&&(score!==s0||kills>k0))upT=now+2400;if(kills!==k0)set(ks,'text',kills>0?kills+(kills>1?' KILLS':' KILL'):'');s0=score;k0=kills;set(sc,'text',score.toLocaleString('en-US'));}set(kt,'cls',now<upT?'kx on':'kx');}};}
+body:has(#tk.on) #kb,body:has(#tk.on) #rd,body:has(#tk.on) #msg,body.dn #hud #msg { visibility:hidden; }
+#gr { display:flex; gap:calc(4px*var(--k)); } #gr u { flex:1; height:calc(10px*var(--k)); padding:0; border:1px solid rgba(104,255,164,.55); } #gr u::before { opacity:0; } #gr u.on { background:rgba(104,255,164,.95); }
+#kt { right:calc(56px*var(--k)); bottom:calc(40px*var(--k)); text-align:right; font-weight:700; font-size:max(19px,calc(26px*var(--k))); line-height:1.1; letter-spacing:.04em; color:var(--wh); opacity:0; transition:opacity .4s; } #kt.on { opacity:1; transition-duration:.1s; } #kt small { display:block; font-weight:600; font-size:max(14px,.6em); letter-spacing:.12em; color:var(--gr); }
+/* from the seat the aircraft has her own instruments */
+.pit #kl,.pit #kt { display:none; }
+/* touch: thumbs hold the lower corners. The rows go up under the order, the words stand over the buttons */
+.touch #kl { left:calc(40px*var(--k)); bottom:auto; top:max(150px,calc(190px*var(--k))); pointer-events:auto; } .touch #kt { bottom:auto; top:calc(150px*var(--k)); right:18px; } .touch .ty-fr .pt,.touch .ty-fr .un { display:none; }
+@media (max-width:600px) { .touch #kl { left:26px; top:212px; } .touch #hud .ty-say { bottom:272px; } .touch #hud .ty-key { bottom:364px; } .touch #hud .ty-mom { top:330px; } .touch #kt { top:300px; } }
+@media (min-width:601px) { .touch #hud .ty-say { width:calc(100vw - 470px); bottom:18px; } .touch #hud .ty-key { bottom:calc(26px + 80px*var(--k)); } }`;
+export function createKit(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
+  const marks=createMarks(hud),kb=key(hud,'kb'),say=speech(hud,'rd'),mom=moment(hud,'msg'),nums=board.rows=numbers(hud,'kl'),hull=nums.row('HULL'),gas=nums.row('GAS');gas('',1);const gr=document.getElementById('gr');nums.el.children[1].children[1].replaceWith(gr);
+  const kt=document.createElement('div');kt.id='kt';kt.className='ty';kt.innerHTML='<span></span><small></small>';hud.append(kt);let s0=-1,k0=-1,upT=0,on=false,h0=-1;
+  const ob={h:''},pr={k:'',t:''},ho={on:false,t:'',k:0,bad:false},way={s:0};let turn='';
+  return{ob,pr,ho,way,mom,get k(){return K;},
+    // what is asked for in this tick: a job in hand comes before a key
+    sync(){let r=null;if(ho.on)r={id:'job',t:ho.t,p:ho.k,bad:ho.bad,now:1};else if(pr.k){const t=pr.t.split('|')[0];r={id:t,k:pr.k==='HF'?'MISSILE':pr.k==='RKT'?'ROCKET':pr.k,t,now:/^DROP FLARES/.test(t)};}
+      const tn=r&&/^TURN TO/.test(r.id)?r.id:'';if(turn&&!tn&&kb.el.classList.contains('on'))kb.did(turn);turn=tn;kb(r);},
+    radio:say,msg(t,c){if(t)mom({t,c:c==='#ff4a3c'?'rd':c==='#ffb242'?'am':''});},
+    // the heading, and speed and height as on her own instruments
+    air(kmh,m,yaw){marks.set(-(yaw||0)*57.2958,Math.round(Math.max(0,kmh)/1.852),Math.round(Math.max(0,m)*3.281/5)*5);},
+    vitals(hp,score,kills){const h=Math.max(0,Math.ceil(hp));if(h!==h0){h0=h;hull(h,h/100,h<35?'rd':'');}
+      const now=performance.now();if(score!==s0||kills!==k0){if(s0>=0&&(score!==s0||kills>k0))upT=now+2400;if(kills!==k0)kt.lastChild.textContent=kills>0?kills+(kills>1?' KILLS':' KILL'):'';s0=score;k0=kills;kt.firstChild.textContent=score.toLocaleString('en-US');}if(on!==now<upT){on=now<upT;kt.className=on?'ty on':'ty';}}};}

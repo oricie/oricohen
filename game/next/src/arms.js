@@ -1,44 +1,17 @@
-// The five weapons on the glass, their keys, and what each one does to each kind of target.
-const CSS=`
-#hud #ax { position:absolute; right:34px; bottom:30px; width:420px; height:120px; transform:scale(var(--k)); transform-origin:100% 100%; font-family:var(--ox); font-weight:300; color:var(--wh); font-variant-numeric:tabular-nums; text-shadow:var(--soft); }
-#ax::before { content:""; position:absolute; z-index:-1; inset:-60px -60px -60px -20px; background:radial-gradient(ellipse 60% 64% at 76% 66%,rgba(2,4,8,.60),rgba(2,4,8,.28) 52%,transparent 76%); }
-#ax .kk { position:absolute; inset:0; } #ax i,#ax u { font-style:normal; text-decoration:none; }
-#ax .no { position:absolute; right:-2px; bottom:22px; font-size:76px; font-weight:200; line-height:58px; letter-spacing:-.03em; transform-origin:100% 100%; }
-#ax .nm { position:absolute; right:-4px; bottom:-6px; font-size:15px; font-weight:500; line-height:17px; letter-spacing:.14em; color:var(--arc); white-space:nowrap; } #ax.hot .nm,#ax.dry .nm,#ax.dry .no { color:#ff5a3c; } #ax.hot .nm { animation:axb .22s steps(2,jump-none) infinite; } @keyframes axb { to { color:#fff; } }
-/* the rounds: fine strokes, one for each. A spent one flies off */
-#ax .rk { position:absolute; right:126px; bottom:24px; display:flex; flex-wrap:wrap-reverse; justify-content:flex-end; align-content:flex-start; gap:5px 5px; width:210px; }
-#ax .rk u { background:var(--wh); box-shadow:0 0 8px rgba(233,230,220,.35); } #ax .rk u.x { opacity:.2; box-shadow:none; } #ax .rk u.go { animation:axo .36s cubic-bezier(.3,0,.9,.6) forwards; } @keyframes axo { 0% { background:#fff; } 20% { background:var(--arc); box-shadow:0 0 14px var(--arc); } 99% { transform:translateY(-70px); opacity:0; background:var(--arc); } 100% { transform:none; opacity:.2; } }
-.w0 .rk u { width:2px; height:22px; } .w1 .rk u { width:2px; height:18px; } .w2 .rk u { width:3px; height:40px; } .w3 .rk u { width:2px; height:34px; } .w4 .rk u { width:34px; height:34px; border-radius:50%; background:none!important; border:1.5px solid var(--arc); }
-#ax.w0 .rk { flex-wrap:nowrap; overflow:hidden; } #ax.w0 .rk u { flex:none; } #ax.w0.fire .rk u { background:#ffd9a0; box-shadow:0 0 10px var(--arc); animation:axr .07s linear infinite; } @keyframes axr { to { transform:translateX(7px); } }
-#ax .ht { position:absolute; right:126px; bottom:14px; width:210px; height:2px; background:rgba(233,230,220,.18); } #ax .ht i { display:block; height:100%; background:var(--arc); box-shadow:0 0 10px var(--arc); transform-origin:100% 50%; transform:scaleX(0); } #ax .ht.of { visibility:hidden; }
-#ax.w2.lk .rk u:not(.x) { background:#ff5a3c; box-shadow:0 0 12px #ff5a3c; }
-#ax .ot { position:absolute; right:-3px; top:0; display:flex; gap:20px; font-size:15px; font-weight:400; line-height:17px; letter-spacing:.08em; white-space:nowrap; } #ax .sw { display:flex; gap:6px; opacity:.85; } #ax .sw i { color:var(--arc); } #ax .sw.on,#ax .sw.no { display:none; } #ax .sw.mt { opacity:.3; }
-#ax .fl { position:absolute; right:-3px; top:-26px; font-size:13px; font-weight:500; line-height:16px; letter-spacing:.26em; white-space:nowrap; opacity:0; transition:opacity .4s; } #ax .fl.on { opacity:1; transition:none; }
-#ax.sw_ .kk { animation:axs .22s cubic-bezier(.2,.9,.3,1); } @keyframes axs { from { transform:translateX(34px); opacity:0; } }
-/* a kill: thin letters that open up, with the heat of the thing behind them */
-#kf { position:absolute; left:50%; top:63%; transform:translate(-50%,-50%) scale(var(--k)); font-family:var(--ox); color:#fff; text-align:center; white-space:nowrap; visibility:hidden; } #kf.on { visibility:visible; } #kf b { display:block; font-size:34px; font-weight:300; line-height:40px; letter-spacing:.30em; margin-right:-.30em; text-shadow:0 0 22px rgba(255,110,40,.95),0 1px 3px rgba(0,0,0,.8); } #kf span { font-size:15px; font-weight:500; line-height:22px; letter-spacing:.2em; color:var(--arc); text-shadow:var(--soft); } #kf.big b { font-size:54px; line-height:60px; font-weight:200; }
-#kf.on b { animation:kfb .95s cubic-bezier(.1,.9,.2,1) both; } #kf.on span { animation:kfs .95s both; } @keyframes kfb { 0% { letter-spacing:-.05em; opacity:0; } 16% { opacity:1; } 30%,76% { letter-spacing:.30em; opacity:1; } 100% { letter-spacing:.42em; opacity:0; } } @keyframes kfs { 0%,14% { opacity:0; } 26%,76% { opacity:1; } 100% { opacity:0; } }
-.touch #hud #ax { right:auto; left:14px; bottom:auto; top:calc(128px*var(--k)); width:190px; height:90px; transform-origin:0 0; pointer-events:auto; } .touch #ax .rk,.touch #ax .ht,.touch #ax .ot,.touch #ax .fl { display:none; } .touch #ax .no,.touch #ax .nm { right:auto; left:0; }
-@media (prefers-reduced-motion:reduce) { #ax *,#kf * { animation:none!important; } }
-.tm { position:absolute; display:none; z-index:13; width:46px; height:46px; align-items:center; justify-content:center; pointer-events:auto; } .touch.fly .tm { display:flex; }`;
+// The weapons as rows under the hull (type.js, NUMBERS): key, name, what is left; the one in hand is amber. And what each one does to each kind of target.
+import {board} from './kneeboard.js';
+const CSS=`.touch.fly .tm { display:flex; } .tm { position:absolute; display:none; z-index:13; }`;
 export const ARMS=['','30 MM','HYDRA','HELLFIRE','NAILS 釘','HANABI 花火'];
 // damage multipliers: [gun, rocket, hellfire, nails]
 export const BITE={light:[1,.7,.8,2.1],heli:[1,1,1,.8],truck:[1,1.15,1,.7],armour:[.22,1.15,1,.15],lamp:[1.4,1,1,1],nest:[1.3,1.4,1,2],part:[1,.95,1.1,.55],boss:[.45,.5,.75,.2],van:[1,.12,.2,.3]};
-const NAME=['30 MM CHAIN GUN','HYDRA ROCKETS','HELLFIRE','NAILS','HANABI'],SAY={heli:['GUNSHIP DOWN','SCRAP METAL','OUT OF MY SKY','GOODNIGHT'],light:['SWATTED','TOO SLOW','NEXT'],truck:['WRECKED','FLATTENED','ROAD CLEAR'],armour:['CRACKED OPEN','TIN CAN'],lamp:['LIGHTS OUT'],nest:['ROOF CLEAR'],boss:['KUROTATSU DOWN'],part:['TORN OFF'],van:['STOPPED']};
-export function createArms(I,pick){const s=document.createElement('style');s.textContent=CSS;document.head.append(s);const R=document.createElement('div'),K=document.createElement('div');R.id='ax';K.id='kf';document.getElementById('hud').append(R,K);
-  R.innerHTML='<div class="ot">'+[1,2,3,4,5].map(k=>`<div class="sw"><i>${k}</i><span></span></div>`).join('')+'</div><div class="kk"><div class="rk"></div><div class="ht"><i></i></div><div class="no"></div><div class="nm"></div></div><div class="fl"></div>';K.innerHTML='<b></b><span></span>';
-  const q=s=>R.querySelector(s),sw=[...R.querySelectorAll('.sw')],C=['','','','',''],L=['','','','',''],kk=q('.kk'),rk=q('.rk'),ht=q('.ht'),hb=ht.firstChild,B=q('.no'),N=q('.nm'),F=q('.fl'),was={w:-1,n:-1,nm:'',cls:'',h:-1,f:-1,on:false,T:0,kf:0},max=[0,38,8,6,1];let now=null,U=[],x=0,y=0,z=1,sent='',kT=0;
-  R.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(now)for(let i=1;i<6;i++){const k=(now.wp-1+i)%5+1;if(now.have[k]){pick(k);break;}}});
-  const tb=(t,css,f)=>{const d=document.createElement('div');d.className='tm';d.textContent=t;d.style.cssText=css;d.addEventListener('pointerdown',e=>{e.preventDefault();f();});document.body.append(d);};tb('MAP','right:60px;top:62px',()=>I.map&&I.map());tb('FLR','right:112px;top:62px',()=>{I.fl=1;});
-  const rack=(w,n)=>{const m=w?Math.min(40,max[w]=Math.max(max[w],n)):30;rk.innerHTML='<u></u>'.repeat(m);U=[...rk.children];if(w)U.forEach((e,i)=>{if(i>=n)e.className='x';});};
-  let t0=0;return(G)=>{now=G;const dt=Math.min(.05,Math.max(0,G.t-t0));t0=G.t;const n=[-1,G.rk,G.hf,G.nl,G.fw],w=G.wp-1;
-    for(let k=0;k<5;k++){const c='sw'+(G.have[k+1]?'':' no')+(k===w?' on':'')+(n[k]===0?' mt':''),l=['30 MM','HYDRA','HELLFIRE','NAILS','HANABI'][k]+(k?' '+n[k]:'');if(c!==C[k])sw[k].className=C[k]=c;if(l!==L[k])sw[k].lastChild.textContent=L[k]=l;}
-    const fire=w===0&&I.fire&&!G.over;if(w!==was.w){was.w=w;was.n=n[w];rack(w,n[w]);B.textContent=w?n[w]:'\u221e';R.classList.remove('sw_');void R.offsetWidth;R.classList.add('sw_');}
-    else if(n[w]!==was.n){if(n[w]<was.n){for(let i=n[w];i<was.n;i++)if(U[i]){U[i].className='x go';}z=1.14;x+=7;y+=2;}else{if(n[w]>max[w])rack(w,n[w]);else U.forEach((e,i)=>{e.className=i<n[w]?'':'x';});z=1.12;}was.n=n[w];B.textContent=n[w];}
-    // the block takes the recoil and comes back
-    if(fire){x+=(Math.random()*9+1)*dt*12;y+=(Math.random()-.5)*dt*80;z=Math.max(z,1.01);}const e=Math.exp(-dt*15);x*=e;y*=e;z=1+(z-1)*Math.exp(-dt*11);const tr=Math.abs(x)+Math.abs(y)<.15&&z<1.003?'none':`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;if(tr!==sent){sent=tr;kk.style.transform=tr;B.style.transform=tr==='none'?'none':`scale(${z.toFixed(3)})`;}
-    const h=Math.round((w===0?G.gh||0:w===2?G.lock||0:0)*100);if(h!==was.h){was.h=h;hb.style.transform='scaleX('+h/100+')';ht.className=w===0||w===2?'ht':'ht of';}
-    const c='w'+w+(fire?' fire':'')+(w===0&&G.over?' hot':'')+(w&&!n[w]?' dry':'')+(w===2&&G.lock>=1?' lk':'')+(R.classList.contains('sw_')?' sw_':'');if(c!==was.cls){was.cls=c;R.className=c;ht.className=w===0||w===2?'ht':'ht of';}
-    const nm=w===0&&G.over?'TOO HOT':w&&!n[w]?NAME[w]+' OUT':w===2&&G.lock>=1?'LOCKED':NAME[w];if(nm!==was.nm)N.textContent=was.nm=nm;
-    if(G.kf&&G.kf.n!==was.kf){was.kf=G.kf.n;const o=SAY[G.kf.k]||SAY.truck,big=G.kf.k==='boss'||G.combo>3;K.firstChild.textContent=o[G.kf.n%o.length];K.lastChild.textContent='+'+G.kf.s.toLocaleString('en-US')+(G.combo>1?'   \u00d7'+Math.floor(G.combo):'');K.className='';void K.offsetWidth;K.className='on'+(big?' big':'');kT=G.t+.95;}else if(kT&&G.t>kT){kT=0;K.className='';}
-    const f=Math.floor(G.fl);if(f!==was.f){if(was.f>=0)was.T=G.t+2.5;was.f=f;F.textContent='G  FLARES  '+f;}const on=G.msl<140||G.t<was.T;if(on!==was.on){was.on=on;F.className=on?'fl on':'fl';}};}
+const SAY={heli:['GUNSHIP DOWN','SCRAP METAL','OUT OF MY SKY','GOODNIGHT'],light:['SWATTED','TOO SLOW','NEXT'],truck:['WRECKED','FLATTENED','ROAD CLEAR'],armour:['CRACKED OPEN','TIN CAN'],lamp:['LIGHTS OUT'],nest:['ROOF CLEAR'],boss:['KUROTATSU DOWN'],part:['TORN OFF'],van:['STOPPED']};
+const ROW=['GUN','ROCKETS','MISSILES','NAILS','HANABI'];
+export function createArms(I,pick){const s=document.createElement('style');s.textContent=CSS;document.head.append(s);const B=board.rows,rows=ROW.map(n=>B.row(n)),fl=B.row('FLARES'),max=[1,38,8,6,1],was=['','','','','',''];let now=null,kf=0;
+  B.el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(now)for(let i=1;i<6;i++){const k=(now.wp-1+i)%5+1;if(now.have[k]){pick(k);break;}}});
+  const tb=(t,css,f)=>{const d=document.createElement('div');d.className='tb tm';d.textContent=t;d.style.cssText=css;d.addEventListener('pointerdown',e=>{e.preventDefault();f();});document.body.append(d);};tb('MAP','right:66px;top:14px',()=>I.map&&I.map());tb('FLR','right:118px;top:14px',()=>{I.fl=1;});
+  return G=>{now=G;const n=[0,G.rk,G.hf,G.nl,G.fw];
+    for(let i=0;i<5;i++){const on=G.wp===i+1,hot=i===0&&G.over,dry=i>0&&!n[i],q=i?n[i]:Math.round((1-Math.min(1,G.gh||0))*20),key=!G.have[i+1]?'off':q+(on?'a':'')+(hot?'h':'');if(key===was[i])continue;was[i]=key;
+      if(!G.have[i+1]){rows[i]('',1,'off');continue;}if(i)max[i]=Math.max(max[i],n[i]);rows[i](i?n[i]:hot?'HOT':'\u221e',i?n[i]/max[i]:q/20,(on?'am':'')+(hot||on&&dry?' rd':''),(i+1)+' '+ROW[i]);}
+    const f=Math.floor(G.fl);if(was[5]!==f){was[5]=f;fl(f,G.fl/3,f<1?'rd':'');}
+    // a kill, said once, and only when nothing else is being said
+    if(G.kf&&G.kf.n!==kf){kf=G.kf.n;const o=SAY[G.kf.k]||SAY.truck;window.__hud.kit.mom({t:o[kf%o.length],s:'+'+G.kf.s.toLocaleString('en-US')+(G.combo>1?'  \u00d7'+Math.floor(G.combo):''),soft:1});}};}

@@ -1,9 +1,9 @@
 // The map in the right pane of the mission panel: the TAB chart itself (sheet.js, colours of scope.js), nose up and alive (owner, 29 Dec: "I love this one, a touch more alive, and something of it on the main screen").
 // The goal is always on it, however far, as a stamp in amber brackets with name and distance. With a new place to go the map swings open wide for some seconds. On phones it stands alone at the right edge.
-import {paint} from './sheet.js';import {PHOS} from './scope.js';import {NAMES} from './map.js';import {flow,sweep,CARS} from './pulse.js';
+import {paint} from './sheet.js';import {PHOS} from './scope.js';import {NAMES} from './map.js';import {flow,sweep,CARS} from './pulse.js';import {F,JP} from './type.js';
 // the same plan as the big map, but on clear glass: land and water let the frost behind them through
 const GLASS={...PHOS,land:'rgba(0,0,0,0)',park:'rgba(60,170,110,.12)',temple:'rgba(60,170,110,.12)',ground:'rgba(0,0,0,0)',water:'rgba(0,10,8,.38)',road:['rgba(52,190,116,.30)','rgba(56,200,122,.42)','rgba(52,205,120,.66)','rgba(58,226,134,.86)'],bld:h=>h>95?'rgba(120,255,180,.20)':h>42?'rgba(120,255,180,.12)':null,line:h=>h>42?'rgba(150,255,196,.62)':h>24?'rgba(140,250,190,.34)':'rgba(140,250,190,.17)',tie:'#0c3a24'};
-const RR=1250,CX=45,CZ=-95,PX=2900,AM='#ffb242',F='Oxanium,"Arial Narrow",sans-serif',JP='"Noto Sans JP","Yu Gothic","Hiragino Sans",sans-serif',STAMP={HOME:'戻','THE VAN':'車','KUROTATSU':'龍','TOKYO TOWER':'塔'};
+const RR=1250,CX=45,CZ=-95,PX=2900,AM='#ffb242',STAMP={HOME:'戻','THE VAN':'車','KUROTATSU':'龍','TOKYO TOWER':'塔'};
 export function createRadar({S,town,hud,zones}){const st=document.createElement('style');st.textContent=`#rdr{visibility:hidden}#rdr.on{visibility:visible}#rdr canvas{display:block;width:100%;height:120px;border-radius:5px}.pit #rdr{visibility:hidden!important}.touch #hud>#rdr{position:absolute;right:14px;top:64px;width:118px}`;document.head.append(st);
   const E=document.createElement('div');E.id='rdr';E.innerHTML='<canvas></canvas>';const slot=document.querySelector('#mn .mp')||hud,mn=document.getElementById('mn'),c=E.firstChild,g=c.getContext('2d'),Q=2;let H=240,home=null,n=0,W=0,key='',wideT=0,R=0,lastT=0;
   // the sheet is painted once, a little in each picture

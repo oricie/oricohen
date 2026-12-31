@@ -15,7 +15,7 @@ export function createSight(scene,{S,I,au,H,hud}){
   let gain=0,sc0=0,tr0=30;
   const FLY=Array.from({length:4},()=>({t:0,n:1,hf:false}));const fly=(t,hf)=>{let b=FLY[0];for(const q of FLY)if(q.t<b.t)b=q;b.t=b.n=t;b.hf=hf;};
   const box=(x,y,r,l,t)=>v.corners(x,y,r,r*l,t),ease=k=>1-(1-cl(k,0,1))**3;
-  function draw(cam,dt,G){tt+=dt;m.visible=true;const fp=S.seat>0,tan=Math.tan(cam.fov*RAD/2);f=360/tan;v.k=document.body.classList.contains('touch')?1.35:1;v.begin(cam.aspect);v.free(true);
+  function draw(cam,dt,G){tt+=dt;m.visible=!hud.quiet;if(hud.quiet)return;const fp=S.seat>0,tan=Math.tan(cam.fov*RAD/2);f=360/tan;v.k=document.body.classList.contains('touch')?1.35:1;v.begin(cam.aspect);v.free(true);
     const wp=I.wep||G.wp||1,armed=!(window.G3&&window.G3.pit&&fp&&window.G3.pit.st.armed===false),e=G.sel&&G.sel.hp>0&&!G.sel.gone?G.sel:null,q=Math.min(dt,.05);
     // ---------- what happened since the last picture ----------
     if(e!==sel){if(sel&&sel.hp<=0){kill=1;hit=0;kp.copy(sel.p);gain=Math.max(0,G.score-sc0);}if(e){age=0;snapT=1;lead=0;shut=0;au.tick();}sel=e;hp0=e?e.hp:0;lk0=0;}age+=dt;shut=Math.min(1,shut+dt/.17);
@@ -30,7 +30,7 @@ export function createSight(scene,{S,I,au,H,hud}){
       if(on){if(o===e||o.d>340)continue;if(S.seat===2&&y>96&&Math.abs(x)>230)continue;const r=cl((o.size||9)*f/Math.max(6,o.d)*.36,11,64);foe(cl(1.25-o.d/340,.4,1));v.disc(x,y-r-9,am?5:3.4);if(am){foe(.8);v.circle(x,y-r-9,9,1.5,16);}}
       else if(am&&o.d<340&&nb<2){nb++;const b=-G.bearing(o);foe(.9);bow(b,172,.16,3);}}
     // ---------- a missile on its way: said in words, with the one key that helps, and a line that runs out as it comes ----------
-    if(G.msl!==undefined&&G.msl<150){const k=cl(G.msl/150,0,1),Y=cy+(wp===3?168:128);foe(1);v.text('MISSILE',0,Y,20,.5);foe(.25);v.line(-60,Y+15,60,Y+15,1.4);foe(1);v.line(-60*k,Y+15,60*k,Y+15,2.6);if(G.fl>=1){ink(1);v.text(fp?'FLARES':'G  FLARES',0,Y+31,15,.5);}}
+    if(G.msl!==undefined&&G.msl<150){const k=cl(G.msl/150,0,1),Y=cy+(wp===3?168:128);foe(1);v.text('MISSILE',0,Y,20,.5);foe(.25);v.line(-60,Y+15,60,Y+15,1.4);foe(1);v.line(-60*k,Y+15,60*k,Y+15,2.6);}
     // ---------- the one in the sight ----------
     let tx=0,ty=0,tr=0,seen=false;const lock=G.lock||0;if(e){proj(cam,e.p);tx=P.x;ty=P.y;seen=!P.b;tr=cl((e.size||9)*f/Math.max(6,e.d)*.36,17,92);tr0=tr;
       if(seen){if(wp===3&&lock>=1&&lk0<1)sync=1;sync=Math.max(0,sync-dt*4);const g=tr*(1+(1-ease(shut))*.45)+(hit>.6?2:0),am=e.st==='aim'||e.st==='fire';foe(ease(shut));box(tx,ty,g,.24,am?2.8:2);
@@ -66,6 +66,6 @@ export function createSight(scene,{S,I,au,H,hud}){
     // ---------- the task: an amber lozenge with its distance; off the picture one blade on the edge that shows the way ----------
     const g=hud.way,gx=g?(g.x/g.W*2-1)*v.W:0,gy=g?(g.y/g.H*2-1)*360:0,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot(gx-tx,gy-ty)<tr+20;
     // when the one in the sight is the task, his brackets say it all
-    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else{const s=10;v.line(x,y-s,x+s,y,2.2);v.line(x+s,y,x,y+s,2.2);v.line(x,y+s,x-s,y,2.2);v.line(x-s,y,x,y-s,2.2);v.disc(x,y,2.4);}const r=x>v.W-90,l=x<90-v.W,X=r?x-22:l?x+22:x,Y=g.edge&&(r||l)?y+28:y+(g.edge?30:25),z=v.num(g.d,X-(r||l?0:7),Y,16,r?1:l?0:.5);v.text('M',z+4,Y+1,13);if(G.mark&&G.mark.n)v.text(G.mark.n,X,Y+20,15,r?1:l?0:.5);}
+    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){task(1);v.text(n,X,Y,16,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
     v.end();}
   return{draw,off(){m.visible=false;sel=null;hit=kill=0;for(const b of FLY)b.t=0;},mesh:m,v};}
