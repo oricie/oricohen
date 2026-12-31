@@ -1,5 +1,15 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
+## LATEST, 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798722710-902d)
+- **Keys, final rule (owner):** X gives gas, Z lowers gas, Z held stops.
+- **Aircraft:** the outer airframe is a real model, "AH-64 Helicopter" by Arion Digital (CC BY 4.0, credit on the start screen; Sketchfab 56f54d38..., fetched from the Objaverse copy on Hugging Face). `tools/heli-import.mjs <glb>` writes `tools/heli-real.bin.gz`; `tools/heli-model.mjs` lays it on our measured model and adds our crew, cockpit, mast, rotors and paint. Do not go back to modelling the hull in code: the owner rejected that twice as "a model". The textured AH-64D in the same collection was left alone, its origin is doubtful. Needs a `node_modules` link to $NM.
+- **Start screen:** `assets/start.webp` (picture of the same view) is on the glass at once and melts into the live view; retake it if light or framing change (hide the page, 1600x1000, t 0). Lamps are in `hover.js` `o`.
+- **Texts:** `src/type.js` is the only source of colours, letters, roles and the always-on marks (rules in ART.md, TYPE). The glass key card and radio card are gone; the first card and the map stay.
+- **Cockpit:** no hands; `src/engrave.js` letters, 4096 bake (about 85 MB on the card), gunner's picture four times the pixels.
+- **City:** `facade.js wallFirst` draws flat walls as depth first; `tokyo.js gate()` hides rubble, weeds, slices and landmarks that are out of view, hidden or far; trees of the parks are in cells; `post.js` reads a small depth copy (`mLZ`) for the shade. `cost.js` measures it. In software: scene about 28% cheaper, triangles 20% fewer. Real card not measured.
+- **Shaders:** any change: `wg/tour.js` warm and places (one at a time), `wg/bake.js`, `wg/pipes.js`, `pack.js`. The night tour was not rerun.
+- **Passed on the live build:** keys, chapters, linktest, packed, 0 missing shaders on WebGPU.
+
 ## START SCREEN, 31 Dec 2026 (owner's order: reorganise, no physical button, beautiful type, the aircraft hovering live, relevant Japanese)
 - Behind it: `src/hover.js`, the real game with the aircraft in a hover over the avenue; all framing in its `o`. Her own two lamps are borrowed as key and rim and given back when play starts (`off()`).
 - Type in `index.html`: Shippori Mincho B1 (Japanese and the title), Archivo Narrow (the rest), subsets in `assets/type`, made by `tools/start-fonts.py`: a new Japanese character must be added there first. The big line reads "one night of Tokyo", beside it the date (Heisei 1, 24 November, Friday), the red seal is Zama, the red word is sortie, chapters carry Japanese numerals.
