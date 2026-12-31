@@ -12,10 +12,8 @@ export async function buildHeli(scene){
     outgoingLight=(r*F+fl)/a;diffuseColor.a=a;}\n#include <opaque_fragment>`);});glass.renderOrder=2;H.add(glass);
   // main rotor: hub, links and blades turn as solid metal; at speed the blades give way to their own smear
   const rot=new T.Group();rot.position.set(...HUB);const hub=new T.Mesh(A.rotor,mat);hub.frustumCulled=false;
-  // grips and links whirl too: at speed only the round middle stays solid, the rest goes into the smear with the blades (bone 8 folds away with them)
-  {const g=A.rotor,p=g.attributes.position,x=g.attributes.aX,v=new T.Vector3();for(let i=0;i<p.count;i++)if(v.fromBufferAttribute(p,i).setY(0).length()>.285&&Math.round(x.getW(i)*(x.normalized?255:1))===0)x.setW(i,x.normalized?8/255:8);}
-  const disc=blurDisc({n:4,r0:.27,root:1.16,r1:7.315,chord:.533,arc:.62,cone:.045});rot.add(hub,disc);H.add(rot);
-  const tr=new T.Group();tr.position.set(...TAIL);const th=new T.Mesh(A.tail,mat);const td=blurDisc({n:4,r0:.34,r1:1.397,chord:.254,arc:.95,off:[0,55,180,235].map(d=>d*Math.PI/180),tip:[.12,.03,.02],gain:.75});td.rotation.z=Math.PI/2;tr.add(th,td);H.add(tr);
+  const disc=blurDisc({n:4,r0:1.05,root:1.24,r1:7.315,chord:.533,arc:.30,cone:.045});rot.add(hub,disc);H.add(rot);
+  const tr=new T.Group();tr.position.set(...TAIL);const th=new T.Mesh(A.tail,mat);const td=blurDisc({n:4,r0:.30,r1:1.397,chord:.254,arc:.55,off:[0,55,180,235].map(d=>d*Math.PI/180),tip:[.12,.03,.02],gain:.75});td.rotation.z=Math.PI/2;tr.add(th,td);H.add(tr);
   // anti-collision beacon: a lens and a soft halo; its flash also paints the tail through the skin shader
   const halo=(c,s)=>{const m=new T.Mesh(new T.PlaneGeometry(s,s),new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,premultipliedAlpha:true,uniforms:{c:{value:new T.Color(...c)}},vertexShader:'varying vec2 q;void main(){q=uv*2.-1.;vec4 v=modelViewMatrix*vec4(0.,0.,0.,1.);v.xyz+=normalize(-v.xyz)*.25;v.xy+=position.xy;gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec2 q;uniform vec3 c;void main(){float r=length(q);if(r>1.)discard;float a=1.-r;gl_FragColor=vec4(c*(a*a*a*.5+exp(-r*26.)*6.),0.);}'}));m.frustumCulled=false;m.renderOrder=4;return m;};
   const st=new T.Mesh(new T.SphereGeometry(.05,10,8),new T.MeshBasicMaterial({color:new T.Color(14,.5,.25)}));st.position.set(0,2.18,9.35);st.add(halo([.8,.03,.018],2.4));H.add(st);u.uSt.value.set(0,2.3,9.35,0);

@@ -8,9 +8,10 @@ export class Kit{
   at(p,r,fn,sc){const m=new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...(r||[0,0,0]))),V(...(sc||[1,1,1])));this.st.push(this.st.at(-1).clone().multiply(m));fn();this.st.pop();}
   // f: list of [a,b,c,edge]; closed solids are oriented outward by signed volume
   put(f,o={}){let vol=0;const a=V(),b=V(),c=V();for(const t of f){a.set(...t[0]);b.set(...t[1]);c.set(...t[2]);vol+=a.dot(b.cross(c));}
+    for(const t of o.vf||[]){a.set(...t[0]);b.set(...t[1]);c.set(...t[2]);vol+=a.dot(b.cross(c));}   // caps that only close the volume of a shell
     const m=this.st.at(-1),fl=(o.flip?!(vol<0&&!o.open):(vol<0&&!o.open))!==(m.determinant()<0);const P=[],E=[];
     for(const t of f){const q=(fl?[t[0],t[2],t[1]]:t.slice(0,3)).map(v=>V(...v).applyMatrix4(m));if(q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).length()<1e-9)continue;q.forEach(v=>P.push(v.x,v.y,v.z));E.push(t[3]||0);}
-    this.O.push({P,E,mat:o.mat??this.mat,bone:o.bone??this.bone,cr:o.cr??40,glass:o.glass||0});}
+    this.O.push({P,E,mat:o.mat??this.mat,bone:o.bone??this.bone,cr:o.cr??40,glass:o.glass||0,bend:o.bend||0});}
   sym(fn,both){const n=this.O.length;fn(1);const k=this.O.length;for(let i=n;i<k;i++){const o=this.O[i],P=[];for(let j=0;j<o.P.length;j+=9)for(const c of [0,6,3])P.push(-o.P[j+c],o.P[j+c+1],o.P[j+c+2]);this.O.push({...o,P,mat:both&&both[o.mat]!==undefined?both[o.mat]:o.mat});}}
   box(p,d,c=.01,r,o={}){const sd=[...d].sort((a,b)=>b-a);if(sd[1]<.115||sd[2]<.011||(this.lite&&sd[1]<.2))c=0;   // small parts: plain boxes, the chamfer would be under a pixel
     const [w,h,l]=d.map(v=>v/2),F=[];c=Math.min(c,w*.9,h*.9,l*.9);const vx=(x,y,z)=>[x*w,y*(h-c),z*(l-c)],vy=(x,y,z)=>[x*(w-c),y*h,z*(l-c)],vz=(x,y,z)=>[x*(w-c),y*(h-c),z*l];
@@ -27,12 +28,12 @@ export class Kit{
     // caps: side walls run each end ring forwards at S[0] and backwards at the far end, so caps run the other way
     const cap=(s,far)=>{const q=[0,1,2].map(i=>Math.max(...s.map(p=>p[i]))-Math.min(...s.map(p=>p[i]))),k=q.indexOf(Math.min(...q)),u=(k+1)%3,v=(k+2)%3,co=s.map(p=>new T.Vector2(p[u],p[v])),sg=Math.sign(T.ShapeUtils.area(co));
       for(const f of T.ShapeUtils.triangulateShape(co.map(p=>p.clone()),[])){const g=Math.sign(T.ShapeUtils.area(f.map(i=>co[i])));if(!g)continue;const t=f.map(i=>s[i]);F.push((g===sg)===!!far?[...t,0]:[t[0],t[2],t[1],0]);}};
-    if(!o.openRing){if(o.capA!==false)cap(S[0],0);if(o.capB!==false)cap(S.at(-1),1);}this.put(F,{cr:42,open:o.capA===false||o.capB===false?o.open??1:0,...o});}
+    let vf;if(!o.openRing){if(o.capA!==false)cap(S[0],0);if(o.capB!==false)cap(S.at(-1),1);if(o.shell){const n0=F.length;if(o.capA===false)cap(S[0],0);if(o.capB===false)cap(S.at(-1),1);vf=F.splice(n0);}}this.put(F,{cr:42,open:!o.shell&&(o.capA===false||o.capB===false)?o.open??1:0,...o,vf});}
   // polygon plate with chamfered rim. ax: thickness axis. poly: [[u,v]] -> x:(z,y) y:(x,z) z:(x,y)
   plate(poly,ax,c0,th,c=.006,o={}){const n=poly.length,A=T.ShapeUtils.area(poly.map(p=>new T.Vector2(...p)))>0?1:-1;const off=d=>poly.map((p,i)=>{const a=poly[(i+n-1)%n],b=poly[(i+1)%n];let u=[p[0]-a[0],p[1]-a[1]],v=[b[0]-p[0],b[1]-p[1]];const lu=Math.hypot(...u)||1,lv=Math.hypot(...v)||1;const n1=[-u[1]/lu*A,u[0]/lu*A],n2=[-v[1]/lv*A,v[0]/lv*A];const k=1+n1[0]*n2[0]+n1[1]*n2[1];return[p[0]+(n1[0]+n2[0])/Math.max(k,.35)*d,p[1]+(n1[1]+n2[1])/Math.max(k,.35)*d];});
     const f={x:(q,t)=>[t,q[1],q[0]],y:(q,t)=>[q[0],t,q[1]],z:(q,t)=>[q[0],q[1],t]}[ax],h=th/2,I=off(c);this.loft([I.map(q=>f(q,c0-h)),poly.map(q=>f(q,c0-h+c)),poly.map(q=>f(q,c0+h-c)),I.map(q=>f(q,c0+h))],{cr:50,edge:i=>i!==1,...o});}
   // profile [[r,t]] revolved round the axis a->b (t in metres from a) or +z
-  lathe(pr,n=16,o={}){const S=pr.map(([r,t])=>Array.from({length:n},(_,i)=>{const a=(i+(o.ph||0))/n*Math.PI*2;return[Math.cos(a)*r,Math.sin(a)*r,t];}));const F=[];for(let i=0;i<S.length-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n;F.push([S[i][j],S[i][k],S[i+1][k],o.edge&&o.edge(i)?1:0],[S[i][j],S[i+1][k],S[i+1][j],o.edge&&o.edge(i)?1:0]);}const cl=pr[0][0]<1e-6&&pr.at(-1)[0]<1e-6;this.put(F,{cr:38,open:!cl,...o});}
+  lathe(pr,n=16,o={}){const S=pr.map(([r,t])=>Array.from({length:n},(_,i)=>{const a=(i+(o.ph||0))/n*Math.PI*2;return[Math.cos(a)*r,Math.sin(a)*r,t];}));const F=[];for(let i=0;i<S.length-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n;F.push([S[i][j],S[i][k],S[i+1][k],o.edge&&o.edge(i)?1:0],[S[i][j],S[i+1][k],S[i+1][j],o.edge&&o.edge(i)?1:0]);}const cl=pr[0][0]<1e-6&&pr.at(-1)[0]<1e-6;if(o.shell){const vf=[];for(const[s,b]of[[S[0],1],[S.at(-1),0]])for(let j=1;j<n-1;j++)vf.push(b?[s[0],s[j+1],s[j]]:[s[0],s[j],s[j+1]]);this.put(F,{cr:38,...o,vf,open:0});return;}this.put(F,{cr:38,open:!cl,...o});}
   axis(a,b,fn){a=V(...a);const z=V(...b).sub(a),l=z.length();z.normalize();const q=new T.Quaternion().setFromUnitVectors(V(0,0,1),z);this.st.push(this.st.at(-1).clone().multiply(new T.Matrix4().compose(a,q,V(1,1,1))));fn(l);this.st.pop();}
   cyl(a,b,r0,r1=r0,n=12,c=.006,o={}){if(Math.max(r0,r1)<.03){this.axis(a,b,l=>this.lathe([[0,0],[r0,0],[r1,l],[0,l]],Math.min(n,r0<.02?5:7),o));return;}n=Math.min(n,Math.max(r0,r1)<.06?8:Math.max(r0,r1)<.1?10:n);this.axis(a,b,l=>this.lathe([[0,0],[r0-c,0],[r0,c],[r1,l-c],[r1-c,l],[0,l]],n,{edge:i=>i===1||i===3,...o}));}
   ball(p,r,n=14,o={},sq=[1,1,1]){const m=Math.max(4,n>>1);this.at(p,o.rot,()=>this.lathe(Array.from({length:m+1},(_,i)=>[Math.sin(i/m*Math.PI)*r+(i===0||i===m?0:0),-Math.cos(i/m*Math.PI)*r].map((v,k)=>k===0&&(i===0||i===m)?0:v)),n,{cr:80,...o}),sq);}
@@ -48,7 +49,7 @@ export const stations=(tab,step)=>{const n=tab.length,m=tab[0].length,at=s=>{let
 // symmetric airfoil, chord 0..1, returned as closed ring [u(chord),v(thickness)]
 export const foil=(n=7,th=1,te=.04)=>{const up=[];for(let i=0;i<=n;i++){const x=(1-Math.cos(i/n*Math.PI))/2;up.push([x,(2.969*Math.sqrt(x)-1.26*x-3.516*x*x+2.843*x**3-1.036*x**4)*th*.5+te*th*.5*x]);}return[...up,...up.slice(1).reverse().map(p=>[p[0],-p[1]])];};
 // ---------- finishing: normals, occlusion, indexing ----------
-export function finish(parts,occluders,name,{rays=72,dist=2.2}={}){
+export function finish(parts,occluders,name,{rays=+process.env.RAYS||72,dist=2.2}={}){
   const all=[];for(const o of occluders)for(const v of o.P)all.push(v);const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(new Float32Array(all),3));const bvh=new MeshBVH(bg),ray=new T.Ray();
   const dirs=[];for(let i=0;i<rays;i++){const u=(i+.5)/rays,ph=i*2.399963;const r=Math.sqrt(u);dirs.push([r*Math.cos(ph),r*Math.sin(ph),Math.sqrt(1-u)]);}
   const map=new Map(),pos=[],nor=[],ao=[],mt=[],bn=[],ed=[],idx=[];let tris=0;const aoC=new Map();
