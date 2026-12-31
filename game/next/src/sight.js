@@ -15,6 +15,7 @@ export function createSight(scene,{S,I,au,H,hud}){
   let gain=0,sc0=0,tr0=30;
   const FLY=Array.from({length:4},()=>({t:0,n:1,hf:false}));const fly=(t,hf)=>{let b=FLY[0];for(const q of FLY)if(q.t<b.t)b=q;b.t=b.n=t;b.hf=hf;};
   const box=(x,y,r,l,t)=>v.corners(x,y,r,r*l,t),ease=k=>1-(1-cl(k,0,1))**3;
+  hud.sight=m;
   function draw(cam,dt,G){tt+=dt;m.visible=!hud.quiet;if(hud.quiet)return;const fp=S.seat>0,tan=Math.tan(cam.fov*RAD/2);f=360/tan;v.k=document.body.classList.contains('touch')?1.35:1;v.begin(cam.aspect);v.free(true);
     const wp=I.wep||G.wp||1,armed=!(window.G3&&window.G3.pit&&fp&&window.G3.pit.st.armed===false),e=G.sel&&G.sel.hp>0&&!G.sel.gone?G.sel:null,q=Math.min(dt,.05);
     // ---------- what happened since the last picture ----------
@@ -66,6 +67,6 @@ export function createSight(scene,{S,I,au,H,hud}){
     // ---------- the task: an amber lozenge with its distance; off the picture one blade on the edge that shows the way ----------
     const g=hud.way,gx=g?(g.x/g.W*2-1)*v.W:0,gy=g?(g.y/g.H*2-1)*360:0,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot(gx-tx,gy-ty)<tr+20;
     // when the one in the sight is the task, his brackets say it all
-    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){task(1);v.text(n,X,Y,16,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
+    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W||g.edge&&Math.cos(g.a)<-.4,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){task(1);v.text(n,X,Y,16,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
     v.end();}
   return{draw,off(){m.visible=false;sel=null;hit=kill=0;for(const b of FLY)b.t=0;},mesh:m,v};}

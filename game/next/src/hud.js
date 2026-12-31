@@ -30,7 +30,9 @@ export function createHUD(){
     black(on,a,b){if(on){blk.firstChild.textContent=a;blk.lastChild.textContent=b;}set(blk,'cls',on?'on':'');},
     // per frame: where the mark of the task stands, kept clear of the cards; sight.js draws it with everything else that aims
     way:{on:false,x:0,y:0,W:1,H:1,edge:false,a:0,d:0},
-    frame(cam,g){const m=g.mark||g.dest,Y=api.way;Y.on=!!m;if(m){proj(cam,m.x,m.y+2.6,m.z);{const a=Math.atan2(v.x,-v.z),w=kit.way;w.s=Math.abs(a)>(w.s?.22:.38)?Math.sign(a):0;}let x=P.x,y=P.y;const Z=kit.k,dn=W>900||W>H,M=dn?Math.max(54,92*Z):54,lo=dn?(X=>X<440*Z?475*Z:Math.abs(X-W/2)<300*Z?126*Z:M):()=>300*Z,hi=dn?(X=>H-(X<380*Z?210*Z:Math.abs(X-W/2)<310*Z?190*Z:M)):()=>H-400,edge=P.back||x<M||x>W-M||y<lo(x)||y>hi(x);if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)));x=W/2+dx*k;y=H/2+dy*k;y=Math.max(lo(x),Math.min(hi(x),y));Y.a=Math.atan2(y-H/2,x-W/2);}Y.x=x;Y.y=y;Y.W=W;Y.H=H;Y.edge=edge;Y.d=m.d;}}};
+    frame(cam,g){const m=g.mark||g.dest,Y=api.way;Y.on=!!m;if(m){proj(cam,m.x,m.y+2.6,m.z);{const a=Math.atan2(v.x,-v.z),w=kit.way;w.s=Math.abs(a)>(w.s?.22:.38)?Math.sign(a):0;}let x=P.x,y=P.y;const Z=kit.k,dn=W>900||W>H,tc=body.contains('touch'),M=dn&&!tc?Math.max(54,92*Z):54,ML=dn?(tc?300:435)*Z:M,c=Math.abs(x-W/2)<305*Z,
+      // the column at the left belongs to the order, the map and the rows: a mark that would lie there stands beside it and points the way
+      lo=!dn?350*Z:c?(kit.mom.on?235:tc?190:126)*Z:M,hi=!dn?H-450:H-(c?190*Z:M),edge=P.back||x<ML||x>W-M||y<lo||y>hi;if(edge){let dx=x-W/2,dy=y-H/2;if(P.back){dy=Math.abs(dx)<1?H:Math.abs(dy)*.5;dx=v.x>0?W:-W;}const k=Math.min((W/2-M)/Math.max(1,Math.abs(dx)),(H/2-M)/Math.max(1,Math.abs(dy)),1);Y.a=Math.atan2(dy,dx);x=Math.max(ML,W/2+dx*k);y=Math.max(lo,Math.min(hi,H/2+dy*k));}Y.x=x;Y.y=y;Y.W=W;Y.H=H;Y.edge=edge;Y.d=m.d;}}};
   api.weapon=()=>{};api.kit=kit;
   api.gear=n=>document.querySelectorAll('#gr u').forEach((d,i)=>d.classList.toggle('on',i<n));api.gear(3);
   // ---------- the start screen ----------

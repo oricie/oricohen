@@ -6,14 +6,16 @@ export const sheetsReady=()=>fontsReady;
 export const board={rows:null};
 const CSS=`
 body:has(#tk.on) #kb,body:has(#tk.on) #rd,body:has(#tk.on) #msg,body.dn #hud #msg { visibility:hidden; }
-#gr { display:flex; gap:calc(4px*var(--k)); } #gr u { flex:1; height:calc(10px*var(--k)); padding:0; border:1px solid rgba(104,255,164,.55); } #gr u::before { opacity:0; } #gr u.on { background:rgba(104,255,164,.95); }
+#gr { display:flex; gap:calc(4px*var(--k)); } #gr u { flex:1; height:.66em; padding:0; border:1px solid rgba(104,255,164,.55); } #gr u::before { opacity:0; } #gr u.on { background:rgba(104,255,164,.95); }
 #kt { right:calc(56px*var(--k)); bottom:calc(40px*var(--k)); text-align:right; font-weight:700; font-size:max(19px,calc(26px*var(--k))); line-height:1.1; letter-spacing:.04em; color:var(--wh); opacity:0; transition:opacity .4s; } #kt.on { opacity:1; transition-duration:.1s; } #kt small { display:block; font-weight:600; font-size:max(14px,.6em); letter-spacing:.12em; color:var(--gr); }
 /* from the seat the aircraft has her own instruments */
 .pit #kl,.pit #kt { display:none; }
 /* touch: thumbs hold the lower corners. The rows go up under the order, the words stand over the buttons */
 .touch #kl { left:calc(40px*var(--k)); bottom:auto; top:max(150px,calc(190px*var(--k))); pointer-events:auto; } .touch #kt { bottom:auto; top:calc(150px*var(--k)); right:18px; } .touch .ty-fr .pt,.touch .ty-fr .un { display:none; }
 @media (max-width:600px) { .touch #kl { left:26px; top:212px; } .touch #hud .ty-say { bottom:272px; } .touch #hud .ty-key { bottom:364px; } .touch #hud .ty-mom { top:330px; } .touch #kt { top:300px; } }
-@media (min-width:601px) { .touch #hud .ty-say { width:calc(100vw - 470px); bottom:18px; } .touch #hud .ty-key { bottom:calc(26px + 80px*var(--k)); } }`;
+@media (max-width:600px) { .touch #hud>#rdr { width:88px!important; right:14px; top:80px!important; } .touch #hud>#rdr canvas { height:88px; } .touch .tb.tm { right:14px!important; top:178px!important; } .touch .tb.tm+.tb.tm { top:230px!important; } }
+@media (max-height:430px) { .touch #hud>#rdr { width:96px!important; } .touch #hud>#rdr canvas { height:68px; } }
+@media (min-width:601px) { .touch #hud .ty-say { bottom:18px; } .touch #hud .ty-key { bottom:calc(26px + 80px*var(--k)); } }`;
 export function createKit(hud){const st=document.createElement('style');st.textContent=CSS;document.head.append(st);
   const marks=createMarks(hud),kb=key(hud,'kb'),say=speech(hud,'rd'),mom=moment(hud,'msg'),nums=board.rows=numbers(hud,'kl'),hull=nums.row('HULL'),gas=nums.row('GAS');gas('',1);const gr=document.getElementById('gr');nums.el.children[1].children[1].replaceWith(gr);
   const kt=document.createElement('div');kt.id='kt';kt.className='ty';kt.innerHTML='<span></span><small></small>';hud.append(kt);let s0=-1,k0=-1,upT=0,on=false,h0=-1;
