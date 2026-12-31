@@ -1,6 +1,12 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
-## LATEST, 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798723748-c21b)
+## LATEST, 31 Dec 2026, night: the page opens at once (live version 1798731347-d440)
+- **Why:** the owner's browser hung on a white "Still loading": `index.html` was one page of 28 MB. Now 2 MB, with 53 files (21 MB) beside it.
+- **How:** `node pack.js` writes `page/index.html` and `page/assets/`; binaries are base64 in `.b.json` / `.z.json` (gzip). `util.js`: `fetchAll`, `buf`, `pic`. **Send all of `page/` with publish_files**, and list in `remove` any file that is no longer made. `lane.html` and `house/` stay as they were.
+- The live hover on the start screen stays: the owner wants it dropped only if that is necessary.
+- **Passed:** packed (start, take off, flight, fire, lane.html). 20 Mbit line: 1.2 s instead of 11.7 s until the page is in. **Not run:** the other tests, WebGPU on this build, the live link itself, a real graphics card. `lane.html` is still one file of 30 MB.
+
+## 31 Dec 2026, evening: real aircraft, new cockpit, one text language, lighter city (live version 1798723748-c21b)
 - **Keys, final rule (owner):** X gives gas, Z lowers gas, Z held stops.
 - **Aircraft:** the outer airframe is a real model, "AH-64 Helicopter" by Arion Digital (CC BY 4.0, credit on the start screen; Sketchfab 56f54d38..., fetched from the Objaverse copy on Hugging Face). `tools/heli-import.mjs <glb>` writes `tools/heli-real.bin.gz`; `tools/heli-model.mjs` lays it on our measured model and adds our crew, cockpit, mast, rotors and paint. Do not go back to modelling the hull in code: the owner rejected that twice as "a model". The textured AH-64D in the same collection was left alone, its origin is doubtful. Needs a `node_modules` link to $NM.
 - **Start screen:** `assets/start.webp` (picture of the same view) is on the glass at once and melts into the live view; retake it if light or framing change (hide the page, 1600x1000, t 0). Lamps are in `hover.js` `o`.
