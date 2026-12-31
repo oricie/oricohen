@@ -8,7 +8,7 @@ export const fontsReady=Promise.all(FONTS.map(([n,w,b])=>{const f=new FontFace(n
 export const corners=(c,l,w='2px')=>['0 0','100% 0','0 100%','100% 100%'].map(p=>`linear-gradient(${c},${c}) ${p}/${l} ${w} no-repeat,linear-gradient(${c},${c}) ${p}/${w} ${l} no-repeat`).join(',');
 const p=n=>`calc(${n}px*var(--k,1))`,min=(a,b)=>`max(${a}px,calc(${b}px*var(--k,1)))`;
 const CSS=`
-:root { --k:1; --f:${F}; --jp:${JP}; --gr:rgb(${GR}); --am:rgb(${AM}); --rd:rgb(${RD}); --wh:rgb(${WH}); --e:0 0 2px #000a05,0 0 3px #000a05,0 1px 5px rgba(0,8,4,.95); --t:var(--e),0 0 9px rgba(20,150,80,.4); --ta:var(--e),0 0 9px rgba(150,80,10,.45); --tr:var(--e),0 0 9px rgba(160,30,10,.5); }
+:root { --k:1; --f:${F}; --jp:${JP}; --gr:rgb(${GR}); --am:rgb(${AM}); --rd:rgb(${RD}); --wh:rgb(${WH}); --e:0 0 2px #000a05,0 0 2px #000a05,0 0 4px #000a05,0 0 7px #000a05,0 0 16px rgba(0,8,4,.9); --t:var(--e),0 0 9px rgba(20,150,80,.4); --ta:var(--e),0 0 9px rgba(150,80,10,.45); --tr:var(--e),0 0 9px rgba(160,30,10,.5); }
 .ty,.ty * { box-sizing:border-box; } .ty { position:absolute; pointer-events:none; font-family:var(--f); color:var(--gr); text-shadow:var(--t); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased; }
 /* only the edges of the picture are a little darker, so that thin letters read on neon */
 .ty-veil { inset:0; z-index:-1; background:radial-gradient(ellipse ${p(470)} ${p(250)} at 0 100%,rgba(0,8,4,.80) 30%,rgba(0,8,4,.5) 66%,transparent),linear-gradient(rgba(0,8,4,.62),transparent ${p(118)}),linear-gradient(0deg,rgba(0,8,4,.66),transparent ${p(210)}),linear-gradient(90deg,rgba(0,8,4,.34),transparent ${p(150)}),linear-gradient(270deg,rgba(0,8,4,.34),transparent ${p(150)}); }
