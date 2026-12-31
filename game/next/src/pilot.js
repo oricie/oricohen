@@ -1,5 +1,5 @@
 // The easy way to fly: arrows only. Left and right turn, up and down change height. The gas is always on: she flies at CRUISE by herself.
-// X gives gas, Z takes it off (owner, 30 Dec): each press one step. Presses alone stop at GEARS[TAP]; only X held goes on to full gas. The lowest step is a hover. SHIFT held is a sprint. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
+// X gives gas, Z is the brake: one press, a hover (owner, 31 Dec). Each press of X is one step. Presses alone stop at GEARS[TAP]; only X held goes on to full gas. The lowest step is a hover. SHIFT held is a sprint. She eases off for the marker, stops over it, drifts to its centre, and climbs over a roof that is in the way.
 //   assist(S, {turn, lift, stop, dash, boost}, {mark, sel, van, top}, dt)  writes S.in
 export const CRUISE=17,GEARS=[0,6,11,17,23,32],NORMAL=3,TAP=4;   // metres a second; the last one is full gas, 0 is a hover
 
@@ -25,9 +25,9 @@ export function assist(S,c,o,dt){const u=S.in,p=S.p,m=o.mark,fx=-Math.sin(S.yaw)
     // a tower is not climbed: with the hands off she swings round it, to the side that is open. Held against it for a few seconds she goes up after all
     const need=h+6-p.y,nn=near+3.5-p.y,tall=need>42;wayT-=dt;if(!tall){stopT=0;if(need<=0)over=false;}else if(!over){stopT+=S.v<5?dt:0;if(stopT>4)over=true;
       if(wayT<=0){wayT=2.5;wayS=0;for(const k of [.35,.7,1.05,1.4,1.8]){for(const s of [1,-1]){const a=S.yaw+k*s;let open=true;for(const r of [16,30,46,64])if(o.top(p.x-Math.sin(a)*r,p.z-Math.cos(a)*r,5,p.y)>p.y+14)open=false;if(open){wayS=s;break;}}if(wayS)break;}}
-      if(!c.turn&&wayS)turn=wayS*.75;}
+      if(!c.turn&&wayS&&c.gear!==0)turn=wayS*.75;}
     if(need>0&&(!tall||over)&&c.lift>=0&&(S.v>1.5||want>1.5)){lift=Math.max(lift,cl(need*.22,.25,1));}if(nn>0)want=Math.min(want,c.lift<0?0:cl(12-nn*.8,1.5,12));else if(need>14)want=Math.min(want,cl(30-need*.55,10,Math.max(10,G0)));}
-  if(c.gear===0){want=0;if(!park){const q=Math.exp(-(S.v<6?1.7:.5)*dt);S.v*=q;S.vx*=q;}}   // to a full stop, not to a creep
+  if(c.gear===0){want=0;if(!park){const q=Math.exp(-2.4*dt);S.v*=q;S.vx*=q;}}   // to a full stop, not to a creep
   if(c.dash&&!park)want=Math.max(22,want);
   // what is asked of the engine never jumps: a wall seen in one picture and not in the next made her stutter at speed (owner, 30 Dec)
   ws+=(want-ws)*(1-Math.exp(-(want<ws?9:4)*dt));if(want===0)ws=Math.min(ws,S.v);want=ws;
