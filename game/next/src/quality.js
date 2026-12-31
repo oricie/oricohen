@@ -34,13 +34,13 @@ export class Quality{
   // cost of one finished frame, read back so the card cannot defer it
   async benchmark(draw){if(!this.auto)return;if(this.known){draw();this.best=this.tier;this.hold=2;this.sure=true;return;}const px=new Uint8Array(4),g=this.g,t0=performance.now();const one=async()=>{draw();if(g.isGPU){g.flush(true);await g.q.onSubmittedWorkDone();}else g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px);};
     for(let guard=0;guard<6&&performance.now()-t0<(this.desk?700:1100);guard++){await one();const a=[];const t1=performance.now();while(a.length<5&&performance.now()-t1<200){const t=performance.now();await one();a.push(performance.now()-t);}a.sort((x,y)=>x-y);const m=a[a.length>>1];this.bench=m;await new Promise(r=>setTimeout(r,0));
-      if(m>45&&this.tier!=='low'&&!this.desk){this.tier='low';this.L=0;this.set();}else if(m>13.5)this.down(this.desk?(m>45?6:m>30?4:m>20?2:1):m>26?3:m>18?2:1);else if(m<6&&this.tier!=='high'){this.tier=ORDER[ORDER.indexOf(this.tier)+1];this.L=0;this.set();}else break;}
-    this.best=this.tier;this.hold=2;this.sure=true;}
+      if(m>45&&this.tier!=='low'&&!this.desk){this.tier='low';this.L=0;this.set();}else if(m>13.5)this.down(this.desk?(m>45?5:m>32?3:m>22?2:1):m>26?3:m>18?2:1);else if(m<6&&this.tier!=='high'){this.tier=ORDER[ORDER.indexOf(this.tier)+1];this.L=0;this.set();}else break;}
+    this.best=this.tier;this.hold=2;this.sure=true;if(this.desk)this.set();}
   begin(){if(!this.ext||!this.auto)return;if(this.qi++%6)return;const g=this.g,q=g.createQuery();g.beginQuery(this.ext.TIME_ELAPSED_EXT,q);this.active=q;}
   end(){const g=this.g;if(this.active){g.endQuery(this.ext.TIME_ELAPSED_EXT);this.qs.push(this.active);this.active=null;}
     while(this.qs.length&&g.getQueryParameter(this.qs[0],g.QUERY_RESULT_AVAILABLE)){const q=this.qs.shift();if(!g.getParameter(this.ext.GPU_DISJOINT_EXT)){const v=g.getQueryParameter(q,g.QUERY_RESULT)/1e6;if(v>0&&v<400)this.gpu=this.gpu?this.gpu+(v-this.gpu)*.15:v;}g.deleteQuery(q);}}
   frame(ms){if(ms>240)return;if(this.hold>0){this.hold-=ms/1000;return;}this.t[this.k++]=ms;if(this.k<36)return;this.k=0;this.t.sort();this.ms=this.t[18];if(!this.auto)return;
-    const g=this.gpu,late=g?(g>15.2&&this.ms>17.6):this.ms>19.2,room=g?g<8.2:this.ms<17.4;
+    const g=this.gpu,late=g?(g>15.2&&this.ms>17.6):this.ms>19.2,room=g?g<(this.desk?11.8:8.2):this.ms<17.4;
     if(late){this.good=0;if(++this.bad>=2||this.ms>27){ // three steps without any gain: the card is not the limit, so give the picture back and stop trying
         if(this.ref&&this.steps>=3&&this.ms>this.ref*.93){this.tier=this.rt;this.L=this.rl;this.ref=0;this.steps=0;this.set();this.hold=900;return;}
         if(!this.ref){this.ref=this.ms;this.rt=this.tier;this.rl=this.L;this.steps=0;}this.steps++;if(this.justUp){this.cap=this.rank();this.wait*=2;this.justUp=false;this.ref=0;this.down(this.tier!==this.upFrom?99:1);return;}this.down(this.desk?(this.ms>45?5:this.ms>30?3:this.ms>22?2:1):this.ms>45?3:this.ms>27?2:1);}}
