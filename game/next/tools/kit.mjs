@@ -11,7 +11,7 @@ export class Kit{
     for(const t of o.vf||[]){a.set(...t[0]);b.set(...t[1]);c.set(...t[2]);vol+=a.dot(b.cross(c));}   // caps that only close the volume of a shell
     const m=this.st.at(-1),fl=(o.flip?!(vol<0&&!o.open):(vol<0&&!o.open))!==(m.determinant()<0);const P=[],E=[];
     for(const t of f){const q=(fl?[t[0],t[2],t[1]]:t.slice(0,3)).map(v=>V(...v).applyMatrix4(m));if(q[1].clone().sub(q[0]).cross(q[2].clone().sub(q[0])).length()<1e-9)continue;q.forEach(v=>P.push(v.x,v.y,v.z));E.push(t[3]||0);}
-    this.O.push({P,E,mat:o.mat??this.mat,bone:o.bone??this.bone,cr:o.cr??40,glass:o.glass||0,bend:o.bend||0});}
+    this.O.push({P,E,mat:o.mat??this.mat,bone:o.bone??this.bone,cr:o.cr??40,glass:o.glass||0,lean:o.lean||0});}
   sym(fn,both){const n=this.O.length;fn(1);const k=this.O.length;for(let i=n;i<k;i++){const o=this.O[i],P=[];for(let j=0;j<o.P.length;j+=9)for(const c of [0,6,3])P.push(-o.P[j+c],o.P[j+c+1],o.P[j+c+2]);this.O.push({...o,P,mat:both&&both[o.mat]!==undefined?both[o.mat]:o.mat});}}
   box(p,d,c=.01,r,o={}){const sd=[...d].sort((a,b)=>b-a);if(sd[1]<.115||sd[2]<.011||(this.lite&&sd[1]<.2))c=0;   // small parts: plain boxes, the chamfer would be under a pixel
     const [w,h,l]=d.map(v=>v/2),F=[];c=Math.min(c,w*.9,h*.9,l*.9);const vx=(x,y,z)=>[x*w,y*(h-c),z*(l-c)],vy=(x,y,z)=>[x*(w-c),y*h,z*(l-c)],vz=(x,y,z)=>[x*(w-c),y*(h-c),z*l];
@@ -62,7 +62,7 @@ export function finish(parts,occluders,name,{rays=+process.env.RAYS||72,dist=2.2
         const g=V((o.P[f*9]+o.P[f*9+3]+o.P[f*9+6])/3,(o.P[f*9+1]+o.P[f*9+4]+o.P[f*9+7])/3,(o.P[f*9+2]+o.P[f*9+5]+o.P[f*9+8])/3);ray.origin.lerp(g.addScaledVector(s,.006),.06);
         for(const d of dirs){ray.direction.set(0,0,0).addScaledVector(t,d[0]).addScaledVector(b,d[1]).addScaledVector(s,d[2]);const r=bvh.raycastFirst(ray,T.DoubleSide),c=r&&r.distance<dist?1-(r.distance/dist)**1.0:0;h+=c;bt.addScaledVector(ray.direction,1-c);}ao.push(Math.round(255*(1-h/rays)));
         // shading normal leans to the open side by as much as the place is shut in: a lamp behind the hull no longer draws a line of light along an inner ledge
-        if(bend&&bt.length()>1e-6){bt.normalize();const kk=bend*Math.max(0,Math.min(1,(h/rays-.30)*2.6));s.multiplyScalar(1-kk).addScaledVector(bt,kk).normalize();const j=nor.length-3;nor[j]=Math.round(s.x*127);nor[j+1]=Math.round(s.y*127);nor[j+2]=Math.round(s.z*127);}}
+        if(bend&&bt.length()>1e-6){bt.normalize();const kk=bend*Math.max(0,Math.min(1,(h/rays-.30)*2.6));s.multiplyScalar(1-kk).addScaledVector(bt,kk).normalize();if(o.lean&&s.y>.3){s.x+=Math.sign(o.P[i])*o.lean;s.normalize();}const j=nor.length-3;nor[j]=Math.round(s.x*127);nor[j+1]=Math.round(s.y*127);nor[j+2]=Math.round(s.z*127);}}
       idx.push(id);}}
   console.log(name,tris,'triangles',pos.length/3,'vertices');return{name,pos,nor,ao,mt,bn,ed,idx};}
 export function pack(ms){const M=[],B=[];let o=0;const add=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);const p=(4-b.length%4)%4;B.push(b,Buffer.alloc(p));const r=o;o+=b.length+p;return r;};
