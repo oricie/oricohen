@@ -184,7 +184,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
     on(first){chase();if(!live('heli').length)later(4,()=>ship({mode:'chase',spd:40}));if(first)say('SPARKS','I had them right where I wanted them. Go, go!',true);},
     tick(dt){if(land(HOME,dt)){homeNow('SPARKS');say('SPARKS','There is a gun on this roof and it is mine now. Drag them past me.',true);return true;}}},
    {L:2,id:'lights',out:1,nx:'padB',t:'LAND ON THE DARK ROOF',n:()=>'WALK DOWN TO BULL',m:()=>({...at(PADB),r:7.5}),h:()=>G.seen?'They have seen you. Shoot the lights or be quick.':G.lit?'IN THE LIGHT. MOVE!':'Set down on the green lights. You get out and go down on foot',from:()=>away(crew.BULL.x,crew.BULL.z,150,AT.from.BULL),
-    on(first){G.lane=0;LANE.warm();G.seen=false;G.heat=0;lights();G.onShot=()=>{if(S.p.distanceTo(a3.copy(crew.BULL))<230)spotted();};if(first)later(9,()=>say('DUSTY','Toranomon. Big lights up on the towers. Keep out of them. He is in the cellar, behind a red lantern.'));},
+    on(first){G.lane=0;LANE.warm(true);G.seen=false;G.heat=0;lights();G.onShot=()=>{if(S.p.distanceTo(a3.copy(crew.BULL))<230)spotted();};if(first)later(9,()=>say('DUSTY','Toranomon. Big lights up on the towers. Keep out of them. He is in the cellar, behind a red lantern.'));},
     tick:dt=>{lightTick(dt);
      // the geisha house on foot (world/walk, lane.html#house); without its files he comes up the stairs by himself
      return onFoot('BULL',PADB,HUT,dt,'house');}},
