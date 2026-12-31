@@ -5,6 +5,7 @@ Two worlds only. The CITY is film. YOU are gear. Anything that belongs to neithe
 
 ## 1. The city is a real night
 The reference is game/ref/REFERENCE_BRIEF.md. This section replaces the earlier bottle-green and amber look, which was wrong.
+- **Every recognisable object is true to its original (owner, 1 Jan 2027: "a bulldozer or a road sign"):** a scan, a true model, or the official drawing with its measures; right for Tokyo in November 1989. Never "something like it" from boxes.
 - Photoreal and cinematic, never stylised, never oversaturated. Realism over candy neon.
 - Sky near black with a trace of desaturated purple, a little warmer at the horizon. No teal or olive wash, no green blacks.
 - High contrast, little fill. Walls take the real light of their street (src/lightvol.js): bright and tinted by the shops, darker with height, never flat black. Facade colours are muted (src/facade.js).
