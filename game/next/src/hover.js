@@ -12,5 +12,5 @@ export function createHover({S,START,scene}){const f=[-Math.sin(START.yaw),-Math
     fly(t){if(!base)plan();lamps(true);const w=(a,b,c)=>Math.sin(t*a+b)*c;S.p.set(base.x+w(.31,0,.45)+w(.83,2,.12),base.y+w(.47,1,.38)+w(1.13,0,.10),base.z+w(.27,3,.45));S.yaw=START.yaw+o.turn+w(.19,0,.07);S.pitch=.035+w(.61,1,.018)+w(1.7,0,.005);S.roll=w(.43,2,.028)+w(1.3,1,.007);S.v=S.vx=S.vy=0;},
     look(cam,t){const a=START.yaw+o.az*Math.sin(t*.055),wide=cam.aspect>1,d=o.dist*(wide?1:1.5),e=[-Math.sin(a),-Math.cos(a)];cam.up.set(0,1,0);C.set(S.p.x-e[0]*d,base.y+o.low+Math.sin(t*.083)*1.1,S.p.z-e[1]*d);
       // aimed beside her, so that she is off the middle: left of her on a wide window, below her on an upright one
-      const h=2*Math.tan(o.fov*Math.PI/360)*d;V.set(-e[1],0,e[0]);L.copy(base).lerp(S.p,.5);if(wide){L.addScaledVector(V,-h*cam.aspect*o.shift);L.y-=h*o.rise;}else L.y-=h*.24;
+      const h=2*Math.tan(o.fov*Math.PI/360)*d;V.set(-e[1],0,e[0]);L.copy(base).lerp(S.p,.5);if(wide){L.addScaledVector(V,-h*cam.aspect*o.shift);L.y-=h*o.rise;}else L.y+=h*.03;
       cam.position.copy(C);cam.lookAt(L);if(Math.abs(cam.fov-o.fov)>.01){cam.fov=o.fov;cam.updateProjectionMatrix();}}};}

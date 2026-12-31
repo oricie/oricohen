@@ -1,5 +1,10 @@
 # ONE NIGHT IN TOKYO: state on 31 Dec 2026
 
+## START SCREEN, 31 Dec 2026 (owner's order: reorganise, no physical button, beautiful type, the aircraft hovering live, relevant Japanese)
+- Behind it: `src/hover.js`, the real game with the aircraft in a hover over the avenue; all framing in its `o`. Her own two lamps are borrowed as key and rim and given back when play starts (`off()`).
+- Type in `index.html`: Shippori Mincho B1 (Japanese and the title), Archivo Narrow (the rest), subsets in `assets/type`, made by `tools/start-fonts.py`: a new Japanese character must be added there first. The big line reads "one night of Tokyo", beside it the date (Heisei 1, 24 November, Friday), the red seal is Zama, the red word is sortie, chapters carry Japanese numerals.
+- While loading: the words on black, the red line under STAND BY fills.
+
 ## LATEST, 31 Dec 2026, later: WebGPU is the default on a computer
 - **Owner:** "if we go to the new one make sure it is very fast, and the default", loading took very long, X/Z did not stop her on the slow picture, "it is all light".
 - **Their numbers on the old WebGL build:** HIGH-8 at 2395x1544, 23 fps, 61 ms on the card (Mac, retina).
