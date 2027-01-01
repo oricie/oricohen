@@ -2,10 +2,10 @@
 // Redrawn 29 Dec 2026 (owner: "many triangles that move", "the sights look like nothing"): fine lines, one idea for each weapon, nothing that shakes or flies apart.
 // White is the sight, green says now, vermilion is theirs, amber is the task. A thing moves only when what it measures moves.
 //   createSight(scene,{S,I,au,H,hud})  ->  draw(cam,dt,G) once a frame after the camera is final; off() in every other mode
-import * as T from 'three';import {createVisor} from './visor.js';
+import {marker,K} from './type.js';import * as T from 'three';import {createVisor} from './visor.js';
 const TAU=6.28319,cl=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 const SPEED=[0,460,155,128,200,60];
-export function createSight(scene,{S,I,au,H,hud}){
+export function createSight(scene,{S,I,au,H,hud}){const way=marker(document.getElementById('hud'),'way');
   const v=createVisor(false,1100),m=v.mesh;m.name='sight';m.renderOrder=86;v.case.renderOrder=85;scene.add(m);m.visible=false;v.gc.set(0,0,99,1);
   const ink=(a=1)=>v.rgb(.98,.98,.96,a),own=(a=1)=>v.rgb(.86,.87,.88,a),foe=(a=1)=>v.rgb(1.75,.105,.03,a),task=(a=1)=>v.rgb(1.25,1.25,1.22,a),hot=(a=1)=>v.rgb(3,2.7,2,a);
   const w=new T.Vector3(),w2=new T.Vector3(),bp=new T.Vector3(),P={x:0,y:0,b:false,z:1};let f=600,tt=0;
@@ -64,9 +64,9 @@ export function createSight(scene,{S,I,au,H,hud}){
     if(e)lk0=lock;
     // ---------- kill: one ring that opens where he was, and what he was worth ----------
     if(kill>0){proj(cam,kp);if(!P.b&&Math.abs(P.x)<v.W&&Math.abs(P.y)<360){const k=1-kill,a=Math.min(1,kill*2.5);ink(a*.9);v.circle(P.x,P.y,tr0*.8+34*ease(k*1.6),2.2,36);if(gain>0){const Y=P.y-tr0-18-14*ease(k),L=v.num(gain,P.x+6,Y,21,.5);v.text('+',P.x+6-(L-P.x-6)-9,Y,18,.5);}}}
-    // ---------- the task: an amber lozenge with its distance; off the picture one blade on the edge that shows the way ----------
-    const g=hud.way,gx=g?(g.x/g.W*2-1)*v.W:0,gy=g?(g.y/g.H*2-1)*360:0,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot(gx-tx,gy-ty)<tr+20;
+    // ---------- the task: the seal of type.js, in the page itself and so always sharp ----------
+    const g=hud.way,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot((g.x/g.W*2-1)*v.W-tx,(g.y/g.H*2-1)*360-ty)<tr+20;
     // when the one in the sight is the task, his brackets say it all
-    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W||g.edge&&Math.cos(g.a)<-.4,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){const q=n.length*4.6+12,c=X+(.5-a)*(q*2-20);v.shade(c,Y+8,q,24);task(1);v.text(n,X,Y,18,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
+    if(S.seat<2&&g&&g.on&&!same){const n=G.mark&&G.mark.n||'',k=innerWidth/g.W,x=g.x*k,y=g.y*innerHeight/g.H;way({n,d:g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M',x,y,a:g.edge?g.a:null,side:x>innerWidth-240*K?1:x<60*K?-1:0,foe:/TRUCK|VAN|KUROTATSU|GUN|LAMP|BOAT|HUNTER|HELI/.test(n)});}else way(null);
     v.end();}
-  return{draw,off(){m.visible=false;sel=null;hit=kill=0;for(const b of FLY)b.t=0;},mesh:m,v};}
+  return{draw,off(){m.visible=false;way(null);sel=null;hit=kill=0;for(const b of FLY)b.t=0;},mesh:m,v};}

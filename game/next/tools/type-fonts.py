@@ -9,5 +9,5 @@ def get(fam,text):
 LA=''.join(chr(i) for i in range(32,127))+'·©°×–…‘’“”éōŌ∞→←↑↓✓'
 S=''.join(open(D+'src/'+n+'.js',encoding='utf8').read() for n in 'map radar mini arms game places type result story hud mission'.split())+open(D+'../world/walk/story.js',encoding='utf8').read()
 JP=''.join(sorted(set(re.findall(r'[\u3000-\u30ff\u4e00-\u9fff]',S))));print(len(JP),JP)
-R=[['Barlow Semi Condensed',str(w),get('Barlow+Semi+Condensed:wght@%d'%w,LA)] for w in(500,600,700)]+[['Noto Sans JP','500 900',get('Noto+Sans+JP:wght@700',JP)]]
+R=[['Barlow Semi Condensed',str(w),get('Barlow+Semi+Condensed:wght@%d'%w,LA)] for w in(500,600,700)]+[['Night Mincho','800',get('Shippori+Mincho+B1:wght@800',''.join(chr(i) for i in range(32,127))+'’…·–敵友戻車龍塔米屋灯')]]+[['Noto Sans JP','500 900',get('Noto+Sans+JP:wght@700',JP)]]
 open(D+'src/type-fonts.js','w').write('// made by tools/type-fonts.py: [family, weight, woff2]\nexport const FONTS=[\n'+',\n'.join('["%s","%s","%s"]'%tuple(r) for r in R)+'];\n')
