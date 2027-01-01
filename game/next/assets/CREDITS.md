@@ -49,6 +49,11 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), taken from the Obj
 - Utility pole: "Japanese Electric Pole" by LiliumLetifer, https://sketchfab.com/3d-models/f3dc37ced5d548ef98c7ee8bd2ad5491 (wires left out, materials our own)
 - Road signs (real-signs.webp): own drawing after the Japanese ordinance on road signs (1960, no. 3), from laws.e-gov.go.jp
 
+## Hands and pistol on foot (world/walk: vm.bin.gz, vm-*.webp)
+Both CC BY 4.0, changed: scaled, posed, parts separated, painted anew.
+- "FP Arms" by bumstrum, https://sketchfab.com/3d-models/8416c380544949bb9b224278819cbe6b
+- "3D Beretta M9" by damkung13, https://sketchfab.com/3d-models/67a0596c99364e97ae15554cd30553e3
+
 ## Road and trees
 - road.webp (tools/road/road.py): Asphalt022, Asphalt023S, Road013C, Road015C, ambientCG, CC0
 - tree-c.webp, tree-n.webp (tools/trees/leaves.py): leaves of LeafSet007 and LeafSet022, ambientCG; bark tree_bark_03 and japanese_sycamore, Poly Haven, all CC0. The ginkgo leaf and the growth of the trees (src/trees.js) are our own.
