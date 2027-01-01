@@ -1,4 +1,4 @@
-// The player's own pistol and hands, as a shooter shows them: gloves and sleeves of one rigged model (tools/hand/), posed round the pistol by a solver, real PBR pictures.
+// The player's own pistol and hands, as a shooter shows them: the thin Nomex and leather gloves of an army pilot and the sleeves of a flight suit (tools/hand/), posed round the pistol by a solver; cloth and leather modelled thread by thread.
 // Space of the pistol: barrel +x, up +y, right +z, metres. It is drawn with its own narrower lens and in front of everything, so it never cuts into a wall.
 // Nothing here knows of the rules of the game: update() is told what is happening and moves to match.
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);};
@@ -7,13 +7,14 @@ export async function viewmodel({T,buf,tex,lit,env,lamps,cam,FP,calm}){
   const B=await buf('vm.bin.gz'),hl=new DataView(B).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,hl))),O=4+hl,ar=(C,[a,n])=>new C(B.slice(O+a,O+a+n*C.BYTES_PER_ELEMENT)),F=(a,s)=>Float32Array.from(a,x=>x/s);
   const geo=q=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(F(ar(Int16Array,q.p),q.sc),3));g.setAttribute('normal',new T.BufferAttribute(F(ar(Int8Array,q.n),127),3));g.setAttribute('uv',new T.BufferAttribute(F(ar(Uint16Array,q.u),65535),2));g.setIndex(new T.BufferAttribute(ar(Uint16Array,q.i),1));return g;};
   const uF={value:new T.Vector4()},US=[];
-  const mat=async(n,key,more={})=>{const pic=async(k,c)=>{const t=await tex('vm-'+n+'-'+k,c);t.flipY=false;t.needsUpdate=true;return t;},m=new T.MeshPhysicalMaterial(more);if(n){m.map=await pic('d',1);m.normalMap=await pic('n');m.roughnessMap=m.metalnessMap=await pic('r');m.metalness=1;m.roughness=1;if(key==='vmh')m.aoMap=m.roughnessMap;}m.envMap=env;
-    const U={L:{value:new T.Vector4()}},dm={value:1};lit(m,lamps,{man:1,key,hook:s=>{s.uniforms.aL=U.L;U.o=s.uniforms;s.uniforms.uF=uF;
+  const away={value:0};   // how far the left hand has left the grip: the shade it throws goes with it
+  const mat=async(n,key,more={},ao=0)=>{const pic=async(k,c)=>{const t=await tex('vm-'+n+'-'+k,c);t.flipY=false;t.needsUpdate=true;return t;},m=new T.MeshPhysicalMaterial(more);if(n){m.map=await pic('d',1);m.normalMap=await pic('n');m.roughnessMap=m.metalnessMap=await pic('r');m.metalness=1;m.roughness=1;if(ao)m.aoMap=m.roughnessMap;}m.envMap=env;
+    const U={L:{value:new T.Vector4()}},dm={value:1};lit(m,lamps,{man:1,key,hook:s=>{s.uniforms.aL=U.L;U.o=s.uniforms;s.uniforms.uF=uF;if(ao){s.uniforms.uAw=away;s.vertexShader='attribute vec2 aAO;uniform float uAw;varying float vA;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=mix(aAO.x,aAO.y,uAw);');s.fragmentShader='varying float vA;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=mix(.16,1.,vA*vA*(1.6-.6*vA));').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(1.,roughnessFactor,vA);');}
       s.vertexShader=s.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;').replace('#include <project_vertex>',`#include <project_vertex>\ngl_Position.xy*=${LENS.toFixed(3)};gl_Position.z=gl_Position.z*.08-.92*gl_Position.w;`);}},dm);US.push({U,dm});return m;};
-  const mg=await mat('gun','vmg',{envMapIntensity:1.15,color:0xc9d6cb}),mh=await mat('hand','vmh',{envMapIntensity:.55}),mc=await mat('','vmc',{color:0x6b4f22,metalness:1,roughness:.36,envMapIntensity:.7});
+  const mg=await mat('gun','vmg',{envMapIntensity:1.15,color:0xc9d6cb}),mh=await mat('hand','vmh2',{envMapIntensity:.55},1),mc=await mat('','vmc',{color:0x6b4f22,metalness:1,roughness:.36,envMapIntensity:.7});
   const G=new T.Group(),add=(g,m,p=G)=>{const o=new T.Mesh(g,m);o.frustumCulled=false;p.add(o);return o;},[,slide,,mag]=H.g.map(q=>add(geo(q),mg));
   // ---------- the hands: bones without a turn of their own at rest, so a pose is one rotation each ----------
-  const hg=geo(H.h);hg.setAttribute('skinIndex',new T.BufferAttribute(ar(Uint8Array,H.h.j),4));hg.setAttribute('skinWeight',new T.BufferAttribute(ar(Uint8Array,H.h.w),4,true));
+  const hg=geo(H.h);hg.setAttribute('aAO',new T.BufferAttribute(ar(Uint8Array,H.h.o),2,true));hg.setAttribute('skinIndex',new T.BufferAttribute(ar(Uint8Array,H.h.j),4));hg.setAttribute('skinWeight',new T.BufferAttribute(ar(Uint8Array,H.h.w),4,true));
   const hand=new T.SkinnedMesh(hg,mh);hand.frustumCulled=false;const P0=H.b.map(b=>new T.Vector3(...b.p)),bones=H.b.map((b,i)=>{const o=new T.Bone();o.position.copy(P0[i]);if(b.q>=0)o.position.sub(P0[b.q]);return o;});H.b.forEach((b,i)=>(b.q>=0?bones[b.q]:hand).add(bones[i]));
   hand.bind(new T.Skeleton(bones,P0.map(p=>new T.Matrix4().makeTranslation(-p.x,-p.y,-p.z))),new T.Matrix4());G.add(hand);
   const pose=o=>Object.entries(o).map(([k,v])=>({b:+k,q:new T.Quaternion(v[0],v[1],v[2],v[3]),p:v.length>4?new T.Vector3(v[4],v[5],v[6]):null})),PO={};for(const k in H.pose)PO[k]=pose(H.pose[k]);for(const e of PO.R){bones[e.b].quaternion.copy(e.q);if(e.p)bones[e.b].position.copy(e.p);}
@@ -33,7 +34,7 @@ export async function viewmodel({T,buf,tex,lit,env,lamps,cam,FP,calm}){
       // what the left hand and the magazine do while loading: under it, strip it out and away, bring the next, push it home with the palm, back to the grip
       const e=ss(0,.16,t)*(1-ss(.98,1.20,t)),out=ss(.22,.44,t)*(1-ss(.52,.76,t)),ins=ll?ss(.80,.875,t):0,drop=ll?ss(.13,.20,t):0,mv=ll?drop-ins:0;dv.set(-.085,-.30,-.13).multiplyScalar(ll?out:0);
       mag.position.copy(OFF).multiplyScalar(mv).add(dv);mag.rotation.set(ll?out*.35:0,0,ll?-out*.5:0);hv.copy(dv).addScaledVector(UP,ll?ins*.022*e-.012*Math.sin(cl((t-.76)/.05,0,1)*Math.PI)*e:0);const reach=Math.sin(cl(t/.16,0,1)*Math.PI)*.5+Math.sin(cl((t-.98)/.24,0,1)*Math.PI)*.65,draw=1-ss(.55,1,a.up);
-      hv.x-=draw*.05;hv.y-=draw*.14+(ll?Math.sin(cl((t-.98)/.22,0,1)*Math.PI)*.012:0);hv.z-=draw*.07;left(ll?e:0,cl((ll?Math.max(reach,ins*e*.8):0)+draw*.8,0,1),hv);
+      hv.x-=draw*.05;hv.y-=draw*.14+(ll?Math.sin(cl((t-.98)/.22,0,1)*Math.PI)*.012:0);hv.z-=draw*.07;away.value=ll?e:draw;left(ll?e:0,cl((ll?Math.max(reach,ins*e*.8):0)+draw*.8,0,1),hv);
       if(ll){if(was<1&&t>.87){was=1;S.bump.v+=.55;S.pit.v+=1.1;}if(was<2&&t>1.0&&empty){was=2;S.pit.v-=1.5;S.back.v-=.32;S.roll.v+=.5;}}
       // the slide: back in a thirtieth of a second, home a little slower; stays back on an empty magazine until it is let go
       let s=ts<.03?ts/.03:ts<.045?1:1-ss(.045,.095,ts);if(empty&&(ll?t<1.0:ts>.03&&ts<.2))s=1;else if(ll&&empty)s=1-ss(1.0,1.04,t);slide.position.x=-s*.040;
