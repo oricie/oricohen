@@ -49,6 +49,12 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), taken from the Obj
 - Utility pole: "Japanese Electric Pole" by LiliumLetifer, https://sketchfab.com/3d-models/f3dc37ced5d548ef98c7ee8bd2ad5491 (wires left out, materials our own)
 - Road signs (real-signs.webp): own drawing after the Japanese ordinance on road signs (1960, no. 3), from laws.e-gov.go.jp
 
+## Cars (cars.bin, cars-*.webp; tools/cars)
+All CC BY (Sketchfab, by way of Objaverse), changed: resized, tuning parts and lettering removed, fewer triangles, baked anew.
+- "toyota crown 90s" by fauziskecthfab, https://sketchfab.com/3d-models/a0feb719f9c34f42ac79932331277a07
+- "Toyota Corolla (KE80)" by remtromol, https://sketchfab.com/3d-models/2b30faa611e64177a94a69098d27d1fb
+- "Suzuki Carry Minivan" by ProPolyModels, https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2
+
 ## Hands and pistol on foot (world/walk: vm.bin.gz, vm-*.webp)
 Both CC BY 4.0, changed: scaled, posed, parts separated, painted anew.
 - "FP Arms" by bumstrum, https://sketchfab.com/3d-models/8416c380544949bb9b224278819cbe6b
