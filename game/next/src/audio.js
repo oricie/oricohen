@@ -106,20 +106,17 @@ function beds(t){
     else if(r<0.8)for(let k=0;k<4;k++)_tone({f:2100,f2:1500,t:t+k*0.5,a:0.01,d:0.13,v:v*0.4,out:o});                                             // the crossing signal's cuckoo
     else _noise({f:300,f2:180,d:4,a:1.6,v:v*1.6,out:o});}                                                                                        // a train going over
 }
-// ---- MUSIC. A small sequencer, sixteen steps to the bar, in the sound of the year: electric piano and a
-// round synth bass over the IV-V-iii-vi every Japanese pop song of the eighties stood on, a gated snare
-// and a driving pulse when they come for you, next to nothing in the searchlights.
+// ---- MUSIC. Drums, bass and brass when they come for you, next to nothing in the searchlights. In the menu and in calm flight there is none: rotor, city, radio
+// (owner, 1 Jan 2027: the piano is annoying, throw it out. No piano, no plucked strings anywhere.)
 const MU={step:0,next:0,mood:'',bar:0};
 const _mf=n=>440*Math.pow(2,(n-69)/12);
-const PROG=[[53,57,60,64],[55,59,62,65],[52,55,59,62],[57,60,64,67]],DARK=[[57,60,64],[57,60,65],[53,57,60],[52,56,59]];
-function _ep(n,t,d,v,o){const f=_mf(n);_tone({f,t,d,v,a:0.004,out:o});_tone({f:f*2.001,t,d:d*0.5,v:v*0.35,out:o});_tone({f:f*7,t,d:0.09,v:v*0.09,out:o});}
+const DARK=[[57,60,64],[57,60,65],[53,57,60],[52,56,59]];
 function _bass(n,t,d,v,o,lp){_tone({f:_mf(n),t,d,v,type:'sawtooth',lp:lp||620,lp2:130,out:o});}
 function _pad(ns,t,d,v,o){ns.forEach(n=>[-7,7].forEach(c=>_tone({f:_mf(n),det:c,t,a:d*0.35,d:d*0.8,v:v/ns.length,type:'sawtooth',lp:760,out:o})));}
 function _kick(t,v,o){_tone({f:128,f2:44,fd:0.09,t,d:0.22,v,out:o});}
 function _snare(t,v,o){_noise({t,f:1500,type:'highpass',d:0.05,v:v*0.5,out:o});_noise({t:t+0.004,f:2600,d:0.17,v:v,out:o});_tone({f:210,f2:150,t,d:0.1,v:v*0.6,out:o});}
 function _hat(t,v,o){_noise({t,f:8200,type:'highpass',d:0.035,v,out:o});}
-function _koto(n,t,d,v,o){const f=_mf(n);_tone({f:f*1.012,f2:f,fd:0.05,t,a:0.002,d,v,type:'triangle',out:o});_tone({f:f*3,t,d:d*0.25,v:v*0.2,out:o});}
-const BPM={menu:76,fly:92,fight:126,finale:134,quiet:70,clock:112};
+const BPM={menu:76,fly:92,fight:132,finale:140,quiet:70,clock:112};
 function musicTick(t){if(WK)return;
   const m=ST.mood;
   if(m!==MU.mood){MU.mood=m;MU.step=0;MU.bar=0;MU.next=t+0.12;}
@@ -128,32 +125,26 @@ function musicTick(t){if(WK)return;
   const s16=60/BPM[m]/4;
   while(MU.next<t+0.22){const s=MU.step%16;MU.bar=Math.floor(MU.step/16);musicStep(m,s,MU.bar,MU.next,s16);MU.step++;MU.next+=s16;}
 }
-const LEAD=[[76,0],[74,3],[72,6],[74,8],[67,12]],LEAD2=[[72,0],[74,4],[76,6],[79,10]];
 const _tk=(b,t,v,o)=>_play('taiko',v*.52,{b,t,out:o,e:.16,j:.02});
 function _brass(ns,t,d,v,o){ns.forEach(n=>[-9,8].forEach(c=>_tone({f:_mf(n),det:c,t,a:.02,d,v:v/ns.length,type:'sawtooth',lp:3400,lp2:420,out:o})));}
 function musicStep(m,s,bar,t,q){
   const o=AU.bus.music,R=Math.random,H=ST.heat;
-  if(m==='menu'||m==='fly'){
-    const c=PROG[bar%4];
-    if(s===0)_pad(c,t,q*16,0.05,o);
-    if(s===0||s===6||(s===11&&bar%2))c.forEach((n,i)=>_ep(n+(i?0:12),t+i*0.012,1.3,0.05,o));
-    if(s===0||s===7||s===10)_bass(c[0]-12,t,q*3,m==='fly'?0.15:0.08,o);
-    if(m==='fly'){if(s===0||s===8||s===10)_kick(t,0.16,o);if(s===4||s===12)_snare(t,0.05,o);if(s%2===0)_hat(t,s%4===2?0.022:0.012,o);
-      if(H>.22){if(s===0)_tk(1,t,.22+H*.3,o);if(s===6||s===14)_tk(0,t,.10+H*.2,o);}}
-    if(bar%8>=4)(bar%2?LEAD:LEAD2).forEach(([n,k])=>{if(k===s)_tone({f:_mf(n),t,a:0.03,d:q*3.4,v:0.035,type:'triangle',out:o});});
-  }else if(m==='fight'||m==='finale'){
-    // the drums carry it. Danger adds players: first the great drum, then the small one, the pulse, the brass, the bells
-    const c=DARK[bar%4],r=c[0]-24,F=m==='finale',h=F?1:H,fill=bar%4===3&&s>=8;
-    if(s===0||s===10&&bar%2)_tk(1,t,.62,o);if(s===3||s===6||s===12)_tk(0,t,.40+.12*h,o);if(h>.3&&(s===8||s===11||s===14&&bar%2))_tk(0,t,.30+.2*h,o);
-    if(h>.15&&(s%2===0||h>.7))_tk(2,t,(s%4===0?.22:.12)*(.5+h*.6),o);if(fill)_tk(s%4<2?0:1,t,.30+(s-8)*.04,o);
-    _bass(s%4===2?r+12:r,t,q*0.9,.13+.06*h,o,s%4===0?1200:600+500*h);
-    if(s===4||s===12){_snare(t,.10+.09*h,o);_noise({t:t+.01,f:1800,d:.2,v:.05+.05*h,out:o});}
-    if(h>.35&&(s===0||s===3||s===6))_brass(c.map(n=>n+(s===6?0:0)),t,.2,.13*h,o);
-    if(h>.6&&s%2===0)_tone({f:_mf(c[(s/2)%3]+12+(s>8?12:0)),t,d:q*1.6,v:0.03,type:'square',lp:2600,out:o});
-    if(h>.8&&bar%4<2&&(s===0||s===8))_brass([c[0]+12,c[2]+12],t,q*7,.09,o);
+  if(m==='fight'||m==='finale'){
+    // the drums carry it (owner: more drama, more beat). Eight bars: a 3-3-2 gallop, answered by the small drums, thicker from bar 5; in bar 8 a held breath, a roll that climbs, and the great drum falls on the one
+    const c=DARK[(bar>>1)%4],r=c[0]-24,F=m==='finale',h=F?1:Math.max(.25,H),b=bar%8,hot=b>3,brk=b===7,g=(.85+.15*h);
+    if(brk&&s>=4){if(s>=6){_tk(s%2?0:2,t,.10+(s-6)*.055,o);_tk(s%2?2:0,t+q/2,.10+(s-6)*.055,o);if(s>11)_tk(1,t,.3+(s-12)*.09,o);}return;}
+    if(s===0&&b===0){_tk(1,t,.95,o);_tk(1,t+.018,.7,o);_tone({f:62,f2:31,fd:.5,t,d:1.5,v:.34,out:o});_noise({t,f:420,f2:70,d:1.5,v:.10,out:o});}
+    if(s===0||s===3||s===6||s===8||s===11||s===14&&b%2)_tk(1,t,(s===0?.74:s===8?.62:.44)*g,o);
+    if(b%2?s===10||s===12||s===13||s===15:s===4||s===12)_tk(0,t,(.36+.16*h)*(s===12?1.25:1),o);if(hot&&(s===2||s===5||s===7))_tk(0,t,.24+.14*h,o);
+    if(h>.15)_tk(2,t,(s%8===0?.26:s%8===3||s%8===6?.21:.09)*(.5+h*.6),o);
+    if(b===3&&s>=12)for(let k=0;k<2;k++)_tk(k?0:2,t+k*q/2,.24+(s-12)*.08,o);
+    if(s%8===0||s%8===3||s%8===6)_bass(s===14?r+12:r,t,q*1.7,.13+.06*h,o,700+600*h);
+    if(s===12||hot&&s===4)_noise({t,f:1700,d:.22,v:.06+.06*h,out:o});
+    if(h>.35&&(b===0||b===4)&&(s===0||s===3||s===6))_brass(c,t,s===6?.55:.18,.14*h,o);
+    if(h>.7&&b===6&&s===0)_brass([c[0]+12,c[2]+12],t,q*14,.09,o);
+  }else if(m==='fly'){if(H>.22){if(s===0||s===3)_tk(1,t,(s?.2:.34)*(.5+H),o);if(H>.45&&(s===8||s===11||s===14))_tk(0,t,.14+H*.2,o);}
   }else if(m==='quiet'){
     if(s===0&&bar%2===0)_pad([45,52],t,q*30,0.07,o);
-    if((s===0||s===10)&&R()<0.6)_koto([69,70,76,64][Math.floor(R()*4)]+12,t,1.8,0.03,o);
     if(s===0)_tk(1,t,.13,o);if(s===2)_tk(1,t,.08,o);
   }else if(m==='clock'){
     const r=[45,45,48,44][bar%4];_bass(s%4===3?r+12:r,t,q*0.8,s%2?0.07:0.14,o,800);
@@ -183,8 +174,8 @@ function sfxHullHit(big){const h=here();_play('clunk',big?.9:.55,{r:big?.7:1.25,
 function sfxWhip(){const h=here();_play('whip',.5,{pan:h.pan,j:.3});}
 function sfxAlarm(){for(let k=0;k<4;k++)_tone({t:AC?now()+k*0.32:0,f:440,f2:880,d:0.28,a:0.03,v:0.07,type:'sawtooth',lp:1800});}
 function sfxTick(){_tone({f:1250,d:0.05,v:0.06,type:'square',lp:2500});}
-function sfxAboard(){[67,71,74].forEach((n,i)=>_ep(n,now()+i*0.09,1.2,0.09,AU.bus.sfx));}
-function sfxHome(){[[65,69,72,76],[67,71,74,79],[72,76,79,84]].forEach((c,i)=>c.forEach(n=>_ep(n,now()+i*0.34,i===2?2.6:0.9,0.07,AU.bus.sfx)));}
+function sfxAboard(){_play('taiko',.5,{b:0,e:.2});_play('taiko',.6,{b:1,t:now()+.16,e:.2});}
+function sfxHome(){for(const[k,b,v]of[[0,1,.6],[.2,0,.4],[.4,1,.7]])_play('taiko',v,{b,t:now()+k,e:.25});}
 const lockBeep=()=>_tone({f:1480,d:0.045,v:0.05,type:'square',lp:3200}),lockOn=()=>_tone({f:1480,a:0.01,d:0.42,v:0.05,type:'square',lp:3200}),dry=()=>{_play('clunk',.3,{r:2.1});_tone({f:260,f2:200,d:0.05,v:0.08,type:'square',lp:900});},winch=()=>_noise({f:900,f2:1100,type:'bandpass',q:5,d:0.12,v:0.05});
 const one=(n,v,o)=>dist=>{const h=here(),d=dist===undefined?h.d:dist;_play(n,v*_far(d*1.3),{pan:h.pan*.8,cut:_cut(d),e:.14,j:.2,...o});};
 let alT=0;const api={ST,noise:_noise,tone:_tone,L,start:startAudio,render,foot(run){_noise({f:run?1500:1150,f2:260,d:.07,v:run?.085:.05,q:.9});_noise({f:3200,type:'highpass',d:.03,v:.012,t:now()+.02});},cycle:cycleSound,get mode(){return AU.mode;},radio:speakRadio,suspend(h){if(AC)try{h?AC.suspend():AC.resume();}catch(e){}},

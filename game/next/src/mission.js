@@ -1,25 +1,25 @@
 // The mission panel, upper left: number and name of the mission, one verb to do now, how far or how long, and what comes after it.
 // The mark in the city always stands on the thing this panel names. A finished step is struck through, then the next one slides in.
 const CSS=`
-#hud { --frost:blur(13px) saturate(1.4) brightness(.92); --gls:linear-gradient(160deg,rgba(222,244,236,.34),rgba(170,206,194,.20) 42%,rgba(150,190,178,.25)); --rim:inset 0 1px 0 rgba(236,255,246,.42),inset 0 0 22px rgba(196,244,222,.10),0 8px 26px rgba(0,6,4,.34); }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { #hud { --gls:linear-gradient(160deg,rgba(64,88,80,.90),rgba(34,52,46,.90)); } }
+#hud { --frost:blur(18px) saturate(1.15) brightness(.86); --gls:linear-gradient(160deg,rgba(236,238,244,.40),rgba(206,210,220,.29) 45%,rgba(190,195,207,.33)); --rim:0 6px 20px rgba(4,5,8,.30); }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { #hud { --gls:linear-gradient(160deg,rgba(73,75,79,.90),rgba(41,43,45,.90)); } }
 /* two flat cards of frosted glass (owner, 31 Dec: these two stay): in front what to do now, the ORDER of type.js; under it the map. New order or danger opens it, some seconds later it folds */
-#mn { left:calc(92px*var(--k)); top:calc(78px*var(--k)); width:320px; display:flex; flex-direction:column; align-items:stretch; transform:scale(var(--k)); transform-origin:0 0; font-family:var(--f); color:var(--wh); text-shadow:0 1px 2px rgba(0,12,6,.85),0 0 9px rgba(0,12,6,.55); visibility:hidden; }
+#mn { left:calc(14px*var(--k)); top:calc(14px*var(--k)); width:320px; display:flex; flex-direction:column; align-items:stretch; transform:scale(calc(var(--k)*.8)); transform-origin:0 0; font-family:var(--f); color:var(--wh); text-shadow:0 1px 2px rgba(6,7,10,.85),0 0 9px rgba(6,7,10,.55); visibility:hidden; }
 #mn.on { visibility:visible; }
-#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:1px solid rgba(190,246,218,.38); border-radius:5px; background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); }
+#mn .pa,#mn .pb { position:relative; box-sizing:border-box; border:0; border-radius:7px; background:var(--gls); backdrop-filter:var(--frost); -webkit-backdrop-filter:var(--frost); box-shadow:var(--rim); }
 #mn .pa { z-index:3; width:320px; padding:12px 15px 13px; overflow:hidden; transition:border-color .2s; }
 #mn .pb { z-index:2; width:320px; margin-top:6px; padding:7px; }
 #mn .mp canvas { height:120px!important; transition:height .4s cubic-bezier(.2,.9,.25,1); }
 #mn.wide .mp canvas { height:172px!important; }
-#mn.al .mp canvas { height:64px!important; } #mn.al .pa { border-color:var(--rd); background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:700; } @keyframes mna { to { border-color:rgba(255,90,58,.35); } }
+#mn.al .mp canvas { height:64px!important; } #mn.al .pa { background:linear-gradient(160deg,rgba(255,120,90,.30),rgba(150,30,12,.34)); animation:mna .45s steps(2,jump-none) infinite; } #mn.al .pa .w { color:#ffb09c; font-weight:700; } @keyframes mna { to { opacity:.82; } }
 #mn .a { display:flex; align-items:baseline; gap:8px; font:700 16px/18px var(--f); letter-spacing:.08em; color:var(--gr); } #mn .a u { text-decoration:none; } #mn .a time { margin-left:auto; font-weight:600; letter-spacing:.02em; color:var(--wh); font-variant-numeric:tabular-nums; }
 #mn .v { position:relative; width:max-content; max-width:100%; margin-top:6px; text-wrap:balance; font:700 26px/28px var(--f); letter-spacing:.06em; text-transform:uppercase; color:var(--am); } #mn .v::after { content:""; position:absolute; left:-3px; right:-3px; top:50%; height:2px; background:var(--am); transform:scaleX(0); transform-origin:0 50%; }
 #mn .pa .w { margin-top:5px; max-height:66px; overflow:hidden; font:500 17px/21px var(--f); color:var(--wh); transition:max-height .35s,opacity .25s,margin .35s; } #mn .pa .w:empty { display:none; }
 #mn .r { display:flex; align-items:center; gap:10px; margin-top:7px; } #mn .r>:empty { display:none; } #mn .r:not(:has(.p>i)):not(:has(.c:not(:empty))):has(.b[style*=none]) { display:none; }
-#mn .p { display:flex; gap:3px; } #mn .p i { width:20px; height:9px; box-sizing:border-box; border:1px solid rgba(104,255,164,.55); } #mn .p i.on { background:var(--gr); }
-#mn .c { font:700 26px/28px var(--f); color:var(--wh); font-variant-numeric:tabular-nums; } #mn .c.lo { color:var(--rd); } #mn .b { width:150px; height:9px; box-sizing:border-box; padding:2px; border:1px solid rgba(104,255,164,.55); } #mn .b i { display:block; height:100%; width:100%; background:var(--gr); transform-origin:0 50%; } #mn .b.lo { border-color:var(--rd); } #mn .b.lo i { background:var(--rd); }
+#mn .p { display:flex; gap:3px; } #mn .p i { width:20px; height:9px; box-sizing:border-box; border:1px solid rgba(222,218,207,.55); } #mn .p i.on { background:var(--gr); }
+#mn .c { font:700 26px/28px var(--f); color:var(--wh); font-variant-numeric:tabular-nums; } #mn .c.lo { color:var(--rd); } #mn .b { width:150px; height:9px; box-sizing:border-box; padding:2px; border:1px solid rgba(222,218,207,.55); } #mn .b i { display:block; height:100%; width:100%; background:var(--gr); transform-origin:0 50%; } #mn .b.lo { border-color:var(--rd); } #mn .b.lo i { background:var(--rd); }
 #mn .d { margin-top:5px; font:700 17px/21px var(--f); color:var(--wh); font-variant-numeric:tabular-nums; } #mn .d:empty { display:none; }
-#mn .wy { position:absolute; left:0; right:0; bottom:0; height:2px; } #mn .wy i { display:block; height:100%; background:var(--am); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s linear; }
+#mn .wy { position:absolute; left:0; right:0; bottom:0; height:3px; } #mn .wy i { display:block; height:100%; background:var(--am); transform-origin:0 50%; transform:scaleX(0); transition:transform .25s linear; }
 /* folded: one line of the order, the distance beside it */
 #mn.rd_ .v { font-size:19px; line-height:22px; max-width:calc(100% - 74px); } #mn.rd_ .pa .w { max-height:0; opacity:0; margin-top:0; } #mn.rd_ .d { position:absolute; right:15px; top:36px; margin:0; } #mn.rd_ .c { font-size:19px; line-height:22px; }
 #mn .n { display:none; padding:6px 4px 0; font:500 16px/19px var(--f); color:var(--wh); } #mn.wide .n:not(:empty) { display:block; } #mn .n:not(:empty)::before { content:"THEN "; font-weight:700; letter-spacing:.08em; color:var(--gr); }

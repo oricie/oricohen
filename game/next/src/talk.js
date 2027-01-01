@@ -2,7 +2,7 @@
 const el=(t,c,p,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;if(p)p.appendChild(e);return e;};
 import {corners} from './type.js';
 const CSS=`
-#tk { position:absolute; inset:auto 0 0; z-index:24; display:none; justify-content:center; padding:calc(90px*var(--k)) 16px calc(44px*var(--k)); font-family:var(--f); color:var(--wh); text-shadow:var(--t); pointer-events:none; background:linear-gradient(transparent,rgba(0,8,4,.62) 46%,rgba(0,8,4,.86)); }
+#tk { position:absolute; inset:auto 0 0; z-index:24; display:none; justify-content:center; padding:calc(90px*var(--k)) 16px calc(44px*var(--k)); font-family:var(--f); color:var(--wh); text-shadow:var(--t); pointer-events:none; background:linear-gradient(transparent,rgba(5,6,9,.62) 46%,rgba(5,6,9,.86)); }
 #tk.on { display:flex; } #tk .in { width:min(calc(760px*var(--k)),100%); pointer-events:auto; text-align:center; }
 #tk h2 { margin:0 0 calc(5px*var(--k)); font:700 max(16px,calc(20px*var(--k)))/1.2 var(--f); letter-spacing:.12em; text-transform:uppercase; color:var(--gr); } #tk h3 { display:inline; margin:0 0 0 .8em; font:500 .85em/1 var(--f); letter-spacing:0; text-transform:none; opacity:.85; }
 #tk p { margin:0; font:500 max(19px,calc(24px*var(--k)))/1.25 var(--f); min-height:2.5em; text-wrap:balance; } #tk p s { text-decoration:none; opacity:0; }
