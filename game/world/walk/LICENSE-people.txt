@@ -1,6 +1,8 @@
 People and their movement: Microsoft Rocketbox Avatar Library. Pistols of the others and materials: Poly Haven, CC0. Engine: three.js, MIT.
 The player's hands: "FP Arms" by bumstrum, https://sketchfab.com/3d-models/8416c380544949bb9b224278819cbe6b, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: scaled, posed round the pistol, upper arms cut, colours and materials repainted as Nomex flight gloves and a flight suit.
 The player's pistol: "3D Beretta M9" by damkung13, https://sketchfab.com/3d-models/67a0596c99364e97ae15554cd30553e3, CC BY 4.0. Changed: scaled, parts separated to move, finish and wear repainted.
+The cries of the men who are hit: cut, lowered and evened from "Male grunt/yelling sounds" by megaboots (https://opengameart.org/content/male-gruntyelling-sounds, CC0) and "Grunts - Male Death and Pain" by Pompei2 (https://opengameart.org/content/grunts-male-death-and-pain, CC0).
+The report of the pistol, the slide, the spent case, the blows and the falls are calculated (tools/shot/shot.py); no recording.
 
 MIT License
 
