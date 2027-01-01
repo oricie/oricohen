@@ -7,7 +7,7 @@ const TAU=6.28319,cl=(x,a,b)=>x<a?a:x>b?b:x,RAD=Math.PI/180;
 const SPEED=[0,460,155,128,200,60];
 export function createSight(scene,{S,I,au,H,hud}){
   const v=createVisor(false,1100),m=v.mesh;m.name='sight';m.renderOrder=86;v.case.renderOrder=85;scene.add(m);m.visible=false;v.gc.set(0,0,99,1);
-  const ink=(a=1)=>v.rgb(.92,1.06,.98,a),own=(a=1)=>v.rgb(.22,1.25,.62,a),foe=(a=1)=>v.rgb(1.75,.105,.03,a),task=(a=1)=>v.rgb(1.5,.58,.03,a),hot=(a=1)=>v.rgb(3,2.7,2,a);
+  const ink=(a=1)=>v.rgb(.98,.98,.96,a),own=(a=1)=>v.rgb(.86,.87,.88,a),foe=(a=1)=>v.rgb(1.75,.105,.03,a),task=(a=1)=>v.rgb(1.25,1.25,1.22,a),hot=(a=1)=>v.rgb(3,2.7,2,a);
   const w=new T.Vector3(),w2=new T.Vector3(),bp=new T.Vector3(),P={x:0,y:0,b:false,z:1};let f=600,tt=0;
   const proj=(cam,p)=>{w.copy(p).applyMatrix4(cam.matrixWorldInverse);P.b=w.z>-.5;P.z=Math.max(.5,-w.z);P.x=w.x*f/P.z;P.y=-w.y*f/P.z;return P;};
   // state: every value that moves has a cause
@@ -67,6 +67,6 @@ export function createSight(scene,{S,I,au,H,hud}){
     // ---------- the task: an amber lozenge with its distance; off the picture one blade on the edge that shows the way ----------
     const g=hud.way,gx=g?(g.x/g.W*2-1)*v.W:0,gy=g?(g.y/g.H*2-1)*360:0,same=seen&&g&&!g.edge&&Math.abs(g.d-e.d)<25&&Math.hypot(gx-tx,gy-ty)<tr+20;
     // when the one in the sight is the task, his brackets say it all
-    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W||g.edge&&Math.cos(g.a)<-.4,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){task(1);v.text(n,X,Y,16,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
+    if(S.seat<2&&g&&g.on&&!same){const x=gx,y=gy;task(1);if(g.edge)v.blade(x+Math.cos(g.a)*10,y+Math.sin(g.a)*10,Math.cos(g.a),Math.sin(g.a),20,11);else v.blade(x,y+9,0,1,11,7);const r=x>v.W-90,l=x<90-v.W||g.edge&&Math.cos(g.a)<-.4,X=r?x-22:l?x+22:x,a=r?1:l?0:.5,n=G.mark&&G.mark.n,Y=g.edge?y+(r||l?-8:y>0?-44:26):y-41;if(n){const q=n.length*4.6+12,c=X+(.5-a)*(q*2-20);v.shade(c,Y+8,q,24);task(1);v.text(n,X,Y,18,a);}ink(1);const t=g.d>=1000?(g.d/1000).toFixed(1)+' KM':g.d+' M';v.text(t,X,Y+17,15,a);}
     v.end();}
   return{draw,off(){m.visible=false;sel=null;hit=kill=0;for(const b of FLY)b.t=0;},mesh:m,v};}
