@@ -61,5 +61,4 @@ Both CC BY 4.0, changed: scaled, posed, parts separated, painted anew.
 - "3D Beretta M9" by damkung13, https://sketchfab.com/3d-models/67a0596c99364e97ae15554cd30553e3
 
 ## Road and trees
-- road.webp (tools/road/road.py): Asphalt022, Asphalt023S, Road013C, Road015C, ambientCG, CC0
-- tree-c.webp, tree-n.webp (tools/trees/leaves.py): leaves of LeafSet007 and LeafSet022, ambientCG; bark tree_bark_03 and japanese_sycamore, Poly Haven, all CC0. The ginkgo leaf and the growth of the trees (src/trees.js) are our own.
+- road.webp, tree-c.webp, tree-n.webp: our own. Stones, bitumen, cracks, leaves, twigs and bark are modelled in true size and rendered (tools/matter); no photographs and no scans. The growth of the trees: src/trees.js.

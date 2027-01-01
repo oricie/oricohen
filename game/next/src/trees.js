@@ -1,12 +1,12 @@
 // Street trees: the three that stand along the streets of Tokyo in late November. 1 ginkgo in full yellow, 0 evergreen oak, 2 zelkova in russet.
-// Grown once at the start, branch by branch, after the habit of each kind; on their twigs hang cards of real leaves (tools/trees/leaves.py: scanned leaves, scanned bark).
+// Grown once at the start, branch by branch, after the habit of each kind; on their twigs hang cards of real leaves (tools/matter/twigs.py: modelled and rendered, no photographs).
 // near.js says which trees are alive (grow); far ones are the round masses of kit.js. Two shapes a kind, near and middle distance, one draw each.
 import * as T from 'three';import {U,lit,loadImage} from './world.js';
 export const grow=new Map();   // cell -> [[x,z,height/7.4,radius,kind,turn]...]
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;},V=(x,y,z)=>new T.Vector3(x,y,z),UP=V(0,1,0);
 const CELL={1:[0,1],2:[2,3],0:[4,5]},BARK={1:6,0:6,2:7};
 // a tree of 8 m: list of limbs (points with radius) and of places for twigs
-function skeleton(k,R){const limbs=[],tips=[],rr=(a,b)=>a+R()*(b-a),perp=d=>{const a=Math.abs(d.y)<.9?UP:V(1,0,0);return d.clone().cross(a).normalize();};
+export function skeleton(k,R){const limbs=[],tips=[],rr=(a,b)=>a+R()*(b-a),perp=d=>{const a=Math.abs(d.y)<.9?UP:V(1,0,0);return d.clone().cross(a).normalize();};
   const limb=(p,d,len,r0,r1,lv,rise,wob,n)=>{const P=[[p.clone(),r0]];d=d.clone();p=p.clone();for(let i=1;i<=n;i++){d.addScaledVector(UP,rise/n).add(V(rr(-wob,wob),rr(-wob,wob)*.6,rr(-wob,wob))).normalize();p.addScaledVector(d,len/n);P.push([p.clone(),r0+(r1-r0)*Math.pow(i/n,.8),d.clone()]);}P[0][2]=P[1][2];limbs.push({P,lv});return P;},
     on=(P,t)=>{const f=t*(P.length-1),i=Math.min(P.length-2,f|0),u=f-i;return[P[i][0].clone().lerp(P[i+1][0],u),P[i+1][2].clone(),P[i][1]+(P[i+1][1]-P[i][1])*u];},
     off=(d,el,az)=>{const a=perp(d),b=d.clone().cross(a);return d.clone().multiplyScalar(Math.cos(el)).addScaledVector(a,Math.sin(el)*Math.cos(az)).addScaledVector(b,Math.sin(el)*Math.sin(az)).normalize();},
@@ -16,7 +16,7 @@ function skeleton(k,R){const limbs=[],tips=[],rr=(a,b)=>a+R()*(b-a),perp=d=>{con
   else{const oak=k===0,P=limb(V(0,0,0),V(rr(-.03,.03),1,rr(-.03,.03)),oak?2.9:2.5,oak?.19:.17,oak?.13:.12,0,0,.05,5),n=oak?7:8;let az=rr(0,6);
     for(let i=0;i<n;i++){const t=oak?.74+.26*i/(n-1):.84+.16*i/(n-1),[p,d]=on(P,t);az+=2.39996;const c=i===n-1,Q=limb(p,off(UP,c?.12:oak?rr(.62,1.05):rr(.36,.72),az),(c?3.6:oak?rr(2.5,3.1):rr(3.3,4.1)),oak?.085:.075,.022,1,oak?.35:.05,.11,6);fork(Q,1,oak?1.35:1.5,oak?.15:.0);twigs(Q,.72,.3);}}
   return{limbs,tips};}
-function shape(k,seed,far){const R=rng(seed),{limbs,tips}=skeleton(k,R),r2=rng(seed+9),P=[],N=[],Q=[],A=[],I=[],uv=(c,u,v)=>[((c&3)+.006+u*.988)/4,1-((c>>2)+.006+(1-v)*.988)/2],put=(p,n,q,a)=>{P.push(p.x,p.y,p.z);N.push(n.x,n.y,n.z);Q.push(...q);A.push(...a);return P.length/3-1;};
+export function shape(k,seed,far){const R=rng(seed),{limbs,tips}=skeleton(k,R),r2=rng(seed+9),P=[],N=[],Q=[],A=[],I=[],uv=(c,u,v)=>[((c&3)+.006+u*.988)/4,1-((c>>2)+.006+(1-v)*.988)/2],put=(p,n,q,a)=>{P.push(p.x,p.y,p.z);N.push(n.x,n.y,n.z);Q.push(...q);A.push(...a);return P.length/3-1;};
   const mid=V(0,0,0);let lo=1e9,hi=-1e9;for(const t of tips){mid.add(t[0]);lo=Math.min(lo,t[0].y);hi=Math.max(hi,t[0].y);}mid.multiplyScalar(1/tips.length);let rad=0;for(const t of tips)rad=Math.max(rad,Math.hypot(t[0].x,t[0].z));
   for(const {P:L,lv} of limbs){if(far&&lv>1)continue;const n=far?(lv?3:6):[10,5,3,3][lv]||3,bk=BARK[k];let prev=null,len=0;L.forEach(([p,r,d],i)=>{if(far&&lv&&i%2&&i<L.length-1)return;if(i)len+=p.distanceTo(L[i-1][0]);const a=Math.abs(d.y)<.9?UP:V(1,0,0),s=d.clone().cross(a).normalize(),t=d.clone().cross(s),row=[],foot=!lv&&!i?1.35:1,vv=Math.abs((len/1.1)%2-1);for(let j=0;j<=n;j++){const b=j/n*6.28319,m=s.clone().multiplyScalar(Math.cos(b)).addScaledVector(t,Math.sin(b));row.push(put(p.clone().addScaledVector(m,r*foot),m,uv(bk,Math.abs(j/n*2-1)*(lv?.35:1),vv),[lv?.55:.9,0,0]));}
       if(prev)for(let j=0;j<n;j++)I.push(prev[j],prev[j+1],row[j],row[j],prev[j+1],row[j+1]);prev=row;});}

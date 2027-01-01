@@ -70,7 +70,7 @@ export async function buildPlan(scene,ren,geo,{lights,lamp,C,cell,dens,Ds,own,LM
   buildLot({scene,C,cell,lamp,MI,PK});
   // ---------- ground ----------
   // rendered stones (tools/tokyo/ground.py): 0 asphalt, 1 flags, 2 blocks, 3 granite, 4 setts. Red brightness, green and blue slope along x and z
-  // 5 to 8: scans of real carriageways (tools/road/road.py): 5 stones 1.25 m, 6 old and cracked 1.85 m, 7 and 8 mended road 8 m. Red brightness (square root, .5 is the mean), green and blue the scanned normal, alpha roughness
+  // 5 to 8: rendered asphalt (tools/matter/road.py): 5 stones 1.25 m, 6 old and cracked 1.85 m, 7 and 8 mended road 8 m. Red brightness (square root, .5 is the mean), green and blue the scanned normal, alpha roughness
   const gt=await(async()=>{const Z=1024,[im,ro]=await Promise.all([loadImage('assets/ground.webp'),loadImage('assets/road.webp')]),c=document.createElement('canvas');c.width=Z;c.height=Z;const g=c.getContext('2d',{willReadFrequently:true}),d=new Uint8Array(Z*Z*4*9);for(let k=0;k<5;k++){g.drawImage(im,0,-k*Z);d.set(g.getImageData(0,0,Z,Z).data,k*Z*Z*4);}
     for(let k=0;k<4;k++)for(let q=0;q<4;q++){g.drawImage(ro,-q*Z,-k*Z);const e=g.getImageData(0,0,Z,Z).data,o=(5+k)*Z*Z*4+q;for(let i=0;i<Z*Z;i++)d[o+i*4]=e[i*4];}const t=new T.DataArrayTexture(d,Z,Z,9);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;})();SCAN.value=gt;
   // districts [x, z, pavement, other pavement, wear, damp, tone]. Pavements of 1989: 0 concrete flags 30 cm, 1 interlocking blocks, 2 granite slabs, 3 small setts, 4 patched asphalt
