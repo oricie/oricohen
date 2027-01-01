@@ -62,6 +62,14 @@ One material, one light, one mark. Shared code: `tools/kit/grey.py` (run it for 
 - **Start, pause and end screens:** the same material and light, as a real place or thing of US Army aviation, rendered in Cycles from the game's own aircraft. No drawn art, no portraits, no paper props, no clip art.
 - **The aircraft:** near-black matt green (never mustard or olive drab yellow), worn and oily, seen by rim light and reflections, big sensor turret with coated glass, full racks.
 
+## TYPE 2 (owner, 1 Jan 2027; wins over TYPE below where they differ)
+- No green and no orange text anywhere. Warm white 222,218,207 normal, pure white for what matters now, vermilion for danger and the line of the order. Only the true screens in the cockpit stay green.
+- Names, orders and mission titles in the letters of the start screen (Shippori Mincho B1, `--d`); rows, figures and speech in Barlow Semi Condensed.
+- Marker of the task: a pressed seal with one Japanese character (vermilion: enemy; paper white: friend or place), name and distance beside it, a hairline down to the thing. In the page (DOM), never drawn into the picture: that blurs.
+- The two glass cards: small, in the corner, no line round them, a little milky. No corner brackets in flight.
+- Way into a chapter: two seconds of flight, no film. No piano and no plucked strings; drums with drama.
+- Up is easy: held, the climb grows to 36 m/s; from high up the lens looks down on the whole city. Little smoke down low.
+
 ## TYPE. The language of the screen (owner, 31 Dec 2026; wins over every older line about letters, instruments and hints)
 Reference: the PAUSE page (`src/scope.js`). One source for flight and foot: `src/type.js` (colours, letters, roles, marks); letters embedded by `tools/type-fonts.py` (a new Japanese character needs one more run). The start screen alone keeps its Mincho title.
 - **Letters:** Barlow Semi Condensed. Capitals 700 with .06 to .14 em spacing for names, titles, orders, keys; 500 in sentence case for second lines and speech. Japanese: Noto Sans JP.

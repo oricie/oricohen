@@ -36,7 +36,7 @@ export function createFlight({S,K,H,U,cam,town}){
     q*=Math.exp(-(2.3-1.1*S.dash)*h);                                  // it skids a little, then grips
     S.v=f;S.vx=q;vel.set(-sy*f+cy*q,0,-cy*f-sy*q);const acc=(f-f0)/h;
     // climb, with a cushion of air under the disc
-    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);li+=(lift-li)*e(7);up=Math.abs(lift)>.9&&lift*up>=0?Math.max(-1,Math.min(1,up+lift*h/1.3)):up*Math.exp(-6*h);S.vy+=(li*(12+25*Math.abs(up))-S.vy)*e(3.6);   // held, the climb grows from 12 to 37 m/s: over all the roofs in about ten seconds (owner, 1 Jan 2027: up should be easy). The lever moves softly, so she starts and stops without a jerk (owner, 29 Dec: smoother and a little faster; it was 8.5 m/s)
+    const gd=Math.max(0,S.p.y-S.gnd),cush=Math.max(0,1-gd/11);li+=(lift-li)*e(8);up=Math.abs(lift)>.9&&lift*up>=0?Math.max(-1,Math.min(1,up+lift*h/1.3)):up*Math.exp(-6*h);{const u=Math.max(0,Math.abs(up)*1.35-.35);S.vy+=(li*(11.5+25*u)-S.vy)*e(4.6-1.2*u);}   // a tap is as fine as before; held, the climb grows after .35 s from 11.5 to 36 m/s: over all the roofs in about ten seconds (owner, 1 Jan 2027: up should be easy). The lever moves softly, so she starts and stops without a jerk (owner, 29 Dec: smoother and a little faster; it was 8.5 m/s)
     
     const sink=-(gd-2.9)*1.7;if(S.vy<sink)S.vy+=(sink-S.vy)*e(16);S.vy+=cush*cush*(1-Math.max(0,-lift))*3.4*h;
     // attitude: two damped springs that follow thrust and turn, so nose and bank overshoot a touch
