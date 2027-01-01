@@ -1,6 +1,6 @@
 import {makeCat} from './cat.js';
 import {folk} from './folk.js';
-import {viewmodel} from './hands.js';import {reports} from './sound.js';import {houseActs} from './house.js';
+import {viewmodel} from './hands.js';import {reports} from './sound.js';import {blood} from './blood.js';import {houseActs} from './house.js';
 // What happens in the lane: people fall silent, the lanterns go out one stretch at a time, a man in a long coat is there and then is not, armed men step out from behind the curtains,
 // and at the far end, behind the shutter, is DUSTY. Acts are run one after the other; who is hit falls back to the start of the act.
 // u = metres into the lane (z = -u). Inside the game this page is a frame: it answers with postMessage({lane:'done'}).
@@ -24,7 +24,7 @@ export async function story(o){const{T,scene,cam,J,P,lit,tex,buf,DIM,FP,NL,time,
   const man=async(n,{gun=false,dye=null}={})=>{const A=await FK.make(n,{dye}),g=new T.Group();g.add(A.mesh);const sh=new T.Mesh(bg,bm);sh.scale.set(.8,1,.8);sh.position.y=.012;g.add(sh);scene.add(g);let pg=null,G=null;if(gun){G=await gm();pg=pistol(G.m);g.add(pg);}const lk=new T.Vector3(),am=new T.Vector3();
     const a={A,g,b:A.mesh,sh,pg,x:0,u:0,ry:0,clip:'idle',sp:0,on:false,fall:0,hp:0,stag:0,face:false,aiming:false,talk:0,n,flash:spark(),
       draw(dt){g.visible=a.on;if(!a.on)return;{const f=J.fl(a.u);a.fy=a.fy===undefined?f:a.fy+(f-a.fy)*(1-Math.exp(-9*dt));}g.position.set(a.x,a.fy,-a.u);g.rotation.set(0,a.ry,0);const c=Math.cos(a.ry),s=Math.sin(a.ry),dx=P.x-a.x,dz=P.z+a.u,lx=dx*c-dz*s,lz=dx*s+dz*c;lk.set(lx,1.6,lz);am.set(lx,1.32,lz);const q=a.fall;
-        A.pose(dt,{clip:q>0?(q<.45?'down':'fidle'):a.clip,rate:q>0?5:1,sp:a.sp,look:a.face?lk:null,aim:a.aiming&&q<=0?am:null,talk:a.talk,fall:q,hit:q>0?Math.max(0,.9-q*2):a.stag>0?a.stag*3:0,gun});
+        A.pose(dt,{clip:q>0?(q<.45?'down':'fidle'):a.clip,rate:q>0?5:1,sp:a.sp,look:a.face?lk:null,aim:a.aiming&&q<=0?am:null,talk:a.talk,fall:q,hit:q>0?Math.max(0,1-q*1.6)*Math.min(1,q*22+.35):a.stag>0?Math.sin(Math.PI*Math.pow(1-Math.min(1,a.stag/.42),.42)):0,gun});
         // he folds, then tips over away from the shot
         const e=q<.18?0:Math.min(1,(q-.18)/.62),f=e*e*(3-2*e);A.mesh.rotation.set(-f*1.50,f*.35,0,'YXZ');A.mesh.position.y=f*.13;sh.scale.set(.8+f*.2,1,.8+f*1.1);sh.position.z=-f*.8;
         const U=A.U;for(const o of A.all){const s=seg(a.u);if(o.sg!==s){o.sg=s;o.uP.value=LS.get(s)[0];o.uC.value=LS.get(s)[1];}}light(U,a.u,a.x,A.dm);
@@ -68,9 +68,11 @@ export async function story(o){const{T,scene,cam,J,P,lit,tex,buf,DIM,FP,NL,time,
   const dir=new T.Vector3(),st={pg,cat,shade(S){for(const a of all){const m=a.A.shm;if(m.parent!==S)S.add(m);m.visible=a.on&&a.b.visible;if(m.visible){a.g.updateMatrixWorld();m.matrixWorld.copy(a.A.mesh.matrixWorld);}}},held:true,kick:0,update,armed:false,am:12,rl:0,hp:100,act:-1,over:false,kills:0,all,foe,coat,bull,pal,cam};let cool=0,hurtT=9,ft=0,mouse=false,shotT=0,aT=0,sw=0;
   const ammo=()=>{const l=st.rl>0;rA(l?0:st.am,l?0:st.am/12,l?'am':st.am<4?'rd':'',l?'RELOADING':'PISTOL');},arm=()=>{if(st.armed)return;st.armed=true;sw=0;S.mag();pg.visible=true;$('cr').style.opacity=1;document.body.classList.add('arm');ammo();};
   const muzzle=(x,y,z,w,s)=>{FP.value.set(x,y,z,w);ft=.05;s.position.set(x,y,z);s.visible=true;s.scale.setScalar(.20+R()*.12);s.material.rotation=R()*6;s.t=.045;};
+  // where on him: the line of the shot where it passes his middle, held to the width of a chest
+  const BL=blood({T,scene,J,lit,light,time,floor:u=>HS?J.fl(u):.02,segOf:seg}),wp_=new T.Vector3(),wound=e=>{const dx=e.x-cam.position.x,dz=-e.u-cam.position.z,h=Math.hypot(dir.x,dir.z)||1,k=(dx*dir.x+dz*dir.z)/h,rx=-dir.z/h,rz=dir.x/h,l=mouse?cl(-(dx*rx+dz*rz),-.15,.15):(R()-.5)*.24,y=mouse?cl(e.hy,.95,1.46):1.08+R()*.34;wp_.set(e.x+rx*l-dir.x/h*.115,(e.fy||0)+y,-e.u+rz*l-dir.z/h*.115);BL.hit(e,wp_,dir,e.hp<=0);e.A.hb=e.hb;};st.blood=BL;for(const e of all)if(e.pg)BL.stain(e);   // only those who carry a pistol can ever be hit
   const fire=()=>{if(!st.armed||st.held||cool>0||st.rl>0||sw<.6)return;if(st.am<=0){reload();return;}st.am--;cool=.17;vm.shot(st.am<=0);ammo();S.bang();if(all.some(e=>e.foe&&e.on&&e.hp>0))K_.did('fire');cam.updateMatrixWorld();mf.position.set(0,0,0);const m=vm.muzzle(new T.Vector3());muzzle(m.x,m.y,m.z,1.6,mf);cam.getWorldDirection(dir);let b=null,bs=1;
     for(const e of all){if(!e.on||e.hp<=0||!e.foe)continue;const dx=e.x-cam.position.x,dz=-e.u-cam.position.z,d=Math.hypot(dx,dz),a=Math.abs(Math.atan2(dx*dir.z-dz*dir.x,dx*dir.x+dz*dir.z)),w=Math.max(.30/d,mouse?.035:.20);const y=cam.position.y+dir.y/Math.max(.05,Math.hypot(dir.x,dir.z))*d,vy=mouse?(y>0&&y<2.0):y>-.6&&y<2.8;if(a<w&&vy&&a/w<bs){bs=a/w;b=e;b.hy=mouse?y:1.3;}}
-    if(b){b.hp-=mouse&&b.hy>1.52?2:1;b.stag=.28;S.cry(b,b.hp<=0);puff(b.x,cl(b.hy,.6,1.7),-b.u,4);$('cr').style.transform='scale(1.6)';setTimeout(()=>{$('cr').style.transform='';},90);if(b.hp<=0){b.fall=.001;b.sp=0;st.kills++;}}
+    if(b){b.hp-=mouse&&b.hy>1.52?2:1;b.stag=.42;S.cry(b,b.hp<=0);wound(b);$('cr').style.transform='scale(1.6)';setTimeout(()=>{$('cr').style.transform='';},90);if(b.hp<=0){b.fall=.001;b.sp=0;st.kills++;}}
     else{let t=30;const wx=HS?3.45:1.47;if(dir.x)t=Math.min(t,((dir.x>0?wx:-wx)-cam.position.x)/dir.x);if(dir.y<0)t=Math.min(t,-cam.position.y/dir.y);if(dir.z<0)t=Math.min(t,(-17.4-cam.position.z)/dir.z);puff(cam.position.x+dir.x*t,cam.position.y+dir.y*t,cam.position.z+dir.z*t);}
     if(st.am<=0)reload();},reload=()=>{if(st.rl>0||st.am>=12)return;st.rl=1.35;S.mag();ammo();};
   const hurt=d=>{if(st.held||st.over)return;st.hp-=d;hurtT=0;st.kick+=.03;S.hit();AC&&GS.hurt();if(st.hp<=0){st.held=true;$('bk').textContent='GET UP, KID';$('bk').style.opacity=1;setTimeout(()=>{for(const e of all)if(e.foe){e.on=false;e.hp=0;}st.hp=100;st.am=12;st.rl=0;ammo();const a=A[st.act];P.set(a.x||0,0,-(a.at||cl(-P.z-2,.4,14)));say.length=0;sT=0;aT=0;a.on();st.held=false;$('bk').style.opacity=0;},1900);}};
@@ -116,10 +118,10 @@ export async function story(o){const{T,scene,cam,J,P,lit,tex,buf,DIM,FP,NL,time,
     if(!mouse&&st.armed&&!st.held){let n=null,d0=99;for(const e of all)if(e.foe&&e.on&&e.hp>0&&!(e.wait>0)){const d=Math.hypot(e.x-P.x,-e.u-P.z);if(d<d0){d0=d;n=e;}}if(n){const w=Math.atan2(-(n.x-P.x),-(-n.u-P.z)),y=o.yaw(),q=Math.atan2(Math.sin(w-y),Math.cos(w-y));if(Math.abs(q)<.75)o.yaw(y+q*(1-Math.exp(-2.6*dt)));o.pitch(o.pitch()*Math.exp(-3*dt));}}
     for(const p of pal){if(!p.on||p.foe)continue;if(p.go&&p.on){p.u+=p.sp*dt;p.ry=Math.PI;if(p.u>17.2)p.on=false;}if(p.look){const w=Math.atan2(P.x-p.x,P.z+p.u),q=Math.atan2(Math.sin(w-p.ry),Math.cos(w-p.ry));if(Math.abs(q)>.9)p.ry+=q*(1-Math.exp(-1.6*dt));}if(p.on){const dx=P.x-p.x,dz=P.z+p.u,d=Math.hypot(dx,dz);if(d<.5&&d>1e-3&&Math.abs(p.x)<1.5){P.x=p.x+dx/d*.5;P.z=-p.u+dz/d*.5;}}}
     if(bull.fol&&!st.over){const dx=P.x-bull.x,dz=P.z+bull.u,d=Math.hypot(dx,dz);bull.ry=Math.atan2(dx,dz);if(d>1.7){const v=Math.min(HS?1.15:3,HS?.55+(d-1.7)*.8:1.1+(d-1.7)*1.5)*dt;bull.x+=dx/d*v;bull.u-=dz/d*v;bull.sp=v/dt;bull.clip=bull.sp>2.4?'run':HS?'slow':'walk';}else{bull.sp=0;bull.clip='idle';if(d<.55){bull.u+=dt*1.2;}}}
-    cat.draw(dt);if(cat.on)catLight();for(const e of all)mind(e,dt);for(const e of all){if(e.flash.t>0){e.flash.t-=dt;if(e.flash.t<=0)e.flash.visible=false;}e.draw(dt);}
+    cat.draw(dt);BL.step(dt,all);if(cat.on)catLight();for(const e of all)mind(e,dt);for(const e of all){if(e.flash.t>0){e.flash.t-=dt;if(e.flash.t<=0)e.flash.visible=false;}e.draw(dt);}
     if(mf.t>0){mf.t-=dt;if(mf.t<=0)mf.visible=false;}ft-=dt;if(ft<=0)FP.value.w*=Math.exp(-40*dt);for(const s of PT)if(s.t>0){s.t-=dt;s.v.y-=9*dt;s.position.addScaledVector(s.v,dt);if(s.t<=0)s.visible=false;}
     // the pistol: comes up, sways with the step, jumps with the shot, drops out of sight to be loaded
     if(st.armed){sw=Math.min(1,sw+dt*1.7);vm.update(dt,{up:1-(1-sw)*(1-sw),rl:st.rl,am:st.am,v:o.moving(),yaw:o.yaw(),pitch:o.pitch()});for(const q of vm.US){light(q.U,pu(),P.x,q.dm);q.dm.value=.3+.7*q.dm.value;}}
     if(st.each)st.each(dt);const v=o.moving();sway+=v*dt;if(sway>(v>2.4?1.05:.72)){sway=0;S.step(v>2.4);}}
   if(parent!==window){parent.postMessage({lane:'ready'},'*');}
-  st.pg=pg;st.snd=GS;return st;}
+  st.pg=pg;st.snd=GS;st.time=time;return st;}
