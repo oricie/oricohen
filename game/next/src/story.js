@@ -9,10 +9,10 @@ const P=[
  ['Doc armed her, and left one screw loose. That is Doc.','Now he hangs on a broken platform, 150 metres up. It will not hold for long.','Hold the hover. Winch him up.']];
 // Behind the words stands the city itself, live, never a picture: where the lens begins, where it ends, what it looks at, its angle. [from, to, at, fov] in metres from the place (game.js gives the places)
 export const VIEW=[
- ['ALLEY',[-38,30,44],[-24,21,30],[0,3,0],58],
+ ['ALLEY',[40,26,46],[30,19,34],[-14,4,-6],56],
  ['ROOF',[-44,30,40],[-30,17,29],[0,3,0],54],
  ['CLUB',[-46,26,76],[-34,15,58],[0,-6,0],58],
- ['KEN',[-4,2.4,34],[-2.5,3,26],[0,7,-20],64],
+ ['KEN',[-4,5.5,33],[-3,5,25],[0,8,-20],62],
  ['home',[38,20,40],[27,11,29],[0,2,0],52],
  ['TOWER',[260,-95,330],[225,-84,285],[0,-16,0],52],
  ['TOWER',[62,40,52],[50,32,42],[0,4,0],58]];
