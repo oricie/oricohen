@@ -15,7 +15,7 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
   const SHOT=window.__shot,hud=createHUD(),au=createAudio(),I={tx:0,ty:0},fx=createFX(scene,cam,town);const boom=fx.explode;fx.explode=(p,z=6)=>{boom(p,z);if(PP&&p.y<30)PP.scare({x:p.x,z:p.z,r:12+z*4});if(PX){PX.blast(p,z,p.distanceTo(S.p));if(z>=4.5)PX.hit(p,z);}};let PX=null,RU=null,PC=null;createTouch(I);
   // ---------- the city: town.js knows walls and roofs, places.js what is where ----------
   const {top,los}=town,deck=(at,s,kind)=>town.deck(addDeck(scene,at.x,at.y+1.6,at.z,s,kind,at.yaw)),decks=town.decks;
-  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),PAD=SPOT,PADB=deck(AT.PADB,15,'home'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);for(const k of ['GENZO','ONIZUKA','KEN'])world.near.clear.push({x:AT[k].x*.6+AT[k].cam[0]*.4,z:AT[k].z*.6+AT[k].cam[2]*.4,r:2.3});buildSite(scene,town,AT.KURODA);
+  const AT=findPlaces(town),HOME=deck(AT.home,17,'home'),SHOP=deck(AT.shop,14,'shop'),PAD=SPOT,PADB=deck(AT.PADB,15,'home'),{TOWER,ALLEY,FOOT,START,CLUB,ROOF}=AT;AT.settle(SHOP);for(const k of ['GENZO','ONIZUKA','KEN'])world.near.clear.push({x:AT[k].x*.6+AT[k].cam[0]*.4,z:AT[k].z*.6+AT[k].cam[2]*.4,r:2.3});buildSite(scene,town,AT.KURODA);{const q=P(-43.4,MOUTH.o);world.near.clear.push({...q,r:2.6});}
   // the van's loop on the true streets: down Chuo-dori, round Shimbashi station, up Sotobori-dori and back by Harumi-dori
   const {RL}=AT,RC=[0];for(let i=0;i<RL.length;i++){const b=RL[(i+1)%RL.length];RC.push(RC[i]+Math.hypot(b[0]-RL[i][0],b[1]-RL[i][1]));}const RT=RC[RL.length];
   const raw=(s,o)=>{s=((s%RT)+RT)%RT;let i=0;while(RC[i+1]<s)i++;const a=RL[i],b=RL[(i+1)%RL.length],k=(s-RC[i])/(RC[i+1]-RC[i]);o.x=a[0]+(b[0]-a[0])*k;o.z=a[1]+(b[1]-a[1])*k;return o;},_r1=V(),_r2=V();
@@ -468,8 +468,8 @@ export async function createGame({ren,scene,cam,S,K,H,TR,PP,town,world,post}){
       if(G.rescued.has('ROSIE')&&G.quiet>4)G.hp=Math.min(100,G.hp+2.2*dt);
       if(G.mode==='play'){const q=PH[G.ph],mk=q.m(),d=mk?Math.round(Math.hypot(mk.x-S.p.x,mk.z-S.p.z)):0;if(mk){mk.d=d;mk.n=live('truck').length&&q.id==='alley'?'GUN TRUCK':q.id==='alley'?'THE YARD':q.id==='lights'?'THE ROOF':MARK[q.id]||(q.id==='free'||q.job?nameOf(G.course||q.job||''):'TARGET');}G.mark=mk;hud.obj(order(q,mk,d));hud.gifts(gifts());stageTick(dt);if(G.helpT&&G.t>G.helpT){G.helpT=0;hud.help(false);}}}
     else{weapons(dt);G.mark=null;hud.prompt('');}
-    {const w=play&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>PH[G.ph]&&MARK[PH[G.ph].id]===n),c=w&&crew[w]&&!G.rescued.has(w)&&G.aboard!==w?crew[w]:null;rig.friend(c,c?Math.hypot(c.x-S.p.x,c.z-S.p.z):0);}
-    rig.mark(play&&G.mark?G.mark:null,G.t,G.mark&&G.mark.r||3,G.mark?G.mark.d||0:0);boltTick(dt);
+    {const w=play&&['DUSTY','SPARKS','BULL','ROSIE','DOC'].find(n=>PH[G.ph]&&MARK[PH[G.ph].id]===n),c=w&&crew[w]&&!G.rescued.has(w)&&G.aboard!==w?crew[w]:null;rig.friend(G.out?null:c,c?Math.hypot(c.x-S.p.x,c.z-S.p.z):0);}
+    rig.mark(play&&G.mark&&!G.out?G.mark:null,G.t,G.mark&&G.mark.r||3,G.mark?G.mark.d||0:0);boltTick(dt);
     if(M==='down'){G.dt+=dt;if(!G.why&&G.dt<.9&&Math.random()<dt*20)fx.explode(a1.copy(S.p).add(a2.set(rnd(-4,4),rnd(-2,3),rnd(-4,4))),6);if(G.dt>.8&&!G.bl){G.bl=1;if(G.why)hud.black(true,G.why[0],G.why[1]);else hud.black(true,'YOU ARE DOWN',has('DUSTY')?'DUSTY got her down in one piece. Go again.':'Zama has a spare aircraft. Go.');}if(G.dt>2.5&&G.bl===1){G.bl=2;G.why=null;revive();}}else if(G.bl===2){G.bl=0;hud.black(false);}
     // friends: whoever is not yet found waves; whoever is home is on the roof, doing something useful
     if(G.ph>=0&&PH[G.ph].id==='alley'&&live('truck').length)for(const [s,o,a] of GUARDS){const p=P(s,o);figs.add(p.x,0,p.z,a,'stand',G.t+s,BAD,1,'GUARD');}

@@ -83,6 +83,7 @@ def sheet(d):   # 6 sheets across 3.24 m, 3 m high; 1024 x 948
     rc=np.array([.17,.075,.032])*(1+.25*cr(noise(N,20,300,r,.6)))[...,None];c=c*(1-R[...,None]*.88)+rc*R[...,None]*.88;q=q*(1-R)+.90*R
     m=np.clip(np.exp(-(y-.02)/.22)*1.0+ss(1.2,2.6,cr(noise(N,30,300,r,.7)))*np.exp(-y/.45)*1.2,0,1);c=c*(1-m[...,None]*.8)+np.array([.13,.10,.072])*m[...,None]*.8;q=q*(1-m)+.93*m   # mud
     dirt=np.exp(-(3-y)/.35)*.25+.16*np.clip(cr(noise(N,1,200,r,.2))*0+blur(np.repeat(r.normal(0,1,(1,W)),H,0),0.1,2.),0,2);c*=(1-np.clip(dirt,0,.45))[...,None]
+    w=(u*.54)%.09;c*=(1-.16*(w<.030)-.42*np.exp(-((w-.037)/.006)**2)-.34*np.exp(-((w-.083)/.006)**2)+.10*np.exp(-((w-.060)/.010)**2))[...,None]*.62   # the ribs: shade gathers in the flanks, the crest is rubbed bright
     h=sc*-.25+cr(noise(N,3,9,r,1.))*3.2;gy,gx=np.gradient(h);np.savez_compressed(f'{d}/sheet.npz',c=np.clip(c,0,1),q=np.clip(q,0,1),nx=np.clip(.5-gx*.9,0,1),ny=np.clip(.5+gy*.9,0,1))
 def plan(d):
     W,H=2048,584;r=np.random.default_rng(12);s=np.linspace(-42,42,W)[None]*np.ones((H,1));o=np.linspace(8,32,H)[:,None]*np.ones((1,W));N=2048;f=lambda a,b,p=1.:noise(N,a,b,r,p)[:H]
