@@ -38,7 +38,6 @@ const M={
   rail:[190,g=>{for(const x of [-1,1])g.cyl(x,0,0,.057,.057,.82,7,'#8b8f8a');for(const y of [.45,.75])g.tube([[-1.35,y-.06,0],[-1.28,y,0],[1.28,y,0],[1.35,y-.06,0]],.032,6,'#8b8f8a');g.box(-1,.68,.06,.05,.05,.01,'#ff8a10',{e:40});}],
   bollard:[90,g=>g.lathe(0,0,0,[[.07,0],[.07,.72],[.05,.79],[0,.8]],9,'#3c4a42').lathe(0,.6,0,[[.074,0],[.074,.07]],9,'#f0c020')],
   pole0:[330,g=>pole(g,0)],pole1:[330,g=>pole(g,1)],pole2:[330,g=>pole(g,2)],
-  sigz:[260,g=>signal(g,SIG)],sigx:[260,g=>signal(g,SIG+3)],
   ginkgo:[330,g=>{trunk(g,3.1,.15,'#5d564c');g.leaves(0,5.2,0,1.75,2.7,72,1.4,'ginkgo');}],ginkgo2:[330,g=>{trunk(g,3.3,.17,'#5d564c');g.leaves(0,5.6,0,1.5,2.5,34,1.4,'ginkgo');g.leaves(0,5.4,0,1.5,2.4,14,2,'twig');}],
   bare:[260,g=>{trunk(g,2.9,.14,'#4c463f');g.leaves(0,4.9,0,1.6,2.1,26,2.2,'twig');}],
   green:[420,g=>{trunk(g,3,.3,'#4a4036',2);g.leaves(0,6.6,0,3.7,2.9,64,2.9,'green');}],cedar:[420,g=>{g.cyl(0,0,0,.36,.12,13,8,'#4c3a2c');for(let i=0;i<8;i++)g.leaves(0,4+i*1.35,0,2.5-i*.27,.8,9,2.7-i*.17,'cedar');}],maple:[300,g=>{trunk(g,1.9,.12,'#4a4038');g.leaves(0,3.6,0,2,1.4,34,1.8,'maple');}],
@@ -93,11 +92,9 @@ for(let i=0;i<6;i++)M['stand'+i]=[110,g=>{g.box(0,.14,0,.56,1.16,.24,'#d8d6ce',{
 function ac(g,x,y,z,s=1){g.box(x,y,z,.8*s,.6*s,.32*s,'#cfcabb').box(x+.33*s,y+.05*s,z+.162*s,.1*s,.5*s,.004,'#a8a496',{nb:1});g.at(x-.08*s,y+.3*s,z+.165*s,0,w=>{w.lathe(0,0,0,[[.255*s,0],[.0,.012*s]],14,'#23262a');for(let i=0;i<4;i++)w.box(0,.016,(i-1.5)*.11*s,.46*s,.006,.012,'#9a978c',{nb:1});w.box(0,.016,0,.012,.006,.46*s,'#9a978c',{nb:1});},Math.PI/2);}
 function vend(g,t,k){g.box(0,.06,0,1,1.83,.74,k,{f:{z:t},fe:70}).box(0,0,0,.94,.06,.66,DK);}
 function trunk(g,h,r,k,sp=1){g.tube([[0,0,0],[.04,h*.5,.03],[0,h,0]],[r,r*.72],8,k);for(let i=0;i<6;i++){const a=i*1.05+R(),l=rr(1.2,1.9)*sp;g.tube([[0,h*(.8+i*.035),0],[Math.sin(a)*l*.5,h+l*.55,Math.cos(a)*l*.5],[Math.sin(a)*l*.95,h+l*1.45,Math.cos(a)*l*.95]],[r*.5,r*.14],5,k);}}
-function pole(g,v){g.lathe(0,0,0,[[.19,0],[.115,11.6],[0,11.6]],10,'#97948c');for(let i=0;i<4;i++)g.lathe(0,.5+i*.32,0,[[.197-i*.002,0],[.195-i*.002,.16]],10,'#d8b020');for(let i=0;i<14;i++)g.box(i%2?.2:-.2,2.2+i*.42,0,.2,.02,.02,ST);
-  for(const y of [10.9,9.9]){g.box(0,y,.12,2.1,.09,.09,GAL);for(const x of [-.95,-.35,.35,.95])g.lathe(x,y+.09,.12,[[.03,0],[.06,.05],[.03,.09],[.06,.14],[.02,.2],[0,.2]],6,'#e4e6e2');}g.tube([[.8,9.9,.12],[0,9.2,.1]],.02,4,GAL).tube([[-.8,9.9,.12],[0,9.2,.1]],.02,4,GAL);
-  const drum=(x,z,s=1)=>{g.lathe(x,8,z,[[.05,0],[.27*s,.03],[.29*s,.1],[.29*s,.85],[.31*s,.88],[.27*s,.95],[0,1]],12,'#8b9291');for(let i=0;i<6;i++){const a=i*1.047;g.box(x+Math.sin(a)*.3*s,8.15,z+Math.cos(a)*.3*s,.04,.6,.04,'#7b8281');}for(const q of [-.12,.12])g.lathe(x+q,8.98,z,[[.03,0],[.05,.06],[.03,.12],[.05,.18],[0,.24]],6,'#d8dad4');};
-  if(v>0)drum(0,.46);if(v>1){drum(-.62,.1);drum(.62,.1);}if(v)g.box(0,7.85,.2,1.5,.09,.5,GAL);g.box(.02,6.6,.24,.42,.62,.24,'#a9adab').box(-.05,5.6,.2,.28,.4,.16,'#8f9392').box(0,7.1,.1,.9,.06,.06,GAL);
-  for(const [y,r] of [[6.35,.2],[7.25,.17]]){const p=[];for(let i=0;i<=10;i++){const a=i/10*6.283;p.push([.26+Math.cos(a)*.03,y+Math.sin(a)*r,Math.cos(a)*r*.3-.12]);}g.tube(p,.022,4,'#131416');}g.tube([[-.13,3,.12],[-.12,6,.1],[-.1,9.8,.1]],.03,4,'#1c1d1f').box(0,2.55,.2,.34,.95,.02,W,{f:{z:'nobori'+v},fe:0});}
+// the pole itself is a true model (real.js); here is what Tokyo hangs on it: the yellow guard, steps, the cable down, the advertisement
+function pole(g,v){for(let i=0;i<4;i++)g.lathe(0,.5+i*.32,0,[[.160,0],[.160,.16]],16,'#c9a01c');for(let i=0;i<14;i++)g.box(i%2?.2:-.2,2.2+i*.34,0,.12,.016,.016,ST);
+  for(const [y,r] of [[6.3,.2],[6.75,.17]]){const p=[];for(let i=0;i<=10;i++){const a=i/10*6.283;p.push([.26+Math.cos(a)*.03,y+Math.sin(a)*r,Math.cos(a)*r*.3-.12]);}g.tube(p,.018,5,'#131416');}g.tube([[-.11,3,.12],[-.11,6,.11],[-.1,8,.11]],.022,6,'#1c1d1f').box(0,2.55,.17,.34,.95,.012,W,{f:{z:'nobori'+v},fe:0});}
 function signal(g,c){g.lathe(0,0,0,[[.12,0],[.12,.8],[.08,.9],[.065,6.4],[0,6.42]],9,'#aeb4b2').tube([[0,5.7,0],[1.4,5.95,0],[3.6,6,0]],.045,6,'#aeb4b2');const K=['#18ffb0','#ffb020','#ff1a18'];
   for(const s of [1,-1]){g.box(3,5.35,s*.14,1.18,.36,.16,'#59645f');for(let i=0;i<3;i++){const x=3+(s>0?i-1:1-i)*.37;g.at(x,5.53,s*.23,s>0?0:Math.PI,q=>{q.lathe(0,0,0,[[.14,0],[0,.02]],14,K[i],null,c+i);q.at(0,0,0,0,w=>w.tube([[-.15,0,0],[-.13,.1,.0],[0,.16,0],[.13,.1,0],[.15,0,0]].map(p=>[p[0],p[1],.08]),.02,4,'#3c4642'));},0);}}
   // discs face the traffic: rotate the lathe caps

@@ -1,4 +1,6 @@
-People and their movement: Microsoft Rocketbox Avatar Library. Hand: WebXR Input Profiles, Copyright (c) 2019 Amazon, under the same MIT License. Pistol and materials: Poly Haven, CC0. Engine: three.js, MIT.
+People and their movement: Microsoft Rocketbox Avatar Library. Pistols of the others and materials: Poly Haven, CC0. Engine: three.js, MIT.
+The player's hands: "FP Arms" by bumstrum, https://sketchfab.com/3d-models/8416c380544949bb9b224278819cbe6b, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed: scaled, posed round the pistol, upper arms cut, colours and materials repainted as Nomex flight gloves and a flight suit.
+The player's pistol: "3D Beretta M9" by damkung13, https://sketchfab.com/3d-models/67a0596c99364e97ae15554cd30553e3, CC BY 4.0. Changed: scaled, parts separated to move, finish and wear repainted.
 
 MIT License
 
