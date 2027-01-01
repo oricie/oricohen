@@ -1,0 +1,3 @@
+// for wg/run.js, EXP=wg/views_street.js: cars, trees, signals, poles and road from close by. The eye of the traffic is set by a drawn frame, so it is put there by hand before the ticks
+const free=(x,h,z,X,H,Z)=>`()=>{const c=G3.cam;S.view=null;S.seat=0;S.cockpit=false;S.free=[[${x},${h},${z}],[${X},${H},${Z}],62];for(let i=0;i<24;i++){c.position.set(${x},${h},${z});c.up.set(0,1,0);c.lookAt(${X},${H},${Z});c.fov=62;c.updateProjectionMatrix();c.updateMatrixWorld();G3.U.view.copy(c.position);G3.tick(1/60);}c.position.set(${x},${h},${z});c.lookAt(${X},${H},${Z});c.updateMatrixWorld();return 0;}`;
+module.exports={cars:eval(free(984.5,1.75,-842,960,6,-800)),poles:eval(free(934,2.2,-990,924,7,-962))};
