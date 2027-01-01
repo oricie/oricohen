@@ -1,5 +1,5 @@
 // The core: start-up, the frame loop, light. Flight in flight.js, picture chain in post.js, sky and air in sky.js, views and culling in scene.js, tiers in quality.js.
-import * as T from 'three';
+import {buildTrees} from './trees.js';import * as T from 'three';
 import {createGL,openBook,openPipes} from './wgl.js';import {gpuSwitch} from './gpuswitch.js';import {buf,fetchAll} from './util.js';
 import {buildSky} from './sky.js';
 import {U} from './world.js';
@@ -7,7 +7,7 @@ import {loadGeo} from './geo.js';
 import {buildTokyo} from './tokyo.js';
 import {buildLandmarks} from './landmarks.js';
 import {createTown} from './town.js';
-import {createTraffic} from './traffic.js';import {buildReal} from './real.js';import {createCrowd} from './crowd.js';
+import {createTraffic} from './traffic.js';import {buildReal,LIVE} from './real.js';import {createCrowd} from './crowd.js';
 import {buildHeli} from './heli.js';
 import {createGame} from './game.js';
 import {createFlight} from './flight.js';
@@ -30,7 +30,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   // the aircraft's lamps ride on their own carrier: hiding the aircraft must not change the number of lights, or every shader would be rebuilt in mid flight
   const rig=new T.Group(),lamps=[];H.g.traverse(o=>{if(o.isLight)lamps.push(o);});for(const l of lamps){if(l.target&&l.target.parent)rig.add(l.target);rig.add(l);}scene.add(rig);let lit=true;
   const carry=()=>{rig.position.copy(H.g.position);rig.quaternion.copy(H.g.quaternion);const v=H.g.visible;if(v!==lit){lit=v;for(const l of lamps){if(!v)l.userData.was=l.intensity;l.intensity=v?l.userData.was:0;}}};
-  const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR}),RE=await buildReal(scene);
+  const TR=createTraffic(scene,C,{}),PP=createCrowd(scene,C,{TR}),RE=await buildReal(scene),FO=await buildTrees(scene);
   const mir=new Mirror(ren,scene,city,[...C.ground,...C.noMirror]),sh=new Shadow(ren,scene,moon,city,new T.Vector3(-.50,.80,-.33)),post=new Post(ren,scene,cam),pb=new Probe(ren,scene,city,[H.g,C.lamps,PP.P.mesh]);
   // ---------- quality and size ----------
   mir.lampH=C.lampM.uniforms.h;
@@ -46,12 +46,12 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
   const toast=t=>{tip.textContent=t;tip.style.opacity=.9;clearTimeout(tipT);tipT=setTimeout(()=>{tip.style.opacity=0;},2200);};
   // ---------- input and state ----------
   const K={};const free=e=>{if(!e.shiftKey)K.ShiftLeft=K.ShiftRight=0;};addEventListener('pointermove',free);addEventListener('pointerdown',free);addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey){for(const k in K)K[k]=0;return;}if(!e.repeat&&(e.code==='KeyX'||e.code==='KeyZ'))K['n'+e.code]=(K['n'+e.code]|0)+1;/* counted, so that a short press between two late pictures is not lost */K[e.code]=1;if(!/^Shift/.test(e.code))free(e);if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='KeyO'&&!e.repeat)toast('PICTURE: '+Q.cycle()+' '+Math.round(Q.shown*100)+'%');});addEventListener('keyup',e=>{K[e.code]=0;free(e);if(/^(Meta|OS)/.test(e.code))for(const k in K)K[k]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});
-  const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
+  const S={p:new T.Vector3(620,17,-430),yaw:0,v:0,vy:0,vx:0,pitch:0,roll:0,cam:new T.Vector3(600,22,-410),look:new T.Vector3(),free:null,in:{thr:0,turn:0,lift:0,boost:1},off:false,hold:false,bump:0,shake:0,cockpit:false};window.S=S;window.G3={FO,LIVE,T,TR,PP,ren,scene,cam,U,post,moon,H,Q,C,geo,town,city,mir,sh};
   const FL=createFlight({S,K,H,U,cam,town});window.G3.flight=FL;const tmp=new T.Vector3(),ahead=new T.Vector3();
   function view(){const f=S.free;cam.position.set(...f[0]);cam.up.set(0,1,0);cam.lookAt(...f[1]);if(cam.fov!==f[2]){cam.fov=f[2];cam.updateProjectionMatrix();}}
   let fr=0,drawn=false,game=null,walk=null;
   function draw(dt,mark){carry(); // one full picture. Mirror and shadow take turns on the lighter tiers so that no frame is heavier than its neighbour
-    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);RE.update(cam.position);pb.update(cam,dt);mark&&mark('probe');post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.cockpit?2.6:0;const hi=cam.position.y;const sea=hi<60||C.waterNear(cam.position);U.mirK.value=sea?1:0;if(sea&&(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam))){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
+    const c=Q.c,first=!drawn;if(!C.slice.done)C.slice.shoot(city,[H.g,PP.P.mesh]);cam.updateMatrixWorld();U.view.copy(cam.position);RE.update(cam.position);FO.update(cam.position);pb.update(cam,dt);mark&&mark('probe');post.own=S.seat>0||S.cockpit?null:S.p;post.hold=S.cockpit?2.6:0;const hi=cam.position.y;const sea=hi<60||C.waterNear(cam.position);U.mirK.value=sea?1:0;if(sea&&(first||fr%(hi>45?c.mEvery*2:c.mEvery)===0||hi<45&&mir.moved(cam))){mir.far=hi>30?Math.min(c.mFar,320):c.mFar;mir.render(cam);}mark&&mark('mirror');
     ahead.set(0,0,-1).transformDirection(cam.matrixWorld);ahead.y=0;if(first||fr%c.sEvery===(c.sEvery>1?1:0))sh.update(S.free?cam.position:S.p,ahead);mark&&mark('kept');city.cull(cam);post.render(dt,mark);drawn=true;}
   const ax=(a,b,c,d)=>((K[a]||K[b])?1:0)-((K[c]||K[d])?1:0);
   // one step of the world without drawing it (the test bot runs the campaign on this). game.js fills S.in; plain keys drive it when there is no game

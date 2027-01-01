@@ -45,4 +45,10 @@ All CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), taken from the Obj
 - Honda Super Cub, scan: "Honda Super Cub C70 Moped (Photogrammetry)" by Bandit.545, https://sketchfab.com/3d-models/33afed83974d4534bb2f4d43a593e530
 - Suzuki Carry: "Suzuki Carry Minivan" by ProPolyModels, https://sketchfab.com/3d-models/5c0007c0c6ed4d298b8c80646efa09d2
 - Oil drums: "Rusty oil barrels" by Helindu, https://sketchfab.com/3d-models/bf52d45575e7427988e482c0afaa36b4
+- Traffic signal: "Japanese Traffic Light" by afx_cgmotion, https://sketchfab.com/3d-models/3e35c76a6ee24d759e39edc2f90677e1
+- Utility pole: "Japanese Electric Pole" by LiliumLetifer, https://sketchfab.com/3d-models/f3dc37ced5d548ef98c7ee8bd2ad5491 (wires left out, materials our own)
 - Road signs (real-signs.webp): own drawing after the Japanese ordinance on road signs (1960, no. 3), from laws.e-gov.go.jp
+
+## Road and trees
+- road.webp (tools/road/road.py): Asphalt022, Asphalt023S, Road013C, Road015C, ambientCG, CC0
+- tree-c.webp, tree-n.webp (tools/trees/leaves.py): leaves of LeafSet007 and LeafSet022, ambientCG; bark tree_bark_03 and japanese_sycamore, Poly Haven, all CC0. The ginkgo leaf and the growth of the trees (src/trees.js) are our own.
