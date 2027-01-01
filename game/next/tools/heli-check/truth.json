@@ -1,0 +1,414 @@
+{
+ "about": "Read by check.mjs and fit.py. Everything under outline, windows and points was read by eye on side.jpg, in its own pixels (reading error about 2 px = 2 cm); tol is what the model may miss by, in pixels. The photo is the later model with a mast radar: the radar, its mast and the larger cheek bays are left out here.",
+ "photos": {
+  "side": "side.jpg",
+  "a": "a.jpg",
+  "tq": "tq.jpg",
+  "tq2": "tq2.jpg"
+ },
+ "view": {
+  "note": "side.jpg is not an exact side view: the two main wheels, 2.03 m apart, stand 55 px apart, so the camera looks 12 deg (+-3) from ahead of abeam. Scale from the published distance of the two rotor centres (9.0 m) and checked on the main tyre (0.67 m). ref_height (belly) is the zero of heights and is an assumption.",
+  "yaw": 12,
+  "yaw_uncertainty": 3,
+  "nose_px": 221,
+  "px_per_m": 110,
+  "px_per_m_uncertainty": 2,
+  "ref_row": 597,
+  "ref_height": 0.9
+ },
+ "outline": [
+  {
+   "what": "nose cowl",
+   "px": [
+    325.0,
+    490.9
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "nose cowl",
+   "px": [
+    356.2,
+    478.4
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "windscreen",
+   "px": [
+    387.4,
+    451.4
+   ],
+   "edge": "up",
+   "tol": 8
+  },
+  {
+   "what": "front roof pane",
+   "px": [
+    449.8,
+    415.0
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "roof",
+   "px": [
+    501.8,
+    393.2
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "roof",
+   "px": [
+    533.0,
+    379.6
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "roof over the pilot",
+   "px": [
+    585.0,
+    370.3
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "rotor deck",
+   "px": [
+    699.4,
+    352.6
+   ],
+   "edge": "up",
+   "tol": 7
+  },
+  {
+   "what": "rotor deck",
+   "px": [
+    712,
+    352.6
+   ],
+   "edge": "up",
+   "tol": 7
+  },
+  {
+   "what": "deck behind the mast",
+   "px": [
+    949.0,
+    379.6
+   ],
+   "edge": "up",
+   "tol": 8
+  },
+  {
+   "what": "engine cowl top",
+   "px": [
+    1042.6,
+    384.8
+   ],
+   "edge": "up",
+   "tol": 7
+  },
+  {
+   "what": "boom root",
+   "px": [
+    1136.2,
+    454.5
+   ],
+   "edge": "up",
+   "tol": 7
+  },
+  {
+   "what": "boom",
+   "px": [
+    1229.8,
+    474.8
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "boom",
+   "px": [
+    1365,
+    483.6
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "boom",
+   "px": [
+    1469,
+    490.9
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "boom",
+   "px": [
+    1562.6,
+    499.2
+   ],
+   "edge": "up",
+   "tol": 6
+  },
+  {
+   "what": "fin top",
+   "px": [
+    1770.6,
+    255.9
+   ],
+   "edge": "up",
+   "tol": 7
+  },
+  {
+   "what": "chin",
+   "px": [
+    345.8,
+    593.4
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "belly",
+   "px": [
+    408.2,
+    594.9
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "belly",
+   "px": [
+    928.2,
+    605.3
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "belly fairing",
+   "px": [
+    1105.0,
+    617.8
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "belly fairing",
+   "px": [
+    1167.4,
+    618.8
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "belly fairing",
+   "px": [
+    1219.4,
+    608.4
+   ],
+   "edge": "down",
+   "tol": 7
+  },
+  {
+   "what": "boom",
+   "px": [
+    1344.2,
+    589.7
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "boom",
+   "px": [
+    1489.8,
+    587.6
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "boom",
+   "px": [
+    1593.8,
+    586.6
+   ],
+   "edge": "down",
+   "tol": 6
+  },
+  {
+   "what": "main wheel",
+   "px": [
+    674.4,
+    724.9
+   ],
+   "edge": "down",
+   "tol": 8
+  },
+  {
+   "what": "tail wheel",
+   "px": [
+    1780.0,
+    657.5
+   ],
+   "edge": "down",
+   "tol": 8
+  },
+  {
+   "what": "sight",
+   "px": [
+    223.1,
+    550.2
+   ],
+   "edge": "left",
+   "tol": 7
+  },
+  {
+   "what": "fin leading edge",
+   "px": [
+    1635.4,
+    415.0
+   ],
+   "edge": "left",
+   "tol": 7
+  },
+  {
+   "what": "fin leading edge",
+   "px": [
+    1607.3,
+    472.2
+   ],
+   "edge": "left",
+   "tol": 7
+  },
+  {
+   "what": "fin trailing edge",
+   "px": [
+    1729.0,
+    454.5
+   ],
+   "edge": "right",
+   "tol": 8
+  },
+  {
+   "what": "fin trailing edge",
+   "px": [
+    1793.5,
+    303.7
+   ],
+   "edge": "right",
+   "tol": 8
+  },
+  {
+   "what": "engine cowl end",
+   "px": [
+    1100.8,
+    409.8
+   ],
+   "edge": "right",
+   "tol": 9
+  }
+ ],
+ "windows": {
+  "tol": 7,
+  "front": [
+   [
+    385.8,
+    515.9
+   ],
+   [
+    386.4,
+    479.5
+   ],
+   [
+    414.4,
+    444.1
+   ],
+   [
+    519.5,
+    396.3
+   ],
+   [
+    534.0,
+    454.5
+   ],
+   [
+    429.0,
+    511.7
+   ],
+   [
+    414.4,
+    515.9
+   ]
+  ],
+  "rear": [
+   [
+    536.1,
+    389.0
+   ],
+   [
+    564.2,
+    379.6
+   ],
+   [
+    659.9,
+    376.5
+   ],
+   [
+    657.8,
+    392.1
+   ],
+   [
+    631.8,
+    444.1
+   ],
+   [
+    619.3,
+    457.6
+   ],
+   [
+    605.8,
+    462.8
+   ],
+   [
+    549.6,
+    472.2
+   ]
+  ]
+ },
+ "points": [
+  {
+   "what": "main rotor hub",
+   "px": [
+    768.0,
+    275.6
+   ],
+   "tol": 7
+  },
+  {
+   "what": "tail rotor hub",
+   "px": [
+    1740.4,
+    311.0
+   ],
+   "tol": 8
+  }
+ ],
+ "not_measured": "Widths (all x values): body, canopy, cheek bays, nacelle spacing, wing span. A side view cannot give them; they were only compared by eye and by the camera fit on the three-quarter photos (fit.py prints the error). Crew, cockpit, rotor blades, stores, gun and the enemy aircraft are not measured either.",
+ "tail_wheel": "Not from the photo any more: the photo gave a wheelbase of 10.2 m, the manual gives 10.59 m (TM 1-1520-238-10, fig. 2-3). Station 14.49 m, projected with the view above."
+}

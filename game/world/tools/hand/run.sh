@@ -1,0 +1,4 @@
+#!/bin/sh
+# The player's gloves, sleeves and pistol.  cd <work folder with glb/8416*.glb and gg/glb/67a0*.glb (Objaverse)>; PY = a python with bpy; D = this folder; sh $D/run.sh  -> gunarms.bin.gz (walk/assets/vm.bin.gz), o_*.webp (vm-hand-*), g_*.webp (vm-gun-*)
+# dump: pictures out of the models (only the pistol's are used); glove: the thin glove out of the hand of the model; sdf: the pistol as a distance field; solve: both hands round it; hold: the left hand under a magazine; sleeve: the flight suit as cloth; matter: knit, leather, weave in true size; bake, bake_gun: the PBR pictures; exp: one packed file; view: a sheet to look at
+D=${D:-$(dirname "$0")}; mkdir -p tx m; for s in dump "glove $D" "sdf $D" "solve $D 160" "hold $D" "sleeve $D" "matter $D/../../../next/tools/matter m" "bake $D m" bake_gun "exp $D gunarms.bin.gz"; do set -- $s; f=$1; shift; "$PY" $D/$f.py "$@" || exit 1; done

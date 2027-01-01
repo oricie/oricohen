@@ -1,0 +1,10 @@
+// node flow.js <dir>: what a player sees between two missions: a man set down at home, the seconds after, the big map, a local who offers a deal
+const P=require('./play.js'),{chromium}=require('playwright'),fs=require('fs');const out=process.argv[2];
+P.server.listen(0,'127.0.0.1',async()=>{fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:P.args}),p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(200000);const E=[];p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,300)));
+ await p.addInitScript('window.__shot=1;window.__bot=1');await p.addInitScript(P.pilot);await p.goto(`http://127.0.0.1:${P.server.address().port}/index.html`);await p.waitForFunction(()=>window.__ready||window.__err);
+ const draw=()=>p.evaluate(()=>{for(let i=0;i<3;i++){G3.tick(1/60);S.view&&S.view(G3.cam,1/60);G3.draw(1/60);}}),shot=async n=>{await draw();await p.waitForTimeout(700);await p.screenshot({path:`${out}/${n}.png`});console.log(n,await p.evaluate(()=>G3.game.phase+' '+G3.game.G.mode+' | '+document.querySelector('#mn .pa').innerText.replace(/\s+/g,' ')+' | radio: '+document.getElementById('rd').innerText.replace(/\s+/g,' ')+' | msg: '+document.getElementById('msg').innerText));};
+ await p.evaluate(()=>{const g=G3.game;g.start('Pilot',true);G3.Q.s=1;g.jump('padS');});
+ const left=await p.evaluate(()=>{for(let i=0;i<3600;i++){G3.game.G.hp=100;window.__pilot(1);G3.tick(1/30);if(G3.game.phase!=='padS')return i/30;}return -1;});console.log('set down after',left);await shot('1');
+ for(const [n,t] of [['2',3],['3',8]]){await p.evaluate(t=>{for(let i=0;i<t*30;i++){G3.game.G.hp=100;G3.game.I.bot={};G3.tick(1/30);}},t);await shot(n);}
+ await p.evaluate(()=>G3.game.openMap());await p.waitForTimeout(1500);await shot('4');await p.evaluate(()=>{G3.game.map.close();G3.game.meet('MINA');});for(let i=0;i<30&&!await p.evaluate(()=>G3.game.talk.asking);i++){await p.keyboard.press('Space');await p.waitForTimeout(150);}await p.waitForTimeout(800);await shot('5');
+ if(E.length)console.log([...new Set(E)].join('\n'));await b.close();process.exit(0);});

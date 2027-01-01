@@ -1,0 +1,4 @@
+// node wg/pipes.js <tour out>.pipes ...  -> assets/pipes.bin: every kind of draw of the game (shader, layout, blending, target), so that the card builds them all at once behind the start screen. hot: needed before the start screen is ready.
+// Run after the tours and wg/bake.js. A kind that is missing is not an error: it is built when it is first seen (console: "built while playing").
+const fs=require('fs'),Z=require('zlib'),M=new Map();for(const f of process.argv.slice(2))for(const r of JSON.parse(fs.readFileSync(f))){const o=M.get(r.key);if(o)o.hot=o.hot||r.hot&&/warm/.test(f);else M.set(r.key,{...r,hot:r.hot&&/warm/.test(f)});}
+const L=[...M.values()],z=Z.gzipSync(JSON.stringify(L),{level:9});fs.writeFileSync(__dirname+'/../assets/pipes.bin',z);console.log(L.length,'kinds,',L.filter(r=>r.hot).length,'for the start,',Math.round(z.length/1024),'KB');

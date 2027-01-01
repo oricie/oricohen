@@ -1,0 +1,7 @@
+// node foot.js <dir> <DUSTY|BULL>: stills of getting out of the helicopter: landing, out of the door, at the mouth of the lane, and the way back
+const P=require('./play.js'),{chromium}=require('playwright'),fs=require('fs');const [,,out,ID='DUSTY']=process.argv;
+P.server.listen(0,'127.0.0.1',async()=>{fs.mkdirSync(out,{recursive:true});const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:P.args}),p=await b.newPage({viewport:{width:1280,height:720}});p.setDefaultTimeout(200000);const E=[];p.on('pageerror',e=>E.push(String(e.stack||e).slice(0,600)));
+ await p.addInitScript('window.__shot=1;window.__bot=1');await p.goto(`http://127.0.0.1:${P.server.address().port}/index.html`);await p.waitForFunction(()=>window.__ready||window.__err);
+ await p.evaluate(id=>{const g=G3.game;g.jump(id==='BULL'?'lights':'alley');G3.tick(1/60);for(const e of g.G.foes){e.hp=0;e.gone=true;if(e.ship)e.ship.m.g.visible=false;}const c=g.crew[id];S.p.set(c.x,c.y+2.6,c.z);},ID);
+ for(const [n,back,t] of [['1',0,.9],['2',0,2.2],['3',1,2.2]]){await p.evaluate(([back,t])=>{const g=G3.game;g.G.out={t:t-.1,back};for(let i=0;i<6;i++){g.I.bot={};G3.tick(1/60);}window.__bot=0;S.view&&S.view(G3.cam,1/60);window.__bot=1;G3.draw(1/60);},[back,t]);await p.waitForTimeout(500);await p.screenshot({path:`${out}/${ID}${n}.png`});}
+ if(E.length)console.log([...new Set(E)].slice(0,3).join('\n'));await b.close();process.exit(E.length?1:0);});

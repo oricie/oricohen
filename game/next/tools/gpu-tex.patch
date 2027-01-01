@@ -1,0 +1,228 @@
+diff --git a/game/next/TECH.md b/game/next/TECH.md
+index 5eaadf1..add1036 100644
+--- a/game/next/TECH.md
++++ b/game/next/TECH.md
+@@ -47,4 +47,5 @@ HIGH, MEDIUM, LOW, and AUTO. A computer always gets HIGH; when frames are late o
+ - GLSL inside template strings: a backtick or `${` in it breaks the build. Lines in src are long; a `//` comment in the middle of one removes the rest of it.
+ - A change of heights or plan can leave `findPlaces()` without a roof to land on: load the page once right after it.
+ - Hiding a light rebuilds every shader; set its intensity to 0 instead.
++- `gpu-tex.js`: `lean(t)` queues a colour texture that never changes; during loading the graphics card packs it into BC7, a quarter of the memory. Its head says which textures must stay whole. Compare on a real card with `?raw`; the software renderer needs `#pack`, otherwise it is skipped there.
+ - Page limit is about 23 MB: a new texture must be paid for with an old one.
+diff --git a/game/next/src/facade.js b/game/next/src/facade.js
+index b3c4cb1..84a548e 100644
+--- a/game/next/src/facade.js
++++ b/game/next/src/facade.js
+@@ -1,6 +1,6 @@
+ // Walls and roofs of the whole district. A wall is one instanced quad per side of a footprint: the shader lays out storeys and bays, fills each bay
+ // with a module modelled and baked in Blender (tools/tokyo/facades.py), walks into its relief, and looks through the glass into a rendered room.
+-import * as T from 'three';import {U,lit,loadImage} from './world.js';import {MIRROR} from './tokyo-air.js';
++import * as T from 'three';import {lean} from './gpu-tex.js';import {U,lit,loadImage} from './world.js';import {MIRROR} from './tokyo-air.js';
+ export const BAYS=['punch','punch2','ribbon','ribbonfin','grid','fins','curtain','bronze','silver','capsule','slit','arch','zakkyo','zakkyo2','louvre','spandrel','glassblock','stonewin','screen','ribs','hotel','balc','balcfuton','balcsteel','balcwash','balcsmoke','corridor','bay','mortar','boards','sheet','shed','back','backduct','smallwin','entry','shutter','kawara'];
+ export const BI=Object.fromEntries(BAYS.map((n,i)=>[n,i]));
+ // the same integer hash in script and shader, so goods, awnings and lights outside match the shop that is drawn
+@@ -19,7 +19,7 @@ export async function tokyoTextures(ren,shops){const [K,C,N,I,Q,G,DC,DA]=await P
+   // sixteen rooms, then sixteen dressed windows (tools/tokyo/windows.py): curtains, blinds, plants, people at the glass, with their cover in alpha
+   const RZ=512,tr=new Uint8Array(RZ*RZ*4*32),t32=new Uint32Array(tr.buffer);[Q,DC].forEach((im,h)=>{const r32=new Uint32Array(px(im).buffer);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){const s=((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ;t32.set(r32.subarray(s,s+RZ),((k+h*16)*RZ+y)*RZ);}});{const q=px(DA);for(let k=0;k<16;k++)for(let y=0;y<RZ;y++){let s=(((k>>2)*RZ+RZ-1-y)*RZ*4+(k&3)*RZ)*4,d=(((k+16)*RZ+y)*RZ)*4+3;for(let x=0;x<RZ;x++,s+=4,d+=4)tr[d]=q[s];}}
+   const g=new T.Texture(G);g.wrapS=g.wrapT=T.RepeatWrapping;g.anisotropy=A;g.needsUpdate=true;
+-  return{tK:{value:arr(ts,Z,KN,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:arr(tr,RZ,32,true,false)},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
++  return{tK:{value:arr(ts,Z,KN,false,true)},tC:{value:arr(tc,S,n,true,true)},tN:{value:arr(tn,S,n,false,true)},tR:{value:lean(arr(tr,RZ,32,true,false),'rooms')},tG:{value:g},tS:{value:shops},uShop:{value:TRADE.flat()},uBay:{value:new T.Vector4()},uT:U.time,uQ:{value:1}};}
+ const QUAD=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,1,1,0,0,1,0]),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array([0,0,1,0,0,1,0,0,1,0,0,1]),3));g.setIndex([0,1,2,0,2,3]);return g;})();
+ // growable list of walls: a = x0 z0 x1 z1 y0 y1, then 5 x 4 bytes, then building and side seed
+ export const QUADG=()=>QUAD;
+diff --git a/game/next/src/gpu-tex.js b/game/next/src/gpu-tex.js
+new file mode 100644
+index 0000000..a3298a8
+--- /dev/null
++++ b/game/next/src/gpu-tex.js
+@@ -0,0 +1,79 @@
++// Big pictures sleep on the graphics card as BC7 blocks: a quarter of the memory and of the reads. The page still carries webp; the card itself does the packing once, during loading.
++//   lean(t)            at the place where a texture is made: puts it in the queue and returns it. Only for pictures that never change afterwards
++//   await leanAll(ren) uploads each one as before, mips and all, packs every level with a shader, swaps the card's copy and frees the large one
++// Left whole on purpose, tried and seen worse: the sign atlas (thin lines of three colours turn into dashes), the bays (depth in alpha moves the edges of the relief), skins, stones and all normals (channels that do not go together).
++// Without EXT_texture_compression_bptc (phones), or if the packer does not build in time, nothing changes: the texture stays as it was.
++// A software renderer has no card to relieve and would pay for the work in seconds, so it is left alone. A slow card stops after BUDGET ms and keeps the rest as it was.
++//   ?raw  never packs (to compare on a real card)      ?pack  packs everywhere, without a time limit (tests). Both work after # too
++// The T.Texture object and its picture stay the same, so three uploads it again by itself after a lost context.
++const BUDGET=2000,FLAG=k=>new RegExp('[?&#]'+k).test(location.search+location.hash);
++const Q=[];export const lean=(t,name='')=>{Q.push([t,name]);return t;};
++const FS=ar=>`#version 300 es
++precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DArray;
++uniform ${ar?'sampler2DArray':'sampler2D'} s;uniform ivec4 k;uniform bool g;out uvec4 O;   // k: size of this level, level, layer; g: sRGB
++vec4 P[16];int bp;uvec4 R;
++const uint M2[64]=uint[64](0xccccu,0x8888u,0xeeeeu,0xecc8u,0xc880u,0xfeecu,0xfec8u,0xec80u,0xc800u,0xffecu,0xfe80u,0xe800u,0xffe8u,0xff00u,0xfff0u,0xf000u,0xf710u,0x008eu,0x7100u,0x08ceu,0x008cu,0x7310u,0x3100u,0x8cceu,0x088cu,0x3110u,0x6666u,0x366cu,0x17e8u,0x0ff0u,0x718eu,0x399cu,
++0xaaaau,0xf0f0u,0x5a5au,0x33ccu,0x3c3cu,0x55aau,0x9696u,0xa55au,0x73ceu,0x13c8u,0x324cu,0x3bdcu,0x6996u,0xc33cu,0x9966u,0x0660u,0x0272u,0x04e4u,0x4e40u,0x2720u,0xc936u,0x936cu,0x39c6u,0x639cu,0x9336u,0x9cc6u,0x817eu,0xe718u,0xccf0u,0x0fccu,0x7744u,0xee22u);
++const uint AN[8]=uint[8](0xffffffffu,0xffffffffu,0xf882282fu,0x22882282u,0xff8286ffu,0x6ff22282u,0x22ff8626u,0xf22fffffu);   // the second anchor of each split
++void put(uint v,int n){int i=bp>>5,j=bp&31;R[i]|=v<<j;if(j+n>32)R[i+1]|=v>>(32-j);bp+=n;}
++// the best line through the pixels of a mask
++void line(uint m,out vec4 a,out vec4 b){vec4 u=vec4(0.);float n=0.;for(int i=0;i<16;i++)if((m>>i&1u)>0u){u+=P[i];n+=1.;}u/=max(n,1.);mat4 C=mat4(0.);for(int i=0;i<16;i++)if((m>>i&1u)>0u){vec4 d=P[i]-u;C+=outerProduct(d,d);}
++  vec4 v=C[0];if(C[1][1]>C[0][0])v=C[1];if(C[2][2]>max(C[0][0],C[1][1]))v=C[2];if(C[3][3]>max(max(C[0][0],C[1][1]),C[2][2]))v=C[3];
++  for(int i=0;i<4;i++){v/=max(max(abs(v.x),abs(v.y)),max(max(abs(v.z),abs(v.w)),1e-9));v=C*v;}float l=length(v);if(l<1e-6){a=b=u;return;}v/=l;float t0=0.,t1=0.;for(int i=0;i<16;i++)if((m>>i&1u)>0u){float t=dot(P[i]-u,v);t0=min(t0,t);t1=max(t1,t);}
++  a=clamp(u+v*t0,0.,255.);b=clamp(u+v*t1,0.,255.);}
++// nearest step for every pixel, the error, and the ends that would have suited those steps best
++float steps(uint m,vec4 a,vec4 b,float N,out uvec2 I,out vec4 na,out vec4 nb){I=uvec2(0u);vec4 d=b-a,X=vec4(0.),Y=vec4(0.);float l=max(dot(d,d),1e-6),e=0.,A=0.,B=0.,D=0.;
++  for(int i=0;i<16;i++)if((m>>i&1u)>0u){float q=clamp(floor(dot(P[i]-a,d)/l*N+.5),0.,N),w=floor(q*64./N+.5)/64.;vec4 r=floor(mix(a,b,w)+.5)-P[i];e+=dot(r,r);I[i>>3]|=uint(q)<<((i&7)*4);float c=1.-w;A+=c*c;B+=c*w;D+=w*w;X+=c*P[i];Y+=w*P[i];}
++  float t=A*D-B*B;if(abs(t)<1e-4){na=a;nb=b;}else{na=clamp((X*D-Y*B)/t,0.,255.);nb=clamp((Y*A-X*B)/t,0.,255.);}return e;}
++vec4 e6(vec4 v){vec4 x=clamp(floor(v*.5+.5),0.,127.)*2.,y=clamp(floor((v-1.)*.5+.5),0.,127.)*2.+1.;return dot(x-v,x-v)<dot(y-v,y-v)?x:y;}
++vec4 x7(vec4 q){return q*2.+floor(q/64.);}
++vec4 e1(vec4 v,float p){vec4 q=clamp(floor((v*127./255.-p)*.5+.5),0.,63.)*2.+p;return vec4(x7(q).xyz,255.);}
++uint ix(uvec2 I,int i){return I[i>>3]>>((i&7)*4)&15u;}
++void main(){ivec2 o=ivec2(gl_FragCoord.xy)*4;float amin=255.;for(int i=0;i<16;i++){ivec2 c=min(o+ivec2(i&3,i>>2),k.xy-1);vec4 v=texelFetch(s,${ar?'ivec3(c,k.w)':'c'},k.z);if(g)v.rgb=mix(v.rgb*12.92,1.055*pow(max(v.rgb,vec3(1e-6)),vec3(1./2.4))-.055,step(.0031308,v.rgb));P[i]=floor(v*255.+.5);amin=min(amin,P[i].a);}
++  R=uvec4(0u);bp=0;const uint all=0xffffu;vec4 a,b,na,nb,A,B;uvec2 I,J;float best=1e9;
++  // one line of sixteen steps through all four channels
++  line(all,a,b);for(int i=0;i<3&&best>(i<2?16.:200.);i++){a=e6(a);b=e6(b);float e=steps(all,a,b,15.,I,na,nb);if(e<best){best=e;A=a;B=b;J=I;}a=na;b=nb;}
++  int mode=6,part=0;vec4 A2,B2;uvec2 J2;vec2 S;uvec2 SJ;
++  // two lines for two parts of the block: letters on a ground, edges
++  if(best>48.&&amin==255.){vec3 c0=vec3(0.),ax=B.rgb-A.rgb;for(int i=0;i<16;i++)c0+=P[i].rgb/16.;uint w=0u;for(int i=0;i<16;i++)if(dot(P[i].rgb-c0,ax)>0.)w|=1u<<i;
++    uint lo=99u;for(int q=0;q<64;q++){uint x=w^M2[q];x-=x>>1&0x5555u;x=(x&0x3333u)+(x>>2&0x3333u);x=x+(x>>4)&0x0f0fu;x=x+(x>>8)&31u;x=min(x,16u-x);if(x<lo){lo=x;part=q;}}   // the split nearest to light against dark
++    if(lo<6u){vec4 a1[2],b1[2];uvec2 i1[2];float sum=0.;for(int h=0;h<2;h++){uint m=h==0?all^M2[part]:M2[part];float top=1e9;line(m,a,b);for(int i=0;i<2;i++){vec4 xa,xb;for(float p=0.;p<2.;p++){vec4 qa=e1(a,p),qb=e1(b,p);float e=steps(m,qa,qb,7.,I,na,nb);if(e<top){top=e;a1[h]=qa;b1[h]=qb;i1[h]=I;xa=na;xb=nb;}}a=xa;b=xb;}sum+=top;}
++      if(sum<best){best=sum;mode=1;A=a1[0];B=b1[0];J=i1[0];A2=a1[1];B2=b1[1];J2=i1[1];}}}
++  // cover or depth on a line of its own, when it does not go with the colour
++  if(best>48.&&amin<255.){float s0=255.,s1=0.,se=0.;vec4 sa=vec4(0.);uvec2 L=uvec2(0u);for(int i=0;i<16;i++){float x=P[i].a;s0=min(s0,x);s1=max(s1,x);}
++    for(int i=0;i<16;i++){float x=P[i].a,q=s1>s0?floor((x-s0)/(s1-s0)*3.+.5):0.,w=floor(q*64./3.+.5)/64.,d=floor(mix(s0,s1,w)+.5)-x;se+=d*d;L[i>>3]|=uint(q)<<((i&7)*4);P[i].a=0.;}
++    if(se<best){line(all,a,b);for(int i=0;i<2;i++){a=x7(floor(a*127./255.+.5));b=x7(floor(b*127./255.+.5));a.a=b.a=0.;float e=steps(all,a,b,3.,I,na,nb)+se;if(e<best){best=e;mode=5;A=a;B=b;J=I;S=vec2(s0,s1);SJ=L;}a=na;b=nb;}}}
++  if(mode==6){put(64u,7);if(ix(J,0)>7u){vec4 t=A;A=B;B=t;J=uvec2(0xffffffffu)-J;}for(int c=0;c<4;c++){put(uint(A[c])>>1,7);put(uint(B[c])>>1,7);}put(uint(A.x)&1u,1);put(uint(B.x)&1u,1);for(int i=0;i<16;i++)put(ix(J,i),i==0?3:4);}
++  else if(mode==1){int an=int(AN[part>>3]>>((7-(part&7))*4)&15u);uint m=M2[part];if(ix(J,0)>3u){vec4 t=A;A=B;B=t;J=uvec2(0x77777777u)-J;}if(ix(J2,an)>3u){vec4 t=A2;A2=B2;B2=t;J2=uvec2(0x77777777u)-J2;}
++    put(2u,2);put(uint(part),6);for(int c=0;c<3;c++){put(uint(A[c])>>2,6);put(uint(B[c])>>2,6);put(uint(A2[c])>>2,6);put(uint(B2[c])>>2,6);}put(uint(A.x)>>1&1u,1);put(uint(A2.x)>>1&1u,1);for(int i=0;i<16;i++)put((m>>i&1u)>0u?ix(J2,i):ix(J,i),i==0||i==an?2:3);}
++  else{if(ix(J,0)>1u){vec4 t=A;A=B;B=t;J=uvec2(0x33333333u)-J;}if(ix(SJ,0)>1u){S=S.yx;SJ=uvec2(0x33333333u)-SJ;}put(32u,8);for(int c=0;c<3;c++){put(uint(A[c])>>1,7);put(uint(B[c])>>1,7);}put(uint(S.x),8);put(uint(S.y),8);for(int i=0;i<16;i++)put(ix(J,i),i==0?1:2);for(int i=0;i<16;i++)put(ix(SJ,i),i==0?1:2);}
++  O=R;}`;
++const VS='#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}';
++function build(gl,ar){const p=gl.createProgram();for(const [k,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS(ar)]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h);gl.deleteShader(h);}gl.linkProgram(p);return p;}
++let X=null;
++// called early, so that the driver builds the packer while the city is being read
++export function leanStart(ren){const gl=ren.getContext(),bc=gl.getExtension('EXT_texture_compression_bptc');di=gl.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|software|basic render/i.test(di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):''),all=FLAG('pack');if(!bc||FLAG('raw')||soft&&!all)return;X={bc,all,par:gl.getExtension('KHR_parallel_shader_compile'),an:gl.getExtension('EXT_texture_filter_anisotropic'),pr:[build(gl,false),build(gl,true)]};}
++const nap=ms=>new Promise(r=>setTimeout(r,ms));
++export async function leanAll(ren,wait=2500){const list=Q.splice(0);if(!X)return 0;const gl=ren.getContext();let n=0;
++  if(X.par)for(const e=performance.now()+wait;!X.pr.every(p=>gl.getProgramParameter(p,X.par.COMPLETION_STATUS_KHR));){if(performance.now()>e)return 0;await nap(20);}
++  if(!X.pr.every(p=>gl.getProgramParameter(p,gl.LINK_STATUS)))return 0;
++  const f=gl.createFramebuffer(),rb=gl.createTexture(),pb=gl.createBuffer(),va=gl.createVertexArray();
++  // the smallest goes first and tells how fast this card is; then the largest
++  const mb=t=>t.image.width*t.image.height*(t.image.depth||1)/196608;list.sort((a,b)=>mb(b[0])-mb(a[0]));list.unshift(list.pop());let spent=0,done=0;
++  try{for(const [t,name] of list){const T0=performance.now();if(!X.all&&done&&spent*(1+mb(t)/done)>BUDGET)continue;ren.initTexture(t);const pp=ren.properties.get(t),src=pp.__webglTexture,ar=!!t.isDataArrayTexture,im=t.image,w=im.width,h=im.height,d=ar?im.depth:1,srgb=t.colorSpace==='srgb';if(!src||w%4||h%4)continue;
++    const G=ar?gl.TEXTURE_2D_ARRAY:gl.TEXTURE_2D,lv=t.generateMipmaps?Math.floor(Math.log2(Math.max(w,h)))+1:1,F=srgb?X.bc.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT:X.bc.COMPRESSED_RGBA_BPTC_UNORM_EXT;while(gl.getError()!==gl.NO_ERROR&&!gl.isContextLost());
++    ren.resetState();gl.bindVertexArray(va);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(G,src);const par=[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER,gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].map(q=>[q,gl.getTexParameter(G,q)]),an=X.an?gl.getTexParameter(G,X.an.TEXTURE_MAX_ANISOTROPY_EXT):1;
++    const dst=gl.createTexture();gl.bindTexture(G,dst);if(ar)gl.texStorage3D(G,lv,F,w,h,d);else gl.texStorage2D(G,lv,F,w,h);for(const [q,v] of par)gl.texParameteri(G,q,v);if(X.an)gl.texParameterf(G,X.an.TEXTURE_MAX_ANISOTROPY_EXT,an);
++    const bw=w/4,bh=h/4;gl.bindTexture(gl.TEXTURE_2D,rb);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32UI,bw,bh,0,gl.RGBA_INTEGER,gl.UNSIGNED_INT,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
++    gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,rb,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pb);gl.bufferData(gl.PIXEL_PACK_BUFFER,bw*bh*16,gl.STREAM_COPY);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
++    const p=X.pr[+ar],u=q=>gl.getUniformLocation(p,q);gl.useProgram(p);gl.uniform1i(u('s'),0);gl.uniform1i(u('g'),+srgb);const uk=u('k');for(const q of [gl.BLEND,gl.DEPTH_TEST,gl.CULL_FACE,gl.STENCIL_TEST,gl.SCISSOR_TEST])gl.disable(q);gl.colorMask(true,true,true,true);
++    for(let l=0;l<lv;l++){const W=Math.max(1,w>>l),H=Math.max(1,h>>l),x=Math.ceil(W/4),y=Math.ceil(H/4),N=x*y*16;for(let z=0;z<d;z++){
++      gl.bindTexture(G,src);gl.uniform4i(uk,W,H,l,z);gl.viewport(0,0,x,y);if(y>256){gl.enable(gl.SCISSOR_TEST);for(let q=0;q<y;q+=256){gl.scissor(0,q,x,256);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}gl.disable(gl.SCISSOR_TEST);}else gl.drawArrays(gl.TRIANGLES,0,3);
++      gl.bindBuffer(gl.PIXEL_PACK_BUFFER,pb);gl.readPixels(0,0,x,y,gl.RGBA_INTEGER,gl.UNSIGNED_INT,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,pb);gl.bindTexture(G,dst);
++      if(ar)gl.compressedTexSubImage3D(G,l,0,0,z,W,H,1,F,N,0);else gl.compressedTexSubImage2D(G,l,0,0,W,H,F,N,0);gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER,null);}}
++    if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(dst);continue;}
++    if(window.__lean)window.__lean(gl,src,dst,{t,name,w,h,d,ar,srgb});
++    pp.__webglTexture=dst;gl.deleteTexture(src);n++;ren.resetState();
++    const fs=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(gl.getSyncParameter(fs,gl.SYNC_STATUS)!==gl.SIGNALED&&!gl.isContextLost()&&performance.now()-T0<3e4)await nap(2);gl.deleteSync(fs);spent+=performance.now()-T0;done+=mb(t);}}
++  finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteTexture(rb);gl.deleteBuffer(pb);gl.deleteVertexArray(va);for(const p of X.pr)gl.deleteProgram(p);X=null;ren.resetState();}
++  return n;}
+diff --git a/game/next/src/main.js b/game/next/src/main.js
+index bd048c4..83862e3 100644
+--- a/game/next/src/main.js
++++ b/game/next/src/main.js
+@@ -12,7 +12,7 @@ import {createGame} from './game.js';
+ import {createFlight} from './flight.js';
+ import {Post} from './post.js';
+ import {Mirror,Shadow} from './scene.js';
+-import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {createWalk} from './walk.js';import {Probe,loadDetail} from './surface.js';
++import {sheetsReady} from './kneeboard.js';import {Quality} from './quality.js';import {createWalk} from './walk.js';import {Probe,loadDetail} from './surface.js';import {leanStart,leanAll} from './gpu-tex.js';
+ const $=i=>document.getElementById(i);const LT=window.__load=[];
+ // progress is typed on the memo, which has been on the screen since the page opened
+ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ovStats');if(m&&t!=='READY'){m.textContent='PREFLIGHT '+Math.round(k)+'%';$('brief').style.setProperty('--p',k/100);}return new Promise(r=>setTimeout(r,16));};
+@@ -20,7 +20,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
+   await new Promise(r=>{requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,0)));setTimeout(r,250);});   // the memo first
+   const ren=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance',stencil:false,depth:false,alpha:false});ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.info.autoReset=false;ren.toneMapping=T.NoToneMapping;$('c').appendChild(ren.domElement);
+   const scene=new T.Scene(),cam=new T.PerspectiveCamera(57,1,.4,8800);U.view=new T.Vector3(600,22,-430);
+-  await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x0a121b,.0017);
++  leanStart(ren);await bar('SKY',5);await loadDetail(ren);buildSky(scene,ren);scene.fog=new T.FogExp2(0x0a121b,.0017);
+   // the last sky light, high and from the west: soft shape on the roofs, contact shadows under the cars
+   const moon=new T.DirectionalLight(0x7f9fcc,.40);moon.castShadow=true;scene.add(moon,moon.target,new T.HemisphereLight(0x3a5578,0x1c262c,.17));
+   await bar('TOKYO',9);const geo=await loadGeo(),C=await buildTokyo(scene,ren,geo,{bar:k=>bar('TOKYO',10+k*62),landmarks:buildLandmarks,ctx:{ren,cam}}),city=C.city,town=createTown(C,geo);
+@@ -66,7 +66,7 @@ const bar=(t,k)=>{LT.push([t+' '+Math.round(k),performance.now()]);const m=$('ov
+   window.G3.draw=draw;
+   game=await createGame({T,ren,scene,cam,S,K,H,TR,PP,U,town,world:C,quality:Q,toast,post});window.G3.game=game;if(window.__walk){walk=createWalk({S,K,H,TR,town,touch:matchMedia('(pointer:coarse)').matches});window.G3.walk=walk;const on=()=>{game.au&&game.au.start();};addEventListener('pointerdown',on,{once:true});addEventListener('keydown',on,{once:true});}
+   // ---------- warm up: compile everything, upload everything, run every pass once, then measure ----------
+-  await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);const all=ren.compileAsync(scene,cam).catch(()=>{});post.warm();LT.push(['programs '+ren.info.programs.length,performance.now()]);await all;ren.setRenderTarget(null);await bar('LIGHTS',90);
++  const packed=await leanAll(ren);LT.push(['lean '+packed,performance.now()]);await bar('LIGHTS',84);if(!window.__bot){FL.snap();tick(.016);sh.at.x=1e9;ren.setRenderTarget(post.sc);const all=ren.compileAsync(scene,cam).catch(()=>{});post.warm();LT.push(['programs '+ren.info.programs.length,performance.now()]);await all;ren.setRenderTarget(null);await bar('LIGHTS',90);
+   {const hid=[],cull=city.cull;scene.traverse(o=>{if((o.isMesh||o.isPoints||o.isLine)&&!o.visible){o.visible=true;hid.push(o);}});city.all(true);city.cull=()=>{};post.aoK=1;draw(.016);city.cull=cull;for(const o of hid)o.visible=false;await bar('LIGHTS',95);}
+   let a=0;const rx=cam.rotation.clone();await Q.benchmark(()=>{fr++;cam.rotation.copy(rx);cam.rotateY((a++%4-1.5)*.35);draw(.016);});cam.rotation.copy(rx);}
+   FL.snap();post.first=true;fr=0;window.G3.stats={bench:Q.bench,gpu:Q.name};
+diff --git a/game/next/src/people.js b/game/next/src/people.js
+index 4ffca2a..8a068a4 100644
+--- a/game/next/src/people.js
++++ b/game/next/src/people.js
+@@ -1,5 +1,5 @@
+ // Everybody on the ground: 27 baked characters (tools/cast.py, tools/bake.js), three levels each, skinned on the GPU, all in one draw.
+-import * as T from 'three';import {U,lit,loadImage} from './world.js';import {buf,vcol} from './util.js';
++import * as T from 'three';import {lean} from './gpu-tex.js';import {U,lit,loadImage} from './world.js';import {buf,vcol} from './util.js';
+ const NB=22,MAX=760;
+ export let PEOPLE=null;
+ async function open(){const z=new Uint8Array(await buf('assets/people.bin'));const b=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),l=new DataView(b).getUint32(0,true);return{b:new Uint8Array(b,4+l),H:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,l)))};}
+@@ -12,7 +12,7 @@ export async function loadPeople(scene){
+     B[k]=1-2*(y*y+z*z);B[k+1]=2*(x*y-z*w);B[k+2]=2*(x*z+y*w);B[k+3]=f[o+4]/8192;B[k+4]=2*(x*y+z*w);B[k+5]=1-2*(x*x+z*z);B[k+6]=2*(y*z-x*w);B[k+7]=f[o+5]/8192;B[k+8]=2*(x*z-y*w);B[k+9]=2*(y*z+x*w);B[k+10]=1-2*(x*x+y*y);B[k+11]=f[o+6]/8192;}}
+   const tb=new T.DataTexture(B,NB*3,F,T.RGBAFormat,T.FloatType);tb.needsUpdate=true;
+   const D=new Float32Array(MAX*8),td=new T.DataTexture(D,2,MAX,T.RGBAFormat,T.FloatType);td.needsUpdate=true;
+-  const map=new T.Texture(img);map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=4;map.needsUpdate=true;
++  const map=new T.Texture(img);map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=4;map.needsUpdate=true;lean(map,'people');
+   const m=lit(new T.MeshStandardMaterial({roughness:.85,map,side:T.DoubleSide,envMapIntensity:.7}),{k:3.1,fall:60,key:'ppl'});m.userData.noDepthFirst=true;
+   vcol(m,s=>{Object.assign(s.uniforms,{tB:{value:tb},tD:{value:td}});
+     s.vertexShader=`attribute vec4 aJ,aW;uniform sampler2D tB,tD;varying vec4 vT;varying float vA;flat varying int vK;varying vec3 vB;vec3 gp,gn;
+diff --git a/game/next/src/props.js b/game/next/src/props.js
+index 260200d..8b6844a 100644
+--- a/game/next/src/props.js
++++ b/game/next/src/props.js
+@@ -1,5 +1,5 @@
+ // Everything that stands in the street or on a roof: one BatchedMesh, one atlas, detail dropped by distance.
+-import * as T from 'three';import {U,lit,R,loadImage} from './world.js';import {buf} from './util.js';
++import * as T from 'three';import {lean} from './gpu-tex.js';import {U,lit,R,loadImage} from './world.js';import {buf} from './util.js';
+ const rr=(a,b)=>a+R()*(b-a);
+ let RC={},SCAN={};                                   // atlas rectangles, simplified scans
+ const col=c=>{const q=new T.Color(c).convertLinearToSRGB();return[q.r*255|0,q.g*255|0,q.b*255|0];};
+@@ -27,7 +27,7 @@ export class Geo{constructor(){this.P=[];this.N=[];this.T=[];this.C=[];this.I=[]
+   geo(){const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(this.P),3));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(this.N),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(this.T),2));g.setAttribute('aC',new T.BufferAttribute(new Uint8Array(this.C),4,true));g.setIndex(this.I);return g;}}
+ export async function loadProps(){const b=await buf('assets/props.bin'),hl=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,hl))),o=4+hl;RC=H.r;
+   for(const k in H.m){const m=H.m[k];let q=o+m.o;const p=new Int16Array(b.slice(q,q+=m.n*6)),u=new Uint16Array(b.slice(q,q+=m.n*4)),i=new Uint16Array(b.slice(q,q+=m.t*2)),n=new Int8Array(b.slice(q,q+=m.n*3));SCAN[k]={n:m.n,p:Float32Array.from(p,v=>v/32767*m.s),u:Float32Array.from(u,v=>v/65535),i,nr:Float32Array.from(n,v=>v/127)};}
+-  const t=new T.Texture(await loadImage('assets/props.webp'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return t;}
++  const t=new T.Texture(await loadImage('assets/props.webp'));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.needsUpdate=true;return lean(t,'props');}
+ // ---------- the models. All face +z, stand on y=0. ----------
+ const W='#e9e9e4',ST='#8d9294',DK='#1c1e20',CC='#a5a29b',GAL='#9a9fa1',WD='#5c3a22',VM='#c23a1c';
+ const M={
+diff --git a/game/next/src/shops.js b/game/next/src/shops.js
+index c5c74fc..e8e4181 100644
+--- a/game/next/src/shops.js
++++ b/game/next/src/shops.js
+@@ -1,12 +1,12 @@
+ // Shopfronts: path-traced interiors with depth (tools/shops.py). The glass is one flat quad; the shader walks the view ray through the room behind it.
+-import * as T from 'three';import {U,lit,loadImage} from './world.js';import {SHOPS} from './signs.js';
++import * as T from 'three';import {lean} from './gpu-tex.js';import {U,lit,loadImage} from './world.js';import {SHOPS} from './signs.js';
+ const W=1024,H=592,N=SHOPS.length;
+ export async function shopMaterial(ren){const [C,D]=await Promise.all([loadImage('assets/shops-c.webp'),loadImage('assets/shops-d.webp')]);
+   // two columns of layers; depth goes into alpha
+   const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';const out=new Uint8Array(W*H*4*N),row=W*4,avg=[],rows=Math.ceil(N/2);
+   for(let i=0;i<N;i++){const cx=i%2,cy=i/2|0,cut=q=>{const w=q.width/2,h=q.height/rows;g.drawImage(q,cx*w,cy*h,w,h,0,0,W,H);return g.getImageData(0,0,W,H).data;};const a=cut(C),s=[0,0,0];for(let y=0;y<H;y++)out.set(a.subarray(y*row,y*row+row),(i*H+H-1-y)*row);for(let k=0;k<a.length;k+=1600){s[0]+=a[k];s[1]+=a[k+1];s[2]+=a[k+2];}const n=a.length/1600*255;avg.push(new T.Color(s[0]/n,s[1]/n,s[2]/n).convertSRGBToLinear());
+     const d=cut(D);for(let y=0;y<H;y++)for(let x=0;x<W;x++)out[((i*H+H-1-y)*W+x)*4+3]=d[(y*W+x)*4];}
+-  const t=new T.DataArrayTexture(out,W,H,N);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,ren.capabilities.getMaxAnisotropy());t.needsUpdate=true;
++  const t=new T.DataArrayTexture(out,W,H,N);t.format=T.RGBAFormat;t.colorSpace=T.SRGBColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=Math.min(16,ren.capabilities.getMaxAnisotropy());t.needsUpdate=true;lean(t,'shops');
+   const m=lit(new T.MeshStandardMaterial({color:0x050506,roughness:.06,metalness:0}),{k:1,key:'shop',spec:1.6});const p=m.onBeforeCompile;
+   m.onBeforeCompile=(s,r)=>{p(s,r);s.uniforms.tS={value:t};s.uniforms.uTm=U.time;
+     s.vertexShader='attribute vec4 aS;attribute vec3 aX;varying vec2 vQ;flat varying vec4 vS4;flat varying vec3 vAx;flat varying vec2 vSz;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=uv;vS4=aS;vAx=aX;vSz=vec2(aS.z,2.9);');
+diff --git a/game/next/src/slice.js b/game/next/src/slice.js
+index 0f4afee..6be0274 100644
+--- a/game/next/src/slice.js
++++ b/game/next/src/slice.js
+@@ -3,7 +3,7 @@
+ //  - the cage: 45 x 16 x 14 light meters of six sides (slice-g). They give the grain of the walls its shading; whatever moves may read them too
+ //  - three pictures of the street all round, taken in the game when it starts, read as if painted on the inside of the street's own box: reflections stand where the things stand
+ //  - flashes, rounds and the aircraft's lamps come on top, as everywhere
+-import * as T from 'three';import {U,loadImage} from './world.js';import {buf} from './util.js';
++import * as T from 'three';import {lean} from './gpu-tex.js';import {U,loadImage} from './world.js';import {buf} from './util.js';
+ export const OWN=new Set([9096,9097,9100,9065,9066,9064,9063,9041,9125]);
+ const OX=966.7,OZ=-826.4,AX=[.6515,-.7586],AN=[.7586,.6515],MAX=16,LAYERS=14,SZ=768;
+ export const at=(u,v)=>[OX+AX[0]*u+AN[0]*v,OZ+AX[1]*u+AN[1]*v],inSlice=(x,z,m=0)=>{const a=x-OX,b=z-OZ,u=a*AX[0]+b*AX[1],v=a*AN[0]+b*AN[1];return u>-36-m&&u<52+m&&v>-14.7-m&&v<13.3+m;};
+@@ -20,7 +20,7 @@ export const floorLight={head:FRAME+'uniform sampler2D sF;uniform float sOn;vec4
+ export async function buildSlice(scene,ren,AT){
+   const [ab,L,F,Gd,C,N,D,Ro]=await Promise.all([buf('assets/slice.bin'),loadImage('assets/slice-l.webp'),loadImage('assets/slice-f.webp'),px('assets/slice-g.webp'),px('assets/slice-c.webp'),px('assets/slice-n.webp'),loadImage('assets/slice-d.webp'),loadImage('assets/rooms.webp')]);
+   const tex=(i,srgb,rep)=>{const t=new T.Texture(i);if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;return t;};
+-  const arr=(d,srgb)=>{const t=new T.DataArrayTexture(new Uint8Array(d.d.buffer),SZ,SZ,LAYERS);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t;};
++  const arr=(d,srgb)=>{const t=new T.DataArrayTexture(new Uint8Array(d.d.buffer),SZ,SZ,LAYERS);if(srgb)t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return srgb?lean(t,'slice'):t;};
+   const lm=tex(L);lm.generateMipmaps=false;lm.minFilter=T.LinearFilter;lm.anisotropy=1;const fl=tex(F);fl.flipY=false;fl.generateMipmaps=false;fl.minFilter=T.LinearFilter;U3.sF.value=fl;
+   {const o=new Uint8Array(45*16*84*4);for(let y=0;y<14;y++)for(let v=0;v<16;v++)for(let s=0;s<6;s++)for(let u=0;u<45;u++){const i=((y*16+v)*270+s*45+u)*4,j=(((s*14+y)*16+v)*45+u)*4;for(let q=0;q<4;q++)o[j+q]=Gd.d[i+q];}
+    // the picture holds x+ x- y+ y- z+ z- of the game's axes

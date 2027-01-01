@@ -1,0 +1,4 @@
+// node look.js <dir> [s:yaw:pitch:side,...] : pictures of the packed page
+const{chromium}=require('playwright'),[,,o,l]=process.argv;(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1120,height:630}});p.on('pageerror',e=>console.log(String(e).slice(0,400)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,600)));
+await p.addInitScript('window.__still=true');await p.goto('file://'+__dirname+'/page.html');await p.waitForFunction(()=>window.__ready||window.__err,null,{timeout:60000});console.log(await p.evaluate(()=>window.__err||('end '+window.__END+' '+window.__SC.map(s=>s.s0.toFixed(1)))));
+for(const v of(l||'0,2,5,6').split(',')){await p.evaluate(a=>window.__at(...a),v.split(':').map(Number));await p.waitForTimeout(60);await p.screenshot({path:o+'/'+v.replace(/:/g,'_')+'.png'});}await b.close();})();
