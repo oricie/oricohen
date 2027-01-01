@@ -9,7 +9,7 @@ const PAL={olive:[.0400,.0430,.0318,.60,0,0,1],olive2:[.0335,.0355,.0270,.58,0,0
 let cache;export const loadAir=()=>cache||(cache=buf('assets/heli.bin').then(b=>{const n=new DataView(b).getUint32(0,true),M=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,R={};
   for(const m of M){const N=m.n,p=new Int16Array(b,o+m.o[0],N*3),nr=new Int8Array(b,o+m.o[1],N*3),ao=new Uint8Array(b,o+m.o[2],N),mt=new Uint8Array(b,o+m.o[3],N),bn=new Uint8Array(b,o+m.o[4],N),ed=new Uint8Array(b,o+m.o[5],N),ix=m.w===4?new Uint32Array(b,o+m.o[6],m.i):new Uint16Array(b,o+m.o[6],m.i);
     const P=new Float32Array(N*3),C=new Float32Array(N*3),X=new Uint8Array(N*4),Q=new Uint8Array(N*4),n4=new Int8Array(N*4);
-    for(let i=0;i<N;i++){const c=PAL[MATS[mt[i]]];for(let k=0;k<3;k++){P[i*3+k]=p[i*3+k]/2048;C[i*3+k]=c[k];n4[i*4+k]=nr[i*3+k];}X.set([ao[i],ed[i],c[6]*255,bn[i]],i*4);Q.set([c[3]*255,c[4]*255,c[5]*255,0],i*4);}
+    for(let i=0;i<N;i++){const c=PAL[MATS[mt[i]]];for(let k=0;k<3;k++){P[i*3+k]=p[i*3+k]/2048;C[i*3+k]=c[k];n4[i*4+k]=nr[i*3+k];}/* the man in the back seat is a part of his own (9): he gets out (exit.js) */const crew=m.k==='body'&&!bn[i]&&p[i*3+2]>-2.45*2048&&/^(helmet|suit|skin|visor|vest|glove)$/.test(MATS[mt[i]]);X.set([ao[i],ed[i],c[6]*255,crew?9:bn[i]],i*4);Q.set([c[3]*255,c[4]*255,c[5]*255,0],i*4);}
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(n4,4,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setAttribute('aX',new T.BufferAttribute(X,4,true));g.setAttribute('aM',new T.BufferAttribute(Q,4,true));g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();R[m.k]=g;}
   return R;}));
 

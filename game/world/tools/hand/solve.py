@@ -1,5 +1,5 @@
 import sys;sys.path.insert(0,sys.argv[1]);import numpy as np,json,time,bpy;from lib import *;from mathutils.bvhtree import BVHTree;from mathutils import Vector
-SC=.75;A=arm();P=A['P']*SC;JP=A['jp']*SC;N=A['N'];nm=A['nm'];par=A['par'];jo=A['jo'].copy();w=A['w'];dg=np.pi/180;PW=.6
+A=dict(np.load('glove.npz'));P=A['P'];JP=A['jp'];N=A['N'];nm=[str(x) for x in A['nm']];par=A['par'].tolist();jo=A['jo'].copy();w=A['w'];dg=np.pi/180;PW=.6
 ix=lambda s,n:nm.index(s+'_'+n)
 for s in 'LR':jo[jo==ix(s,'arm')]=ix(s,'elbow')
 unit=lambda v:v/np.linalg.norm(v)
