@@ -1,4 +1,5 @@
 # One true car model made ready for the street: python -I car.py <item> <file.glb> <out dir> [n: only the shape, no maps]
+# wheel and corolla come from the same file (2b30faa6...), crown from a0feb719..., carry from 5c0007c0... (Objaverse uids); order: car.py for each, then pack.py, then look at it with look.js
 # The half with the driver (left and right share it), two weights, two maps: colour, and normal with shade. Blender: front -y, up z.
 import bpy,bmesh,sys,os,re,math,random,numpy as np
 from mathutils import Vector,Matrix
