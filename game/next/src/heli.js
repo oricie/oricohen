@@ -1,8 +1,8 @@
 // The player's AH-64A. Model: tools/heli-model.mjs. Skin, wear and moving parts: airframe.js.
-import * as T from 'three';import {U,lit} from './world.js';import {vcol} from './util.js';import {loadAir,paintSkin,airMat,blurDisc} from './airframe.js';import {HUB,TAIL} from './heli-mats.js';import {createFX} from './fx.js';import {createGunship} from './gunship.js';
+import * as T from 'three';import {U,lit} from './world.js';import {vcol} from './util.js';import {loadAir,paintSkin,airMat,blurDisc} from './airframe.js';import {HUB,TAIL} from './heli-mats.js';import {createFX} from './fx.js';import {createGunship} from './gunship.js';import {door} from './exit.js';
 if(typeof window!=='undefined'&&window.__shot)window.FXT={createFX,createGunship};   // for the screenshot tools only
 export async function buildHeli(scene){
-  const A=await loadAir(),H=new T.Group(),mat=airMat(paintSkin(),'h'),u=mat.userData.u,B=u.uB.value;
+  const A=await loadAir(),H=new T.Group(),mat=airMat(paintSkin(),'h',10),u=mat.userData.u,B=u.uB.value;
   const body=new T.Mesh(A.body,mat);body.castShadow=true;H.add(body);
   const glass=new T.Mesh(A.glass,lit(new T.MeshPhysicalMaterial({color:0x05090a,roughness:.045,metalness:0,transparent:true,opacity:.4,envMapIntensity:2.6,side:T.DoubleSide,depthWrite:false}),{k:.4,fall:30,key:'gl',spec:1.5}));
   vcol(glass.material,s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`{
@@ -29,12 +29,12 @@ export async function buildHeli(scene){
   // ---------- moving parts, driven from the clock and the aircraft's own attitude; idempotent, so mirror and main passes agree
   const piv={1:[0,-.48,-4.85],2:[0,-.04,-4.77],3:[0,-.93,-2.7],4:[0,.31,-2.98],5:[0,.71,-1.67],6:[0,-.18,8.58]},e=new T.Euler(),q=new T.Quaternion(),p=new T.Vector3(),o=new T.Vector3(),ONE=new T.Vector3(1,1,1),mx=new T.Matrix4();
   const set=(i,x,y,z)=>{const v=piv[i];q.setFromEuler(e.set(x,y,z,'YXZ'));o.set(...v).applyQuaternion(q);p.set(...v).sub(o);B[i].compose(p,q,ONE);};
-  const h={g:H,rot,tr,st,spot,t:0,aim:null,speed:0,blur:1,body,disc,update:null};let lt=-1,ly=0,yr=0,lz=0,lx=0;
+  const h={door:door(H,body,glass),away:false,seat(on){h.away=!on;on?B[9].identity():B[9].makeScale(0,0,0);lt=-1;},g:H,rot,tr,st,spot,t:0,aim:null,speed:0,blur:1,body,disc,update:null};let lt=-1,ly=0,yr=0,lz=0,lx=0;
   // aim: optional {yaw,pitch} in aircraft axes for sight and gun. blur: 0 = blades stopped, 1 = flight speed (call setBlur)
   h.setBlur=k=>{h.blur=k;disc.material.uniforms.uK.value=k;td.material.uniforms.uK.value=k;disc.visible=td.visible=k>.02;for(const i of[7,8])k>.5?B[i].makeScale(0,0,0):B[i].identity();u.uCone.value=k>.5?.045:.045*k*2-.03*(1-k*2);};h.setBlur(1);
   const tick=()=>{const t=U.time.value;if(t===lt)return;const dt=Math.min(.1,Math.max(1e-3,t-lt));lt=t;let d=H.rotation.y-ly;ly=H.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));yr+=(d/dt-yr)*(1-Math.exp(-5*dt));const vx=H.position.x-lx,vz=H.position.z-lz;lx=H.position.x;lz=H.position.z;const sp=Math.min(1,Math.hypot(vx,vz)/dt/50);
     const n=(a,b)=>Math.sin(t*a+b)*.6+Math.sin(t*a*2.37+b*3.1)*.4;const look=Math.max(-.75,Math.min(.75,yr*.7));
     const g=v=>Math.round(v*2.2)/2.2,scan=g(n(.31,1))*.55,ps=g(n(.23,4))*.45;h.sy=(h.sy||0)+((h.aim?h.aim.yaw:scan)-(h.sy||0))*Math.min(1,dt*5);h.sp=(h.sp||0)+((h.aim?h.aim.pitch:-.08+.08*n(.4,2))-(h.sp||0))*Math.min(1,dt*5);h.py=(h.py||0)+((h.aim?h.aim.yaw*.8:look*.7+ps)-(h.py||0))*Math.min(1,dt*4);
-    const sy=Math.max(-1.1,Math.min(1.1,h.sy));set(1,0,sy,0);set(2,h.sp*.5,Math.max(-1.3,Math.min(1.3,h.py)),0);set(3,Math.max(-.5,Math.min(.15,h.sp-.05)),sy,0);set(4,-.12+.10*n(.7,0)+h.sp*.4,h.sy*.7+.12*n(.5,2),.04*n(.9,1)-H.rotation.z*.35);set(5,.04*n(.8,5)+H.rotation.x*-.4,h.py*.85+.10*n(.6,7),.03*n(1.1,2)-H.rotation.z*.4);set(6,.24-.3*sp+.02*n(1.3,0),0,0);
+    const sy=Math.max(-1.1,Math.min(1.1,h.sy));set(1,0,sy,0);set(2,h.sp*.5,Math.max(-1.3,Math.min(1.3,h.py)),0);set(3,Math.max(-.5,Math.min(.15,h.sp-.05)),sy,0);set(4,-.12+.10*n(.7,0)+h.sp*.4,h.sy*.7+.12*n(.5,2),.04*n(.9,1)-H.rotation.z*.35);set(5,.04*n(.8,5)+H.rotation.x*-.4,h.py*.85+.10*n(.6,7),.03*n(1.1,2)-H.rotation.z*.4);if(h.away)B[5].makeScale(0,0,0);set(6,.24-.3*sp+.02*n(1.3,0),0,0);
     u.uSt.value.w=st.visible?3.2:0;beam.material.uniforms.k.value=spot.visible?Math.min(1.5,spot.intensity/900):0;h.t=t;};
   body.onBeforeRender=tick;h.update=tick;return h;}
